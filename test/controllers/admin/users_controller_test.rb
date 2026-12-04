@@ -145,6 +145,20 @@ module Admin
           end
         end
       end
+
+      context("update_blacklist action") do
+        should("update the blacklist") do
+          post_auth(update_blacklist_admin_user_path(@user), @admin, params: { user: { blacklisted_tags: "foo" } })
+
+          assert_equal("foo", @user.reload.blacklisted_tags)
+        end
+
+        should("reject a missing user param") do
+          post_auth(update_blacklist_admin_user_path(@user), @admin, params: { user: "foo" })
+
+          assert_response(:bad_request)
+        end
+      end
     end
   end
 end

@@ -42,7 +42,7 @@
           <% else %>
             Unsure how to render <%= field.attribute rescue "unknown" %>: <%= field.inspect %>
         <% end %>
-        <% rescue => e %>
+        <% rescue StandardError => e %>
           Failed to render <%== field.attribute rescue "unknown" %>: <%= e.inspect %>
         <% end %>
       <% end %>

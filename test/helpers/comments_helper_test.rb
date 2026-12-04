@@ -2,7 +2,7 @@
 
 require("test_helper")
 
-# rubocop:disable YiffSpace/CurrentOutsideOfRequests -- simulating the viewer for comment_edited_notice
+# rubocop:disable-next YiffSpace/CurrentOutsideOfRequests -- simulating the viewer for comment_edited_notice
 class CommentsHelperTest < ActionView::TestCase
   include(ApplicationHelper)
 
@@ -71,4 +71,3 @@ class CommentsHelperTest < ActionView::TestCase
     end
   end
 end
-# rubocop:enable YiffSpace/CurrentOutsideOfRequests

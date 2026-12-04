@@ -17,7 +17,7 @@
           <%= link_to(help.wiki_page_title, wiki_pages_path(title: help.wiki_page)) %>
         <% end %>
         <% t.column("Related Pages", th: { width: "30%" }) do |help| %>
-          <% (related_array = help.related_array).each.with_index do |related| %>
+          <% (related_array = help.related_array).each do |related| %>
             <%= link_to(HelpPage.pretty_related_title(related, @help_pages), help_page_path(id: related)) %>
             <%= ", " if related != related_array.last %>
           <% end %>

@@ -98,7 +98,7 @@ class PasskeyTest < ActiveSupport::TestCase
       should("include only the user's own credentials in the allow list") do
         options, = Passkey.options_for_authentication(@user)
 
-        assert_equal([@passkey.external_id], options.allow_credentials.map { |c| c[:id] })
+        assert_equal([@passkey.external_id], options.allow_credentials.pluck(:id))
       end
     end
   end

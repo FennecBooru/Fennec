@@ -69,7 +69,7 @@ module Rules
           list.each do |quick|
             errors << { id: quick.id, name: quick.name, message: quick.errors.full_messages.join("; ") } if !quick.valid? && quick.errors.any?
           end
-          render(json: { success: false, errors: errors }, status: :unprocessable_entity)
+          render(json: { success: false, errors: errors }, status: :unprocessable_content)
           raise(ActiveRecord::Rollback)
         else
           QuickRule.log_reorder(changes, CurrentUser.user) if changes != 0

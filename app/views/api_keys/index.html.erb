@@ -58,7 +58,7 @@
     <% t.column("Created") do |api_key| %>
       <%= time_ago_in_words_tagged(api_key.created_at) %>
 
-      <% unless params[:user_id].present? %>
+      <% if params[:user_id].blank? %>
         <br> by <%=  link_to_user(api_key.user)  %>
       <%  end %>
     <% end %>

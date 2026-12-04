@@ -6,7 +6,6 @@
     ["Partially Approved", "partial"],
     %w[Approved approved]
   ], include_blank: true) %>
-  <% tp = policy(Takedown) %>
   <%= f.input(:source, label: "Source") %>
   <%= f.input(:reason, label: "Reason") %>
   <%= f.input(:notes, label: "Admin Response") %>

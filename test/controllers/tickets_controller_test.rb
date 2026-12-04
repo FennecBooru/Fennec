@@ -237,7 +237,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
         get_auth(ticket_messages_path(@ticket, format: :json), @reporter)
 
         assert_response(:success)
-        assert_equal(["first reply", "second reply"], response.parsed_body.map { |m| m["body"] })
+        assert_equal(["first reply", "second reply"], response.parsed_body.pluck("body"))
       end
 
       should("not respond to html") do

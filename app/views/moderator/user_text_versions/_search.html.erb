@@ -3,7 +3,7 @@
   <%= f.user(:updater) %>
   <%= f.user(:user) %>
   <%= f.input(:changes, label: "Changes", collection: UserTextVersion::CHANGE_TYPES.select { |k| UserTextVersion.allowed_for?(CurrentUser, k) }.invert, include_blank: true) %>
-  <% UserTextVersion::CHANGE_TYPES.keys.each do |change| %>
+  <% UserTextVersion::CHANGE_TYPES.each_key do |change| %>
     <%= f.input(:"#{change}_matches", label: "#{UserTextVersion::CHANGE_TYPES[change]} Matches", hint: "Use * for wildcard") %>
   <% end %>
   <%= f.input(:ip_addr, label: "IP Address") %>

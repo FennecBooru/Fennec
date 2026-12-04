@@ -44,7 +44,8 @@ module Admin
     def update_blacklist
       @user = authorize([:admin, User.find(params[:id])])
       @user.is_admin_edit = true
-      @user.update(params[:user].permit([:blacklisted_tags]))
+      @user.updater = CurrentUser.user
+      @user.update(params.expect(user: [:blacklisted_tags]))
       notice("Blacklist updated")
       respond_with(@user, status: 200)
     end

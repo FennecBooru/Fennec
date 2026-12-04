@@ -40,7 +40,7 @@
     <% end %>
   </div>
 
-  <% if news_update = NewsUpdate.recent %>
+  <% if (news_update = NewsUpdate.recent) %>
     <div id="news-excerpt-box" class="mascotbox">
       <div class="news-excerpt dtext-container"><%= format_text(news_update.message.lines.first, inline: true) %></div>
       <div class="previous-news-link"><%= link_to("Click here for previous news", news_updates_path) %></div>

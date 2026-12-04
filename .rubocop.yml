@@ -66,6 +66,7 @@ Metrics/BlockLength:
     - db/seeds.rb
     - db/seeds/*.rb
     - db/migrate/*.rb
+    - "**/*.erb"
 
 Metrics/ClassLength:
   Enabled: false
@@ -119,6 +120,10 @@ Rails/ReversibleMigration:
 Rails/SkipsModelValidations:
   Enabled: false
 
+# flags every params[:key] read, expect would 400 on optional params
+Rails/StrongParametersExpect:
+  Enabled: false
+
 Rails/TimeZone:
   Enabled: false
 
@@ -130,6 +135,19 @@ Rails/WhereExists:
 
 Rails/WhereNotWithMultipleConditions:
   Enabled: false
+
+Style/BlockDelimiters:
+  Exclude:
+    - "**/*.erb"
+
+# TagCategory#values isn't a hash, and the loops output separate blocks
+Style/CombinableLoops:
+  Exclude:
+    - app/views/tags/categories/styles.css.erb
+
+Style/HashEachMethods:
+  Exclude:
+    - app/views/tags/categories/styles.css.erb
 
 Style/ArrayIntersect:
   # Unsafe: `array.any? { |x| other.include?(x) }` isn't equivalent to `array.intersect?(other)`
@@ -310,6 +328,10 @@ Minitest/MultipleAssertions:
 
 FactoryBot/FactoryAssociationWithStrategy:
   Enabled: false
+
+Style/SingleLineDoEndBlock:
+  Exclude:
+    - "**/*.erb"
 
 Style/OneClassPerFile:
   Exclude:

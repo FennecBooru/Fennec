@@ -10,7 +10,7 @@
     <img src="<%= SiteAsset.url_for(slot.name, preview) || slot.default_path %>" alt="<%= slot.title %>" class="site-asset-preview" />
   <% end %>
   <% t.column("Updated") do |slot| %>
-    <% if asset = @site_assets[slot.name] %>
+    <% if (asset = @site_assets[slot.name]) %>
       <%= link_to_user(asset.updater) %>
       <p><%= compact_time(asset.updated_at) %></p>
     <% else %>

@@ -66,7 +66,7 @@ class RulesController < ApplicationController
         rules.each do |rule|
           errors << { id: rule.id, name: rule.name, message: rule.errors.full_messages.join("; ") } if !rule.valid? && rule.errors.any?
         end
-        render(json: { success: false, errors: errors }, status: :unprocessable_entity)
+        render(json: { success: false, errors: errors }, status: :unprocessable_content)
         raise(ActiveRecord::Rollback)
       else
         Rule.log_reorder(changes, CurrentUser.user) if changes != 0
