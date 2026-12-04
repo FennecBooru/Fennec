@@ -185,6 +185,7 @@ module SiteMap
     link("Notifications", policy: Notification)                { notifications_path }
     link("Followed Tags", policy: Tag, action: :followed?)     { followed_tags_path }
     link("Events", policy: UserEvent)                          { user_events_path }
+    link("Sessions", policy: UserSession)                      { user_sessions_path }
     link("Upload Limit", policy: User, action: :upload_limit?) { upload_limit_users_path }
     link("Blocked Users", visible: logged_in)                  { |user| user_blocks_path(user) }
     link("API Keys", policy: ApiKey, feature: :api_keys)       { |user| user_api_keys_path(user) }
@@ -233,7 +234,6 @@ module SiteMap
     link("User Text Versions", policy: UserTextVersion)                             { moderator_user_text_versions_path }
     link("Edit Histories", policy: EditHistory)                                     { edit_histories_path }
     link("Staff Notes", policy: StaffNote)                                          { staff_notes_path }
-    link("Sessions", policy: UserSession)                                           { user_sessions_path }
     link("IP Addresses", policy: Moderator::IpAddrSearch)                           { moderator_ip_addrs_path }
     link("IP Bans", policy: IpBan)                                                  { ip_bans_path }
     link("Email Blacklist", policy: EmailBlacklist, visible: logged_in_with_email)  { email_blacklists_path }

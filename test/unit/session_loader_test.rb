@@ -25,7 +25,8 @@ class SessionLoaderTest < ActiveSupport::TestCase
 
       should("return true if the user has enabled the safe mode account setting") do
         @user = create(:user, enable_safe_mode: true)
-        @request.stubs(:session).returns(user_id: @user.id, ph: @user.password_token)
+        record, secret = UserSession.mint!(@user, request: @request, remember: false)
+        @request.stubs(:session).returns(user_id: @user.id, ph: @user.password_token, sid: record.id, sk: secret)
         SessionLoader.new(@request).load
 
         assert_predicate(CurrentUser, :safe_mode?) # rubocop:disable YiffSpace/CurrentOutsideOfRequests

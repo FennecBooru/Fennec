@@ -4,6 +4,7 @@ class CurrentUser < ActiveSupport::CurrentAttributes
   attribute(:user, default: -> { User.anonymous })
   attribute(:ip_addr, default: "127.0.0.1")
   attribute(:request)
+  attribute(:session)
   attribute(:safe_mode, default: -> { AdminConfig.instance.safe_mode? })
 
   alias safe_mode? safe_mode

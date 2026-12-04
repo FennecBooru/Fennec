@@ -53,10 +53,15 @@ module Fennec
     config.active_job.queue_adapter = :good_job
     config.good_job.enable_cron = true
     config.good_job.cron = {
-      db_export: {
+      db_export:          {
         cron:        "0 4 * * *",
         class:       "DbExportJob",
         description: "Generate the daily public database exports",
+      },
+      user_session_prune: {
+        cron:        "30 4 * * *",
+        class:       "UserSessionPruneJob",
+        description: "Delete sessions that ended over a month ago",
       },
     }
 

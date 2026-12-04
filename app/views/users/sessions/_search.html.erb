@@ -1,4 +1,6 @@
 <%= form_search(path: user_sessions_path) do |f| %>
-  <%= f.input(:session_id, label: "Session") %>
+  <%= f.user(:user) %>
   <%= f.input(:ip_addr, label: "IP Address") %>
+  <%= f.input(:user_agent, label: "User Agent") %>
+  <%= f.input(:is_active, label: "Active?", collection: [%w[Yes true], %w[No false]]) %>
 <% end %>

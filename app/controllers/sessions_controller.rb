@@ -32,9 +32,8 @@ class SessionsController < ApplicationController
   end
 
   def destroy
-    session.delete(:user_id)
-    session.delete(:last_authenticated_at)
-    cookies.delete(:remember)
+    CurrentUser.session&.revoke!("logout")
+    SessionCreator.clear_login(session, cookies)
     UserEvent.create_from_request!(CurrentUser.user, :logout, request)
     redirect_to(posts_path, notice: "You are now logged out")
   end

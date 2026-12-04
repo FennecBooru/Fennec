@@ -20,12 +20,17 @@ class SessionLoader
 
   attr_reader(:session, :cookies, :request, :params)
 
+  def self.find_user_session(session, user)
+    return nil if session[:ph] != user.password_token
+    record = UserSession.authenticate(session[:sid], session[:sk])
+    record if record&.user_id == user.id && record.active?
+  end
+
   def initialize(request)
     @request = request
     @session = request.session
     @cookies = request.cookie_jar
     @params = request.parameters
-    @remember_validator = ActiveSupport::MessageVerifier.new(Fennec.config.remember_key, serializer: JSON, digest: "SHA256")
   end
 
   def load
@@ -48,7 +53,7 @@ class SessionLoader
     update_last_ip_addr
     set_time_zone
     set_safe_mode
-    refresh_old_remember_token
+    touch_user_session
     Fennec::Logger.initialize(CurrentUser.user)
   end
 
@@ -69,25 +74,28 @@ class SessionLoader
   end
 
   def load_remember_token
-    message = @remember_validator.verify(cookies.encrypted[:remember], purpose: "rbr")
-    return if message.nil?
-    pieces = message.split(":")
-    return unless pieces.length == 2
-    user = User.find_by(id: pieces[0].to_i)
-    return unless user
-    return if pieces[1].to_i != user.password_token
+    sid, secret = SessionCreator.remember_verifier.verified(cookies.encrypted[:remember], purpose: "rbs").to_s.split(":", 2)
+    record = UserSession.authenticate(sid, secret)
+    unless record&.active?
+      SessionCreator.clear_login(session, cookies)
+      return
+    end
+    user = record.user
     CurrentUser.user = user
+    CurrentUser.session = record
     session[:user_id] = user.id
-    session[:ph] = user.password_token # This has been validated by the remember token
+    session[:ph] = user.password_token
+    session[:sid] = record.id
+    session[:sk] = secret
     RequestStore.store[:authentication_type] = :remember
-  rescue StandardError
-    nil
   end
 
-  def refresh_old_remember_token
-    if cookies.encrypted[:remember] && !CurrentUser.user.is_anonymous?
-      cookies.encrypted[:remember] = { value: @remember_validator.generate("#{CurrentUser.user.id}:#{CurrentUser.password_token}", purpose: "rbr", expires_in: 14.days), expires: Time.now + 14.days, httponly: true, same_site: :lax, secure: Rails.env.production? }
-    end
+  def touch_user_session
+    record = CurrentUser.session
+    return if record.nil?
+    return unless Cache.redis.set("user_session_touch:#{record.id}", "1", nx: true, ex: UserSession::TOUCH_INTERVAL.to_i)
+    record.touch_activity!(request)
+    SessionCreator.set_remember_cookie(cookies, record, session[:sk]) if record.remember && session[:sk].present?
   end
 
   def load_session_for_api
@@ -120,8 +128,13 @@ class SessionLoader
   def load_session_user
     user = User.find_by(id: session[:user_id])
     raise(AuthenticationFailure) if user.nil?
-    return if session[:ph] != user.password_token
+    record = self.class.find_user_session(session, user)
+    if record.nil?
+      SessionCreator.clear_login(session, cookies)
+      return
+    end
     CurrentUser.user = user
+    CurrentUser.session = record
     RequestStore.store[:authentication_type] = :user
   end
 
