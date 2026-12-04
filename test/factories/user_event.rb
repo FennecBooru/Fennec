@@ -3,6 +3,7 @@
 FactoryBot.define do
   factory(:user_event) do
     user
-    user_session
+    user_ip_addr { "127.0.0.1" }
+    session_id { SecureRandom.hex(16) }
   end
 end

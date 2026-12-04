@@ -4,23 +4,6 @@ require("test_helper")
 
 class SessionsControllerTest < ActionDispatch::IntegrationTest
   context("the sessions controller") do
-    context("index action") do
-      should("render") do
-        get_auth(user_sessions_path, create(:admin_user))
-
-        assert_response(:success)
-      end
-
-      context("access control") do
-        asserts do
-          access.gte(User::Levels::ADMIN).get(user_sessions_path)
-          access.gte(User::Levels::ADMIN).json.get(user_sessions_path)
-        end
-      end
-
-      # we can't test session searching due to get_auth creating a session we can't account for
-    end
-
     context("new action") do
       should("render") do
         get(new_session_path)
@@ -40,6 +23,26 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
         assert_not_nil(@user.last_ip_addr)
         assert_equal(@user.id, session[:user_id])
         assert_predicate(@user.user_events.login, :exists?)
+        assert_equal(1, @user.user_sessions.active.count)
+        assert_equal(@user.user_sessions.first, @user.user_events.login.first.user_session)
+      end
+
+      should("keep the same session when reauthenticating") do
+        @user = create(:user)
+        login_as(@user)
+        post(session_path, params: { session: { name: @user.name, password: "password", type: "reauthenticate" } })
+
+        assert_equal(1, @user.user_sessions.count)
+      end
+
+      should("end the previous login when logging in as someone else") do
+        @user = create(:user)
+        @other = create(:user)
+        login_as(@user)
+        login_as(@other)
+
+        assert_equal(@other.id, session[:user_id])
+        assert_not_predicate(@user.user_sessions.first, :active?)
       end
 
       should("not log the user in yet if they have 2FA enabled") do
@@ -95,6 +98,86 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    context("a login") do
+      setup do
+        @user = create(:user)
+      end
+
+      should("end when its session is revoked") do
+        login_as(@user)
+        @user.user_sessions.first.revoke!("user")
+        get(home_users_path)
+
+        assert_nil(session[:user_id])
+      end
+
+      should("end when its session expires") do
+        login_as(@user)
+        @user.user_sessions.first.update_columns(expires_at: 1.minute.ago)
+        get(home_users_path)
+
+        assert_nil(session[:user_id])
+      end
+
+      should("not work from a session without a login row") do
+        login_as(@user)
+        session_cookie = cookies["_fennec_session"]
+        @user.user_sessions.delete_all
+        cookies["_fennec_session"] = session_cookie
+        get(users_path(format: :json, search: { id: @user.id }))
+
+        assert_nil(session[:user_id])
+      end
+
+      should("come back from the remember cookie") do
+        post(session_path, params: { session: { name: @user.name, password: "password", remember: "1" } })
+        remember = cookies["remember"]
+        reset!
+        cookies["remember"] = remember
+        get(posts_path)
+
+        assert_equal(@user.id, session[:user_id])
+        assert_predicate(@user.user_sessions.first, :remember)
+      end
+
+      should("not come back from the remember cookie after being revoked") do
+        post(session_path, params: { session: { name: @user.name, password: "password", remember: "1" } })
+        remember = cookies["remember"]
+        @user.user_sessions.first.revoke!("user")
+        reset!
+        cookies["remember"] = remember
+        get(posts_path)
+
+        assert_nil(session[:user_id])
+      end
+
+      should("not be remembered when remember is unchecked") do
+        post(session_path, params: { session: { name: @user.name, password: "password", remember: "0" } })
+
+        assert_not_predicate(@user.user_sessions.first, :remember)
+        assert_predicate(cookies["remember"], :blank?)
+      end
+
+      should("survive changing its own password, but end the others") do
+        other = create(:user_session, user: @user)
+        login_as(@user)
+        post(update_users_path, params: { user: { old_password: "password", password: "new_password", password_confirmation: "new_password" } })
+        get(home_users_path)
+
+        assert_equal(@user.id, session[:user_id])
+        assert_equal("password_change", other.reload.revoked_reason)
+      end
+
+      should("end when the password is reset") do
+        login_as(@user)
+        @user.upgrade_password("new_password")
+        get(home_users_path)
+
+        assert_nil(session[:user_id])
+        assert_equal("password_change", @user.user_sessions.first.revoked_reason)
+      end
+    end
+
     context("destroy action") do
       should("clear the session") do
         @user = create(:user)
@@ -110,6 +193,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
         assert_nil(session[:user_id])
         assert_nil(session[:last_authenticated_at])
         assert_predicate(@user.user_events.logout, :exists?)
+        assert_equal("logout", @user.user_sessions.first.revoked_reason)
       end
     end
 

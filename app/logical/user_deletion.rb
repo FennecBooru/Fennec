@@ -62,6 +62,7 @@ class UserDeletion
 
   def reset_password
     user.update_columns(password_hash: "", bcrypt_password_hash: "*LK*")
+    UserSession.revoke_all!(user, reason: "deletion")
   end
 
   def rename_user

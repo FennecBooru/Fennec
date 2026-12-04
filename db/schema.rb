@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_013555) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_235658) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1912,7 +1912,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_013555) do
     t.string "user_agent"
     t.bigint "user_id", null: false
     t.inet "user_ip_addr", null: false
-    t.bigint "user_session_id", null: false
+    t.bigint "user_session_id"
     t.index ["category"], name: "index_user_events_on_category"
     t.index ["session_id"], name: "index_user_events_on_session_id"
     t.index ["user_agent"], name: "index_user_events_on_user_agent"
@@ -1966,12 +1966,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_013555) do
 
   create_table "user_sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.inet "ip_addr", null: false
-    t.string "session_id", null: false
+    t.inet "created_ip", null: false
+    t.datetime "expires_at", null: false
+    t.inet "last_ip", null: false
+    t.datetime "last_seen_at", null: false
+    t.boolean "remember", default: false, null: false
+    t.datetime "revoked_at"
+    t.string "revoked_reason"
+    t.string "secret_digest", null: false
     t.datetime "updated_at", null: false
     t.string "user_agent"
-    t.index ["ip_addr"], name: "index_user_sessions_on_ip_addr"
-    t.index ["session_id"], name: "index_user_sessions_on_session_id"
+    t.bigint "user_id", null: false
+    t.index ["created_ip"], name: "index_user_sessions_on_created_ip"
+    t.index ["expires_at"], name: "index_user_sessions_on_expires_at"
+    t.index ["last_ip"], name: "index_user_sessions_on_last_ip"
+    t.index ["user_id"], name: "index_user_sessions_on_user_id"
   end
 
   create_table "user_text_versions", force: :cascade do |t|
@@ -2289,7 +2298,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_013555) do
   add_foreign_key "user_approvals", "users", column: "updater_id"
   add_foreign_key "user_blocks", "users"
   add_foreign_key "user_blocks", "users", column: "target_id"
-  add_foreign_key "user_events", "user_sessions"
+  add_foreign_key "user_events", "user_sessions", on_delete: :nullify
   add_foreign_key "user_events", "users"
   add_foreign_key "user_feedbacks", "users"
   add_foreign_key "user_feedbacks", "users", column: "creator_id"
@@ -2298,6 +2307,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_013555) do
   add_foreign_key "user_name_change_requests", "users", column: "approver_id"
   add_foreign_key "user_name_change_requests", "users", column: "creator_id"
   add_foreign_key "user_password_reset_nonces", "users"
+  add_foreign_key "user_sessions", "users", on_delete: :cascade
   add_foreign_key "user_text_versions", "users"
   add_foreign_key "user_text_versions", "users", column: "updater_id"
   add_foreign_key "users", "posts", column: "avatar_id"

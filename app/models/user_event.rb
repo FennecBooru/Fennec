@@ -2,7 +2,7 @@
 
 class UserEvent < ApplicationRecord
   belongs_to_user(:user, ip: true)
-  belongs_to(:user_session)
+  belongs_to(:user_session, optional: true)
   after_create(:track_telemetry)
 
   enum(:category, {
@@ -43,10 +43,8 @@ class UserEvent < ApplicationRecord
     mfa_linked_account_login_pending_verification: 933,
   })
 
-  delegate(:session_id, :ip_addr, :user_agent, to: :user_session)
-
   def track_telemetry
-    Telemetry.track(category, user: user, session_id: session_id, ip: ip_addr, user_agent: user_agent)
+    Telemetry.track(category, user: user, session_id: session_id, ip: user_ip_addr, user_agent: user_agent)
   end
 
   module ConstructorMethods
@@ -54,7 +52,7 @@ class UserEvent < ApplicationRecord
       # we need to compare directly due to tests using properly created anonymous users
       raise(StandardError, "Anonymous user supplied to UserEvent#create_from_request!") if user == User.anonymous
       ip_addr = request.remote_ip
-      user_session = UserSession.new(session_id: request.session[:session_id], ip_addr: ip_addr, user_agent: request.user_agent)
+      user_session = CurrentUser.session if CurrentUser.session&.user_id == user.id # rubocop:disable YiffSpace/CurrentOutsideOfRequests
       user.user_events.create!(category: category, user_session: user_session, user_ip_addr: ip_addr, session_id: request.session[:session_id], user_agent: request.user_agent, metadata: metadata)
     end
   end

@@ -1,19 +1,60 @@
-<h1>User Sessions</h1>
+<h1>Sessions</h1>
 
-<%= render(partial: "search") %>
+<div class="prose">
+  <p>These are the browsers logged in to your account. Revoke any you don't recognize. Changing your password also logs out every other session.</p>
+</div>
+
+<% if CurrentUser.user.is_admin? %>
+  <%= render(partial: "search") %>
+<% end %>
+
 <%= table_for(@user_sessions, class: "striped autofit") do |t| %>
-  <% t.column("Session") do |user_session| %>
-    <%= link_to(user_session.session_id, user_sessions_path(search: { session_id: user_session.session_id })) %>
-    <%= link_to("»", user_events_path(search: { session_id: user_session.session_id })) %>
+  <% t.column("User", if: CurrentUser.user.is_admin?) do |user_session| %>
+    <%= link_to_user(user_session.user) %>
+    <%= link_to("»", user_sessions_path(search: { user_id: user_session.user_id })) %>
+  <% end %>
+  <% t.column("Device") do |user_session| %>
+    <span title="<%= user_session.user_agent %>"><%= user_session.device_label %></span>
+    <% if user_session.remember %>
+      <br>Remembered
+    <% end %>
   <% end %>
   <% t.column("IP Address") do |user_session| %>
-    <%= link_to(user_session.ip_addr, user_sessions_path(search: { ip_addr: user_session.ip_addr })) %>
-    <%= link_to("»", user_events_path(search: { ip_addr: user_session.ip_addr })) %>
+    <%= user_session.last_ip %>
+    <% if user_session.created_ip != user_session.last_ip %>
+      <br>logged in from <%= user_session.created_ip %>
+    <% end %>
   <% end %>
-  <% t.column(:user_agent, name: "Browser") %>
-  <% t.column("Created") do |user_session| %>
+  <% t.column("Logged In") do |user_session| %>
     <%= time_ago_in_words_tagged(user_session.created_at) %>
+  <% end %>
+  <% t.column("Last Active") do |user_session| %>
+    <%= time_ago_in_words_tagged(user_session.last_seen_at) %>
+  <% end %>
+  <% t.column("Status") do |user_session| %>
+    <% if user_session.revoked_at %>
+      Revoked (<%= user_session.revoked_reason %>) <%= time_ago_in_words_tagged(user_session.revoked_at) %>
+    <% elsif !user_session.active? %>
+      Expired
+    <% elsif user_session.id == @current_session&.id %>
+      <strong>This session</strong>
+    <% else %>
+      Active
+    <% end %>
+  <% end %>
+  <% t.column(column: "control") do |user_session| %>
+    <% if user_session.active? && user_session.id != @current_session&.id %>
+      <%= link_to("Revoke", user_session_path(user_session), method: :delete, data: { confirm: "Log this session out?" }) %>
+    <% end %>
   <% end %>
 <% end %>
 
 <%= numbered_paginator(@user_sessions) %>
+
+<% if CurrentUser.user.user_sessions.active.where.not(id: @current_session&.id).exists? %>
+  <p><%= link_to("Log out everywhere else", revoke_others_user_sessions_path, method: :put, data: { confirm: "Log out every session except this one?" }) %></p>
+<% end %>
+
+<% content_for(:page_title) do %>
+  Sessions
+<% end %>

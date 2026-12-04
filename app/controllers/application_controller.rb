@@ -92,10 +92,10 @@ class ApplicationController < ActionController::Base
     when ActionController::BadRequest, PostVersion::UndoError, Undoable::UndoError
       render_error_page(400, exception)
     when SessionLoader::AuthenticationFailure
-      session.delete(:user_id)
-      cookies.delete(:remember)
+      SessionCreator.clear_login(session, cookies)
       status = 401
       if exception.is_a?(SessionLoader::BannedError)
+        CurrentUser.session&.revoke!("banned")
         status = 403
         if request.format.json?
           return render(json: {

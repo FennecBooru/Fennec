@@ -63,8 +63,7 @@ class UsersController < ApplicationController
       if !Turnstile.enabled? || Turnstile.verify(params["cf-turnstile-response"], action: "signup", remote_ip: request.remote_ip)
         @user.save
         if @user.errors.empty?
-          session[:user_id] = @user.id
-          session[:ph] = @user.password_token
+          SessionCreator.new(session, cookies, nil, nil, request.remote_ip, request).establish(@user)
           PendingAccountLink.finalize!(session, @user, request: request, category: :linked_account_signup)
           if Fennec.config.enable_email? && AdminConfig.instance.enable_email_verification?
             Users::EmailConfirmationMailer.confirmation(@user).deliver_now
@@ -80,7 +79,7 @@ class UsersController < ApplicationController
       respond_with(@user)
     end
   rescue ::Mailgun::CommunicationError
-    session[:user_id] = nil
+    SessionCreator.clear_login(session, cookies)
     @user.errors.add(:email, "There was a problem with your email that prevented sign up")
     @user.id = nil
     flash[:notice] = "There was a problem with your email that prevented sign up"
@@ -97,6 +96,7 @@ class UsersController < ApplicationController
     else
       if @user.saved_change_to_bcrypt_password_hash?
         UserEvent.create_from_request!(@user, :password_change, request)
+        session[:ph] = @user.password_token if CurrentUser.session
       end
       flash[:notice] = "Settings updated"
     end

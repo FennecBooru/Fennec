@@ -208,6 +208,7 @@ class User < ApplicationRecord
   after_create(:create_user_approval, if: ->(rec) { rec.is_restricted? })
   before_update(:encrypt_password_on_update)
   after_update(:log_update, if: :is_admin_edit)
+  after_update(:revoke_sessions_on_password_change, if: :saved_change_to_bcrypt_password_hash?)
   after_save(:update_cache)
   after_update(if: ->(rec) { rec.saved_change_to_profile_about? || rec.saved_change_to_profile_artinfo? || rec.saved_change_to_blacklisted_tags? }) do |rec|
     UserTextVersion.create_version(rec, updater || self)
@@ -246,6 +247,7 @@ class User < ApplicationRecord
   has_many(:followed_tags, class_name: "TagFollower")
   has_many(:notifications)
   has_many(:user_events)
+  has_many(:user_sessions, dependent: :destroy)
 
   scope(:has_blacklisted_tag, ->(name) { where.regex(blacklisted_tags: "(^| )[~-]?#{Regexp.escape(name)}( |$)", flags: "ni") })
   scope(:email_verified, -> { where.has_bits(bit_prefs: Preferences::EMAIL_VERIFIED) })
@@ -428,6 +430,14 @@ class User < ApplicationRecord
 
     def upgrade_password(pass)
       update_columns(password_hash: "", bcrypt_password_hash: User.bcrypt(pass))
+      # update_columns skips the after_update hook
+      UserSession.revoke_all!(self, reason: "password_change")
+    end
+
+    # changing your own password keeps the current login
+    def revoke_sessions_on_password_change
+      except = CurrentUser.session if CurrentUser.id == id # rubocop:disable YiffSpace/CurrentOutsideOfRequests
+      UserSession.revoke_all!(self, reason: "password_change", except: except)
     end
   end
 

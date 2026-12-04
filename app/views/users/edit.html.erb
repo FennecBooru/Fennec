@@ -166,6 +166,12 @@
     </div>
 
     <div class="input">
+      <label>Sessions</label>
+      <span class="hint">Browsers logged in to your account. Log out any you don't recognize.</span>
+      <p><%= link_to("Manage", user_sessions_path(search: { user_id: @user.id, is_active: true })) %></p>
+    </div>
+
+    <div class="input">
       <label>Two-Factor Authentication</label>
       <span class="hint">Protect your account by requiring both your password and a security code to login.</span>
       <p>

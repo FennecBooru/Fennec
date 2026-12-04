@@ -2,8 +2,9 @@
 
 class AdminRouteConstraint
   def matches?(request)
-    return false unless request.session[:user_id]
-    user = User.find(request.session[:user_id])
-    user&.is_admin? || false
+    session = request.session
+    user = User.find_by(id: session[:user_id]) if session[:user_id]
+    return false unless user&.is_admin?
+    SessionLoader.find_user_session(session, user).present?
   end
 end

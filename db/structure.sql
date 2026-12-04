@@ -3878,7 +3878,7 @@ ALTER SEQUENCE public.user_blocks_id_seq OWNED BY public.user_blocks.id;
 CREATE TABLE public.user_events (
     id bigint NOT NULL,
     user_id bigint NOT NULL,
-    user_session_id bigint NOT NULL,
+    user_session_id bigint,
     category integer NOT NULL,
     user_ip_addr inet NOT NULL,
     session_id character varying NOT NULL,
@@ -4023,11 +4023,18 @@ ALTER SEQUENCE public.user_password_reset_nonces_id_seq OWNED BY public.user_pas
 
 CREATE TABLE public.user_sessions (
     id bigint NOT NULL,
-    ip_addr inet NOT NULL,
-    session_id character varying NOT NULL,
+    created_ip inet CONSTRAINT user_sessions_ip_addr_not_null NOT NULL,
     user_agent character varying,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    user_id bigint NOT NULL,
+    secret_digest character varying NOT NULL,
+    remember boolean DEFAULT false NOT NULL,
+    last_ip inet NOT NULL,
+    last_seen_at timestamp(6) without time zone NOT NULL,
+    expires_at timestamp(6) without time zone NOT NULL,
+    revoked_at timestamp(6) without time zone,
+    revoked_reason character varying
 );
 
 
@@ -8235,17 +8242,31 @@ CREATE INDEX index_user_name_change_requests_on_user_id ON public.user_name_chan
 
 
 --
--- Name: index_user_sessions_on_ip_addr; Type: INDEX; Schema: public; Owner: -
+-- Name: index_user_sessions_on_created_ip; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_user_sessions_on_ip_addr ON public.user_sessions USING btree (ip_addr);
+CREATE INDEX index_user_sessions_on_created_ip ON public.user_sessions USING btree (created_ip);
 
 
 --
--- Name: index_user_sessions_on_session_id; Type: INDEX; Schema: public; Owner: -
+-- Name: index_user_sessions_on_expires_at; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_user_sessions_on_session_id ON public.user_sessions USING btree (session_id);
+CREATE INDEX index_user_sessions_on_expires_at ON public.user_sessions USING btree (expires_at);
+
+
+--
+-- Name: index_user_sessions_on_last_ip; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_user_sessions_on_last_ip ON public.user_sessions USING btree (last_ip);
+
+
+--
+-- Name: index_user_sessions_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_user_sessions_on_user_id ON public.user_sessions USING btree (user_id);
 
 
 --
@@ -8961,7 +8982,7 @@ ALTER TABLE ONLY public.post_appeals
 --
 
 ALTER TABLE ONLY public.user_events
-    ADD CONSTRAINT fk_rails_41fefee740 FOREIGN KEY (user_session_id) REFERENCES public.user_sessions(id);
+    ADD CONSTRAINT fk_rails_41fefee740 FOREIGN KEY (user_session_id) REFERENCES public.user_sessions(id) ON DELETE SET NULL;
 
 
 --
@@ -9458,6 +9479,14 @@ ALTER TABLE ONLY public.post_sets
 
 ALTER TABLE ONLY public.upload_media_assets
     ADD CONSTRAINT fk_rails_9d505dc8fb FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
+-- Name: user_sessions fk_rails_9fa262d742; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_sessions
+    ADD CONSTRAINT fk_rails_9fa262d742 FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -10099,6 +10128,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261202235658'),
 ('20261111013555'),
 ('20261109140000'),
 ('20261107183957'),
