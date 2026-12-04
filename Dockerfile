@@ -15,7 +15,7 @@ RUN rm -rf /usr/local/bundle/cache/*.gem
 RUN find /usr/local/bundle/gems/ -name "*.c" -delete
 RUN find /usr/local/bundle/gems/ -name "*.o" -delete
 
-FROM node:20-alpine3.23 AS node-builder
+FROM node:26-alpine3.23 AS node-builder
 RUN apk --no-cache add git
 WORKDIR /app
 COPY package.json yarn.lock ./
