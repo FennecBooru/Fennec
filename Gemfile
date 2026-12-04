@@ -109,7 +109,7 @@ gem("concurrent-ruby", "~> 1.3")
 
 gem("builder", "~> 3.3")
 
-gem("image_processing", "~> 1.14")
+gem("image_processing", "~> 2.2")
 
 gem("yiffspace-arel", "~> 0.0.1")
 gem("yiffspace-auth", "~> 0.0.6")
