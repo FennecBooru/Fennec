@@ -197,7 +197,7 @@
       </td>
     </tr>
   </tbody>
-  <% @info.memcached.keys.each do |server|  %>
+  <% @info.memcached.each_key do |server|  %>
     <thead>
       <tr>
         <% if @info.memcached.keys.size > 1 %>

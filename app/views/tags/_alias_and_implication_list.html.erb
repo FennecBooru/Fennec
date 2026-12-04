@@ -5,19 +5,19 @@
     (<%= link_to("learn more", help_page_path(id: "tag_aliases")) %>).
   </p>
 <% end %>
-<% if tag&.consequent_aliases&.present? %>
+<% if tag&.consequent_aliases.present? %>
   <p class="hint">
     The following tags are aliased to this tag: <%= multiple_link_to_wiki_or_new(tag.consequent_aliases.pluck(:antecedent_name).sort) %>
     (<%= link_to("learn more", help_page_path(id: "tag_aliases")) %>).
   </p>
 <% end %>
-<% if tag&.antecedent_implications&.present? %>
+<% if tag&.antecedent_implications.present? %>
   <p class="hint">
     This tag implicates <%= multiple_link_to_wiki_or_new(tag.antecedent_implications.pluck(:consequent_name).sort) %>
     (<%= link_to("learn more", help_page_path(id: "tag_implications")) %>).
   </p>
 <% end %>
-<% if tag&.consequent_implications&.present? %>
+<% if tag&.consequent_implications.present? %>
   <p class="hint">
     The following tags implicate this tag: <%= multiple_link_to_wiki_or_new(tag.consequent_implications.pluck(:antecedent_name).sort) %>
     (<%= link_to("learn more", help_page_path(id: "tag_implications")) %>).

@@ -4,7 +4,7 @@ source("https://rubygems.org/")
 
 gem("dotenv", require: "dotenv/load")
 
-gem("rails", "~> 8.1.3.1")
+gem("rails", "~> 8.1.4.1")
 gem("turbo-rails")
 gem("pg")
 gem("dalli", platforms: :ruby)
@@ -64,7 +64,7 @@ group(:development) do
   gem("rubocop-performance", require: false)
   gem("rexml", ">= 3.3.6")
   gem("ruby-lsp")
-  gem("ruby-lsp-rails", "~> 0.3.13")
+  gem("ruby-lsp-rails", "~> 0.4.8")
   gem("faker", require: false)
   gem("bullet")
   gem("active_record_query_trace")
@@ -97,7 +97,7 @@ gem("click_house", "~> 2.1")
 gem("after_commit_everywhere", "~> 1.6")
 gem("active_record_extended", "~> 3.3")
 # https://github.com/rails/rails/issues/49259, https://github.com/ruby/irb/pull/916#discussion_r1553958795
-gem("irb", "~> 1.15.2")
+gem("irb", "~> 1.19.0")
 
 gem("recursive-open-struct", "~> 2.0")
 
@@ -113,7 +113,7 @@ gem("image_processing", "~> 1.14")
 
 gem("yiffspace-arel", "~> 0.0.1")
 gem("yiffspace-auth", "~> 0.0.6")
-gem("yiffspace-config", "~> 0.0.1")
+gem("yiffspace-config", "~> 0.1.0")
 gem("yiffspace-core", "~> 0.2.3")
 gem("yiffspace-ext", "~> 0.0.1")
 gem("yiffspace-fixers", "~> 0.0.5")

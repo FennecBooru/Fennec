@@ -159,7 +159,7 @@ class PostVersionTest < ActiveSupport::TestCase
         character_row = rows.find { |r| r[:label] == "fluffy_(oc)" }
 
         assert_equal(:added, character_row[:row_status])
-        assert_equal(%w[blue_eyes fluffy_(oc)], character_row[:added].map { |t| t[:name] }.sort)
+        assert_equal(%w[blue_eyes fluffy_(oc)], character_row[:added].pluck(:name).sort)
       end
 
       should("attribute a tag added to an existing character without re-flagging the character as added") do
@@ -173,7 +173,7 @@ class PostVersionTest < ActiveSupport::TestCase
         character_row = rows.find { |r| r[:label] == "fluffy_(oc)" }
 
         assert_nil(character_row[:row_status])
-        assert_equal(["blue_eyes"], character_row[:added].map { |t| t[:name] })
+        assert_equal(["blue_eyes"], character_row[:added].pluck(:name))
       end
 
       should("not show a character row at all when its group is cleared but its tags stay on the post (just ungrouped)") do
@@ -203,7 +203,7 @@ class PostVersionTest < ActiveSupport::TestCase
         character_row = rows.find { |r| r[:label] == "fluffy_(oc)" }
 
         assert_equal(:removed, character_row[:row_status])
-        assert_equal(%w[blue_eyes fluffy_(oc)], character_row[:removed].map { |t| t[:name] }.sort)
+        assert_equal(%w[blue_eyes fluffy_(oc)], character_row[:removed].pluck(:name).sort)
       end
 
       should("bucket an anonymous group's tags under an Unnamed row") do
@@ -214,7 +214,7 @@ class PostVersionTest < ActiveSupport::TestCase
         unnamed_row = rows.find { |r| r[:label] == "Unnamed #1" }
 
         assert_not_nil(unnamed_row)
-        assert_equal(["waving"], unnamed_row[:added].map { |t| t[:name] })
+        assert_equal(["waving"], unnamed_row[:added].pluck(:name))
       end
 
       should("bucket ungrouped tags under a nil-label row") do
@@ -225,7 +225,7 @@ class PostVersionTest < ActiveSupport::TestCase
         general_row = rows.find { |r| r[:label].nil? }
 
         assert_not_nil(general_row)
-        assert_includes(general_row[:added].map { |t| t[:name] }, "new_tag")
+        assert_includes(general_row[:added].pluck(:name), "new_tag")
       end
     end
   end

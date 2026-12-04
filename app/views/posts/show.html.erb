@@ -126,7 +126,7 @@
     <% unless @post.force_original_size? %>
       <div>
         | <select id="image-resize-selector" class="button btn-neutral">
-            <% Fennec.config.video.variants.keys.each do |size| %>
+            <% Fennec.config.video.variants.each_key do |size| %>
               <% next unless @post.has_variant_size?(size) %>
               <option value="<%= size %>">Sample (<%= size %>)</option>
             <% end %>
@@ -155,7 +155,7 @@
 
   <% if Feature.enabled?(:notes) %>
     <section id="mark-as-translated-section" style="display: none;">
-      <%= form_tag(mark_as_translated_post_path(@post), class: "simple_form") do |f| %>
+      <%= form_tag(mark_as_translated_post_path(@post), class: "simple_form") do |_f| %>
         <%= hidden_field_tag(:tags_query, params[:q]) %>
         <%= hidden_field_tag(:pool_id, params[:pool_id]) %>
 

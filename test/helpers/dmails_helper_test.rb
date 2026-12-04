@@ -2,7 +2,7 @@
 
 require("test_helper")
 
-# rubocop:disable YiffSpace/CurrentOutsideOfRequests -- simulating the viewer for dmail_reference_source
+# rubocop:disable-next YiffSpace/CurrentOutsideOfRequests -- simulating the viewer for dmail_reference_source
 class DmailsHelperTest < ActionView::TestCase
   include(DmailsHelper)
 
@@ -55,4 +55,3 @@ class DmailsHelperTest < ActionView::TestCase
     end
   end
 end
-# rubocop:enable YiffSpace/CurrentOutsideOfRequests

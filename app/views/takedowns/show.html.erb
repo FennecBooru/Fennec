@@ -107,7 +107,7 @@
 <% end %>
 
 <% if CurrentUser.user.is_janitor? %>
-  <% unless @takedown.instructions.blank? %>
+  <% if @takedown.instructions.present? %>
     <h3>Special instructions</h3>
     <div class="box-section">
       <%= h(@takedown.instructions) %>

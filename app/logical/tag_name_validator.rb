@@ -7,21 +7,21 @@ class TagNameValidator < ActiveModel::EachValidator
     # These should always be checked
     case normalized
     when /\A_*\z/
-      record.errors.add(attribute,  "'#{value}' cannot be blank")
+      record.errors.add(attribute, "'#{value}' cannot be blank")
     when /\A-/
-      record.errors.add(attribute,  "'#{value}' cannot begin with a dash ('-')")
+      record.errors.add(attribute, "'#{value}' cannot begin with a dash ('-')")
     when /\*/
-      record.errors.add(attribute,  "'#{value}' cannot contain asterisks ('*')")
+      record.errors.add(attribute, "'#{value}' cannot contain asterisks ('*')")
     when /,/
-      record.errors.add(attribute,  "'#{value}' cannot contain commas (',')")
+      record.errors.add(attribute, "'#{value}' cannot contain commas (',')")
     when /#/
-      record.errors.add(attribute,  "'#{value}' cannot contain octothorpes ('#')")
+      record.errors.add(attribute, "'#{value}' cannot contain octothorpes ('#')")
     when /[{}]/
-      record.errors.add(attribute,  "'#{value}' cannot contain curly braces ('{' or '}')")
+      record.errors.add(attribute, "'#{value}' cannot contain curly braces ('{' or '}')")
     when /%/
-      record.errors.add(attribute,  "'#{value}' cannot contain percent signs ('%')")
+      record.errors.add(attribute, "'#{value}' cannot contain percent signs ('%')")
     when /\A~/
-      record.errors.add(attribute,  "'#{value}' cannot begin with a tilde ('~')")
+      record.errors.add(attribute, "'#{value}' cannot begin with a tilde ('~')")
     when /\A_/
       record.errors.add(attribute, "'#{value}' cannot begin with an underscore ('_')")
     when /_\z/
@@ -41,11 +41,11 @@ class TagNameValidator < ActiveModel::EachValidator
     unless options[:disable_secondary_validations]
       case normalized
       when /\$/
-        record.errors.add(attribute,  "'#{value}' cannot contain peso signs ('$')")
+        record.errors.add(attribute, "'#{value}' cannot contain peso signs ('$')")
       when /\\/
-        record.errors.add(attribute,  "'#{value}' cannot contain back slashes ('\\')")
+        record.errors.add(attribute, "'#{value}' cannot contain back slashes ('\\')")
       when /\A:/
-        record.errors.add(attribute,  "'#{value}' cannot begin with a colon (':')")
+        record.errors.add(attribute, "'#{value}' cannot begin with a colon (':')")
       end
     end
 

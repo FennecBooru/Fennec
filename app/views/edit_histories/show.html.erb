@@ -7,7 +7,7 @@
 <div class="response-list" id="edit-history">
   <%= form_tag(diff_edit_histories_path, method: :get) do %>
     <%= table_for(@edit_histories) do |t| %>
-      <% t.column(th: { width: "3%" })  do |edit, i| %>
+      <% t.column(th: { width: "3%" })  do |edit, _i| %>
         <% if edit.is_contentful? && (previous = edit.previous_contentful_edit(@content_edits)) %>
           <%= link_to("diff", diff_edit_histories_path(thisversion: edit.id, otherversion: previous.id)) %>
         <% else %>

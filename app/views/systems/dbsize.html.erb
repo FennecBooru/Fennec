@@ -14,7 +14,7 @@
 <br>
 
 <table class="striped">
-  <% @info.sorted_results.keys.each do |name| %>
+  <% @info.sorted_results.each_key do |name| %>
     <thead>
     <tr><th colspan="6" style="text-align: center; font-size: 150%"><%= name %></th></tr>
     <tr><th>Table</th><th>Size</th><th>Table</th><th>Size</th><th>Table</th><th>Size</th></tr>

@@ -2,7 +2,7 @@
 <% content_for(:secondary_links) do %>
   <%= subnav_link_to("Listing", moderator_user_text_versions_path) %>
   <% case params[:action] %>
-<% when "for_user" %>
+  <% when "for_user" %>
     <%= render("user_links", user: @user) %>
   <% when "show" %>
     <%= render("user_links", user: @text_version.user) %>
