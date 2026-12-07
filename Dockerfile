@@ -1,4 +1,4 @@
-FROM ruby:4.0.3-alpine3.23 AS ruby-builder
+FROM ruby:4.0.10-alpine3.23 AS ruby-builder
 
 RUN apk --no-cache add build-base cmake git glib-dev postgresql18-dev gcompat ragel yaml-dev
 
@@ -15,14 +15,15 @@ RUN rm -rf /usr/local/bundle/cache/*.gem
 RUN find /usr/local/bundle/gems/ -name "*.c" -delete
 RUN find /usr/local/bundle/gems/ -name "*.o" -delete
 
-FROM node:20-alpine3.23 AS node-builder
+FROM node:26-alpine3.23 AS node-builder
 RUN apk --no-cache add git
 WORKDIR /app
 COPY package.json yarn.lock ./
-RUN corepack enable && corepack prepare --activate && yarn install
+# node 25+ no longer bundles corepack
+RUN npm install -g corepack && corepack enable && corepack prepare --activate && yarn install
 
 
-FROM ruby:4.0.3-alpine3.23
+FROM ruby:4.0.10-alpine3.23
 RUN apk --no-cache add ffmpeg vips \
   postgresql18-client \
   git jemalloc tzdata \
