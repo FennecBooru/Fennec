@@ -28,7 +28,7 @@ gem("request_store")
 gem("diffy")
 gem("rugged")
 
-gem("elasticsearch", "~> 8.18.0")
+gem("elasticsearch", "~> 9.5.0")
 
 gem("mailgun-ruby")
 
@@ -91,7 +91,7 @@ gem("net-ftp", "~> 0.3.4")
 gem("rakismet", "~> 1.5")
 gem("jwt", "~> 2.8")
 gem("rotp", "~> 6.3")
-gem("rqrcode", "~> 2.2")
+gem("rqrcode", "~> 3.2")
 gem("webauthn", "~> 3.4")
 gem("click_house", "~> 2.1")
 gem("after_commit_everywhere", "~> 1.6")
@@ -109,7 +109,7 @@ gem("concurrent-ruby", "~> 1.3")
 
 gem("builder", "~> 3.3")
 
-gem("image_processing", "~> 1.14")
+gem("image_processing", "~> 2.2")
 
 gem("yiffspace-arel", "~> 0.0.1")
 gem("yiffspace-auth", "~> 0.0.6")

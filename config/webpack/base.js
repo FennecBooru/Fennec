@@ -5,9 +5,6 @@ const vueConfig = require("./loaders/vue");
 const customConfig = {
   resolve: {
     extensions: [".css"],
-    alias: {
-      "jquery": "jquery/src/jquery",
-    },
   },
   module: {
     rules: [
