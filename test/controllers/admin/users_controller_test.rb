@@ -146,6 +146,26 @@ module Admin
         end
       end
 
+      context("password_reset action") do
+        setup do
+          @api_key = create(:api_key, user: @user)
+        end
+
+        should("remove api keys when invalidating the old password") do
+          post_auth(password_reset_admin_user_path(@user), @admin, params: { admin: { password: "password", invalidate_old_password: "1" } })
+
+          assert_response(:success)
+          assert_raises(ActiveRecord::RecordNotFound) { @api_key.reload }
+        end
+
+        should("keep api keys otherwise") do
+          post_auth(password_reset_admin_user_path(@user), @admin, params: { admin: { password: "password" } })
+
+          assert_response(:success)
+          assert_nothing_raised { @api_key.reload }
+        end
+      end
+
       context("update_blacklist action") do
         should("update the blacklist") do
           post_auth(update_blacklist_admin_user_path(@user), @admin, params: { user: { blacklisted_tags: "foo" } })
