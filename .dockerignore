@@ -7,3 +7,4 @@
 !/Gemfile
 !/Gemfile.lock
 !/lib/dtext_rb
+!/docker/logrotate.d
