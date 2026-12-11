@@ -11,6 +11,9 @@ Disallow: <%= avoid_posting_versions_path %>
 <% if Feature.enabled?(:api_keys) %>
 Disallow: <%= api_keys_path %>
 <% end %>
+<% if Feature.enabled?(:oauth) %>
+Disallow: /oauth/
+<% end %>
 <% if Feature.enabled?(:artist_pages) %>
 Disallow: <%= show_or_new_artists_path %>
 <% end %>

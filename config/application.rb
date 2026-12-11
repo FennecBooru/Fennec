@@ -63,6 +63,11 @@ module Fennec
         class:       "UserSessionPruneJob",
         description: "Delete sessions that ended over a month ago",
       },
+      oauth_token_prune:  {
+        cron:        "45 4 * * *",
+        class:       "OauthTokenPruneJob",
+        description: "Delete OAuth tokens and grants that can't be used anymore",
+      },
     }
 
     if Rails.env.production? && Fennec.config.ssl_options.present?

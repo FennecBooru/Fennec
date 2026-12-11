@@ -92,6 +92,7 @@ class Ban < ApplicationRecord
 
   def update_user_on_create
     user.ban!(creator)
+    user.revoke_oauth_credentials!
   end
 
   def user_name

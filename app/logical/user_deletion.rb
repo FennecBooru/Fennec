@@ -49,6 +49,7 @@ class UserDeletion
   def clear_user_settings
     user.passkeys.destroy_all
     user.api_keys.destroy_all
+    user.revoke_oauth_credentials!
     user.update_columns(
       recent_tags:      "",
       favorite_tags:    "",

@@ -1,0 +1,42 @@
+<% app = @pre_auth.client.application %>
+<% redirect_host = URI.parse(@pre_auth.redirect_uri.to_s).host rescue nil %>
+
+<div id="oauth-authorize">
+  <h1>Authorize <%= app.name %></h1>
+
+  <% if app.description.present? %>
+    <p><%= app.description %></p>
+  <% end %>
+
+  <p><strong><%= app.name %></strong> wants to use your <%= AdminConfig.instance.app_name %> account (<%= CurrentUser.user.pretty_name %>) to:</p>
+  <ul>
+    <% @pre_auth.scopes.each do |scope| %>
+      <li><%= OauthScopes.description(scope) %></li>
+    <% end %>
+  </ul>
+
+  <ul>
+    <li>Registered by <%= app.owner.is_a?(User) ? link_to_user(app.owner) : "nobody" %></li>
+    <% if redirect_host.present? %>
+      <li>You'll be sent to <strong><%= redirect_host %></strong></li>
+    <% end %>
+    <% if app.homepage_url.present? %>
+      <li><%= link_to(app.homepage_url, app.homepage_url, rel: "nofollow noopener", target: "_blank") %></li>
+    <% end %>
+  </ul>
+
+  <p>You can revoke its access at any time from <%= link_to("connected applications", oauth_authorized_applications_path) %>.</p>
+
+  <%= form_tag(oauth_authorization_path, method: :post, style: "display: inline-block;") do %>
+    <%= render("hidden_fields", pre_auth: @pre_auth) %>
+    <%= submit_tag("Authorize") %>
+  <% end %>
+  <%= form_tag(oauth_authorization_path, method: :delete, style: "display: inline-block;") do %>
+    <%= render("hidden_fields", pre_auth: @pre_auth) %>
+    <%= submit_tag("Deny") %>
+  <% end %>
+</div>
+
+<% content_for(:page_title) do %>
+  Authorize <%= app.name %>
+<% end %>

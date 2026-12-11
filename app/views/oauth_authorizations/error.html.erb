@@ -1,0 +1,7 @@
+<h1>Authorization Failed</h1>
+
+<p><%= (local_assigns[:error_response] || @pre_auth.error_response).body[:error_description] %></p>
+
+<% content_for(:page_title) do %>
+  Authorization Failed
+<% end %>

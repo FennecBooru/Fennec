@@ -131,6 +131,11 @@ GEM
       irb (~> 1.10)
       reline (>= 0.3.8)
     diffy (3.4.4)
+    doorkeeper (5.9.10)
+      railties (>= 5)
+    doorkeeper-openid_connect (2.1.1)
+      doorkeeper (>= 5.5, < 7.0)
+      jwt (>= 2.5)
     dotenv (3.2.0)
     draper (4.0.6)
       actionpack (>= 5.0)
@@ -581,6 +586,8 @@ DEPENDENCIES
   dalli
   debug
   diffy
+  doorkeeper (~> 5.9)
+  doorkeeper-openid_connect (~> 2.1)
   dotenv
   draper
   dtext_rb

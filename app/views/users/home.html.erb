@@ -138,6 +138,12 @@
       <% if Feature.enabled?(:api_keys) %>
         <li>» <%= link_to("Manage API Access", user_api_keys_path(CurrentUser.user)) %></li>
       <% end %>
+      <% if Feature.enabled?(:oauth) %>
+        <li>» <%= link_to("Connected applications", oauth_authorized_applications_path) %></li>
+        <% if CurrentUser.user.can_register_oauth_applications? %>
+          <li>» <%= link_to("My OAuth applications", oauth_applications_path) %></li>
+        <% end %>
+      <% end %>
       <li>» <%= link_to("Change username", new_user_name_change_request_path) %></li>
       <% if Fennec.config.enable_email? && AdminConfig.instance.enable_email_verification && !CurrentUser.user.is_verified? %>
         <li>» <%= link_to("Resend activation email", resend_confirmation_email_path) %></li>

@@ -114,6 +114,7 @@ class SessionLoader
   end
 
   def load_session_for_api
+    return load_session_for_bearer if bearer_token.present?
     raise(AuthenticationFailure, "API keys are disabled") unless Feature.enabled?(:api_keys)
     if request.authorization
       authenticate_basic_auth
@@ -124,6 +125,27 @@ class SessionLoader
     else
       raise(AuthenticationFailure)
     end
+  end
+
+  def bearer_token
+    auth = request.authorization.to_s
+    auth.split(" ", 2).last if auth.start_with?("Bearer ")
+  end
+
+  # OAuth access tokens, which work like an api key limited to the token's scopes
+  def load_session_for_bearer
+    raise(AuthenticationFailure, "OAuth is disabled") unless Feature.enabled?(:oauth)
+    token = Doorkeeper::AccessToken.by_token(bearer_token)
+    raise(AuthenticationFailure, "Invalid OAuth token") unless token&.accessible?
+    user = User.find_by(id: token.resource_owner_id)
+    raise(AuthenticationFailure, "Invalid OAuth token") if user.nil? || token.application&.authorization_denial_reason_for(user)
+    raise(User::PrivilegeError) unless OauthScopes.permits?(token.scopes, request.params[:controller], request.params[:action])
+
+    # Doorkeeper does this when it checks tokens itself
+    token.revoke_previous_refresh_token!
+    token.update_column(:last_used_at, Time.current) if token.last_used_at.nil? || token.last_used_at < 1.minute.ago
+    CurrentUser.user = user
+    RequestStore.store[:authentication_type] = :oauth
   end
 
   def authenticate_basic_auth

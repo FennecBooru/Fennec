@@ -1,0 +1,12 @@
+<%= simple_form_for(application) do |f| %>
+  <%= f.input(:name, as: :string) %>
+  <%= f.input(:description, as: :text, hint: "Shown to users when they authorize the application.", input_html: { rows: 3 }) %>
+  <%= f.input(:homepage_url, as: :string, label: "Homepage URL") %>
+  <%= f.input(:redirect_uri, as: :text, label: "Redirect URIs", hint: "One per line. Must be https, except loopback addresses (127.0.0.1, [::1]) for native apps.", input_html: { rows: 3, value: application.redirect_uris.join("\n") }) %>
+  <%= f.input(:confidential, as: :select, collection: [%w[Yes true], %w[No false]], include_blank: false, hint: "Whether the application can keep its client secret private, like a server. Choose No for browser and native apps, which have to use PKCE without the secret.") %>
+  <%= f.input(:scopes, as: :select, collection: OauthScopes.for_select, selected: application.scope_list, hint: "The scopes the application is allowed to request. Ctrl+click to select multiple.<br>openid, profile and email are for logging in, full gives access to the whole API, and the rest give access to a single API endpoint like an API key permission.".html_safe, input_html: { multiple: true, size: 12 }) %>
+  <% if CurrentUser.user.is_admin? %>
+    <%= f.input(:minimum_user_level, as: :select, collection: [["Any", 0]] + User::Levels.hash.slice(*User::Levels.hash.keys - %w[Anonymous Locked]).to_a, include_blank: false, hint: "Users below this level can't authorize the application.") %>
+  <% end %>
+  <%= f.submit("Submit") %>
+<% end %>

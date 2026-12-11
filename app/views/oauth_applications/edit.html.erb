@@ -1,0 +1,8 @@
+<%= render("secondary_links") %>
+
+<h1>Edit OAuth Application</h1>
+<%= render("form", application: @application) %>
+
+<% content_for(:page_title) do %>
+  Edit OAuth Application - <%= @application.name %>
+<% end %>

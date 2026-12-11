@@ -49,6 +49,7 @@ class UserDeletionTest < ActiveSupport::TestCase
       @user.update_with(@user, email: "gay@gayfur.city")
       @user.update_columns(bit_prefs: User::Preferences::CAN_APPROVE_POSTS | User::Preferences::UNRESTRICTED_UPLOADS | User::Preferences::NO_FLAGGING)
       @api_key = create(:api_key, user: @user)
+      @oauth_token = Doorkeeper::AccessToken.create!(resource_owner_id: @user.id, application: create(:oauth_application), scopes: "openid", expires_in: 900)
 
       @deletion = UserDeletion.new(@user, "password", @request)
       with_inline_jobs { @deletion.delete! }
@@ -74,6 +75,10 @@ class UserDeletionTest < ActiveSupport::TestCase
 
     should("remove any api keys") do
       assert_raises(ActiveRecord::RecordNotFound) { @api_key.reload }
+    end
+
+    should("revoke any oauth tokens") do
+      assert_predicate(@oauth_token.reload, :revoked?)
     end
 
     should("clear privileges but keep restrictions") do
