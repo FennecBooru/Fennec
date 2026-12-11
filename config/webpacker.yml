@@ -71,7 +71,10 @@ development:
     hmr: true
     client:
       # Should we show a full-screen overlay in the browser when there are compiler errors or warnings?
-      overlay: true
+      # Warnings are left out, Sass's deprecation warnings would cover every page
+      overlay:
+        errors: true
+        warnings: false
       # May also be a string
       webSocketURL:
        hostname: "localhost"
