@@ -53,6 +53,10 @@ class TagCategory < ApplicationRecord
     "meta"      => {
       "keeping meta tags out of character groups" => :character_groups,
       "the repopulated tag warning"               => nil,
+      "automatic tags"                            => nil,
+    },
+    "important" => {
+      "the loud_sound_warning automatic tag" => nil,
     },
   }.freeze
 

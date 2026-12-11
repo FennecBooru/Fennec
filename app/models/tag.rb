@@ -14,9 +14,10 @@ class Tag < ApplicationRecord
   validates(:name, length: { minimum: 1, maximum: 100 })
   validates(:category_id, inclusion: { in: ->(_) { TagCategory.ids }, message: "is not a tag category" })
   validate(:user_can_create_tag?, on: :create)
-  validate(:user_can_change_category?, if: :category_id_changed?)
+  validate(:user_can_change_category?, if: -> { category_id_changed? && !@automatic_category })
   validate(:validate_deprecation_requires_wiki_page, if: -> { is_deprecated? && is_deprecated_changed? })
 
+  before_validation(:set_automatic_tag_category, on: :create)
   before_save(:update_category, if: :category_id_changed?)
   before_save(:update_prevent_group_tagging, if: :prevent_group_tagging_changed?)
   before_save(:lock_when_deprecated, if: :is_deprecated?)
@@ -408,6 +409,13 @@ class Tag < ApplicationRecord
     return false if TagCategory.get(category_id)&.can_use?(user) == false
     return true if post_count < AdminConfig.get_user(:tag_type_edit_limit, user)
     false
+  end
+
+  # Automatic tags start out in their own category however they're first used, unless another category was asked for
+  def set_automatic_tag_category
+    return unless category_id == TagCategory.default_id && Autotagger::TAG_NAMES.include?(name)
+    self.category_id = Autotagger.category_for(name)
+    @automatic_category = true
   end
 
   def user_can_create_tag?
