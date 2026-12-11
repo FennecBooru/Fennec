@@ -119,35 +119,32 @@ module Posts
             ErisProxy.stubs(:query_post).returns([])
             ErisProxy.stubs(:query_url).returns([])
             create(:upload_whitelist, pattern: "*google.com")
-            # logging in checks its own limit
-            RateLimiter.stubs(:check_limit).returns(false)
           end
 
           should("use the light limits for post id searches") do
-            RateLimiter.expects(:check_limit).with("eris:light:127.0.0.1", 10, 10.seconds).returns(false)
-            RateLimiter.expects(:check_limit).with("eris:light:user:#{@user.id}", 10, 10.seconds).returns(false)
+            RateLimiter.expects(:throttle!).with("eris:light:127.0.0.1", limit: 10, period: 10.seconds).returns(false)
+            RateLimiter.expects(:throttle!).with("eris:light:user:#{@user.id}", limit: 10, period: 10.seconds).returns(false)
             get_auth(posts_eris_path, @user, params: { post_id: @posts[0].id })
 
             assert_response(:success)
           end
 
           should("use the heavy limits for url searches") do
-            RateLimiter.expects(:check_limit).with("eris:heavy:127.0.0.1", 6, 10.seconds).returns(false)
-            RateLimiter.expects(:check_limit).with("eris:heavy:user:#{@user.id}", 6, 10.seconds).returns(false)
+            RateLimiter.expects(:throttle!).with("eris:heavy:127.0.0.1", limit: 6, period: 10.seconds).returns(false)
+            RateLimiter.expects(:throttle!).with("eris:heavy:user:#{@user.id}", limit: 6, period: 10.seconds).returns(false)
             get_auth(posts_eris_path, @user, params: { url: "https://google.com" })
 
             assert_response(:success)
           end
 
           should("use the anonymous limits for anonymous users") do
-            RateLimiter.expects(:check_limit).with("eris:light:anon:127.0.0.1", 10, 10.seconds).returns(false)
+            RateLimiter.expects(:throttle!).with("eris:light:anon:127.0.0.1", limit: 10, period: 10.seconds).returns(false)
             get(posts_eris_path, params: { post_id: @posts[0].id })
 
             assert_response(:success)
           end
 
           should("throttle once the limit is hit") do
-            RateLimiter.unstub(:check_limit)
             11.times { get_auth(posts_eris_path, @user, params: { post_id: @posts[0].id }) }
 
             assert_response(:too_many_requests)
@@ -162,7 +159,7 @@ module Posts
 
           should("not throttle trusted users") do
             trusted = create(:trusted_user)
-            RateLimiter.expects(:check_limit).with { |key, *| key.start_with?("eris:") }.never
+            RateLimiter.expects(:throttle!).with { |key, **| key.start_with?("eris:") }.never
             get_auth(posts_eris_path, trusted, params: { post_id: @posts[0].id })
 
             assert_response(:success)

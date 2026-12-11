@@ -33,15 +33,18 @@ module PostSets
         return
       end
 
-      if RateLimiter.check_limit("set.invite.#{CurrentUser.user.id}", 5, 1.hour)
+      limiter = RateLimiter.new("set.invite.#{CurrentUser.user.id}", limit: 5, period: 1.hour)
+      if limiter.throttled?
         notice("You must wait an hour before inviting more set maintainers")
+        redirect_to(maintainers_post_set_path(@set))
+        return
       end
 
       PostSetMaintainer.where(user_id: @user.id, post_set_id: @set.id).destroy_all
       @invite.save
 
       if @invite.valid?
-        RateLimiter.hit("set.invite.#{CurrentUser.user.id}", 1.hour)
+        limiter.hit!
         notice("#{@user.pretty_name} invited to be a maintainer")
       else
         notice(@invite.errors.full_messages.join("; "))

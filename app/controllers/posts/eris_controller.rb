@@ -76,17 +76,13 @@ module Posts
     def enforce_throttle!(type, anon_limit:, anon_period:, user_limit:, user_period:)
       if CurrentUser.user.is_anonymous?
         raise(APIThrottled) if ErisProxy.anon_lockdown?
-        keys = ["eris:#{type}:anon:#{CurrentUser.ip_addr}"]
-        limit = anon_limit
-        period = anon_period
+        raise(APIThrottled) if RateLimiter.throttle!("eris:#{type}:anon:#{CurrentUser.ip_addr}", limit: anon_limit, period: anon_period)
       else
-        keys = ["eris:#{type}:#{CurrentUser.ip_addr}", "eris:#{type}:user:#{CurrentUser.user.id}"]
-        limit = user_limit
-        period = user_period
+        # not ||, both should always be counted
+        ip_throttled = RateLimiter.throttle!("eris:#{type}:#{CurrentUser.ip_addr}", limit: user_limit, period: user_period)
+        user_throttled = RateLimiter.throttle!("eris:#{type}:user:#{CurrentUser.user.id}", limit: user_limit, period: user_period)
+        raise(APIThrottled) if ip_throttled || user_throttled
       end
-
-      raise(APIThrottled) if keys.any? { |key| RateLimiter.check_limit(key, limit, period) }
-      keys.each { |key| RateLimiter.hit(key, period) }
     end
 
     def validate_enabled

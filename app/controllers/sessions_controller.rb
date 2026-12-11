@@ -7,7 +7,9 @@ class SessionsController < ApplicationController
 
   def create
     sparams = params.fetch(:session, {}).slice(:url, :name, :password, :remember, :type)
-    if RateLimiter.check_limit("login:#{request.remote_ip}", 15, 12.hours)
+    # only failed logins count
+    limiter = RateLimiter.new("login:#{request.remote_ip}", limit: 15, period: 6.hours, lockout: 12.hours)
+    if limiter.throttled?
       Fennec::Logger.add_attributes("user.login" => "rate_limited")
       return redirect_to(new_session_path, notice: "Username/Password was incorrect")
     end
@@ -25,7 +27,7 @@ class SessionsController < ApplicationController
         redirect_to(@url)
       end
     else
-      RateLimiter.hit("login:#{request.remote_ip}", 6.hours)
+      limiter.hit!
       Fennec::Logger.add_attributes("user.login" => "fail")
       redirect_back_or_to(new_session_path, notice: "Username/Password was incorrect")
     end
