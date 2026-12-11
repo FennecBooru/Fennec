@@ -251,7 +251,7 @@ class TagCategoryTest < ActiveSupport::TestCase
         stub_admin_config(:enable_character_groups, false)
 
         assert_no_match(/character groups/, TagCategory.get(:character).code_references["character"])
-        assert_equal("the repopulated tag warning", TagCategory.get(:meta).code_references["meta"])
+        assert_equal("the repopulated tag warning and automatic tags", TagCategory.get(:meta).code_references["meta"])
       end
 
       should("know when a save removes one") do

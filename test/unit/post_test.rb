@@ -1193,6 +1193,34 @@ class PostTest < ActiveSupport::TestCase
           assert(@post.has_tag?("absurd_res"))
           assert(@post.has_tag?("hi_res"))
         end
+
+        should("create the automatic tags in the meta category") do
+          assert_equal(TagCategory.meta, Tag.find_by!(name: "hi_res").category_id)
+        end
+      end
+
+      context("with an automatic tag added by a user before the autotagger uses it") do
+        should("still create it in the automatic tag's category") do
+          @post.media_asset.file_ext = "mp4"
+          @post.media_asset.duration = 1.67
+          @post.media_asset.media_metadata.metadata = { "audio_streams" => [{}] }
+          @post.update(tag_string: "sound loud_sound_warning", updater: @user)
+
+          assert(@post.has_tag?("sound"))
+          assert_equal(TagCategory.meta, Tag.find_by!(name: "sound").category_id)
+          assert_equal(TagCategory.important, Tag.find_by!(name: "loud_sound_warning").category_id)
+        end
+      end
+
+      context("with an automatic tag that already exists") do
+        should("not move it to another category") do
+          create(:tag, name: "hi_res", category_id: TagCategory.species)
+          @post.media_asset.image_width = 2000
+          @post.update(tag_string: "", updater: @user)
+
+          assert(@post.has_tag?("hi_res"))
+          assert_equal(TagCategory.species, Tag.find_by!(name: "hi_res").category_id)
+        end
       end
 
       context("with a large file size") do
@@ -1313,6 +1341,7 @@ class PostTest < ActiveSupport::TestCase
           @post.update(tag_string: "")
 
           assert(@post.has_tag?("loud_sound_warning"))
+          assert_equal(TagCategory.important, Tag.find_by!(name: "loud_sound_warning").category_id)
         end
 
         should("add the loud_sound_warning tag when the audio suddenly gets loud") do

@@ -26,7 +26,17 @@ class Autotagger
     [%w[bad_source],            ->(post) { post.bad_source? }],
   ].freeze
 
+  TAG_NAMES = TAGS.flat_map(&:first).uniq.freeze
+
+  # Created in the important category instead of meta
+  IMPORTANT_TAGS = %w[loud_sound_warning].freeze
+
   attr_accessor(:post)
+
+  # The category an automatic tag is created in, see Tag#set_automatic_tag_category
+  def self.category_for(tag_name)
+    (IMPORTANT_TAGS.include?(tag_name) && TagCategory.important) || TagCategory.meta || TagCategory.default_id
+  end
 
   def initialize(post)
     @post = post

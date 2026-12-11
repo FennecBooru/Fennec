@@ -106,6 +106,26 @@ class TagTest < ActiveSupport::TestCase
       assert_includes(TagCategory.find(TagCategory.artist).tags, tag)
     end
 
+    context("that is an automatic tag") do
+      should("be created in the automatic tag's category") do
+        tag = Tag.find_or_create_by_name("hi_res", user: create(:user))
+
+        assert_predicate(tag, :persisted?)
+        assert_equal(TagCategory.meta, tag.category_id)
+        assert_equal(TagCategory.important, Tag.find_or_create_by_name("loud_sound_warning", user: create(:user)).category_id)
+      end
+
+      should("be created in the automatic tag's category through an implication") do
+        create(:tag_implication, antecedent_name: "aaa", consequent_name: "sound")
+
+        assert_equal(TagCategory.meta, Tag.find_by!(name: "sound").category_id)
+      end
+
+      should("keep a category that was asked for") do
+        assert_equal(TagCategory.species, Tag.find_or_create_by_name("species:hi_res", user: create(:admin_user)).category_id)
+      end
+    end
+
     should("reset its category after updating") do
       tag = create(:artist_tag)
 
