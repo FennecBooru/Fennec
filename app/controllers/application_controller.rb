@@ -92,7 +92,7 @@ class ApplicationController < ActionController::Base
     when ActionController::BadRequest, PostVersion::UndoError, Undoable::UndoError
       render_error_page(400, exception)
     when SessionLoader::AuthenticationFailure
-      SessionCreator.clear_login(session, cookies)
+      SessionCreator.clear_login(session, cookies) if exception.cookie_login?
       status = 401
       if exception.is_a?(SessionLoader::BannedError)
         CurrentUser.session&.revoke!("banned")
