@@ -72,13 +72,14 @@ module Downloads
       context("address checks") do
         should("block internal and reserved addresses") do
           %w[127.0.0.1 10.0.0.1 172.16.0.1 192.168.1.1 169.254.169.254 0.0.0.0 100.64.0.1 192.0.0.1 198.18.0.1 224.0.0.1 255.255.255.255
-             ::1 :: fd00::1 fe80::1 ff02::1 ::ffff:127.0.0.1 ::ffff:169.254.169.254 ::127.0.0.1 64:ff9b::a00:1 2001:db8::1].each do |ip|
+             ::1 :: fd00::1 fe80::1 ff02::1 ::ffff:127.0.0.1 ::ffff:169.254.169.254 ::127.0.0.1 64:ff9b::a00:1 2001:db8::1
+             fec0::1 2002:7f00:1::1 2001:0:4136:e378:8000:63bf:3fff:fdd2].each do |ip|
             assert(Downloads::File.blocked_address?(IPAddr.new(ip)), "#{ip} should be blocked")
           end
         end
 
         should("allow public addresses") do
-          %w[93.184.216.34 1.1.1.1 2606:4700:4700::1111 ::ffff:93.184.216.34].each do |ip|
+          %w[93.184.216.34 1.1.1.1 2606:4700:4700::1111 2001:4860:4860::8888 ::ffff:93.184.216.34].each do |ip|
             assert_not(Downloads::File.blocked_address?(IPAddr.new(ip)), "#{ip} should be allowed")
           end
         end
