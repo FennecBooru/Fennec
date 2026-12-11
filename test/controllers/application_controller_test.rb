@@ -207,6 +207,34 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    context("with bad api credentials while logged in") do
+      setup do
+        @user = create(:user)
+        login_as(@user)
+      end
+
+      should("not log out the browser for an invalid api key") do
+        get(posts_path, params: { login: @user.name, api_key: "bad" })
+
+        assert_response(:unauthorized)
+        get(edit_users_path)
+
+        assert_response(:success)
+      end
+
+      should("not log out the browser for a banned user's api key") do
+        other = create(:user)
+        key = create(:api_key, user: other)
+        create(:ban, user: other)
+        get(posts_path, params: { login: other.name, api_key: key.key })
+
+        assert_response(:forbidden)
+        get(edit_users_path)
+
+        assert_response(:success)
+      end
+    end
+
     context("on session cookie authentication") do
       should("succeed") do
         user = create(:user, password: "password")

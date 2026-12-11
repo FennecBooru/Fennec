@@ -3,18 +3,34 @@
 require("base64")
 
 class SessionLoader
-  class AuthenticationFailure < StandardError; end
+  class AuthenticationFailure < StandardError
+    # only failures of the cookie login log the browser out, api credentials can come from anyone
+    def cookie_login?
+      false
+    end
+  end
+
+  class SessionInvalid < AuthenticationFailure
+    def cookie_login?
+      true
+    end
+  end
 
   class BannedError < AuthenticationFailure
     attr_reader(:ban)
 
-    def initialize(ban)
+    def initialize(ban, cookie_login: false)
       if ban.blank? || ban.expires_at.blank?
         super("Account is permanently banned")
       else
         super("Account is banned for #{ban.expire_days}")
       end
       @ban = ban
+      @cookie_login = cookie_login
+    end
+
+    def cookie_login?
+      @cookie_login
     end
   end
 
@@ -37,7 +53,8 @@ class SessionLoader
     CurrentUser.user = User.anonymous
     CurrentUser.ip_addr = request.remote_ip
 
-    if has_api_authentication?
+    api_login = has_api_authentication?
+    if api_login
       load_session_for_api
     elsif session[:user_id]
       load_session_user
@@ -46,7 +63,7 @@ class SessionLoader
     end
 
     if CurrentUser.user.is_banned?
-      raise(BannedError, CurrentUser.user.recent_ban)
+      raise(BannedError.new(CurrentUser.user.recent_ban, cookie_login: !api_login))
     end
     set_statement_timeout
     update_last_logged_in_at
@@ -164,7 +181,7 @@ class SessionLoader
 
   def load_session_user
     user = User.find_by(id: session[:user_id])
-    raise(AuthenticationFailure) if user.nil?
+    raise(SessionInvalid) if user.nil?
     record = self.class.find_user_session(session, user)
     if record.nil?
       SessionCreator.clear_login(session, cookies)
