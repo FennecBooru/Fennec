@@ -35,6 +35,8 @@ RUN apk --no-cache add ffmpeg vips \
 
 WORKDIR /app
 COPY . .
+# logrotate skips configs not owned by root, so this can't be mounted from the host
+COPY docker/logrotate.d/ /etc/logrotate.d/
 
 ARG GIT_COMMIT=unknown
 RUN echo "$GIT_COMMIT" > REVISION
