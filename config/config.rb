@@ -428,6 +428,14 @@ module Fennec
         ]
       end
       reviver(:scale_options_aac) { |v, file_path| v.gsub("$FILE_PATH", file_path) }
+
+      # LUFS thresholds, see FileMethods#audio_levels
+      # overall loudness for audio to count as audible (sound)
+      config(:audible_loudness, :integer) { -50 }
+      # loudest moment for audio to count as dangerously loud (loud_sound_warning)
+      config(:loud_loudness, :integer) { -4 }
+      # how loud a sudden jump in volume has to get to count as a jumpscare (loud_sound_warning)
+      config(:sudden_loud_loudness, :integer) { -12 }
     end
 
     config(:variant_location, env: false) do |variant, _file_ext|

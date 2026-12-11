@@ -90,6 +90,22 @@ class MediaAsset < ApplicationRecord
     nil
   end
 
+  # These are nil when the file has audio that hasn't been measured yet
+  def is_audible?
+    measured_audio { |data| data.loudness >= Fennec.config.audio.audible_loudness }
+  end
+
+  def is_loud?
+    measured_audio { |data| data.max_loudness >= Fennec.config.audio.loud_loudness || data.max_sudden_loudness >= Fennec.config.audio.sudden_loud_loudness }
+  end
+
+  def measured_audio
+    return false unless is_video? || is_audio?
+    return false if media_metadata.metadata.try(:[], "audio_streams").blank?
+    return nil if media_metadata.max_loudness.nil?
+    yield(media_metadata)
+  end
+
   def check_expunged_duplicates
     assets = PostReplacementMediaAsset.expunged_duplicates_of(md5) + UploadMediaAsset.expunged_duplicates_of(md5)
     return if assets.empty?

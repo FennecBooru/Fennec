@@ -387,6 +387,23 @@ class Post < ApplicationRecord
       approved_audio_tracks.default.first
     end
 
+    # The file's own audio and any approved tracks. nil if none match but some haven't been measured yet.
+    def has_sound?
+      check_audio(&:is_audible?)
+    end
+
+    def has_loud_sound?
+      check_audio(&:is_loud?)
+    end
+
+    def check_audio(&)
+      return false unless is_video?
+      tracks = approved_audio_tracks.includes(audio_track_media_asset: :media_metadata).map(&:media_asset)
+      results = [media_asset, *tracks].map(&)
+      return true if results.include?(true)
+      results.include?(nil) ? nil : false
+    end
+
     # Destroys the current default track (if any) and re-runs extraction from scratch - lets a
     # mod recover a post whose auto-extraction never completed (see AudioTrackExtractionJob) or
     # redo one that came out wrong, without needing console access.
@@ -1075,6 +1092,17 @@ class Post < ApplicationRecord
       return tags unless AdminConfig.instance.enable_autotagging?
 
       Autotagger.new(self).apply(tags)
+    end
+
+    # For when something the automatic tags depend on changes without the post being edited
+    def update_automatic_tags(user)
+      return unless AdminConfig.instance.enable_autotagging?
+      tags = add_automatic_tags(tag_array)
+      return if tags.sort == tag_array.sort
+
+      self.updater = user
+      self.tag_string = tags.join(" ")
+      save
     end
 
     # should_process_tags?

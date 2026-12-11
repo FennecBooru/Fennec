@@ -15,6 +15,9 @@ class FileMethodsTest < ActiveSupport::TestCase
     @mp4_with_audio = file_fixture("test-300x300-with-audio.mp4").to_s
     @webm = file_fixture("test-512x512.webm").to_s
     @webm_with_audio = file_fixture("test-512x512-with-audio.webm").to_s
+    @mp4_silent_audio = file_fixture("test-300x300-silent-audio.mp4").to_s
+    @webm_ultrasonic_audio = file_fixture("test-300x300-ultrasonic-audio.webm").to_s
+    @mp4_jumpscare_audio = file_fixture("test-300x300-jumpscare-audio.mp4").to_s
     @anamorphic = file_fixture("test-anamorphic.webm").to_s
     @ai_generator = file_fixture("ai/generator.png").to_s
     @ai_tokens = file_fixture("ai/tokens.png").to_s
@@ -399,6 +402,37 @@ class FileMethodsTest < ActiveSupport::TestCase
       should("not work for invalid files") do
         assert_not_metadata(:video, @tiff, :audio_streams)
         assert_not_metadata(:video, @empty, :audio_streams)
+      end
+    end
+
+    context("loudness") do
+      should("be absent for videos without an audio track") do
+        assert_not_metadata(:video, @mp4, :loudness)
+        assert_not_metadata(:video, @webm, :loudness)
+      end
+
+      should("be audible for videos with audio") do
+        assert_operator(@obj.video_metadata(@mp4_with_audio)[:loudness], :>=, Fennec.config.audio.audible_loudness)
+        assert_operator(@obj.video_metadata(@webm_with_audio)[:loudness], :>=, Fennec.config.audio.audible_loudness)
+      end
+
+      should("not be audible for silent audio") do
+        assert_operator(@obj.video_metadata(@mp4_silent_audio)[:loudness], :<, Fennec.config.audio.audible_loudness)
+      end
+
+      should("not be audible for audio outside the range of hearing") do
+        assert_operator(@obj.video_metadata(@webm_ultrasonic_audio)[:loudness], :<, Fennec.config.audio.audible_loudness)
+      end
+
+      should("not be loud for normal audio") do
+        data = @obj.video_metadata(@mp4_with_audio)
+
+        assert_operator(data[:max_loudness], :<, Fennec.config.audio.loud_loudness)
+        assert_operator(data[:max_sudden_loudness], :<, Fennec.config.audio.sudden_loud_loudness)
+      end
+
+      should("catch audio that suddenly gets loud") do
+        assert_operator(@obj.video_metadata(@mp4_jumpscare_audio)[:max_sudden_loudness], :>=, Fennec.config.audio.sudden_loud_loudness)
       end
     end
   end

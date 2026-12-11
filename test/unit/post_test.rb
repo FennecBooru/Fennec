@@ -3,6 +3,10 @@
 require("test_helper")
 
 class PostTest < ActiveSupport::TestCase
+  def set_levels(loudness, max: loudness, sudden: -70.0)
+    @post.media_asset.media_metadata.metadata = { "audio_streams" => [{}], "loudness" => loudness, "max_loudness" => max, "max_sudden_loudness" => sudden }
+  end
+
   # also checks searching with sql gives the same results
   def assert_tag_match(posts, query, user = User.anonymous)
     assert_equal(posts.map(&:id), Post.tag_match(query, user).pluck(:id), "Query: #{query}")
@@ -1260,6 +1264,69 @@ class PostTest < ActiveSupport::TestCase
 
         should("apply implications after adding the file type tag") do
           assert(@post.has_tag?("animated"), "expected 'webm' to imply 'animated'")
+        end
+      end
+
+      context("with audio") do
+        setup do
+          @post.media_asset.file_ext = "mp4"
+          @post.media_asset.duration = 1.67
+          @post.updater = @user
+        end
+
+        should("add the sound tag when the audio is audible") do
+          set_levels(-20.0)
+          @post.update(tag_string: "")
+
+          assert(@post.has_tag?("sound"))
+          assert_not(@post.has_tag?("loud_sound_warning"))
+        end
+
+        should("not add the sound tag when the audio is silent") do
+          set_levels(-70.0)
+          @post.update(tag_string: "sound")
+
+          assert_not(@post.has_tag?("sound"))
+        end
+
+        should("not add the sound tag when there is no audio stream") do
+          @post.media_asset.media_metadata.metadata = { "audio_streams" => [] }
+          @post.update(tag_string: "sound loud_sound_warning")
+
+          assert_not(@post.has_tag?("sound"))
+          assert_not(@post.has_tag?("loud_sound_warning"))
+        end
+
+        should("leave the tags alone when the audio hasn't been measured") do
+          @post.media_asset.media_metadata.metadata = { "audio_streams" => [{}] }
+          @post.update(tag_string: "sound loud_sound_warning")
+
+          assert(@post.has_tag?("sound"))
+          assert(@post.has_tag?("loud_sound_warning"))
+          @post.update(tag_string: "")
+
+          assert_not(@post.has_tag?("sound"))
+        end
+
+        should("add the loud_sound_warning tag when the audio is extremely loud") do
+          set_levels(-6.0, max: -2.0)
+          @post.update(tag_string: "")
+
+          assert(@post.has_tag?("loud_sound_warning"))
+        end
+
+        should("add the loud_sound_warning tag when the audio suddenly gets loud") do
+          set_levels(-30.0, max: -10.0, sudden: -10.0)
+          @post.update(tag_string: "")
+
+          assert(@post.has_tag?("loud_sound_warning"))
+        end
+
+        should("not add the loud_sound_warning tag when the audio is loud but not sudden") do
+          set_levels(-12.0, max: -8.0)
+          @post.update(tag_string: "loud_sound_warning")
+
+          assert_not(@post.has_tag?("loud_sound_warning"))
         end
       end
 

@@ -7,7 +7,7 @@ class MediaMetadata < ApplicationRecord
   has_one(:site_media_asset)
   has_one(:domain_icon_media_asset)
 
-  %w[width height sar bitrate duration container colorspace frame_rate video_codec].each do |field|
+  %w[width height sar bitrate duration container colorspace frame_rate video_codec loudness max_loudness max_sudden_loudness].each do |field|
     define_method(field) do
       metadata.try(:[], field)
     end
