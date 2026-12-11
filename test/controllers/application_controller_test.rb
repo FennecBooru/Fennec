@@ -97,6 +97,15 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
             assert_response(:success)
           end
         end
+
+        should("succeed for cross-origin non-GET requests without a CSRF token") do
+          assert_changes(-> { @user.reload.enable_safe_mode }, from: false, to: true) do
+            basic_auth_string = "Basic #{::Base64.encode64("#{@user.name}:#{@api_key.key}")}"
+            post(update_users_path, headers: { HTTP_AUTHORIZATION: basic_auth_string, HTTP_ORIGIN: "https://other.example" }, params: { user: { enable_safe_mode: "true" } }, as: :json)
+
+            assert_response(:success)
+          end
+        end
       end
 
       context("with api keys disabled") do
@@ -146,6 +155,23 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
             post(update_users_path, params: { login: @user.name, api_key: @api_key.key, user: { enable_safe_mode: "true" } }, as: :json)
 
             assert_response(:success)
+          end
+        end
+
+        should("succeed for same-origin non-GET requests without a CSRF token") do
+          assert_changes(-> { @user.reload.enable_safe_mode }, from: false, to: true) do
+            post(update_users_path, headers: { HTTP_ORIGIN: "http://www.example.com" }, params: { login: @user.name, api_key: @api_key.key, user: { enable_safe_mode: "true" } })
+
+            assert_redirected_to(edit_users_path)
+          end
+        end
+
+        should("require a CSRF token for cross-origin non-GET requests") do
+          ["https://evil.example", "null"].each do |origin|
+            post(update_users_path, headers: { HTTP_ORIGIN: origin }, params: { login: @user.name, api_key: @api_key.key, user: { enable_safe_mode: "true" } })
+
+            assert_response(:forbidden)
+            assert_not(@user.reload.enable_safe_mode)
           end
         end
       end
