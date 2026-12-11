@@ -16,6 +16,17 @@ class BulkUpdateRequestsControllerTest < ActionDispatch::IntegrationTest
         assert_response(:success)
       end
 
+      should("include an idempotency token") do
+        assert_difference("IdempotencyToken.count", 1) do
+          get_auth(new_bulk_update_request_path, @user)
+        end
+        token = IdempotencyToken.last
+
+        assert_equal(@user, token.user)
+        assert_equal("BulkUpdateRequest", token.resource_type)
+        assert_select("input[name=idempotency_token][value=?]", token.token)
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::MEMBER).get(new_bulk_update_request_path)
@@ -54,6 +65,78 @@ class BulkUpdateRequestsControllerTest < ActionDispatch::IntegrationTest
         assert_difference("BulkUpdateRequest.count", 1) do
           post_auth(bulk_update_requests_path, @user, params: { bulk_update_request: { script: "alias aaa -> bbb", title: "xxx", reason: "xxxxx" } })
         end
+      end
+
+      should("work with idempotency token") do
+        token = create(:idempotency_token, resource_type: BulkUpdateRequest, user: @user)
+        assert_difference("BulkUpdateRequest.count", 1) do
+          post_auth(bulk_update_requests_path, @user, params: { bulk_update_request: { script: "alias aaa -> bbb", title: "xxx", reason: "xxxxx" }, idempotency_token: token.token })
+        end
+        token.reload
+
+        assert_not(token.expired?)
+        assert_not_nil(token.consumed_at)
+      end
+
+      should("not consume idempotency token for invalid request") do
+        token = create(:idempotency_token, resource_type: BulkUpdateRequest, user: @user)
+        assert_no_difference("BulkUpdateRequest.count") do
+          post_auth(bulk_update_requests_path, @user, params: { bulk_update_request: { script: "alias aaa -> aaa", title: "xxx", reason: "xxxxx" }, idempotency_token: token.token })
+        end
+        token.reload
+
+        assert_not(token.expired?)
+        assert_nil(token.consumed_at)
+      end
+
+      should("not work with an expired idempotency token") do
+        token = create(:expired_idempotency_token, resource_type: BulkUpdateRequest, user: @user)
+        assert_no_difference("BulkUpdateRequest.count") do
+          post_auth(bulk_update_requests_path, @user, params: { bulk_update_request: { script: "alias aaa -> bbb", title: "xxx", reason: "xxxxx" }, idempotency_token: token.token, format: :json })
+
+          assert_response(:unprocessable_content)
+          assert_equal("idempotency token is expired", @response.parsed_body["message"])
+        end
+        token.reload
+
+        assert_predicate(token, :expired?)
+        assert_nil(token.consumed_at)
+      end
+
+      should("not work with an already used idempotency token") do
+        token = create(:idempotency_token, resource_type: BulkUpdateRequest, user: @user, consumed_at: Time.current)
+        assert_no_difference("BulkUpdateRequest.count") do
+          post_auth(bulk_update_requests_path, @user, params: { bulk_update_request: { script: "alias aaa -> bbb", title: "xxx", reason: "xxxxx" }, idempotency_token: token.token, format: :json })
+
+          assert_response(:unprocessable_content)
+          assert_equal("idempotency token has already been consumed", @response.parsed_body["message"])
+        end
+      end
+
+      should("not work with an idempotency token issued to another user") do
+        token = create(:idempotency_token, resource_type: BulkUpdateRequest, user: create(:user))
+        assert_no_difference("BulkUpdateRequest.count") do
+          post_auth(bulk_update_requests_path, @user, params: { bulk_update_request: { script: "alias aaa -> bbb", title: "xxx", reason: "xxxxx" }, idempotency_token: token.token, format: :json })
+
+          assert_response(:unprocessable_content)
+          assert_equal("invalid token", @response.parsed_body["message"])
+        end
+
+        assert_nil(token.reload.consumed_at)
+      end
+
+      should("not work with an idempotency token for another resource") do
+        token = create(:idempotency_token, resource_type: Comment, user: @user)
+        assert_no_difference("BulkUpdateRequest.count") do
+          post_auth(bulk_update_requests_path, @user, params: { bulk_update_request: { script: "alias aaa -> bbb", title: "xxx", reason: "xxxxx" }, idempotency_token: token.token, format: :json })
+
+          assert_response(:unprocessable_content)
+          assert_equal("idempotency token was not issued for this resource type", @response.parsed_body["message"])
+        end
+        token.reload
+
+        assert_not(token.expired?)
+        assert_nil(token.consumed_at)
       end
 
       context("access control") do

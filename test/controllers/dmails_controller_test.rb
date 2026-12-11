@@ -241,6 +241,33 @@ class DmailsControllerTest < ActionDispatch::IntegrationTest
         assert_response(:success)
       end
 
+      should("consume an idempotency token") do
+        token = create(:idempotency_token, resource_type: "Dmail", user: @user)
+        assert_difference("Dmail.count", 1) do
+          post_auth(dmails_path, @user, params: { dmail: { to_id: @user2.id, title: "abc", body: "abc" }, idempotency_token: token.token })
+        end
+
+        assert_not_nil(token.reload.consumed_at)
+      end
+
+      should("not consume an idempotency token for an invalid request") do
+        token = create(:idempotency_token, resource_type: "Dmail", user: @user)
+        assert_no_difference("Dmail.count") do
+          post_auth(dmails_path, @user, params: { dmail: { to_id: @user2.id, title: "", body: "abc" }, idempotency_token: token.token })
+        end
+
+        assert_nil(token.reload.consumed_at)
+      end
+
+      should("not create with a consumed idempotency token") do
+        token = create(:idempotency_token, resource_type: "Dmail", user: @user, consumed_at: Time.current)
+        assert_no_difference("Dmail.count") do
+          post_auth(dmails_path, @user, params: { dmail: { to_id: @user2.id, title: "abc", body: "abc" }, idempotency_token: token.token, format: :json })
+
+          assert_response(:unprocessable_content)
+        end
+      end
+
       context("access control") do
         setup { @admin = create(:admin_user) }
         asserts do

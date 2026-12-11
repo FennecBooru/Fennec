@@ -51,7 +51,7 @@ module Forums
 
     def create
       @forum_topic = authorize(ForumTopic.new_with_current(:creator, permitted_attributes(ForumTopic)))
-      @forum_topic.save
+      with_idempotency_token(ForumTopic) { @forum_topic.save }
       respond_with(@forum_topic)
     end
 

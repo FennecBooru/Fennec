@@ -23,7 +23,7 @@ class StaffNotesController < ApplicationController
   def create
     @user = User.find(params[:user_id])
     @staff_note = authorize(StaffNote.new_with_current(:creator, permitted_attributes(StaffNote).merge({ user_id: @user.id })))
-    @staff_note.save
+    with_idempotency_token(StaffNote) { @staff_note.save }
     flash[:notice] = @staff_note.valid? ? "Staff Note added" : @staff_note.errors.full_messages.join("; ")
     respond_with(@staff_note) do |format|
       format.html do

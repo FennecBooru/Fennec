@@ -29,7 +29,7 @@ module Users
 
     def create
       @user_feedback = authorize(UserFeedback.new_with_current(:creator, permitted_attributes(UserFeedback)))
-      @user_feedback.save
+      with_idempotency_token(UserFeedback) { @user_feedback.save }
       respond_with(@user_feedback)
     end
 

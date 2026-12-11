@@ -28,7 +28,7 @@ class BulkUpdateRequestsController < ApplicationController
 
   def create
     @bulk_update_request = authorize(BulkUpdateRequest.new_with_current(:creator, permitted_attributes(BulkUpdateRequest)))
-    @bulk_update_request.save
+    with_idempotency_token(BulkUpdateRequest) { @bulk_update_request.save }
     respond_with(@bulk_update_request)
   end
 

@@ -3,6 +3,7 @@
 
   <% if @bulk_update_request.new_record? %>
     <%= f.input(:title, as: :string) %>
+    <%= idempotency_token_field(BulkUpdateRequest) %>
   <% end %>
 
   <div class="input">

@@ -18,7 +18,7 @@ module Tickets
       @ticket = Ticket.find(params[:ticket_id])
       @message = authorize(@ticket.ticket_messages.new(creator: CurrentUser.user))
       @message.assign_attributes(permitted_attributes(@message))
-      @message.save
+      with_idempotency_token(TicketMessage) { @message.save }
 
       respond_to do |format|
         format.html do

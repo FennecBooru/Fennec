@@ -314,6 +314,33 @@ module Forums
           assert_redirected_to(forum_topic_path(@forum_topic))
         end
 
+        should("consume an idempotency token") do
+          token = create(:idempotency_token, resource_type: "ForumTopic", user: @user)
+          assert_difference("ForumTopic.count", 1) do
+            post_auth(forum_topics_path, @user, params: { forum_topic: { title: "bababa", category_id: AdminConfig.instance.alias_and_implication_forum_category, original_post_attributes: { body: "xaxaxa" } }, idempotency_token: token.token })
+          end
+
+          assert_not_nil(token.reload.consumed_at)
+        end
+
+        should("not consume an idempotency token for an invalid request") do
+          token = create(:idempotency_token, resource_type: "ForumTopic", user: @user)
+          assert_no_difference("ForumTopic.count") do
+            post_auth(forum_topics_path, @user, params: { forum_topic: { title: "", category_id: AdminConfig.instance.alias_and_implication_forum_category, original_post_attributes: { body: "xaxaxa" } }, idempotency_token: token.token })
+          end
+
+          assert_nil(token.reload.consumed_at)
+        end
+
+        should("not create with a consumed idempotency token") do
+          token = create(:idempotency_token, resource_type: "ForumTopic", user: @user, consumed_at: Time.current)
+          assert_no_difference("ForumTopic.count") do
+            post_auth(forum_topics_path, @user, params: { forum_topic: { title: "bababa", category_id: AdminConfig.instance.alias_and_implication_forum_category, original_post_attributes: { body: "xaxaxa" } }, idempotency_token: token.token, format: :json })
+
+            assert_response(:unprocessable_content)
+          end
+        end
+
         context("access control") do
           context("in unrestricted category") do
             setup { @category = create(:forum_category, can_view: User::Levels::ANONYMOUS, can_create: User::Levels::MEMBER) }

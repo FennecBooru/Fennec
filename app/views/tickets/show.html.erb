@@ -120,12 +120,14 @@
         </tr>
       </table>
       <%= tag.input(name: "force_claim", type: "hidden", value: params[:force_claim]) %>
+      <%= idempotency_token_field(TicketMessage) %>
       <%= f.button(:submit, "Submit") %>
     <% end %>
   </div>
 <% elsif @ticket.creator_id == CurrentUser.user.id %>
   <div class="section">
     <%= custom_form_for(TicketMessage.new, url: ticket_messages_path(@ticket)) do |f| %>
+      <%= idempotency_token_field(TicketMessage) %>
       <%= f.input(:body, as: :dtext, label: "Reply", limit: AdminConfig.instance.ticket_max_size) %>
       <%= f.button(:submit, "Reply") %>
     <% end %>

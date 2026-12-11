@@ -75,6 +75,33 @@ class NewsUpdatesControllerTest < ActionDispatch::IntegrationTest
         assert_redirected_to(news_updates_path)
       end
 
+      should("consume an idempotency token") do
+        token = create(:idempotency_token, resource_type: "NewsUpdate", user: @admin)
+        assert_difference("NewsUpdate.count", 1) do
+          post_auth(news_updates_path, @admin, params: { news_update: { message: "zzz" }, idempotency_token: token.token })
+        end
+
+        assert_not_nil(token.reload.consumed_at)
+      end
+
+      should("not consume an idempotency token for an invalid request") do
+        token = create(:idempotency_token, resource_type: "NewsUpdate", user: @admin)
+        assert_no_difference("NewsUpdate.count") do
+          post_auth(news_updates_path, @admin, params: { news_update: { message: "" }, idempotency_token: token.token })
+        end
+
+        assert_nil(token.reload.consumed_at)
+      end
+
+      should("not create with a consumed idempotency token") do
+        token = create(:idempotency_token, resource_type: "NewsUpdate", user: @admin, consumed_at: Time.current)
+        assert_no_difference("NewsUpdate.count") do
+          post_auth(news_updates_path, @admin, params: { news_update: { message: "zzz" }, idempotency_token: token.token, format: :json })
+
+          assert_response(:unprocessable_content)
+        end
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::ADMIN).post(news_updates_path).params({ news_update: { message: "zzz" } }).success(:redirect)

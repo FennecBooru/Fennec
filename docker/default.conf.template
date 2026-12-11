@@ -54,6 +54,11 @@ server {
     rewrite ^/reports/(.*)$ /$1 break;
   }
 
+  location /packs-development/ {
+    proxy_pass http://fennec:${EXPOSED_WEBPACKER_PORT};
+    proxy_redirect off;
+  }
+
   location @app_server {
     proxy_pass http://app_server;
     proxy_redirect off;

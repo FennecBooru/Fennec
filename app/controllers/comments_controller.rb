@@ -49,7 +49,7 @@ class CommentsController < ApplicationController
 
   def create
     @comment = authorize(Comment.new_with_current(:creator, permitted_attributes(Comment)))
-    @comment.save
+    with_idempotency_token(Comment) { @comment.save }
     notice(@comment.valid? ? "Comment posted" : @comment.errors.full_messages.join("; "))
     respond_with(@comment) do |format|
       format.html do

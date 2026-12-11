@@ -49,6 +49,33 @@ module Tags
           assert_redirected_to(tag_alias_path(TagAlias.last))
         end
 
+        should("consume an idempotency token") do
+          token = create(:idempotency_token, resource_type: "TagAlias", user: @user)
+          assert_difference("TagAlias.count", 1) do
+            post_auth(tag_aliases_path, @user, params: { tag_alias: { antecedent_name: "aaa", consequent_name: "bbb", reason: "ccccc" }, idempotency_token: token.token })
+          end
+
+          assert_not_nil(token.reload.consumed_at)
+        end
+
+        should("not consume an idempotency token for an invalid request") do
+          token = create(:idempotency_token, resource_type: "TagAlias", user: @user)
+          assert_no_difference("TagAlias.count") do
+            post_auth(tag_aliases_path, @user, params: { tag_alias: { antecedent_name: "aaa", consequent_name: "aaa", reason: "ccccc" }, idempotency_token: token.token })
+          end
+
+          assert_nil(token.reload.consumed_at)
+        end
+
+        should("not create with a consumed idempotency token") do
+          token = create(:idempotency_token, resource_type: "TagAlias", user: @user, consumed_at: Time.current)
+          assert_no_difference("TagAlias.count") do
+            post_auth(tag_aliases_path, @user, params: { tag_alias: { antecedent_name: "aaa", consequent_name: "bbb", reason: "ccccc" }, idempotency_token: token.token, format: :json })
+
+            assert_response(:unprocessable_content)
+          end
+        end
+
         context("access control") do
           asserts do
             access.gte(User::Levels::MEMBER).post(tag_aliases_path).params { { tag_alias: { antecedent_name: SecureRandom.hex(6), consequent_name: SecureRandom.hex(6), reason: "ccccc" } } }.success(:redirect)

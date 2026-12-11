@@ -1,6 +1,7 @@
 <%= error_messages_for(:dmail) %>
 <%= custom_form_for(dmail) do |f| %>
   <%= f.hidden_field(:parent_id) %>
+  <%= idempotency_token_field(Dmail) %>
   <%= f.input(:to_name, label: "To", autocomplete: "user", input_html: { value: dmail.to.try(:name) }) %>
   <%= f.input(:title, as: :string, input_html: { size: 100 }) %>
   <%= f.input(:body, as: :dtext, limit: AdminConfig.instance.dmail_max_size, allow_color: false) %>

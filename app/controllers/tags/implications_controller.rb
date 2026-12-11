@@ -28,7 +28,7 @@ module Tags
 
     def create
       @tag_implication_request = authorize(TagImplicationRequest.new(**permitted_attributes(TagImplication).to_h.symbolize_keys, user: CurrentUser.user), policy_class: TagImplicationPolicy)
-      @tag_implication_request.create
+      with_idempotency_token(TagImplication) { @tag_implication_request.create.tag_relationship&.persisted? }
 
       if @tag_implication_request.invalid?
         respond_with(@tag_implication_request) do |format|

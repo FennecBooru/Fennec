@@ -2,6 +2,7 @@
   <%= error_messages_for("ban") %>
   <% if ban.new_record? %>
     <%= f.input(:user_name, as: :string, autocomplete: "user") %>
+    <%= idempotency_token_field(Ban) %>
   <% end %>
   <%= f.input(:duration, required: ban.new_record?, hint: ban.new_record? ? "in days" : "in days — leave blank to keep the current expiration") %>
   <%= f.input(:is_permaban, as: :boolean, hint: "ignores days") %>

@@ -1,8 +1,11 @@
 <%= custom_form_for(tag_alias) do |f| %>
   <%= f.input(:antecedent_name, label: "From", autocomplete: "tag") %>
   <%= f.input(:consequent_name, label: "To", autocomplete: "tag") %>
-  <% if tag_alias.new_record? && Feature.enabled?(:forums) %>
-    <%= f.input(:reason, as: :dtext, limit: AdminConfig.instance.forum_post_max_size) %>
+  <% if tag_alias.new_record? %>
+    <%= idempotency_token_field(TagAlias) %>
+    <% if Feature.enabled?(:forums) %>
+      <%= f.input(:reason, as: :dtext, limit: AdminConfig.instance.forum_post_max_size) %>
+    <% end %>
   <% end %>
 
   <% if tag_alias.new_record? && Feature.enabled?(:forums) %>
