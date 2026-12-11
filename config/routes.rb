@@ -3,6 +3,8 @@
 id_name_constraint = { id: %r{[^/]+?}, format: /json|html/ }.freeze
 Rails.application.routes.draw do
   mount(GoodJob::Engine, at: "/good_job", constraints: AdminRouteConstraint.new)
+  # admins who haven't entered their password recently confirm it first
+  get("good_job(/*path)", constraints: AdminRouteConstraint.new(require_reauth: false), to: redirect { |_params, request| Rails.application.routes.url_helpers.confirm_password_session_path(url: request.fullpath) })
   mount(YiffSpace::Auth::Engine.for(:default), at: "/auth/yiffspace", as: "yiffspace_auth")
 
   # the feature can be turned off at runtime, so these 404 instead of not being drawn

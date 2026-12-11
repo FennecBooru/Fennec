@@ -259,8 +259,8 @@ class ApplicationController < ActionController::Base
   def requires_reauthentication
     return if CurrentUser.user.is_anonymous?
 
-    last_authenticated_at = session[:last_authenticated_at]
-    if last_authenticated_at.blank? || Time.zone.parse(last_authenticated_at) < 1.hour.ago
+    # the timestamp is for the cookie login, which might not be who api credentials on this request are for
+    unless session[:user_id] == CurrentUser.id && SessionLoader.recently_authenticated?(session)
       redirect_to(confirm_password_session_path(url: request.fullpath))
     end
   end
