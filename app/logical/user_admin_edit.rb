@@ -20,6 +20,7 @@ class UserAdminEdit
     Pref.new(:email_verified, nil, :is_owner?),
     Pref.new(:age_verified, nil, :is_owner?),
     Pref.new(:allow_dmail_api, "dmail creation api access", :is_admin?),
+    Pref.new(:can_manage_oauth_applications, "oauth application management", :is_admin?),
   ].freeze
 
   def initialize(user, promoter, ip_addr, options)

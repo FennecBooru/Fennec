@@ -1,0 +1,47 @@
+<%= render("secondary_links") %>
+
+<h1>OAuth Applications</h1>
+
+<div class="prose">
+  <p>OAuth applications can log users in with their <%= AdminConfig.instance.app_name %> account, and use the API
+    on their behalf, without users giving them an API key. See the <%= link_to("API documentation", help_page_path(id: "api")) %>
+    for how to use them.</p>
+</div>
+
+<% if CurrentUser.user.is_admin? %>
+  <%= form_search(path: oauth_applications_path) do |f| %>
+    <%= f.input(:name_matches, label: "Name", hint: "Use * for wildcard") %>
+    <%= f.user(:owner) %>
+  <% end %>
+<% end %>
+
+<% if @applications.blank? %>
+  <p>No applications.</p>
+<% else %>
+  <%= table_for(@applications, width: "100%", class: "striped autofit") do |t| %>
+    <% t.column(:name, td: { class: "col-expand" }) do |app| %>
+      <%= link_to(app.name, oauth_application_path(app)) %>
+    <% end %>
+    <% t.column("Owner") do |app| %>
+      <%= link_to_user(app.owner) if app.owner.is_a?(User) %>
+    <% end %>
+    <% t.column("Client ID") do |app| %>
+      <code><%= app.uid %></code>
+    <% end %>
+    <% t.column("Created") do |app| %>
+      <%= time_ago_in_words_tagged(app.created_at) %>
+    <% end %>
+    <% t.column(column: "control") do |app| %>
+      <% if policy(app).update? %>
+        <%= link_to("Edit", edit_oauth_application_path(app)) %> |
+      <% end %>
+      <%= link_to("Delete", oauth_application_path(app), method: :delete, data: { confirm: "Delete this application? Everyone who authorized it loses access." }) %>
+    <% end %>
+  <% end %>
+
+  <%= numbered_paginator(@applications) %>
+<% end %>
+
+<% content_for(:page_title) do %>
+  OAuth Applications
+<% end %>

@@ -1,0 +1,48 @@
+<%= render("secondary_links") %>
+
+<h1>OAuth Application: <%= @application.name %></h1>
+
+<table class="striped">
+  <tbody>
+    <tr><th>Owner</th><td><%= link_to_user(@application.owner) if @application.owner.is_a?(User) %></td></tr>
+    <tr><th>Client ID</th><td><code><%= @application.uid %></code></td></tr>
+    <tr>
+      <th>Client Secret</th>
+      <td>
+        <% if @secret %>
+          <code><%= @secret %></code>
+          <p><strong>Copy this now, it won't be shown again.</strong></p>
+        <% else %>
+          Hidden. Regenerate it if you lost it.
+        <% end %>
+      </td>
+    </tr>
+    <tr><th>Confidential</th><td><%= @application.confidential? ? "Yes" : "No" %></td></tr>
+    <tr><th>Redirect URIs</th><td><%= safe_join(@application.redirect_uris.map { |uri| tag.code(uri) }, tag.br) %></td></tr>
+    <tr><th>Scopes</th><td><%= safe_join(@application.scope_list.map { |scope| "[#{scope}] #{OauthScopes.description(scope)}" }, tag.br) %></td></tr>
+    <% if @application.minimum_user_level > 0 %>
+      <tr><th>Minimum Level</th><td><%= User::Levels.id_to_name(@application.minimum_user_level) %></td></tr>
+    <% end %>
+    <% if @application.homepage_url.present? %>
+      <tr><th>Homepage</th><td><%= link_to(@application.homepage_url, @application.homepage_url, rel: "nofollow noopener") %></td></tr>
+    <% end %>
+    <% if @application.description.present? %>
+      <tr><th>Description</th><td><%= @application.description %></td></tr>
+    <% end %>
+    <tr><th>Discovery</th><td><code><%= oauth_discovery_provider_url %></code></td></tr>
+    <tr><th>Authorize URL</th><td><code><%= oauth_authorization_url %></code></td></tr>
+    <tr><th>Token URL</th><td><code><%= oauth_token_url %></code></td></tr>
+  </tbody>
+</table>
+
+<p>
+  <% if policy(@application).update? %>
+    <%= link_to("Edit", edit_oauth_application_path(@application)) %>
+    | <%= link_to("Regenerate secret", regenerate_secret_oauth_application_path(@application), method: :post, data: { confirm: "Regenerate the secret? The old one stops working immediately." }) %> |
+  <% end %>
+  <%= link_to("Delete", oauth_application_path(@application), method: :delete, data: { confirm: "Delete this application? Everyone who authorized it loses access." }) %>
+</p>
+
+<% content_for(:page_title) do %>
+  OAuth Application - <%= @application.name %>
+<% end %>

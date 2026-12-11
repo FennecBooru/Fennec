@@ -41,6 +41,7 @@ module Feature
   define(:forums)
   define(:mascots)
   define(:notes)
+  define(:oauth)
   define(:pool_artists)
   define(:pools)
   define(:post_appeals)

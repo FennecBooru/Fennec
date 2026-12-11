@@ -59,6 +59,10 @@ class UserPresenter < ApplicationPresenter
       if user.allow_dmail_api?
         permissions << "allow creating dmails with api"
       end
+
+      if user.can_manage_oauth_applications?
+        permissions << "register oauth applications"
+      end
     end
 
     permissions

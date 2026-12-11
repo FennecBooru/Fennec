@@ -65,6 +65,7 @@ module Admin
         @user.update_columns(password_hash: "", bcrypt_password_hash: "*AC*")
         UserSession.revoke_all!(@user, reason: "staff")
         @user.api_keys.destroy_all
+        @user.revoke_oauth_credentials!
       end
 
       @reset_key = UserPasswordResetNonce.create(user_id: @user.id)

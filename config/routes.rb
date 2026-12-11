@@ -5,6 +5,15 @@ Rails.application.routes.draw do
   mount(GoodJob::Engine, at: "/good_job", constraints: AdminRouteConstraint.new)
   mount(YiffSpace::Auth::Engine.for(:default), at: "/auth/yiffspace", as: "yiffspace_auth")
 
+  # the feature can be turned off at runtime, so these 404 instead of not being drawn
+  constraints(->(_request) { Feature.enabled?(:oauth) }) do
+    use_doorkeeper do
+      controllers(authorizations: "oauth_authorizations")
+      skip_controllers(:applications, :authorized_applications)
+    end
+    use_doorkeeper_openid_connect
+  end
+
   namespace(:users) do
     get("yiffspace/callback", controller: "yiffspace", action: "callback")
   end
@@ -76,6 +85,10 @@ Rails.application.routes.draw do
   resources(:api_keys) do
     get(:usage, on: :member)
   end
+  resources(:oauth_applications, path: "oauth/applications") do
+    post(:regenerate_secret, on: :member)
+  end
+  resources(:oauth_authorized_applications, path: "oauth/authorized_applications", only: %i[index destroy])
   resources(:popular, only: %i[index]) do
     collection do
       get(:uploads)

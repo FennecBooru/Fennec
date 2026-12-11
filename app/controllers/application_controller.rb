@@ -391,8 +391,9 @@ class ApplicationController < ActionController::Base
     controller_name.classify
   end
 
+  # oauth tokens are limited the same way as api keys
   def apikey_authentication?
-    RequestStore.store[:authentication_type] == :apikey
+    RequestStore.store[:authentication_type].in?(%i[apikey oauth])
   end
 
   def user_authentication?

@@ -245,6 +245,12 @@ module Fennec
       !post.is_deleted?
     end
 
+    # signs OpenID Connect id tokens, see OidcSigningKey. A PEM encoded RSA private key, or a path to a file with one
+    subconfig(:oidc) do
+      config(:signing_key) { nil }
+      config(:signing_key_path) { nil }
+    end
+
     # Cloudflare Turnstile on signup, see Turnstile
     subconfig(:turnstile) do
       config(:enabled, :boolean) { Rails.env.production? && present?(:turnstile_site_key, :turnstile_secret_key) }

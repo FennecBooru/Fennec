@@ -1,0 +1,34 @@
+<%= render("oauth_applications/secondary_links") %>
+
+<h1>Connected Applications</h1>
+
+<div class="prose">
+  <p>These applications can use your account. Revoking access logs them out, and they'll have to ask again.</p>
+</div>
+
+<% if @grants.blank? %>
+  <p>You haven't authorized any applications.</p>
+<% else %>
+  <%= table_for(@grants, width: "100%", class: "striped autofit") do |t| %>
+    <% t.column("Application") do |grant| %>
+      <% app = grant[:application] %>
+      <%= app.homepage_url.present? ? link_to(app.name, app.homepage_url, rel: "nofollow noopener") : app.name %>
+    <% end %>
+    <% t.column("Access", td: { class: "col-expand" }) do |grant| %>
+      <%= safe_join(grant[:scopes].map { |scope| OauthScopes.description(scope) }, tag.br) %>
+    <% end %>
+    <% t.column("Authorized") do |grant| %>
+      <%= time_ago_in_words_tagged(grant[:authorized_at]) %>
+    <% end %>
+    <% t.column("Last Used") do |grant| %>
+      <%= grant[:last_used_at] ? time_ago_in_words_tagged(grant[:last_used_at]) : "Never" %>
+    <% end %>
+    <% t.column(column: "control") do |grant| %>
+      <%= link_to("Revoke", oauth_authorized_application_path(grant[:application]), method: :delete, data: { confirm: "Revoke #{grant[:application].name}'s access?" }) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% content_for(:page_title) do %>
+  Connected Applications
+<% end %>

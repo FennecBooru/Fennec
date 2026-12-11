@@ -1,0 +1,18 @@
+<h1>Redirecting</h1>
+
+<%= form_tag(@pre_auth.redirect_uri, method: :post, name: :redirect_form, authenticity_token: false) do %>
+  <% auth.body.compact.each do |key, value| %>
+    <%= hidden_field_tag(key, value) %>
+  <% end %>
+  <%# shown in case the script doesn't run, without a name so no commit param gets sent %>
+  <%= submit_tag("Continue", name: nil) %>
+<% end %>
+
+<%= javascript_tag(nonce: true) do %>
+  // disabled first so the one-time code can't be submitted twice
+  (function () {
+    var form = document.forms["redirect_form"];
+    form.querySelector("[type=submit]").disabled = true;
+    form.submit();
+  })();
+<% end %>

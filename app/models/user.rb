@@ -123,6 +123,7 @@ class User < ApplicationRecord
     CAN_UPLOAD_IN_PROGRESS           = pref(1 << 33, settable: false, public: true)
     DISABLE_CHARACTER_TAG_GROUPING   = pref(1 << 34)
     ALLOW_DMAIL_API                  = pref(1 << 35, settable: false)
+    CAN_MANAGE_OAUTH_APPLICATIONS    = pref(1 << 36, settable: false)
 
     def self.map
       constants.to_h { |name| [name.to_s.downcase, const_get(name)] }
@@ -216,6 +217,7 @@ class User < ApplicationRecord
   resolvable(:updater)
 
   has_many(:api_keys, dependent: :destroy)
+  has_many(:oauth_applications, as: :owner, dependent: :destroy)
   has_many(:passkeys, -> { order(id: :asc) }, dependent: :destroy)
   has_many(:linked_accounts, dependent: :destroy)
   has_one(:dmail_filter)
@@ -439,6 +441,14 @@ class User < ApplicationRecord
       except = CurrentUser.session if CurrentUser.id == id # rubocop:disable YiffSpace/CurrentOutsideOfRequests
       UserSession.revoke_all!(self, reason: "password_change", except: except)
     end
+
+    # tokens the user granted, and tokens issued by applications they own
+    def revoke_oauth_credentials!
+      owned = OauthApplication.where(owner: self).select(:id)
+      [Doorkeeper::AccessToken, Doorkeeper::AccessGrant].each do |model|
+        model.where(revoked_at: nil).where(resource_owner_id: id).or(model.where(revoked_at: nil, application_id: owned)).update_all(revoked_at: Time.current)
+      end
+    end
   end
 
   module AuthenticationMethods
@@ -573,6 +583,10 @@ class User < ApplicationRecord
 
     def is_approver?
       can_approve_posts?
+    end
+
+    def can_register_oauth_applications?
+      is_admin? || (can_manage_oauth_applications? && !is_banned?)
     end
 
     def can_post_vote?
