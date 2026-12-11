@@ -58,7 +58,22 @@ class SessionLoader
   end
 
   def has_api_authentication?
-    request.authorization.present? || (params[:login].present? && params[:api_key].present? && params[:api_key].is_a?(String))
+    has_header_authentication? || has_param_authentication?
+  end
+
+  def has_header_authentication?
+    request.authorization.present?
+  end
+
+  def has_param_authentication?
+    params[:login].present? && params[:api_key].present? && params[:api_key].is_a?(String)
+  end
+
+  # Forms can't set headers, but a cross-site form can send login/api_key, so only trust those
+  # without an Origin (non-browser clients) or from our own. "null" origins aren't trusted.
+  def can_skip_forgery_protection?
+    return true if has_header_authentication?
+    has_param_authentication? && (request.origin.nil? || request.origin == request.base_url)
   end
 
   def has_remember_token?

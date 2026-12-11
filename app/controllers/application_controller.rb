@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
   class FeatureUnavailable < StandardError; end
   class RequestTimeoutError < StandardError; end
 
-  skip_forgery_protection(if: -> { SessionLoader.new(request).has_api_authentication? || request.options? })
+  skip_forgery_protection(if: -> { SessionLoader.new(request).can_skip_forgery_protection? || request.options? })
   before_action(:reset_current_user)
   before_action(:set_current_user)
   before_action(:enforce_anonymous_tag_limit)
