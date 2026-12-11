@@ -55,7 +55,7 @@ class ApplicationController < ActionController::Base
   end
 
   def check_valid_username
-    return if params[:controller] == "users/name_change_requests"
+    return if params[:controller].in?(%w[users/name_change_requests sessions])
 
     if request.format.html? && CurrentUser.user.name_error
       redirect_to(new_user_name_change_request_path)

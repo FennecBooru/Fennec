@@ -2,6 +2,7 @@
 
 module Users
   class NameChangeRequestsController < ApplicationController
+    before_action(:requires_reauthentication, only: %i[new create])
     respond_to(:html, :json)
 
     def index
