@@ -38,7 +38,8 @@ class PostSet < ApplicationRecord
   before_save(:update_post_count)
   after_create(:synchronize!)
   after_update(:send_maintainer_public_dmails)
-  before_destroy(:send_maintainer_destroy_dmails)
+  # prepended so it runs before the maintainers are destroyed
+  before_destroy(:send_maintainer_destroy_dmails, prepend: true)
   after_save(:synchronize, if: :saved_change_to_post_ids?)
   after_save(:resync_set_visibility, if: :saved_change_to_is_public?)
   after_save(:create_version)
@@ -95,24 +96,25 @@ class PostSet < ApplicationRecord
     end
 
     def send_maintainer_public_dmails
+      return unless saved_change_to_is_public?
       limiter = RateLimiter.new("set.public.#{id}", limit: 1, period: 24.hours)
       return if limiter.throttled?
-      if is_public_changed? && !is_public # If set was made private
-        limiter.hit!
+      limiter.hit!
+      routes = Rails.application.routes.url_helpers
+      if is_public
+        PostSetMaintainer.approved.where(post_set_id: id).find_each do |maintainer|
+          Dmail.create_automated(to_id: maintainer.user_id, title: "A private set you had maintained was made public again",
+                                 body: "The set \"#{name}\":#{routes.post_set_path(self)} by \"#{creator.name}\":#{routes.user_path(creator)} that you previously maintained was made public again. You are now able to view the set and add/remove posts.",
+                                 respond_to_id: creator_id)
+        end
+      else
         PostSetMaintainer.approved.where(post_set_id: id).find_each do |maintainer|
           Dmail.create_automated(to_id: maintainer.user_id, title: "A set you maintain was made private",
-                                 body: "The set \"#{name}\":#{post_set_path(self)} by \"#{creator.name}\":#{user_path(creator)} that you maintain was set to private. You will not be able to view, add posts, or remove posts from the set until the owner makes it public again.",
+                                 body: "The set \"#{name}\":#{routes.post_set_path(self)} by \"#{creator.name}\":#{routes.user_path(creator)} that you maintain was set to private. You will not be able to view, add posts, or remove posts from the set until the owner makes it public again.",
                                  respond_to_id: creator_id)
         end
 
-        PostSetMaintainer.pending.where(post_set_id: id).delete
-      elsif is_public_changed? && is_public # If set was made public
-        limiter.hit!
-        PostSetMaintainer.approved.where(post_set_id: id).find_each do |maintainer|
-          Dmail.create_automated(to_id: maintainer.user_id, title: "A private set you had maintained was made public again",
-                                 body: "The set \"#{name}\":#{post_set_path(self)} by \"#{creaatorname}\":#{user_path(creator)} that you previously maintained was made public again. You are now able to view the set and add/remove posts.",
-                                 respond_to_id: creator_id)
-        end
+        PostSetMaintainer.pending.where(post_set_id: id).delete_all
       end
     end
 
@@ -120,7 +122,7 @@ class PostSet < ApplicationRecord
       PostSetMaintainer.approved.where(post_set_id: id).find_each do |maintainer|
         Dmail.create_automated(to_id:         maintainer.user_id,
                                title:         "A set you maintain was deleted",
-                               body:          "The set #{name} by \"#{creator_name}\":#{user_path(creator)} that you maintain was deleted.",
+                               body:          "The set #{name} by \"#{creator_name}\":#{Rails.application.routes.url_helpers.user_path(creator)} that you maintain was deleted.",
                                respond_to_id: creator_id)
       end
     end
