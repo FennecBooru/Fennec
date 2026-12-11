@@ -34,7 +34,16 @@ class SessionLoader
     end
   end
 
+  REAUTH_WINDOW = 1.hour
+
   attr_reader(:session, :cookies, :request, :params)
+
+  def self.recently_authenticated?(session)
+    authenticated_at = Time.zone.parse(session[:last_authenticated_at].to_s)
+    authenticated_at.present? && authenticated_at >= REAUTH_WINDOW.ago
+  rescue ArgumentError
+    false
+  end
 
   def self.find_user_session(session, user)
     return nil if session[:ph] != user.password_token
