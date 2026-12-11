@@ -28,6 +28,33 @@ class Autotagger
 
   TAG_NAMES = TAGS.flat_map(&:first).uniq.freeze
 
+  # Shown on the tags' wiki pages, "This tag is added automatically when ..."
+  DESCRIPTIONS = {
+    "superabsurd_res"    => "the image is at least 10,000 pixels wide and 10,000 pixels tall",
+    "absurd_res"         => "the image is at least 3,200 pixels wide or 2,400 pixels tall",
+    "hi_res"             => "the image is at least 1,600 pixels wide or 1,200 pixels tall",
+    "low_res"            => "the image is at most 500 pixels wide and 2,400 pixels tall",
+    "thumbnail"          => "the image is at most 250 pixels wide and 250 pixels tall",
+    "wide_image"         => "the image is at least 1,024 pixels wide and at least 4 times wider than it is tall",
+    "tall_image"         => "the image is at least 1,024 pixels tall and at least 4 times taller than it is wide",
+    "long_image"         => "the image is tagged wide_image or tall_image",
+    "insane_filesize"    => "the file is at least 175MB",
+    "absurd_filesize"    => "the file is at least 125MB",
+    "huge_filesize"      => "the file is at least 75MB",
+    "large_filesize"     => "the file is at least 25MB",
+    "webm"               => "the file is a WebM video",
+    "mp4"                => "the file is an MP4 video",
+    "animated_webp"      => "the file is an animated WebP",
+    "animated_gif"       => "the file is an animated GIF",
+    "animated_png"       => "the file is an animated PNG",
+    "long_playtime"      => "the video is at least 30 seconds long",
+    "short_playtime"     => "the video is less than 30 seconds long",
+    "sound"              => "the video or one of its approved audio tracks has audio loud enough to hear",
+    "loud_sound_warning" => "the video or one of its approved audio tracks has audio that is extremely loud, or suddenly gets very loud",
+    "invalid_source"     => "a source isn't an http or https link",
+    "bad_source"         => "the sources link to a profile, gallery, or direct file without the post it came from",
+  }.freeze
+
   # Created in the important category instead of meta
   IMPORTANT_TAGS = %w[loud_sound_warning].freeze
 

@@ -18,3 +18,26 @@
     margin-top: 0.25em;
   }
 }
+
+#c-wiki-pages .automated-tag-notice {
+  background-color: themed("color-section-lighten-5");
+  border-left: 4px solid themed("color-warning");
+  border-radius: 4px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.5em 0.75em;
+  margin: 0.5em 0 1em;
+  line-height: 1.5em;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-bottom: 0.1em;
+  }
+
+  p {
+    margin: 0;
+  }
+}

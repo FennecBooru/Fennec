@@ -93,6 +93,27 @@ class WikiPagesControllerTest < ActionDispatch::IntegrationTest
         assert_response(:success)
       end
 
+      should("show a notice for automated tags") do
+        @wiki_page.update_columns(title: "wide_image")
+        get(wiki_page_path(@wiki_page))
+
+        assert_select(".automated-tag-notice", text: /added automatically when the image is at least 1,024 pixels wide/)
+      end
+
+      should("not show a notice for other tags") do
+        get(wiki_page_path(@wiki_page))
+
+        assert_select(".automated-tag-notice", count: 0)
+      end
+
+      should("not show a notice when autotagging is disabled") do
+        @wiki_page.update_columns(title: "wide_image")
+        stub_admin_config(:enable_autotagging, false)
+        get(wiki_page_path(@wiki_page))
+
+        assert_select(".automated-tag-notice", count: 0)
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::ANONYMOUS).get { wiki_page_path(@wiki_page) }
@@ -112,6 +133,12 @@ class WikiPagesControllerTest < ActionDispatch::IntegrationTest
         get(show_or_new_wiki_pages_path, params: { title: "what" })
 
         assert_response(:success)
+      end
+
+      should("show a notice for automated tags") do
+        get(show_or_new_wiki_pages_path, params: { title: "sound" })
+
+        assert_select(".automated-tag-notice", text: /added automatically when the video/)
       end
 
       context("access control") do

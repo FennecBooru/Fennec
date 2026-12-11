@@ -13,6 +13,7 @@
     <% name = User::Levels.id_to_name(@wiki_page.protection_level) %>
     <div class="wiki-page-protection">Edits are restricted to <%= link_to(name.titlecase, help_page_path(id: "accounts", anchor: name.downcase), class: "#{User::Levels.level_class(name)} with-style") %> users and above.</div>
   <% end %>
+  <%= wiki_page_automated_tag_notice(wiki_content) %>
   <% if wiki_content.tag&.is_deprecated? %>
     <p class="error-messages ui-state-error ui-corner-all">
       <%= deprecated_tag_icon %>
