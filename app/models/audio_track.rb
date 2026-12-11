@@ -34,6 +34,7 @@ class AudioTrack < ApplicationRecord
   after_create(-> { post.update_index })
   before_destroy(:log_destroy)
   after_destroy(-> { post.update_index })
+  after_destroy_commit(-> { post.update_automatic_tags(destroyer || User.system) }, if: -> { approved? && !destroyed_by_association })
   after_commit(:delete_files, on: :destroy)
 
   enum(:status, %w[uploading pending approved rejected].index_with(&:to_s))
@@ -151,6 +152,7 @@ class AudioTrack < ApplicationRecord
 
         PostEvent.add!(post.id, approver, :audio_track_accepted, audio_track_id: id)
       end
+      post.update_automatic_tags(approver)
       post.update_index
     end
 

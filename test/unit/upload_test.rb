@@ -5,6 +5,10 @@ require("test_helper")
 class UploadTest < ActiveSupport::TestCase
   include(ActiveJob::TestHelper)
 
+  def upload_with_file(name)
+    create(:upload, uploader: @user, tag_string: "tagme", file: fixture_file_upload(name), upload_media_asset: build(:upload_media_asset, checksum: nil, creator: @user))
+  end
+
   context("An upload") do
     setup do
       @user = create(:user, created_at: 2.weeks.ago)
@@ -79,6 +83,31 @@ class UploadTest < ActiveSupport::TestCase
       @upload = create(:jpg_upload, uploader: @user)
 
       assert_not_nil(@upload.post)
+    end
+
+    context("with audio") do
+      should("be tagged sound if the audio is audible") do
+        assert(upload_with_file("test-300x300-with-audio.mp4").post.has_tag?("sound"))
+      end
+
+      should("not be tagged sound if the audio is silent") do
+        assert_not(upload_with_file("test-300x300-silent-audio.mp4").post.has_tag?("sound"))
+      end
+
+      should("not be tagged sound if the audio is outside the range of hearing") do
+        assert_not(upload_with_file("test-300x300-ultrasonic-audio.webm").post.has_tag?("sound"))
+      end
+
+      should("be tagged loud_sound_warning if the audio is a jumpscare") do
+        post = upload_with_file("test-300x300-jumpscare-audio.mp4").post
+
+        assert(post.has_tag?("sound"))
+        assert(post.has_tag?("loud_sound_warning"))
+      end
+
+      should("not be tagged loud_sound_warning if the audio is normal") do
+        assert_not(upload_with_file("test-300x300-with-audio.mp4").post.has_tag?("loud_sound_warning"))
+      end
     end
 
     context("uploaded as in-progress") do

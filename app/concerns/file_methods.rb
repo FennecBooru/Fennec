@@ -66,6 +66,7 @@ module FileMethods
         end
         hash[:audio_streams].push(audhash)
       end
+      hash.merge!(audio_levels(file_path)) if hash[:audio_streams].any?
 
       hash
     end
@@ -95,8 +96,39 @@ module FileMethods
         end
         hash[:audio_streams].push(audhash)
       end
+      hash.merge!(audio_levels(file_path)) if hash[:audio_streams].any?
 
       hash
+    end
+
+    # How loud the default audio stream is (LUFS), limited to the range of human hearing (20Hz-20kHz)
+    # so ultrasonic/infrasonic content doesn't count. Silence bottoms out at -70.
+    # loudness: the whole file, ignoring silent parts
+    # max_loudness: the loudest 400ms
+    # max_sudden_loudness: the loudest 400ms that is at least SUDDEN_LOUDNESS_RISE above the 3 seconds before it
+    SUDDEN_LOUDNESS_RISE = 20
+
+    def audio_levels(file_path)
+      filter = "firequalizer=gain='if(between(f,20,20000),0,-200)':delay=0.1:fixed=on,ebur128"
+      _stdout, stderr, status = Open3.capture3(Fennec.config.ffmpeg_path, "-hide_banner", "-nostats", "-i", file_path, "-vn", "-af", filter, "-f", "null", "-")
+      loudness = stderr[/^\s+I:\s+(-?[\d.]+) LUFS/, 1]
+      unless status.success? && loudness
+        ExceptionLog.add!(StandardError.new("loudness detection failed: #{file_path}"), source: "FileMethods#audio_levels", stderr: stderr)
+        return {}
+      end
+
+      # [time, momentary (400ms), short-term (3s)], every 100ms
+      frames = stderr.scan(/t:\s*([\d.]+)\s+TARGET:\S+ LUFS\s+M:\s*(-?[\d.]+)\s+S:\s*(-?[\d.]+)/).map { |frame| frame.map { |v| v.to_f.clamp(-70.0, nil) } }
+      # compare each 400ms window to the 3 seconds before it, once there are 3 seconds to compare against
+      sudden = frames.each_cons(5).filter_map do |before, *, now|
+        now[1] if before[0] >= 3 && now[1] - before[2] >= SUDDEN_LOUDNESS_RISE
+      end
+
+      {
+        loudness:            loudness.to_f,
+        max_loudness:        frames.map(&:second).max || -70.0,
+        max_sudden_loudness: sudden.max || -70.0,
+      }
     end
 
     def gif(file_path, ...)

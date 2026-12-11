@@ -20,6 +20,8 @@ class Autotagger
     [%w[animated_png],          ->(post) { post.is_animated_png? }],
     [%w[long_playtime],         ->(post) { post.is_video? && post.duration >= 30 }],
     [%w[short_playtime],        ->(post) { post.is_video? && post.duration < 30 }],
+    [%w[sound],                 ->(post) { post.has_sound? }],
+    [%w[loud_sound_warning],    ->(post) { post.has_loud_sound? }],
     [%w[invalid_source],        ->(post) { post.invalid_source? }],
     [%w[bad_source],            ->(post) { post.bad_source? }],
   ].freeze
@@ -30,11 +32,16 @@ class Autotagger
     @post = post
   end
 
+  # A nil result means unknown, so that tagset is left as it is
   def apply(tags)
-    tags -= TAGS.flat_map(&:first)
+    results = TAGS.filter_map do |tagset, proc|
+      result = proc.call(post)
+      [tagset, result] unless result.nil?
+    end
+    tags -= results.flat_map(&:first)
 
-    TAGS.each do |tagset, proc|
-      tags += tagset if proc.call(post)
+    results.each do |tagset, result|
+      tags += tagset if result
     end
 
     tags

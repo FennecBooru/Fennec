@@ -122,6 +122,34 @@ class AudioTrackTest < ActiveSupport::TestCase
       assert_not(@track.reload.is_default)
     end
 
+    context("with audible audio") do
+      setup do
+        @track.media_asset.media_metadata.update!(metadata: { "audio_streams" => [{}], "loudness" => -20.0, "max_loudness" => -2.0, "max_sudden_loudness" => -70.0 })
+      end
+
+      should("tag the post when approved") do
+        @track.approve!(@mod_user)
+
+        assert(@post.reload.has_tag?("sound"))
+        assert(@post.has_tag?("loud_sound_warning"))
+      end
+
+      should("untag the post when deleted") do
+        @track.approve!(@mod_user)
+        @track.reload.destroyer = @mod_user
+        @track.destroy
+
+        assert_not(@post.reload.has_tag?("sound"))
+        assert_not(@post.has_tag?("loud_sound_warning"))
+      end
+
+      should("not tag the post when rejected") do
+        @track.reject!(@mod_user)
+
+        assert_not(@post.reload.has_tag?("sound"))
+      end
+    end
+
     should("not allow set_default on a track that isn't approved") do
       @track.set_default!(@mod_user)
 
