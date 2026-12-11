@@ -40,6 +40,30 @@ module Users
           assert_equal("xaxaxa", @user.name)
         end
 
+        should("require a recently confirmed password") do
+          login_as(@user)
+          travel(2.hours) do
+            post(user_name_change_requests_path, params: { user_name_change_request: { desired_name: "xaxaxa" } })
+
+            assert_response(:redirect)
+            assert_includes(response.location, confirm_password_session_path)
+            assert_not_equal("xaxaxa", @user.reload.name)
+          end
+        end
+
+        should("let users with an invalid name confirm their password") do
+          @user.update(force_name_change: true)
+          login_as(@user)
+          travel(2.hours) do
+            get(new_user_name_change_request_path)
+
+            assert_includes(response.location, confirm_password_session_path)
+            get(response.location)
+
+            assert_response(:success)
+          end
+        end
+
         should("reset force_name_change flag") do
           @user.update(force_name_change: true)
           post_auth(user_name_change_requests_path, @user, params: { user_name_change_request: { desired_name: "xaxaxa" } })
