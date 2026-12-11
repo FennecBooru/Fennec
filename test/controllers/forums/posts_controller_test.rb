@@ -340,6 +340,33 @@ module Forums
           end
         end
 
+        should("consume an idempotency token") do
+          token = create(:idempotency_token, resource_type: "ForumPost", user: @user)
+          assert_difference("ForumPost.count", 1) do
+            post_auth(forum_posts_path, @user, params: { forum_post: { body: "xaxaxa", topic_id: @forum_topic.id }, idempotency_token: token.token })
+          end
+
+          assert_not_nil(token.reload.consumed_at)
+        end
+
+        should("not consume an idempotency token for an invalid request") do
+          token = create(:idempotency_token, resource_type: "ForumPost", user: @user)
+          assert_no_difference("ForumPost.count") do
+            post_auth(forum_posts_path, @user, params: { forum_post: { body: "", topic_id: @forum_topic.id }, idempotency_token: token.token })
+          end
+
+          assert_nil(token.reload.consumed_at)
+        end
+
+        should("not create with a consumed idempotency token") do
+          token = create(:idempotency_token, resource_type: "ForumPost", user: @user, consumed_at: Time.current)
+          assert_no_difference("ForumPost.count") do
+            post_auth(forum_posts_path, @user, params: { forum_post: { body: "xaxaxa", topic_id: @forum_topic.id }, idempotency_token: token.token, format: :json })
+
+            assert_response(:unprocessable_content)
+          end
+        end
+
         context("access control") do
           context("in unrestricted category") do
             asserts do

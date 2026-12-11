@@ -3,6 +3,7 @@
 <div id="form-content">
   <%= custom_form_for(forum_topic) do |f| %>
     <%= f.input(:title, input_html: { size: 100 }) %>
+    <%= idempotency_token_field(ForumTopic) %>
 
     <div class="input">
       <label for="forum_topic_category_id">Category</label>

@@ -256,6 +256,33 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
         assert_redirected_to(comments_path)
       end
 
+      should("consume an idempotency token") do
+        token = create(:idempotency_token, resource_type: "Comment", user: @user)
+        assert_difference("Comment.count", 1) do
+          post_auth(comments_path, @user, params: { comment: { body: "abc", post_id: @post.id }, idempotency_token: token.token })
+        end
+
+        assert_not_nil(token.reload.consumed_at)
+      end
+
+      should("not consume an idempotency token for an invalid request") do
+        token = create(:idempotency_token, resource_type: "Comment", user: @user)
+        assert_no_difference("Comment.count") do
+          post_auth(comments_path, @user, params: { comment: { body: "", post_id: @post.id }, idempotency_token: token.token })
+        end
+
+        assert_nil(token.reload.consumed_at)
+      end
+
+      should("not create with a consumed idempotency token") do
+        token = create(:idempotency_token, resource_type: "Comment", user: @user, consumed_at: Time.current)
+        assert_no_difference("Comment.count") do
+          post_auth(comments_path, @user, params: { comment: { body: "abc", post_id: @post.id }, idempotency_token: token.token, format: :json })
+
+          assert_response(:unprocessable_content)
+        end
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::MEMBER).post(comments_path).params { { comment: { body: "abc", post_id: @post.id } } }.success(:redirect)

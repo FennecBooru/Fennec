@@ -40,8 +40,8 @@ module Forums
 
     def create
       @forum_post = authorize(ForumPost.new_with_current(:creator, permitted_attributes(ForumPost)))
-      if @forum_post.valid?
-        @forum_post.save
+      with_idempotency_token(ForumPost) { @forum_post.save }
+      if @forum_post.errors.none?
         respond_with(@forum_post, location: forum_topic_path(@forum_post.topic, page: @forum_post.forum_topic_page, anchor: "forum_post_#{@forum_post.id}"))
       else
         respond_with(@forum_post)

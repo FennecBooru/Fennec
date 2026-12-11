@@ -86,6 +86,14 @@ class HelpControllerTest < ActionDispatch::IntegrationTest
         assert_redirected_to(HelpPage.last)
       end
 
+      should("not allow duplicate names") do
+        assert_no_difference("HelpPage.count") do
+          post_auth(help_pages_path, @admin, params: { help_page: { name: "Very Important", wiki_page_id: create(:wiki_page).id }, format: :json })
+
+          assert_response(:unprocessable_entity)
+        end
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::ADMIN).post(help_pages_path).params { { help_page: { name: SecureRandom.hex(6), wiki_page_id: create(:wiki_page).id } } }.success(:redirect)

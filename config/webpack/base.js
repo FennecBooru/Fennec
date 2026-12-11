@@ -1,6 +1,7 @@
 const { webpackConfig, merge } = require("@rails/webpacker");
 const babelConfig = require("@rails/webpacker/package/rules/babel");
 const vueConfig = require("./loaders/vue");
+const webpack = require("webpack");
 
 const customConfig = {
   resolve: {
@@ -17,6 +18,12 @@ const customConfig = {
   output: {
     library: ["Fennec"],
   },
+  plugins: [
+    new webpack.ProvidePlugin({
+      $: ["jquery", "default"],
+      jQuery: ["jquery", "default"],
+    }),
+  ],
   optimization: {
     runtimeChunk: false,
   },

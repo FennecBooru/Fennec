@@ -38,7 +38,10 @@ class DmailsController < ApplicationController
 
   def create
     authorize(Dmail.new_with_current(:from, permitted_attributes(Dmail)))
-    @dmail = Dmail.create(**permitted_attributes(Dmail), from: CurrentUser.user)
+    with_idempotency_token(Dmail) do
+      @dmail = Dmail.create(**permitted_attributes(Dmail), from: CurrentUser.user)
+      @dmail.persisted?
+    end
     respond_with(@dmail)
   end
 

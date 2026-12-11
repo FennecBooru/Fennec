@@ -22,7 +22,7 @@ class NewsUpdatesController < ApplicationController
 
   def create
     @news_update = authorize(NewsUpdate.new_with_current(:creator, permitted_attributes(NewsUpdate)))
-    @news_update.save
+    with_idempotency_token(NewsUpdate) { @news_update.save }
     respond_with(@news_update, location: news_updates_path)
   end
 

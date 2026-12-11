@@ -107,6 +107,33 @@ module Users
           end
         end
 
+        should("consume an idempotency token") do
+          token = create(:idempotency_token, resource_type: "UserFeedback", user: @critic)
+          assert_difference("UserFeedback.count", 1) do
+            post_auth(user_feedbacks_path, @critic, params: { user_feedback: { category: "positive", user_name: @user.name, body: "xxx" }, idempotency_token: token.token })
+          end
+
+          assert_not_nil(token.reload.consumed_at)
+        end
+
+        should("not consume an idempotency token for an invalid request") do
+          token = create(:idempotency_token, resource_type: "UserFeedback", user: @critic)
+          assert_no_difference("UserFeedback.count") do
+            post_auth(user_feedbacks_path, @critic, params: { user_feedback: { category: "positive", user_name: @user.name, body: "" }, idempotency_token: token.token })
+          end
+
+          assert_nil(token.reload.consumed_at)
+        end
+
+        should("not create with a consumed idempotency token") do
+          token = create(:idempotency_token, resource_type: "UserFeedback", user: @critic, consumed_at: Time.current)
+          assert_no_difference("UserFeedback.count") do
+            post_auth(user_feedbacks_path, @critic, params: { user_feedback: { category: "positive", user_name: @user.name, body: "xxx" }, idempotency_token: token.token, format: :json })
+
+            assert_response(:unprocessable_content)
+          end
+        end
+
         context("access control") do
           asserts do
             access.gte(User::Levels::MODERATOR).post(user_feedbacks_path).params { { user_feedback: { category: "positive", user_name: @user.name, body: "xxx" } } }.success(:redirect)

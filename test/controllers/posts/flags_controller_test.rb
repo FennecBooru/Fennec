@@ -81,6 +81,33 @@ module Posts
           end
         end
 
+        should("consume an idempotency token") do
+          token = create(:idempotency_token, resource_type: "PostFlag", user: @user)
+          assert_difference("PostFlag.count", 1) do
+            post_auth(post_flags_path, @user, params: { post_flag: { post_id: create(:post).id, reason_name: "dnp_artist" }, idempotency_token: token.token })
+          end
+
+          assert_not_nil(token.reload.consumed_at)
+        end
+
+        should("not consume an idempotency token for an invalid request") do
+          token = create(:idempotency_token, resource_type: "PostFlag", user: @user)
+          assert_no_difference("PostFlag.count") do
+            post_auth(post_flags_path, @user, params: { post_flag: { post_id: create(:post).id, reason_name: "invalid" }, idempotency_token: token.token })
+          end
+
+          assert_nil(token.reload.consumed_at)
+        end
+
+        should("not create with a consumed idempotency token") do
+          token = create(:idempotency_token, resource_type: "PostFlag", user: @user, consumed_at: Time.current)
+          assert_no_difference("PostFlag.count") do
+            post_auth(post_flags_path, @user, params: { post_flag: { post_id: create(:post).id, reason_name: "dnp_artist" }, idempotency_token: token.token, format: :json })
+
+            assert_response(:unprocessable_content)
+          end
+        end
+
         context("access control") do
           asserts do
             access.gte(User::Levels::MEMBER).post(post_flags_path).params { { post_flag: { post_id: create(:post).id, reason_name: "dnp_artist" } } }.success(:redirect)

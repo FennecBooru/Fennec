@@ -28,7 +28,7 @@ module Tags
 
     def create
       @tag_alias_request = authorize(TagAliasRequest.new(**permitted_attributes(TagAlias).to_h.symbolize_keys, user: CurrentUser.user), policy_class: TagAliasPolicy)
-      @tag_alias_request.create
+      with_idempotency_token(TagAlias) { @tag_alias_request.create.tag_relationship&.persisted? }
 
       if @tag_alias_request.invalid?
         respond_with(@tag_alias_request) do |format|

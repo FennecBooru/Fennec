@@ -214,5 +214,12 @@ module Migrations
     end
   end
 
+  module TableDefinitionHelpers
+    def user(name = :user, **)
+      references(name, foreign_key: { to_table: :users }, null: false, **)
+    end
+  end
+
   ActiveRecord::Migration.include(Helpers)
+  ActiveRecord::ConnectionAdapters::TableDefinition.include(TableDefinitionHelpers)
 end

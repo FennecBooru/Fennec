@@ -25,6 +25,7 @@
   <% if @found_item %>
     <%= f.hidden_field(:model_id) %>
     <%= f.hidden_field(:model_type) %>
+    <%= idempotency_token_field(Ticket) %>
     <% if @ticket.model_type == "User" %>
       <%= f.hidden_field(:report_type) %>
     <% end %>

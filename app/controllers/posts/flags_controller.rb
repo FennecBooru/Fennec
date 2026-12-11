@@ -29,7 +29,7 @@ module Posts
 
     def create
       @post_flag = authorize(PostFlag.new_with_current(:creator, permitted_attributes(PostFlag)))
-      @post_flag.save
+      with_idempotency_token(PostFlag) { @post_flag.save }
       respond_with(@post_flag) do |format|
         format.html do
           if @post_flag.errors.empty?

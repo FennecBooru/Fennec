@@ -26,7 +26,7 @@ class BansController < ApplicationController
 
   def create
     @ban = authorize(Ban.new_with_current(:creator, permitted_attributes(Ban)))
-    @ban.save
+    with_idempotency_token(Ban) { @ban.save }
 
     notice("Ban created") if @ban.valid?
     respond_with(@ban)

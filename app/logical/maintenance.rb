@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative("document_store/model")
+
 module Maintenance
   module_function
 
@@ -10,6 +12,7 @@ module Maintenance
     ignoring_exceptions { TagAlias.fix_nonzero_post_counts! }
     ignoring_exceptions { TagAlias.update_cached_post_counts_for_all }
     ignoring_exceptions { UserPasswordResetNonce.prune! }
+    ignoring_exceptions { IdempotencyToken.prune! }
     ignoring_exceptions { ExceptionLog.prune! }
     ignoring_exceptions { StatsUpdater.run! }
     ignoring_exceptions { DiscordReport::JanitorStats.new.run! }

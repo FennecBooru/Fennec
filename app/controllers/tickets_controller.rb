@@ -34,8 +34,9 @@ class TicketsController < ApplicationController
       return render_expected_error(404, "Invalid ticket type")
     end
     authorize(@ticket)
-    if @ticket.valid?
-      @ticket.save
+
+    with_idempotency_token(Ticket) { @ticket.save }
+    if @ticket.errors.none?
       notice("Ticket created")
       redirect_to(ticket_path(@ticket))
     else
@@ -60,15 +61,18 @@ class TicketsController < ApplicationController
     if message&.invalid?
       @ticket.errors.add(:base, message.errors[:body].first || "Message is invalid")
     else
-      @ticket.transaction do
-        if @ticket.warnable? && ticket_params[:record_type].present?
-          @ticket.content.user_warned!(ticket_params[:record_type].to_i, CurrentUser.user)
-        end
+      with_idempotency_token(TicketMessage) do
+        @ticket.transaction do
+          if @ticket.warnable? && ticket_params[:record_type].present?
+            @ticket.content.user_warned!(ticket_params[:record_type].to_i, CurrentUser.user)
+          end
 
-        @ticket.handler = CurrentUser.user
-        @ticket.claimant = CurrentUser.user
-        @ticket.update_with_current(:updater, ticket_params)
-        message.save! if message && @ticket.errors.empty?
+          @ticket.handler = CurrentUser.user
+          @ticket.claimant = CurrentUser.user
+          @ticket.update_with_current(:updater, ticket_params)
+          message.save! if message && @ticket.errors.empty?
+        end
+        @ticket.errors.empty?
       end
     end
 

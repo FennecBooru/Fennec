@@ -1,6 +1,7 @@
 <%= custom_form_for(user_feedback) do |f| %>
   <% if user_feedback.new_record? %>
     <%= f.input(:user_name, label: "User", autocomplete: "user", input_html: { value: user_feedback.user.try(:name) }) %>
+    <%= idempotency_token_field(UserFeedback) %>
   <% end %>
   <%= f.input(:category, as: :button_select, collection: %w[positive neutral negative].map { |e| [e.titleize, e] }) %>
   <% unless user_feedback.new_record? %>

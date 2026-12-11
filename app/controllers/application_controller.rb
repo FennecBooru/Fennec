@@ -122,7 +122,7 @@ class ApplicationController < ActionController::Base
       render_unsupported_format
     when Fennec::Paginator::PaginationError
       render_expected_error(410, exception.message)
-    when TagQuery::CountExceededError, TagQuery::TermNotAllowedError
+    when TagQuery::CountExceededError, TagQuery::TermNotAllowedError, IdempotencyToken::Error
       render_expected_error(422, exception.message)
     when FeatureUnavailable
       render_expected_error(501, "This feature isn't available")
@@ -405,5 +405,16 @@ class ApplicationController < ActionController::Base
 
   def block_apikey_authentication
     render_expected_error(403, "apikey authentication is not allowed for this action") if apikey_authentication?
+  end
+
+  # if a truthy value is not returned by the block the transaction will rollback
+  def with_idempotency_token(model, &block)
+    return block.call if params[:idempotency_token].blank?
+    token = IdempotencyToken.find_by(token: params[:idempotency_token], user: CurrentUser.user)
+    raise(IdempotencyToken::Error, "invalid token") if token.nil?
+    model.transaction do
+      token.consume!(model.name)
+      raise(ActiveRecord::Rollback) unless block.call
+    end
   end
 end

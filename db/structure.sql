@@ -1767,6 +1767,41 @@ ALTER SEQUENCE public.help_pages_id_seq OWNED BY public.help_pages.id;
 
 
 --
+-- Name: idempotency_tokens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.idempotency_tokens (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    resource_type character varying NOT NULL,
+    token character varying NOT NULL,
+    consumed_at timestamp(6) without time zone,
+    expires_at timestamp(6) without time zone NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: idempotency_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.idempotency_tokens_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: idempotency_tokens_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.idempotency_tokens_id_seq OWNED BY public.idempotency_tokens.id;
+
+
+--
 -- Name: ip_bans; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4500,6 +4535,13 @@ ALTER TABLE ONLY public.help_pages ALTER COLUMN id SET DEFAULT nextval('public.h
 
 
 --
+-- Name: idempotency_tokens id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idempotency_tokens ALTER COLUMN id SET DEFAULT nextval('public.idempotency_tokens_id_seq'::regclass);
+
+
+--
 -- Name: ip_bans id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5260,6 +5302,14 @@ ALTER TABLE ONLY public.good_jobs
 
 ALTER TABLE ONLY public.help_pages
     ADD CONSTRAINT help_pages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: idempotency_tokens idempotency_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idempotency_tokens
+    ADD CONSTRAINT idempotency_tokens_pkey PRIMARY KEY (id);
 
 
 --
@@ -6848,6 +6898,13 @@ CREATE INDEX index_help_pages_on_creator_id ON public.help_pages USING btree (cr
 
 
 --
+-- Name: index_help_pages_on_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_help_pages_on_name ON public.help_pages USING btree (name);
+
+
+--
 -- Name: index_help_pages_on_updater_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6859,6 +6916,20 @@ CREATE INDEX index_help_pages_on_updater_id ON public.help_pages USING btree (up
 --
 
 CREATE INDEX index_help_pages_on_wiki_page_id ON public.help_pages USING btree (wiki_page_id);
+
+
+--
+-- Name: index_idempotency_tokens_on_token; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_idempotency_tokens_on_token ON public.idempotency_tokens USING btree (token);
+
+
+--
+-- Name: index_idempotency_tokens_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_idempotency_tokens_on_user_id ON public.idempotency_tokens USING btree (user_id);
 
 
 --
@@ -7096,7 +7167,7 @@ CREATE INDEX index_pools_on_creator_id ON public.pools USING btree (creator_id);
 -- Name: index_pools_on_lower_name; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_pools_on_lower_name ON public.pools USING btree (lower((name)::text));
+CREATE UNIQUE INDEX index_pools_on_lower_name ON public.pools USING btree (lower((name)::text));
 
 
 --
@@ -7132,6 +7203,13 @@ CREATE INDEX index_pools_on_updated_at ON public.pools USING btree (updated_at);
 --
 
 CREATE INDEX index_post_appeals_on_creator_id ON public.post_appeals USING btree (creator_id);
+
+
+--
+-- Name: index_post_appeals_on_creator_id_and_post_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_appeals_on_creator_id_and_post_id ON public.post_appeals USING btree (creator_id, post_id);
 
 
 --
@@ -7405,6 +7483,20 @@ CREATE INDEX index_post_set_versions_on_post_set_id ON public.post_set_versions 
 --
 
 CREATE INDEX index_post_set_versions_on_updater_id ON public.post_set_versions USING btree (updater_id);
+
+
+--
+-- Name: index_post_sets_on_lower_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_sets_on_lower_name ON public.post_sets USING btree (lower((name)::text));
+
+
+--
+-- Name: index_post_sets_on_lower_shortname; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_sets_on_lower_shortname ON public.post_sets USING btree (lower((shortname)::text));
 
 
 --
@@ -9242,6 +9334,14 @@ ALTER TABLE ONLY public.note_versions
 
 
 --
+-- Name: idempotency_tokens fk_rails_6237054a00; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.idempotency_tokens
+    ADD CONSTRAINT fk_rails_6237054a00 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: rules fk_rails_62bf5195cf; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10128,6 +10228,8 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261210054550'),
+('20261207193802'),
 ('20261202235658'),
 ('20261111013555'),
 ('20261109140000'),

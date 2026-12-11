@@ -1,4 +1,5 @@
 <%= custom_form_for(@news_update) do |f| %>
+  <%= idempotency_token_field(NewsUpdate) if @news_update.new_record? %>
   <%= f.input(:message, as: :dtext, allow_color: false) %>
   <%= f.button(:submit, "Submit") %>
 <% end %>

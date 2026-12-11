@@ -5,6 +5,7 @@ class HelpPage < ApplicationRecord
   after_destroy(:invalidate_cache)
   after_save(:invalidate_cache)
   belongs_to(:wiki_page)
+  validates(:name, uniqueness: true)
   delegate(:title, to: :wiki_page, prefix: true, allow_nil: true)
   belongs_to_user(:creator, ip: true, clones: :updater)
   belongs_to_user(:updater, ip: true)

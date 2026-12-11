@@ -3,6 +3,7 @@
 <%= custom_form_for(comment, html: { style: ("display: none;" if hidden), class: "comment-simple-form" }) do |f| %>
 <% if comment.new_record? %>
   <%= f.hidden_field(:post_id) %>
+  <%= idempotency_token_field(Comment) %>
 <% end %>
 
 <%= f.input(:body, as: :dtext, label: false, limit: AdminConfig.instance.comment_max_size) %>
