@@ -4,6 +4,11 @@ class UserDeletion
   class ValidationError < StandardError
   end
 
+  # restrictions stay, everything else in bit_prefs is cleared
+  RETAINED_PREFERENCES = User::Preferences::NO_FLAGGING | User::Preferences::NO_REPLACEMENTS | User::Preferences::NO_AIBUR_VOTING
+  # hides favorites while UserDeletionJob removes them
+  FORCED_PREFERENCES = User::Preferences::ENABLE_PRIVACY_MODE
+
   attr_reader(:user, :password, :request, :deleter)
 
   # deleter: someone else deleting the account, like from the command line, which skips the checks for deleting your
@@ -43,6 +48,7 @@ class UserDeletion
 
   def clear_user_settings
     user.passkeys.destroy_all
+    user.api_keys.destroy_all
     user.update_columns(
       recent_tags:      "",
       favorite_tags:    "",
@@ -57,6 +63,7 @@ class UserDeletion
       mfa_secret:       nil,
       backup_codes:     [],
       webauthn_id:      nil,
+      bit_prefs:        (user.bit_prefs & RETAINED_PREFERENCES) | FORCED_PREFERENCES,
     )
   end
 

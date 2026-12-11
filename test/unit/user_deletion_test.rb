@@ -47,6 +47,8 @@ class UserDeletionTest < ActiveSupport::TestCase
       @tag.follow!(@user)
 
       @user.update_with(@user, email: "gay@gayfur.city")
+      @user.update_columns(bit_prefs: User::Preferences::CAN_APPROVE_POSTS | User::Preferences::UNRESTRICTED_UPLOADS | User::Preferences::NO_FLAGGING)
+      @api_key = create(:api_key, user: @user)
 
       @deletion = UserDeletion.new(@user, "password", @request)
       with_inline_jobs { @deletion.delete! }
@@ -68,6 +70,17 @@ class UserDeletionTest < ActiveSupport::TestCase
     should("remove any passkeys") do
       assert_raises(ActiveRecord::RecordNotFound) { @passkey.reload }
       assert_nil(@user.webauthn_id)
+    end
+
+    should("remove any api keys") do
+      assert_raises(ActiveRecord::RecordNotFound) { @api_key.reload }
+    end
+
+    should("clear privileges but keep restrictions") do
+      assert_not(@user.can_approve_posts?)
+      assert_not(@user.unrestricted_uploads?)
+      assert_predicate(@user, :no_flagging?)
+      assert_predicate(@user, :enable_privacy_mode?)
     end
 
     should("rename the user") do

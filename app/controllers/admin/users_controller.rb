@@ -64,6 +64,7 @@ module Admin
       if params[:admin][:invalidate_old_password]&.truthy?
         @user.update_columns(password_hash: "", bcrypt_password_hash: "*AC*")
         UserSession.revoke_all!(@user, reason: "staff")
+        @user.api_keys.destroy_all
       end
 
       @reset_key = UserPasswordResetNonce.create(user_id: @user.id)
