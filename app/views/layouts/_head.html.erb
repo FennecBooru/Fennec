@@ -16,7 +16,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
 <% end %>
 
-<meta name="current-user-name" content="<%= CurrentUser.name %>">
+<meta name="current-user-name" content="<%= CurrentUser.user.name %>">
 <meta name="current-user-id" content="<%= CurrentUser.user.id %>">
 <meta name="current-user-can-approve-posts" content="<%= CurrentUser.can_approve_posts? %>">
 <meta name="user-comment-threshold" content="<%= CurrentUser.comment_threshold %>">

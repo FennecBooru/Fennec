@@ -13,6 +13,16 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       @user = create(:user)
     end
 
+    context("home action") do
+      should("use the user's name") do
+        get_auth(home_users_path, @user)
+
+        assert_response(:success)
+        assert_select("meta[name='current-user-name'][content=?]", @user.name)
+        assert_select("a[href=?]", comments_path(group_by: :comment, search: { body_matches: @user.name }))
+      end
+    end
+
     context("index action") do
       should("list all users") do
         get(users_path)

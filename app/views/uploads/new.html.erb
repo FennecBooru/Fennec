@@ -22,7 +22,7 @@
       You currently have <span class="post-uploads-remaining-count"><%= CurrentUser.upload_limit %></span> upload<%= CurrentUser.upload_limit == 1 ? "" : "s" %> remaining.
 
       <% if @limit_pieces.pending > 0 %>
-        This number will go up as some of your <%= link_to(sanitize("<span class='post-uploads-remaining-count'>#{@limit_pieces.pending}</span> pending/flagged posts", tags: %w[span], attributes: %w[class]), posts_path(tags: "user:#{CurrentUser.name} status:pending")) %> are approved.
+        This number will go up as some of your <%= link_to(sanitize("<span class='post-uploads-remaining-count'>#{@limit_pieces.pending}</span> pending/flagged posts", tags: %w[span], attributes: %w[class]), posts_path(tags: "user:#{CurrentUser.user.name} status:pending")) %> are approved.
       <% end %>
     </p>
     You have <span class="post-uploads-remaining-count"><%= CurrentUser.post_upload_throttle %></span> uploads remaining this hour.

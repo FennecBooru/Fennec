@@ -163,7 +163,7 @@
         <br>
       <% end %>
       <% if Feature.enabled?(:comments) %>
-        <li>» <%= link_to("Search for myself in comments", comments_path(group_by: :comment, search: { body_matches: CurrentUser.name })) %></li>
+        <li>» <%= link_to("Search for myself in comments", comments_path(group_by: :comment, search: { body_matches: CurrentUser.user.name })) %></li>
       <% end %>
       <% if Feature.enabled?(:forums) %>
         <li>» <%= link_to("Search for myself in forums", forum_posts_path(search: { body_matches: CurrentUser.pretty_name })) %></li>

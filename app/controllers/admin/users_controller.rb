@@ -57,7 +57,7 @@ module Admin
     def password_reset
       @user = authorize([:admin, User.find(params[:id])])
 
-      unless User.authenticate(CurrentUser.name, params[:admin][:password])
+      unless User.authenticate(CurrentUser.user.name, params[:admin][:password])
         return redirect_to(request_password_reset_admin_user_path(@user), notice: "Password wrong")
       end
 
