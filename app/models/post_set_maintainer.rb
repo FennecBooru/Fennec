@@ -110,7 +110,7 @@ class PostSetMaintainer < ApplicationRecord
     save
   end
 
-  module ValidaitonMethods
+  module ValidationMethods
     def ensure_not_set_owner
       if post_set.creator_id == user_id
         errors.add(:user, "owns this set and can't be added as a maintainer")
@@ -152,7 +152,7 @@ class PostSetMaintainer < ApplicationRecord
     end
   end
 
-  include(ValidaitonMethods)
+  include(ValidationMethods)
 
   def self.available_includes
     %i[post_set user]
