@@ -13,6 +13,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
 
     context("create action") do
+      should("lock out an ip after too many failed logins") do
+        user = create(:user, password: "password")
+        15.times { post(session_path, params: { session: { name: user.name, password: "wrong" } }) }
+        post(session_path, params: { session: { name: user.name, password: "password" } })
+
+        assert_nil(session[:user_id])
+      end
+
       should("create a new session") do
         @user = create(:user)
 

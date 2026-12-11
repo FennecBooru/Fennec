@@ -13,10 +13,9 @@ class EmailsController < ApplicationController
     raise(User::PrivilegeError, "Must be logged in to resend verification email.") if CurrentUser.user.is_anonymous?
     raise(User::PrivilegeError, "Account already active.") if CurrentUser.user.is_verified?
     raise(User::PrivilegeError, "Cannot send confirmation because the email is not allowed.") if EmailBlacklist.is_banned?(CurrentUser.user.email)
-    if RateLimiter.check_limit("emailconfirm:#{CurrentUser.user.id}", 1, 10.minutes)
+    if RateLimiter.throttle!("emailconfirm:#{CurrentUser.user.id}", limit: 1, period: 10.minutes)
       raise(User::PrivilegeError, "Confirmation email sent too recently. Please wait at least 10 minutes between sends.")
     end
-    RateLimiter.hit("emailconfirm:#{CurrentUser.user.id}", 10.minutes)
 
     Users::EmailConfirmationMailer.confirmation(CurrentUser.user).deliver_now
     redirect_to(home_users_path, notice: "Activation email resent")

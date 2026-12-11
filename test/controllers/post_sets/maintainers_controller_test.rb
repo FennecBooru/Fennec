@@ -12,6 +12,19 @@ module PostSets
         @set.update_with!(@owner, is_public: true)
       end
 
+      context("create action") do
+        should("stop inviting once the hourly limit is reached") do
+          users = create_list(:user, 6, created_at: 1.month.ago)
+          assert_difference("PostSetMaintainer.count", 5) do
+            users.first(5).each { |user| post_auth(post_set_maintainers_path(post_set_id: @set.id), @owner, params: { username: user.name }) }
+          end
+
+          assert_no_difference("PostSetMaintainer.count") do
+            post_auth(post_set_maintainers_path(post_set_id: @set.id), @owner, params: { username: users.last.name })
+          end
+        end
+      end
+
       context("approve action") do
         setup { @invite = PostSetMaintainer.create!(post_set: @set, user: @maintainer, status: "pending") }
 

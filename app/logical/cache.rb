@@ -10,8 +10,12 @@ class Cache
     sanitized_key_to_value_hash.transform_keys(&sanitized_key_to_key_hash)
   end
 
-  def self.fetch(key, expires_in: nil, &)
-    Rails.cache.fetch(key, expires_in: expires_in, &)
+  def self.fetch(key, expires_in: nil, raw: false, &)
+    Rails.cache.fetch(key, expires_in: expires_in, raw: raw, &)
+  end
+
+  def self.increment(key, amount = 1, expires_in: nil)
+    Rails.cache.increment(key, amount, expires_in: expires_in)
   end
 
   def self.write(key, value, expires_in: nil)
