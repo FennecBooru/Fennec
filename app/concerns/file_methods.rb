@@ -9,6 +9,44 @@ module FileMethods
   AUDIO_EXTENSIONS = %w[m4a].freeze
   EXTENSIONS = (IMAGE_EXTENSIONS + VIDEO_EXTENSIONS + GIF_EXTENSIONS + AUDIO_EXTENSIONS).uniq.freeze
 
+  # seconds, for ExternalCommand
+  METADATA_TIMEOUT = 30
+  SNAPSHOT_TIMEOUT = 120
+  MIN_LOUDNESS_TIMEOUT = 60
+  MIN_TRANSCODE_TIMEOUT = 10.minutes
+  TRANSCODE_TIMEOUT_FACTOR = 3
+  # unset, ffmpeg sizes these to the cpu count. -threads only applies to the side of -i it's on
+  DECODE_THREADS = 2
+  FILTER_THREADS = 2
+
+  # the demuxer ffmpeg uses for each type, so it can't pick a different one than the file was validated as, like a
+  # playlist that reads other files. The mime types are audio track uploads, which get converted to m4a
+  FFMPEG_DEMUXERS = {
+    "webm"                   => "matroska",
+    "mp4"                    => "mov",
+    "m4a"                    => "mov",
+    "gif"                    => "gif",
+    "audio/mpeg"             => "mp3",
+    "audio/x-wav"            => "wav",
+    "audio/flac"             => "flac",
+    "audio/ogg"              => "ogg",
+    "application/x-matroska" => "matroska",
+    "video/quicktime"        => "mov",
+  }.freeze
+
+  # ffmpeg's input arguments: the demuxer for the file's type, and local files only
+  def self.ffmpeg_input(file_path, file_ext = nil)
+    file_ext ||= MediaAsset.file_header_to_file_ext(file_path)
+    demuxer = FFMPEG_DEMUXERS.fetch(file_ext) { raise(ArgumentError, "ffmpeg can't read #{file_ext.inspect} files") }
+    ["-protocol_whitelist", "file", "-f", demuxer, "-i", file_path.to_s]
+  end
+
+  # files without a known duration get the longest allowed video's
+  def self.transcode_timeout(duration)
+    duration = AdminConfig.instance.max_video_duration if duration.to_f <= 0
+    [MIN_TRANSCODE_TIMEOUT, duration.to_f * TRANSCODE_TIMEOUT_FACTOR].max.ceil
+  end
+
   module ClassMethods
     include(AiMethods)
 
@@ -66,7 +104,7 @@ module FileMethods
         end
         hash[:audio_streams].push(audhash)
       end
-      hash.merge!(audio_levels(file_path)) if hash[:audio_streams].any?
+      hash.merge!(audio_levels(file_path, hash[:duration])) if hash[:audio_streams].any?
 
       hash
     end
@@ -96,7 +134,7 @@ module FileMethods
         end
         hash[:audio_streams].push(audhash)
       end
-      hash.merge!(audio_levels(file_path)) if hash[:audio_streams].any?
+      hash.merge!(audio_levels(file_path, hash[:duration])) if hash[:audio_streams].any?
 
       hash
     end
@@ -108,9 +146,11 @@ module FileMethods
     # max_sudden_loudness: the loudest 400ms that is at least SUDDEN_LOUDNESS_RISE above the 3 seconds before it
     SUDDEN_LOUDNESS_RISE = 20
 
-    def audio_levels(file_path)
+    def audio_levels(file_path, duration = nil)
       filter = "firequalizer=gain='if(between(f,20,20000),0,-200)':delay=0.1:fixed=on,ebur128"
-      _stdout, stderr, status = Open3.capture3(Fennec.config.ffmpeg_path, "-hide_banner", "-nostats", "-i", file_path, "-vn", "-af", filter, "-f", "null", "-")
+      timeout = [MIN_LOUDNESS_TIMEOUT, duration.to_f].max.ceil
+      _stdout, stderr, status = ExternalCommand.run(Fennec.config.ffmpeg_path, "-hide_banner", "-nostats", "-threads", "1", "-filter_threads", "1", *FileMethods.ffmpeg_input(file_path), "-vn", "-af", filter, "-f", "null", "-", timeout: timeout)
+      stderr = stderr.scrub
       loudness = stderr[/^\s+I:\s+(-?[\d.]+) LUFS/, 1]
       unless status.success? && loudness
         ExceptionLog.add!(StandardError.new("loudness detection failed: #{file_path}"), source: "FileMethods#audio_levels", stderr: stderr)
@@ -151,7 +191,7 @@ module FileMethods
     end
 
     def webp_metadata(file_path)
-      stdout, stderr, status = Open3.capture3("webpmux", "-info", file_path.to_s)
+      stdout, stderr, status = ExternalCommand.run("webpmux", "-info", file_path.to_s, timeout: METADATA_TIMEOUT)
       hash = {
         width:      0,
         height:     0,
@@ -376,7 +416,7 @@ module FileMethods
     end
 
     def exif(file_path)
-      stdout, stderr, status = Open3.capture3("exiftool", "-json", "--File:all", "--ExifTool:all", file_path)
+      stdout, stderr, status = ExternalCommand.run("exiftool", "-json", "--File:all", "--ExifTool:all", file_path.to_s, timeout: METADATA_TIMEOUT)
       unless status.success?
         ExceptionLog.add!(StandardError.new("exif failed: #{file_path}"), source: "FileMethods#exif", stdout: stdout, stderr: stderr)
         return {}

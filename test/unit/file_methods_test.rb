@@ -888,4 +888,50 @@ class FileMethodsTest < ActiveSupport::TestCase
       assert_equal("34dd2489f7aaa9e57eda1b996ff26ff7", @obj.md5(@webm))
     end
   end
+
+  context("ffmpeg_input") do
+    should("pin the demuxer for each type") do
+      assert_equal(["-protocol_whitelist", "file", "-f", "matroska", "-i", @webm], FileMethods.ffmpeg_input(@webm))
+      assert_equal(%w[-f mov], FileMethods.ffmpeg_input(@mp4)[2, 2])
+      assert_equal(%w[-f gif], FileMethods.ffmpeg_input(@gif)[2, 2])
+      assert_equal(%w[-f mov], FileMethods.ffmpeg_input(@webm, "mp4")[2, 2])
+    end
+
+    should("pin the demuxer for audio track uploads") do
+      assert_equal(%w[-f mp3], FileMethods.ffmpeg_input(file_fixture("test-audio.mp3").to_s)[2, 2])
+    end
+
+    should("refuse playlists") do
+      playlist = Tempfile.new(%w[playlist .m3u8])
+      playlist.write("#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\n#{@webm}\n#EXT-X-ENDLIST\n")
+      playlist.flush
+
+      assert_raises(ArgumentError) { FileMethods.ffmpeg_input(playlist.path) }
+    ensure
+      playlist&.close!
+    end
+
+    should("refuse types ffmpeg shouldn't read") do
+      assert_raises(ArgumentError) { FileMethods.ffmpeg_input(@jpg) }
+      assert_raises(ArgumentError) { FileMethods.ffmpeg_input(@tiff) }
+    end
+
+    should("make ffmpeg read the file as that type") do
+      _stdout, _stderr, status = ExternalCommand.run(Fennec.config.ffmpeg_path, *FileMethods.ffmpeg_input(@webm, "mp4"), "-f", "null", "-", timeout: 30)
+
+      assert_not(status.success?)
+
+      _stdout, _stderr, status = ExternalCommand.run(Fennec.config.ffmpeg_path, *FileMethods.ffmpeg_input(@webm), "-f", "null", "-", timeout: 30)
+
+      assert_predicate(status, :success?)
+    end
+  end
+
+  context("transcode_timeout") do
+    should("allow at least ten minutes, or three times the duration") do
+      assert_equal(10.minutes.to_i, FileMethods.transcode_timeout(30))
+      assert_equal(3000, FileMethods.transcode_timeout(1000))
+      assert_equal(FileMethods.transcode_timeout(AdminConfig.instance.max_video_duration), FileMethods.transcode_timeout(nil))
+    end
+  end
 end
