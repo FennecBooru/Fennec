@@ -95,6 +95,47 @@ class BanTest < ActiveSupport::TestCase
       assert_equal("negative", user.feedback.last.category)
     end
 
+    context("against a user with privilege flags") do
+      setup do
+        @admin = create(:admin_user)
+        @user = create(:trusted_user, can_approve_posts: true, unrestricted_uploads: true, can_upload_in_progress: true, can_manage_aibur: true, allow_dmail_api: true, can_manage_oauth_applications: true, no_flagging: true, no_replacements: true)
+      end
+
+      should("remove the privileges and log it") do
+        create(:ban, user: @user, creator: @admin)
+        @user.reload
+
+        Ban::REVOKED_USER_FLAGS.each { |flag| assert_not(@user.send("#{flag}?"), flag) }
+        log = ModAction.where(action: "user_flags_change").last
+
+        assert_equal(@admin, log.creator)
+        assert_equal([], log.added)
+        assert_same_elements(["approve posts", "unrestricted uploads", "upload in-progress posts", "manage tag change requests", "dmail creation api access", "oauth application management"], log.removed)
+      end
+
+      should("keep restrictions") do
+        create(:ban, user: @user, creator: @admin)
+        @user.reload
+
+        assert_predicate(@user, :no_flagging?)
+        assert_predicate(@user, :no_replacements?)
+      end
+
+      should("not give the privileges back on unban") do
+        ban = create(:ban, user: @user, creator: @admin)
+        ban.update!(is_deleted: true, updater: @admin)
+        @user.reload.unban!(@admin)
+
+        assert_not_predicate(@user.reload, :can_approve_posts?)
+      end
+    end
+
+    should("not log a flag change for a user without privilege flags") do
+      assert_no_difference(-> { ModAction.where(action: "user_flags_change").count }) do
+        create(:ban, user: create(:user), creator: create(:admin_user))
+      end
+    end
+
     should("require a duration on create") do
       ban = build(:ban, duration: nil)
 

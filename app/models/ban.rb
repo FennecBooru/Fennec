@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class Ban < ApplicationRecord
+  # privileges a ban takes away, they aren't given back when it ends
+  REVOKED_USER_FLAGS = %i[can_approve_posts unrestricted_uploads can_upload_in_progress can_manage_aibur allow_dmail_api can_manage_oauth_applications].freeze
+
   attr_accessor(:is_permaban)
 
   before_validation(:initialize_permaban, on: %i[update create])
@@ -93,6 +96,16 @@ class Ban < ApplicationRecord
   def update_user_on_create
     user.ban!(creator)
     user.revoke_oauth_credentials!
+    revoke_user_flags
+  end
+
+  def revoke_user_flags
+    revoked = REVOKED_USER_FLAGS.select { |flag| user.send("#{flag}?") }
+    return if revoked.empty?
+    revoked.each { |flag| user.send("#{flag}=", false) }
+    user.save(validate: false)
+    removed = UserAdminEdit::PREFERENCES.select { |pref| revoked.include?(pref.flag) }.map(&:description)
+    ModAction.log!(creator, :user_flags_change, user, user_id: user.id, added: [], removed: removed)
   end
 
   def user_name
