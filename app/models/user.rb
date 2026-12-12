@@ -772,6 +772,21 @@ class User < ApplicationRecord
       save!
     end
 
+    # Checks a totp or backup code and uses it up, returning :totp, :backup or nil. The lock reloads the user, so
+    # concurrent requests with the same code see it as used.
+    def consume_mfa_code!(code)
+      with_lock do
+        remove_instance_variable(:@mfa) if instance_variable_defined?(:@mfa)
+        if mfa&.verify(code)
+          update_columns(mfa_last_used_at: Time.now)
+          remove_instance_variable(:@mfa)
+          :totp
+        elsif verify_backup_code(code)
+          :backup
+        end
+      end
+    end
+
     def generate_backup_codes(max_codes: MAX_BACKUP_CODES, parts: BACKUP_CODE_PARTS, length: BACKUP_CODE_SECTION_LENGTH)
       max_codes.times.map { parts.times.map { SecureRandom.hex(length / 2) }.join("-") }
     end
