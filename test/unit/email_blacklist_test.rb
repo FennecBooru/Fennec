@@ -26,6 +26,21 @@ class EmailBlacklistTest < ActiveSupport::TestCase
       assert_not(EmailBlacklist.is_banned?("what@me.xynzs"))
     end
 
+    should("not look up mx records for invalid domains") do
+      EmailBlacklist.create(creator: @user, domain: "google.com", reason: "test")
+      EmailBlacklist.expects(:get_mx_records).never
+
+      assert_not(EmailBlacklist.is_banned?("spam@ex\u00E4mple.com"))
+      assert_not(EmailBlacklist.is_banned?("spam@a..b"))
+      assert_not(EmailBlacklist.is_banned?("spam@localhost"))
+    end
+
+    should("not look up mx records when nothing is blacklisted") do
+      EmailBlacklist.expects(:get_mx_records).never
+
+      assert_not(EmailBlacklist.is_banned?("good@angelic.com"))
+    end
+
     should("keep accounts verified if there are too many matches") do
       stub_const(EmailBlacklist, :UNVERIFY_COUNT_TRESHOLD, 5) do
         users = create_list(:user, EmailBlacklist::UNVERIFY_COUNT_TRESHOLD + 1) do |user, i|

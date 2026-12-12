@@ -20,10 +20,17 @@ class EmailBlacklist < ApplicationRecord
       all.map { |x| x.domain.strip.downcase }.flatten
     end
 
-    get_mx_records(email_domain).each do |mx_domain|
-      return true if domain_matches?(banned_domains, mx_domain)
-    end
-    domain_matches?(banned_domains, email_domain)
+    return false if banned_domains.empty?
+    return true if domain_matches?(banned_domains, email_domain)
+    # Resolv raises on non-ascii names, and invalid domains have no mx records anyway
+    return false unless valid_domain?(email_domain)
+    get_mx_records(email_domain).any? { |mx_domain| domain_matches?(banned_domains, mx_domain) }
+  end
+
+  DOMAIN_LABEL = /[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?/
+
+  def self.valid_domain?(domain)
+    domain.length <= 253 && domain.match?(/\A#{DOMAIN_LABEL}(?:\.#{DOMAIN_LABEL})+\z/)
   end
 
   def self.domain_matches?(banned_domains, domain)
