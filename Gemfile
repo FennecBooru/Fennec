@@ -27,7 +27,7 @@ gem("request_store")
 gem("diffy")
 gem("rugged")
 
-gem("elasticsearch", "~> 9.5.0")
+gem("elasticsearch", "~> 9.6.0")
 
 gem("mailgun-ruby")
 
