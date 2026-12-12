@@ -16,6 +16,11 @@ module Moderator
         search_by_user_name(params[:user_name].split(",").map(&:strip), with_history)
       elsif params[:ip_addr].present?
         ip_addrs = params[:ip_addr].split(",").map(&:strip)
+        ip_addrs.each do |ip_addr|
+          IPAddr.new(ip_addr)
+        rescue IPAddr::Error
+          raise(SearchMethods::InvalidIpAddr, "#{ip_addr.truncate(100)} is not a valid IP address or range")
+        end
         if params[:add_ip_mask].to_s.truthy? && ip_addrs.one? && ip_addrs[0].exclude?("/")
           # noinspection RubyArgCount
           mask = IPAddr.new(ip_addrs[0]).ipv4? ? 24 : 64
