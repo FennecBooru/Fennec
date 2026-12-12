@@ -7,7 +7,7 @@
 | [app/models/artist.rb](app/models/artist.rb#L216) | 216 | This is a hack. Setting an association directly immediately updates without regard for the parents validity. |
 | [app/models/character.rb](app/models/character.rb#L48) | 48 | This is a hack on top of the hack below for setting url_string to ensure name is set first for validations |
 | [app/models/character.rb](app/models/character.rb#L73) | 73 | This is a hack. Setting an association directly immediately updates without regard for the parents validity. |
-| [test/unit/post_test.rb](test/unit/post_test.rb#L2426) | 2426 | This test fails randomly at different assertions |
+| [test/unit/post_test.rb](test/unit/post_test.rb#L2522) | 2522 | This test fails randomly at different assertions |
 
 ### TODOs
 | Filename | line # | TODO |
@@ -25,12 +25,12 @@
 | [app/views/posts/index.html.erb](app/views/posts/index.html.erb#L12) | 12 | Lock off these extra items? |
 | [app/views/posts/index.html.erb](app/views/posts/index.html.erb#L28) | 28 | Fix tag array with forced -status:deleted |
 | [test/test_helpers/minitest.rb](test/test_helpers/minitest.rb#L5) | 5 | look into refactoring out minitest? |
-| [test/unit/post_test.rb](test/unit/post_test.rb#L2275) | 2275 | These don't quite make sense, what should hide deleted posts and what shouldn't? |
-| [config/config.rb](config/config.rb#L243) | 243 | appealed posts should be visible, but this makes it far too easy to get the contents of deleted posts at a moments notice |
+| [test/unit/post_test.rb](test/unit/post_test.rb#L2371) | 2371 | These don't quite make sense, what should hide deleted posts and what shouldn't? |
+| [config/config.rb](config/config.rb#L244) | 244 | appealed posts should be visible, but this makes it far too easy to get the contents of deleted posts at a moments notice |
 
 ### XXXs
 | Filename | line # | XXX |
 |:------|:------:|:------|
-| [app/models/post.rb](app/models/post.rb#L1871) | 1871 | This must happen *after* the `is_deleted` flag is set to true (issue #3419). |
-| [app/models/tag.rb](app/models/tag.rb#L123) | 123 | Is multi_write worth it here? Normal usage of this will be short put lists and then never touched. |
+| [app/models/post.rb](app/models/post.rb#L1899) | 1899 | This must happen *after* the `is_deleted` flag is set to true (issue #3419). |
+| [app/models/tag.rb](app/models/tag.rb#L124) | 124 | Is multi_write worth it here? Normal usage of this will be short put lists and then never touched. |
 | [test/test_helpers/minitest.rb](test/test_helpers/minitest.rb#L3) | 3 | Testing modules should not have a say in if we can or cannot use assert_equal with nil |
