@@ -532,16 +532,15 @@ class User < ApplicationRecord
       end
     end
 
+    # elsewhere the owner is made with bin/fennec users:create, so whoever signs up first doesn't get it
     def promote_to_owner_if_first_user
-      return if Rails.env.test?
-
-      if !is_system? && !User.exists?(level: Levels::OWNER)
-        self.level = Levels::OWNER
-        self.created_at = 2.weeks.ago
-        self.can_approve_posts = true
-        self.unrestricted_uploads = true
-        self.can_manage_aibur = true
-      end
+      return unless Rails.env.development?
+      return if is_system? || User.exists?(level: Levels::OWNER)
+      self.level = Levels::OWNER
+      self.created_at = 2.weeks.ago
+      self.can_approve_posts = true
+      self.unrestricted_uploads = true
+      self.can_manage_aibur = true
     end
 
     def level_string_was

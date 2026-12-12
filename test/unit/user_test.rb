@@ -11,6 +11,16 @@ class UserTest < ActiveSupport::TestCase
       @admin = create(:admin_user)
     end
 
+    should("only make the first user an owner in development") do
+      User.where(level: User::Levels::OWNER).delete_all
+
+      assert_equal(User::Levels::MEMBER, create(:user).level)
+      Rails.env.stubs(:development?).returns(true)
+
+      assert_equal(User::Levels::OWNER, create(:user).level)
+      assert_equal(User::Levels::MEMBER, create(:user).level)
+    end
+
     should("not validate if the originating ip address is banned") do
       create(:ip_ban, ip_addr: "1.2.3.4")
 

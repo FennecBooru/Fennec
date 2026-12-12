@@ -45,6 +45,36 @@ class CLITest < ActiveSupport::TestCase
         assert(User.authenticate("newuser", out[/Password: (\S+)/, 1]))
       end
 
+      should("create an owner with permissions") do
+        out, = run_cli("users:create", "newowner", "--level", "owner", "--can-approve-posts", "--unrestricted-uploads", "--can-manage-aibur", "--backdate")
+        user = User.find_by!(name: "newowner")
+
+        assert_equal(User::Levels::OWNER, user.level)
+        assert_predicate(user, :can_approve_posts?)
+        assert_predicate(user, :unrestricted_uploads?)
+        assert_predicate(user, :can_manage_aibur?)
+        assert_not_predicate(user, :can_upload_in_progress?)
+        assert_operator(user.created_at, :<, 1.week.ago)
+        assert(User.authenticate("newowner", out[/Password: (\S+)/, 1]))
+      end
+
+      should("say how to create the owner when there are no users") do
+        User.where.not(level: User::Levels::SYSTEM).delete_all
+
+        assert_match(/users:create NAME --level owner/, CLI::Users.owner_hint)
+        create(:user)
+
+        assert_nil(CLI::Users.owner_hint)
+      end
+
+      should("not give permissions unless asked") do
+        run_cli("users:create", "newuser", "--level", "admin")
+        user = User.find_by!(name: "newuser")
+
+        assert_not_predicate(user, :can_approve_posts?)
+        assert_operator(user.created_at, :>, 1.minute.ago)
+      end
+
       should("create a user with a given password") do
         out, = run_cli("users:create", "newuser", "--password", "hunter22", "--level", "40")
 

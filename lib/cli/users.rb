@@ -4,15 +4,36 @@ module CLI
   class Users < Base
     summary("Create and manage users")
 
+    # permissions that can be given on create, the same ones the admin user edit page sets
+    CREATE_FLAGS = %i[can_approve_posts unrestricted_uploads can_upload_in_progress can_manage_aibur].freeze
+    OWNER_EXAMPLE = "bin/fennec users:create NAME --level owner --can-approve-posts --unrestricted-uploads --can-manage-aibur --backdate"
+
+    # shown when the server starts with no users, since outside development nobody is made owner on signup
+    def self.owner_hint
+      return if Rails.env.development? || User.where.not(level: User::Levels::SYSTEM).exists?
+      "No users exist yet. Create the owner with: #{OWNER_EXAMPLE}"
+    end
+
     desc("create NAME", "Create a user, printing the password if one isn't given")
-    option(:level, desc: "Level name or number, like admin or 40")
+    long_desc(<<~TEXT)
+      Create a user, printing the password if one isn't given.
+
+      To create the site owner: #{OWNER_EXAMPLE}
+    TEXT
+    option(:level, desc: "Level name or number, like owner, admin or 40")
     option(:password, desc: "Generated if not given")
     option(:email, desc: "Required when email verification is enabled")
     option(:verified, type: :boolean, default: false, desc: "Mark the email as verified instead of sending a confirmation")
+    CREATE_FLAGS.each do |flag|
+      option(flag, type: :boolean, default: false, desc: "Give the #{UserAdminEdit::PREFERENCES.find { |p| p.flag == flag }.description} permission")
+    end
+    option(:backdate, type: :boolean, default: false, desc: "Make the account two weeks old, so the limits on new accounts don't apply")
     def create(name)
       password = options[:password] || SecureRandom.alphanumeric(20)
       user = User.new(name: name, password: password, password_confirmation: password, email: options[:email])
       user.level = parse_level!(options[:level]) if options[:level]
+      CREATE_FLAGS.each { |flag| user.send("#{flag}=", true) if options[flag] }
+      user.created_at = 2.weeks.ago if options[:backdate]
       # same validation as signing up
       user.validate_email_format = true
       verify = Fennec.config.enable_email? && AdminConfig.instance.enable_email_verification? && !options[:verified]
