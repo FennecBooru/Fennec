@@ -36,10 +36,13 @@ class TagQuery
   # `\([^()]*\)` branch consumes such a parenthetical whole, opaquely, so its own closing paren
   # can't be mistaken for the real group's. QUOTED_METATAG_REGEX is included the same way, so a
   # quoted value's own parens (or a stray unbalanced quote) can't confuse the group boundary either.
+  #
+  # Each piece is matched atomically, otherwise an unclosed group full of quoted metatags is retried
+  # with every way of splitting them into single characters, which takes exponential time.
   GROUP_REGEX = /
     (?<paren_group>
       (?<=\A|\s)[-~]?\(
-        (?:
+        (?>
           \g<paren_group>
           |
           #{QUOTED_METATAG_REGEX}
@@ -146,7 +149,7 @@ class TagQuery
       raise(error) if error
     end
 
-    if depth > GROUP_DEPTH_LIMIT
+    if depth > GROUP_DEPTH_LIMIT || (depth == 0 && self.class.group_depth_exceeded?(query))
       raise(CountExceededError, "You cannot nest tag groups more than #{GROUP_DEPTH_LIMIT} levels deep")
     end
 
@@ -191,13 +194,30 @@ class TagQuery
   # a real () group (GROUP_REGEX embeds this same quoted-metatag pattern for that reason) - and,
   # symmetrically, a real group is never torn apart by treating its interior text as loose quotes.
   TOKEN_REGEX = Regexp.union(QUOTED_METATAG_REGEX, /-?\{[^{}]*\}/, GROUP_REGEX)
+  # for queries nested too deep, which GROUP_REGEX would take quadratic time on
+  FLAT_TOKEN_REGEX = Regexp.union(QUOTED_METATAG_REGEX, /-?\{[^{}]*\}/)
+
+  # Linear check for () groups nested deeper than GROUP_DEPTH_LIMIT. A group opens at the start of a word and
+  # closes at the end of one, the same as GROUP_REGEX, so a word can open or close at most one
+  def self.group_depth_exceeded?(query)
+    depth = 0
+    query.to_s.gsub(QUOTED_METATAG_REGEX, " ").split.each do |word|
+      if word.match?(/\A[-~]?\(/)
+        depth += 1
+        return true if depth > GROUP_DEPTH_LIMIT
+        word = word.sub(/\A[-~]?\(/, "")
+      end
+      depth -= 1 if depth > 0 && word.end_with?(")") && word.count(")") > word.count("(")
+    end
+    false
+  end
 
   def self.scan(query)
     tagstr = query.to_s.unicode_normalize(:nfc).strip
     quote_delimited = []
     # {a b c} / -{a b c}: require (or forbid) tags all being in the same character group.
     # Kept as one token here so the later whitespace split doesn't tear the group apart.
-    tagstr = tagstr.gsub(TOKEN_REGEX) do |match|
+    tagstr = tagstr.gsub(group_depth_exceeded?(tagstr) ? FLAT_TOKEN_REGEX : TOKEN_REGEX) do |match|
       quote_delimited << match
       ""
     end
@@ -562,17 +582,10 @@ class TagQuery
     value = yield
     value = value.squeeze("*") if wildcard # Collapse runs of wildcards for efficiency
 
-    case type
-    when :must
-      q[key] ||= []
-      q[key] << value
-    when :must_not
-      q[:"#{key}_must_not"] ||= []
-      q[:"#{key}_must_not"] << value
-    when :should
-      q[:"#{key}_should"] ||= []
-      q[:"#{key}_should"] << value
-    end
+    # repeating a value only adds redundant clauses
+    key = { must: key, must_not: :"#{key}_must_not", should: :"#{key}_should" }.fetch(type)
+    q[key] ||= []
+    q[key] << value unless q[key].include?(value)
   end
 
   def add_any_none_to_query(type, value, key)

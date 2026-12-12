@@ -105,5 +105,7 @@ module Fennec
     # after the session, which it reads to let logged in users through first
     config.middleware.insert_after(ActionDispatch::Session::CookieStore, Middleware::LoadShedding)
     config.middleware.insert_after(Middleware::LoadShedding, Middleware::AnonymousSearchLimits)
+    # before anything reads the body, Rack::MethodOverride included
+    config.middleware.insert_before(Rack::MethodOverride, Middleware::RequestLimits)
   end
 end
