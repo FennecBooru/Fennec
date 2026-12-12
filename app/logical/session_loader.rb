@@ -197,12 +197,18 @@ class SessionLoader
   end
 
   def authenticate_basic_auth
-    credentials = ::Base64.decode64(request.authorization.split(" ", 2).last || "")
+    scheme, value = request.authorization.split(" ", 2)
+    raise(AuthenticationFailure, "Invalid authorization header") unless scheme.to_s.casecmp?("basic") && value.present?
+    credentials = ::Base64.decode64(value).force_encoding(Encoding::UTF_8)
+    raise(AuthenticationFailure, "Invalid authorization header") unless credentials.valid_encoding?
     login, api_key = credentials.split(":", 2)
     authenticate_api_key(login, api_key)
   end
 
   def authenticate_api_key(name, key)
+    unless name.is_a?(String) && key.is_a?(String) && name.valid_encoding? && key.valid_encoding?
+      raise(AuthenticationFailure, "Invalid API key")
+    end
     user, api_key = User.find_by_normalized_name(name)&.authenticate_api_key(key)
     raise(AuthenticationFailure, "Invalid API key") if user.blank?
     update_api_key(api_key)

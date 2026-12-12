@@ -127,7 +127,7 @@ class ApplicationController < ActionController::Base
       render_unsupported_format
     when Fennec::Paginator::PaginationError
       render_expected_error(410, exception.message)
-    when TagQuery::CountExceededError, TagQuery::TermNotAllowedError, IdempotencyToken::Error, ParamTooLongError
+    when TagQuery::CountExceededError, TagQuery::TermNotAllowedError, IdempotencyToken::Error, ParamTooLongError, SearchMethods::InvalidIpAddr
       render_expected_error(422, exception.message)
     when Regexp::TimeoutError
       render_expected_error(422, "Your query was too complex to process. Try simplifying it.")
@@ -362,8 +362,17 @@ class ApplicationController < ActionController::Base
   #
   # /tags?search[name]=touhou&search[category_id]=&search[order]=
   # => /tags?search[name]=touhou
+  # top level params that are only ever strings, arrays and hashes for these break whatever reads them
+  SCALAR_PARAMS = %i[q page limit tags title name md5].freeze
+
   def normalize_search
     return unless request.get? || request.head?
+    SCALAR_PARAMS.each do |key|
+      next unless params.key?(key)
+      value = params[key]
+      value = value.first if value.is_a?(Array)
+      value.is_a?(String) || value.is_a?(Numeric) ? params[key] = value : params.delete(key)
+    end
     params[:search] ||= ActionController::Parameters.new
 
     deep_reject_blank = ->(hash) do

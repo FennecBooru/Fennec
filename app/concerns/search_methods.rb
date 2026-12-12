@@ -3,8 +3,22 @@
 module SearchMethods
   extend(ActiveSupport::Concern)
 
+  class InvalidIpAddr < StandardError; end
+
   module ClassMethods
     include(AttributeMatchers)
+
+    # postgres errors on an invalid inet, which would be a 500
+    def ip_attribute_matches(attribute, value, &)
+      unless value.nil?
+        begin
+          IPAddr.new(value.to_s)
+        rescue IPAddr::Error
+          raise(InvalidIpAddr, "#{value.to_s.truncate(100)} is not a valid IP address or range")
+        end
+      end
+      super
+    end
 
     def paginate(page, options = {})
       extending(Fennec::Paginator::ActiveRecordExtension).paginate(page, options)
