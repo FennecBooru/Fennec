@@ -199,7 +199,7 @@ class ApplicationController < ActionController::Base
   end
 
   def access_denied(exception = nil)
-    previous_url = params[:url] || request.fullpath
+    previous_url = SensitiveParams.strip_from_path(params[:url] || request.fullpath)
     @message = "Access Denied: #{exception}" if exception.is_a?(String)
     @message ||= exception&.message || "Access Denied"
 
@@ -274,7 +274,7 @@ class ApplicationController < ActionController::Base
 
     # the timestamp is for the cookie login, which might not be who api credentials on this request are for
     unless session[:user_id] == CurrentUser.id && SessionLoader.recently_authenticated?(session)
-      redirect_to(confirm_password_session_path(url: request.fullpath))
+      redirect_to(confirm_password_session_path(url: SensitiveParams.strip_from_path(request.fullpath)))
     end
   end
 

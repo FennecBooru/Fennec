@@ -62,6 +62,19 @@ module Middleware
       assert(performance_json["renders"].first.key?("allocations"))
     end
 
+    should("filter credentials from the request log") do
+      middleware = build_middleware(->(_env) { [200, { "set-cookie" => "session=abc" }, [""]] })
+      middleware.call(Rack::MockRequest.env_for("/users/password_reset/edit?uid=1&key=secret", "HTTP_COOKIE" => "session=abc", "HTTP_AUTHORIZATION" => "Basic abc", "HTTP_REFERER" => "http://example.com/x?api_key=secret"))
+      line = last_request_line
+      request_json = JSON.parse(line)
+
+      assert_not_includes(line, "secret")
+      assert_not_includes(line, "abc")
+      assert_equal("/users/password_reset/edit?uid=1&key=[FILTERED]", request_json["path"])
+      assert_equal("[FILTERED]", request_json["request_headers"]["Cookie"])
+      assert_equal("[FILTERED]", request_json["response_headers"]["set-cookie"])
+    end
+
     should("ignore internal SCHEMA/EXPLAIN queries") do
       app = ->(_env) do
         ActiveSupport::Notifications.instrument("sql.active_record", sql: "PRAGMA foreign_keys", name: "SCHEMA", connection: ::ActiveRecord::Base.connection)
