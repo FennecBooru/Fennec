@@ -3062,7 +3062,8 @@ CREATE TABLE public.posts (
     pool_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     public_set_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     private_set_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    tag_category_data jsonb DEFAULT '{}'::jsonb NOT NULL
+    tag_category_data jsonb DEFAULT '{}'::jsonb NOT NULL,
+    public_comment_count integer DEFAULT 0 NOT NULL
 );
 
 
@@ -10550,6 +10551,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261212100819'),
 ('20261212060342'),
 ('20261211100319'),
 ('20261210054550'),

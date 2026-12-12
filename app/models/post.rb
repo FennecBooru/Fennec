@@ -13,7 +13,7 @@ class Post < ApplicationRecord
   IMAGE_EXTENSIONS = ::FileMethods::IMAGE_EXTENSIONS
   GIF_EXTENSIONS = ::FileMethods::GIF_EXTENSIONS
   EXTENSIONS = ::FileMethods::EXTENSIONS
-  CHANGE_SEQ_IGNORED = %i[id created_at updated_at up_score down_score score uploader_id uploader_ip_addr fav_string private_set_ids last_comment_bumped_at fav_count tag_count change_seq original_tag_string upload_url vote_string upload_media_asset_id updater_id updater_ip_addr].freeze
+  CHANGE_SEQ_IGNORED = %i[id created_at updated_at up_score down_score score uploader_id uploader_ip_addr fav_string private_set_ids last_comment_bumped_at fav_count public_comment_count tag_count change_seq original_tag_string upload_url vote_string upload_media_asset_id updater_id updater_ip_addr].freeze
 
   def self.get_change_seq_tracked
     Post.connection.select_one("SELECT prosrc FROM pg_proc WHERE proname = $1", nil, ["posts_trigger_change_seq"])["prosrc"].scan(/NEW\.([a-z_]+) IS DISTINCT FROM OLD\.([a-z_]+)/).flatten.uniq.map(&:to_sym)
@@ -2613,11 +2613,18 @@ class Post < ApplicationRecord
     user.level >= min_edit_level
   end
 
+  # comment_count includes hidden comments, which only moderators can see
   def visible_comment_count(user)
-    if user.is_moderator? || !is_comment_disabled?
-      comment_count
-    else
-      comments.visible(user).count
+    return comment_count if user.is_moderator?
+    return comments.visible(user).count if is_comment_disabled?
+    public_comment_count
+  end
+
+  def self.refresh_public_comment_counts(post_ids)
+    transaction do
+      # lock first so the count sees comment changes committed by whoever held the lock
+      ids = where(id: post_ids).order(:id).lock.pluck(:id)
+      where(id: ids).update_all("public_comment_count = (SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id AND comments.is_hidden = FALSE)")
     end
   end
 
