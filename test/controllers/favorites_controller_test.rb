@@ -53,6 +53,17 @@ class FavoritesControllerTest < ActionDispatch::IntegrationTest
         end
       end
 
+      should("be rate limited") do
+        stub_const(FavoritesController, :FAVORITES_PER_MINUTE, 1) do
+          post_auth(favorites_path, @user, params: { format: "json", post_id: @post.id })
+
+          assert_response(:success)
+          delete_auth(favorite_path(@post), @user, params: { format: "json" })
+
+          assert_response(:too_many_requests)
+        end
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::REJECTED).post(favorites_path).params { { post_id: @post.id } }.success(:redirect)

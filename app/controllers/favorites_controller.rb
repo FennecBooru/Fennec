@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 class FavoritesController < ApplicationController
+  # favorites skip the api token bucket, so they get their own per-user limit
+  FAVORITES_PER_MINUTE = 60
+
   respond_to(:html, :json)
   before_action(:ensure_lockdown_disabled, except: %i[index])
+  before_action(:throttle_favorites, only: %i[create destroy])
   skip_before_action(:api_check)
 
   def index
@@ -65,5 +69,12 @@ class FavoritesController < ApplicationController
 
   def ensure_lockdown_disabled
     access_denied if Security::Lockdown.favorites_disabled? && !CurrentUser.user.is_staff?
+  end
+
+  private
+
+  def throttle_favorites
+    return if CurrentUser.user.is_anonymous?
+    raise(APIThrottled) if RateLimiter.throttle!("favorites:#{CurrentUser.user.id}", limit: FAVORITES_PER_MINUTE, period: 1.minute)
   end
 end
