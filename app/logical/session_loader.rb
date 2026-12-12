@@ -62,7 +62,7 @@ class SessionLoader
     CurrentUser.user = User.anonymous
     CurrentUser.ip_addr = request.remote_ip
 
-    api_login = has_api_authentication?
+    api_login = @api_login = has_api_authentication?
     if api_login
       load_session_for_api
     elsif session[:user_id]
@@ -142,6 +142,10 @@ class SessionLoader
   def load_session_for_api
     return load_session_for_bearer if bearer_token.present?
     raise(AuthenticationFailure, "API keys are disabled") unless Feature.enabled?(:api_keys)
+    # a key planted in a link or embed would run the visitor's browser as someone else
+    if browser_load? || !api_format?
+      raise(AuthenticationFailure, "API keys are only accepted on .json, .xml or .atom requests from API clients or fetch()")
+    end
     if request.authorization
       authenticate_basic_auth
       RequestStore.store[:authentication_type] = :apikey
@@ -151,6 +155,24 @@ class SessionLoader
     else
       raise(AuthenticationFailure)
     end
+  end
+
+  # navigations and subresource loads, fetch()/XHR send Sec-Fetch-Dest: empty
+  def browser_load?
+    dest = request.headers["Sec-Fetch-Dest"]
+    request.headers["Sec-Fetch-Mode"] == "navigate" || (dest.present? && dest != "empty")
+  end
+
+  def api_format?
+    format = request.format
+    format.present? && (format.json? || format.xml? || format.atom?)
+  end
+
+  # CORS allows any origin, so a cross-site page can send credentials from a visitor's browser,
+  # and that IP is the visitor's, not the credential owner's
+  def attributable_ip?
+    return true unless @api_login
+    !request.headers["Sec-Fetch-Site"].in?(%w[cross-site same-site])
   end
 
   def bearer_token
@@ -210,6 +232,7 @@ class SessionLoader
   def update_last_ip_addr
     return if CurrentUser.user.is_anonymous?
     return if CurrentUser.user.last_ip_addr == request.remote_ip
+    return unless attributable_ip?
     CurrentUser.user.update_attribute(:last_ip_addr, request.remote_ip)
   end
 

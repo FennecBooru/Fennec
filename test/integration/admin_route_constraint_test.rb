@@ -42,7 +42,7 @@ class AdminRouteConstraintTest < ActionDispatch::IntegrationTest
 
     should("not be reachable with an api key") do
       key = create(:api_key, user: @admin)
-      get("/good_job", headers: { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials(@admin.name, key.key) })
+      get("/good_job", headers: { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials(@admin.name, key.key), "Accept" => "application/json" })
 
       assert_response(:not_found)
     end
@@ -53,7 +53,7 @@ class AdminRouteConstraintTest < ActionDispatch::IntegrationTest
       login_as(create(:user))
       other = create(:user, created_at: 2.weeks.ago)
       key = create(:api_key, user: other)
-      get(users_deletion_path, headers: { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials(other.name, key.key) })
+      get(users_deletion_path, headers: { "Authorization" => ActionController::HttpAuthentication::Basic.encode_credentials(other.name, key.key), "Accept" => "application/json" })
 
       assert_response(:redirect)
       assert_includes(response.location, confirm_password_session_path)

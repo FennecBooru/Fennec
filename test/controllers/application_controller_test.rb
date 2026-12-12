@@ -77,7 +77,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
       context("using http basic auth") do
         should("succeed for api key matches") do
           basic_auth_string = "Basic #{::Base64.encode64("#{@user.name}:#{@api_key.key}")}"
-          get(edit_users_path, headers: { HTTP_AUTHORIZATION: basic_auth_string })
+          get(dmails_path(format: :json), headers: { HTTP_AUTHORIZATION: basic_auth_string })
 
           assert_response(:success)
         end
@@ -108,6 +108,48 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
         end
       end
 
+      context("from a browser") do
+        should("reject keys on html pages") do
+          get(dmails_path, params: { login: @user.name, api_key: @api_key.key })
+
+          assert_response(:unauthorized)
+          assert_equal(0, @api_key.reload.uses)
+
+          get(dmails_path, headers: { HTTP_AUTHORIZATION: "Basic #{::Base64.strict_encode64("#{@user.name}:#{@api_key.key}")}" })
+
+          assert_response(:unauthorized)
+          assert_equal(0, @api_key.reload.uses)
+        end
+
+        should("reject keys on navigations and embeds of api urls") do
+          [{ "Sec-Fetch-Mode" => "navigate", "Sec-Fetch-Dest" => "document" }, { "Sec-Fetch-Mode" => "no-cors", "Sec-Fetch-Dest" => "image" }].each do |fetch_headers|
+            get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: fetch_headers)
+
+            assert_response(:unauthorized)
+          end
+          assert_equal(0, @api_key.reload.uses)
+        end
+
+        should("accept keys from fetch") do
+          get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: { "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty", "Sec-Fetch-Site" => "same-origin" })
+
+          assert_response(:success)
+          assert_equal(1, @api_key.reload.uses)
+        end
+
+        should("not record the ip of a cross-site fetch as the key owner's") do
+          @user.update_column(:last_ip_addr, "127.0.0.2")
+          get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: { "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty", "Sec-Fetch-Site" => "cross-site" })
+
+          assert_response(:success)
+          assert_equal("127.0.0.2", @user.reload.last_ip_addr.to_s)
+
+          get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key })
+
+          assert_equal("127.0.0.1", @user.reload.last_ip_addr.to_s)
+        end
+      end
+
       context("with api keys disabled") do
         setup do
           stub_admin_config(:enable_api_keys, false)
@@ -128,7 +170,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
       context("using the api_key parameter") do
         should("succeed for api key matches") do
-          get(edit_users_path, params: { login: @user.name, api_key: @api_key.key })
+          get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key })
 
           assert_response(:success)
         end
@@ -160,15 +202,15 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
         should("succeed for same-origin non-GET requests without a CSRF token") do
           assert_changes(-> { @user.reload.enable_safe_mode }, from: false, to: true) do
-            post(update_users_path, headers: { HTTP_ORIGIN: "http://www.example.com" }, params: { login: @user.name, api_key: @api_key.key, user: { enable_safe_mode: "true" } })
+            post(update_users_path, headers: { HTTP_ORIGIN: "http://www.example.com" }, params: { login: @user.name, api_key: @api_key.key, user: { enable_safe_mode: "true" } }, as: :json)
 
-            assert_redirected_to(edit_users_path)
+            assert_response(:success)
           end
         end
 
         should("require a CSRF token for cross-origin non-GET requests") do
           ["https://evil.example", "null"].each do |origin|
-            post(update_users_path, headers: { HTTP_ORIGIN: origin }, params: { login: @user.name, api_key: @api_key.key, user: { enable_safe_mode: "true" } })
+            post(update_users_path, headers: { HTTP_ORIGIN: origin }, params: { login: @user.name, api_key: @api_key.key, user: { enable_safe_mode: "true" } }, as: :json)
 
             assert_response(:forbidden)
             assert_not(@user.reload.enable_safe_mode)
@@ -214,7 +256,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
       end
 
       should("not log out the browser for an invalid api key") do
-        get(posts_path, params: { login: @user.name, api_key: "bad" })
+        get(posts_path(format: :json), params: { login: @user.name, api_key: "bad" })
 
         assert_response(:unauthorized)
         get(edit_users_path)
@@ -226,7 +268,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
         other = create(:user)
         key = create(:api_key, user: other)
         create(:ban, user: other)
-        get(posts_path, params: { login: other.name, api_key: key.key })
+        get(posts_path(format: :json), params: { login: other.name, api_key: key.key })
 
         assert_response(:forbidden)
         get(edit_users_path)
