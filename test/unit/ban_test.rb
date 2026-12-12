@@ -136,6 +136,21 @@ class BanTest < ActiveSupport::TestCase
       end
     end
 
+    should("limit the duration") do
+      ban = build(:ban, duration: 10**12)
+
+      assert_not(ban.valid?)
+      assert_match(/Duration must be less than or equal to/, ban.errors.full_messages.join)
+      assert_predicate(build(:ban, duration: Ban::MAX_DURATION_DAYS), :valid?)
+    end
+
+    should("treat any negative duration as permanent") do
+      ban = create(:ban, duration: -5)
+
+      assert_nil(ban.expires_at)
+      assert_equal(-1, ban.duration)
+    end
+
     should("require a duration on create") do
       ban = build(:ban, duration: nil)
 

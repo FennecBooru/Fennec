@@ -4,7 +4,7 @@
     <%= f.input(:user_name, as: :string, autocomplete: "user") %>
     <%= idempotency_token_field(Ban) %>
   <% end %>
-  <%= f.input(:duration, required: ban.new_record?, hint: ban.new_record? ? "in days" : "in days — leave blank to keep the current expiration") %>
+  <%= f.input(:duration, required: ban.new_record?, input_html: { max: Ban::MAX_DURATION_DAYS }, hint: ban.new_record? ? "in days" : "in days — leave blank to keep the current expiration") %>
   <%= f.input(:is_permaban, as: :boolean, hint: "ignores days") %>
   <%= f.input(:reason, as: :dtext, limit: AdminConfig.instance.user_feedback_max_size, allow_color: false) %>
   <%= f.button(:submit, value: "Ban") %>
