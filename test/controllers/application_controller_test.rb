@@ -224,6 +224,12 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
           assert_redirected_to(new_session_path(url: edit_users_path))
         end
+
+        should("not carry a key param into the login redirect") do
+          get(edit_users_path, params: { key: "secret", page: 2 })
+
+          assert_redirected_to(new_session_path(url: edit_users_path(page: 2)))
+        end
       end
 
       context("with cookie-based authentication") do
