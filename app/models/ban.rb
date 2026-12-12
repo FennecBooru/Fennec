@@ -4,6 +4,8 @@ class Ban < ApplicationRecord
   # privileges a ban takes away, they aren't given back when it ends
   REVOKED_USER_FLAGS = %i[can_approve_posts unrestricted_uploads can_upload_in_progress can_manage_aibur allow_dmail_api can_manage_oauth_applications].freeze
 
+  MAX_DURATION_DAYS = 36_500
+
   attr_accessor(:is_permaban)
 
   before_validation(:initialize_permaban, on: %i[update create])
@@ -17,6 +19,7 @@ class Ban < ApplicationRecord
   validate(:user_is_inferior)
   validates(:reason, presence: true)
   validates(:duration, presence: true, on: :create)
+  validates(:duration, numericality: { less_than_or_equal_to: MAX_DURATION_DAYS }, allow_nil: true)
   validates(:reason, length: { minimum: 1, maximum: -> { AdminConfig.instance.user_feedback_max_size } })
 
   scope(:unexpired, -> { where(expires_at: nil).or(where.gt(expires_at: Time.now)) })
@@ -125,9 +128,11 @@ class Ban < ApplicationRecord
   def duration=(dur)
     return if dur.blank?
     dur = dur.to_i
+    # any negative value is permanent
+    dur = -1 if dur < 0
     if dur < 0
       self.expires_at = nil
-    else
+    elsif dur <= MAX_DURATION_DAYS # larger values fail validation, this avoids overflowing the timestamp
       self.expires_at = dur.days.from_now
     end
     @duration = dur
