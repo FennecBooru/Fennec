@@ -4,6 +4,7 @@ module ErisProxy
   class Error < StandardError; end
   class BusyError < Error; end
   class CircuitOpenError < Error; end
+  class TooLargeError < Error; end
 
   ERIS_NUM_PIXELS = 128
 
@@ -77,6 +78,7 @@ module ErisProxy
   end
 
   def query_file(file, score_cutoff)
+    raise(TooLargeError, "The image is too large to search") if FileMethods.image_too_large?(file.path)
     thumb = generate_thumbnail(file.path)
     return [] unless thumb
 

@@ -41,6 +41,18 @@ module FileMethods
     ["-protocol_whitelist", "file", "-f", demuxer, "-i", file_path.to_s]
   end
 
+  # Over the upload limits, from the header alone. Formats like png can't shrink on load, so anything that decodes
+  # the image would otherwise allocate every pixel the header claims
+  def self.image_too_large?(file_path)
+    image = Vips::Image.new_from_file(file_path.to_s)
+    width = image.width
+    height = image.height
+    width * height > AdminConfig.instance.max_image_resolution * 1_000_000 || width > AdminConfig.image_width[:max] || height > AdminConfig.image_height[:max]
+  rescue Vips::Error
+    # unreadable files are reported by whatever reads them next
+    false
+  end
+
   # files without a known duration get the longest allowed video's
   def self.transcode_timeout(duration)
     duration = AdminConfig.instance.max_video_duration if duration.to_f <= 0
@@ -333,6 +345,8 @@ module FileMethods
 
     def is_animated_gif?(file_path)
       return false unless is_file_gif?(file_path)
+      # rejected by FileValidator, so not worth decoding
+      return false if FileMethods.image_too_large?(file_path)
 
       # Check whether the gif has multiple frames by trying to load the second frame.
       result = begin
@@ -351,9 +365,16 @@ module FileMethods
 
     # Fast-ish approach: scans the file header for animation markers (ANIM/ANMF).
     # See: https://developers.google.com/speed/webp/docs/riff_container#extended
+    # Bounded so a file packed with tiny chunks can't make it read the whole file. ANIM comes right after VP8X in a
+    # real animated file
+    WEBP_CHUNK_LIMIT = 100_000
+    WEBP_BYTES_LIMIT = 20.megabytes
+
     def is_animated_webp?(file_path)
       return false unless is_file_webp?(file_path)
 
+      chunks = 0
+      bytes = 12
       File.open(file_path, "rb") do |f|
         header = f.read(12)
         # Expect: 'RIFF' <size:LE32> 'WEBP'
@@ -371,6 +392,9 @@ module FileMethods
           # Skip payload (+ padding byte if size is odd)
           chunk_size = chunk_header[4, 4].unpack1("V") # Little-endian uint32
           skip = chunk_size + (chunk_size.odd? ? 1 : 0)
+          chunks += 1
+          bytes += 8 + skip
+          break false if chunks > WEBP_CHUNK_LIMIT || bytes > WEBP_BYTES_LIMIT
           f.seek(skip, IO::SEEK_CUR)
         end
       end
@@ -389,6 +413,8 @@ module FileMethods
 
     def pixel_hash(file_path)
       return unless is_file_image?(file_path) && !is_animated_png?(file_path)
+      # rejected by FileValidator, which runs after this for chunked uploads
+      return if FileMethods.image_too_large?(file_path)
       image = self.image(file_path)
       image = image.icc_transform("srgb") if image.get_typeof("icc-profile-data") != 0
       image = image.colourspace("srgb") if image.interpretation != :srgb

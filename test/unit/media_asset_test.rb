@@ -10,6 +10,15 @@ class MediaAssetTest < ActiveSupport::TestCase
   end
 
   context("A media asset") do
+    should("reject an oversized image without decoding it") do
+      file = oversized_png
+      MediaAsset.expects(:is_corrupt?).never
+      asset = build(:upload_media_asset, file: Rack::Test::UploadedFile.new(file.path, "image/png"), file_ext: "png", file_size: 1.kilobyte, image_width: 50_000, image_height: 50_000)
+      FileValidator.new(asset, file.path).validate
+
+      assert_match(/image resolution is too large/, asset.errors.full_messages.join)
+    end
+
     should("delete files after 24 hours") do
       assert_enqueued_jobs(1, only: MediaAssetDeleteTempfileJob) do
         @upload = create(:jpg_upload)
