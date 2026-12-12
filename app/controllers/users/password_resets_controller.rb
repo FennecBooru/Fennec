@@ -2,6 +2,8 @@
 
 module Users
   class PasswordResetsController < ApplicationController
+    include(RecoveryRequestGuard)
+
     requires_email
 
     def new
@@ -13,29 +15,29 @@ module Users
     end
 
     def create
-      ::User.with_email(params[:email]).each do |user|
-        next if user.is_moderator?
-        UserEvent.create_from_request!(user, :password_reset, request)
-        UserPasswordResetNonce.create(user_id: user.id)
+      email = params[:email].to_s.strip
+      case throttle_recovery_request(email, new_users_password_reset_path, "password_reset")
+      when :rejected
+        return
+      when :allowed
+        ::User.with_email(email).each do |user|
+          next if user.is_moderator?
+          UserEvent.create_from_request!(user, :password_reset, request)
+          UserPasswordResetNonce.create(user_id: user.id)
+        end
       end
-      redirect_to(new_users_password_reset_path, notice: "If your email was on file, an email has been sent your way. It should arrive within the next few minutes. Make sure to check your spam folder.")
+      redirect_to(new_users_password_reset_path, notice: RecoveryRequestGuard::GENERIC_NOTICE)
     end
 
     def update
       @nonce = UserPasswordResetNonce.find_by(user_id: params[:uid], key: params[:key])
+      return redirect_to(new_users_password_reset_path, notice: "Invalid reset token") if @nonce.nil?
+      return redirect_to(new_users_password_reset_path, notice: "Reset expired") if @nonce.expired?
 
-      if @nonce
-        if @nonce.expired?
-          return redirect_to(new_users_password_reset_path, notice: "Reset expired")
-        end
-        if @nonce.reset_user!(params[:password], params[:password_confirm])
-          @nonce.destroy
-          redirect_to(new_users_password_reset_path, notice: "Password reset")
-        else
-          redirect_to(new_users_password_reset_path, notice: "Passwords do not match")
-        end
+      if @nonce.reset_user!(params[:password], params[:password_confirm])
+        redirect_to(new_users_password_reset_path, notice: "Password reset")
       else
-        redirect_to(new_users_password_reset_path, notice: "Invalid reset token")
+        render(:edit, status: :unprocessable_content)
       end
     end
   end

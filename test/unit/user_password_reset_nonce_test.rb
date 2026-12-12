@@ -18,7 +18,25 @@ class UserPasswordResetNonceTest < ActiveSupport::TestCase
     end
 
     should("reset the password when reset") do
-      assert_nothing_raised { @nonce.reset_user!("test", "test") }
+      assert(@nonce.reset_user!("password123", "password123"))
+      assert_not_nil(User.authenticate(@user.name, "password123"))
+    end
+
+    should("not reset to an invalid password") do
+      assert_not(@nonce.reset_user!("abc", "abc"))
+      assert_not_empty(@nonce.errors.full_messages)
+    end
+
+    should("be removed when the password changes") do
+      @user.update!(old_password: "password", password: "password123", password_confirmation: "password123")
+
+      assert_not(UserPasswordResetNonce.exists?(@nonce.id))
+    end
+
+    should("be removed when the email changes") do
+      @user.update!(email: "new@example.com")
+
+      assert_not(UserPasswordResetNonce.exists?(@nonce.id))
     end
   end
 end

@@ -24,6 +24,15 @@ module Users
         assert_equal(1, ActionMailer::Base.deliveries.size)
       end
 
+      should("share the hourly limit for an address with password resets") do
+        3.times { |i| post(users_password_reset_path, params: { email: @user.email }, env: { "REMOTE_ADDR" => "203.0.113.#{i}" }) }
+        ActionMailer::Base.deliveries.clear
+        post(users_login_reminder_path, params: { user: { email: @user.email } })
+
+        assert_equal(0, ActionMailer::Base.deliveries.size)
+        assert_equal(RecoveryRequestGuard::GENERIC_NOTICE, flash[:notice])
+      end
+
       context("for a user with a blank email") do
         should("fail") do
           post(users_login_reminder_path, params: { user: { email: "" } })

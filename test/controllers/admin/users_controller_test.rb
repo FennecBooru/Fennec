@@ -158,6 +158,14 @@ module Admin
           assert_raises(ActiveRecord::RecordNotFound) { @api_key.reload }
         end
 
+        should("replace earlier reset links") do
+          old = create(:user_password_reset_nonce, user: @user)
+          post_auth(password_reset_admin_user_path(@user), @admin, params: { admin: { password: "password" } })
+
+          assert_not(UserPasswordResetNonce.exists?(old.id))
+          assert_equal(1, UserPasswordResetNonce.where(user_id: @user.id).count)
+        end
+
         should("keep api keys otherwise") do
           post_auth(password_reset_admin_user_path(@user), @admin, params: { admin: { password: "password" } })
 

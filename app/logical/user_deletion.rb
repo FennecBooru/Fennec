@@ -71,6 +71,8 @@ class UserDeletion
   def reset_password
     user.update_columns(password_hash: "", bcrypt_password_hash: "*LK*")
     UserSession.revoke_all!(user, reason: "deletion")
+    # update_columns skips the after_update hook, and an old reset link shouldn't bring the account back
+    user.invalidate_password_reset_nonces
   end
 
   def rename_user

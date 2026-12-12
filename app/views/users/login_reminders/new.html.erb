@@ -6,6 +6,9 @@
 
 <%= custom_form_for(:user, url: users_login_reminder_path) do |f| %>
   <%= f.input(:email) %>
+  <% if Turnstile.enabled? %>
+    <%= turnstile_tags(action: "login_reminder") %>
+  <% end %>
   <%= f.submit("Submit") %>
 <% end %>
 

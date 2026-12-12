@@ -9,6 +9,9 @@
     <label for="nonce_email" class="required">Email</label>
     <%= text_field_tag(:email) %>
   </div>
+  <% if Turnstile.enabled? %>
+    <%= turnstile_tags(action: "password_reset") %>
+  <% end %>
   <%= submit_tag("Submit") %>
 <% end %>
 
