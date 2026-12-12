@@ -18,7 +18,10 @@ class Comment < ApplicationRecord
   validates(:body, length: { minimum: 1, maximum: -> { AdminConfig.instance.comment_max_size } })
 
   before_create(:auto_report_spam)
+  after_create(:refresh_post_public_comment_count)
   after_create(:update_last_commented_at_on_create)
+  after_update(:refresh_post_public_comment_count, if: :saved_change_to_is_hidden?)
+  after_destroy(:refresh_post_public_comment_count)
   after_destroy(:update_last_commented_at_on_destroy)
   after_save(:update_last_commented_at_on_destroy, if: ->(rec) { rec.is_hidden? && rec.saved_change_to_is_hidden? })
 
@@ -107,6 +110,10 @@ class Comment < ApplicationRecord
     return if post.blank?
     errors.add(:base, "Post has comments locked") if post.is_comment_locked?
     errors.add(:base, "Post has comments disabled") if post.is_comment_disabled?
+  end
+
+  def refresh_post_public_comment_count
+    Post.refresh_public_comment_counts(post_id)
   end
 
   def update_last_commented_at_on_create

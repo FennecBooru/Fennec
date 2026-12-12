@@ -124,7 +124,7 @@ module PostIndex
         "fav_count"                => { type: :integer, sql: "posts.fav_count" },
         "tag_count"                => { type: :integer, sql: "posts.tag_count" },
         "change_seq"               => { type: :long, sql: "posts.change_seq" },
-        "comment_count"            => { type: :integer, sql: "posts.comment_count" },
+        "comment_count"            => { type: :integer, sql: "posts.public_comment_count" },
         "disapproval_count"        => { type: :integer, sql: "(SELECT COUNT(*) FROM post_disapprovals WHERE post_disapprovals.post_id = posts.id)" },
         "file_size"                => { type: :integer, sql: "upload_media_assets.file_size" },
         "parent"                   => { type: :integer, sql: "posts.parent_id" },
@@ -366,7 +366,7 @@ module PostIndex
       change_seq:               change_seq,
 
       tag_category_counts:      tag_category_data,
-      comment_count:            options_or_get.call(:comment_count, -> { comment_count }),
+      comment_count:            options_or_get.call(:comment_count, -> { public_comment_count }),
       disapproval_count:        options_or_get.call(:disapproval_count, -> { ::PostDisapproval.where(post_id: id).pluck(:user_id).size }),
 
       file_size:                options_or_get.call(:file_size, -> { file_size }),

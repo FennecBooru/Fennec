@@ -429,5 +429,32 @@ class CommentTest < ActiveSupport::TestCase
         assert_equal(1, @comment.edit_count)
       end
     end
+
+    context("public comment count") do
+      setup do
+        @post = create(:post)
+        @comment = create(:comment, post: @post)
+        create(:comment, post: @post)
+      end
+
+      should("leave out hidden comments") do
+        assert_equal(2, @post.reload.public_comment_count)
+        @comment.hide!(@mod)
+
+        assert_equal(1, @post.reload.public_comment_count)
+        assert_equal(2, @post.comment_count)
+        assert_equal(1, @post.visible_comment_count(create(:user)))
+        assert_equal(2, @post.visible_comment_count(@mod))
+        assert_equal(1, @post.as_indexed_json[:comment_count])
+
+        @comment.unhide!(@mod)
+
+        assert_equal(2, @post.reload.public_comment_count)
+        @comment.destroyer = @mod
+        @comment.destroy!
+
+        assert_equal(1, @post.reload.public_comment_count)
+      end
+    end
   end
 end
