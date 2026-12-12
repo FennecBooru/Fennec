@@ -1,3 +1,4 @@
+import DText from "./dtext";
 import Utility from "./utility";
 
 let Note = {
@@ -461,6 +462,8 @@ let Note = {
         Note.Box.resize_inner_border($note_box);
         $note_body.show();
         $(window).trigger("e621:add_deferred_posts", data.posts);
+      }, function (xhr) {
+        Note.Body.set_text($note_body, $note_box, $("<span>").text(DText.preview_error(xhr)));
       });
       $this.dialog("close");
 
@@ -494,6 +497,8 @@ let Note = {
         Note.Body.set_text($note_body, $note_box, data.html);
         $note_body.show();
         $(window).trigger("e621:add_deferred_posts", data.posts);
+      }, function (xhr) {
+        Note.Body.set_text($note_body, $note_box, $("<span>").text(DText.preview_error(xhr)));
       });
     },
 
