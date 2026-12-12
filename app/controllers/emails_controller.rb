@@ -17,7 +17,7 @@ class EmailsController < ApplicationController
       raise(User::PrivilegeError, "Confirmation email sent too recently. Please wait at least 10 minutes between sends.")
     end
 
-    Users::EmailConfirmationMailer.confirmation(CurrentUser.user).deliver_now
+    CurrentUser.user.send_email_confirmation
     redirect_to(home_users_path, notice: "Activation email resent")
   end
 
@@ -27,9 +27,10 @@ class EmailsController < ApplicationController
       return
     end
 
-    user = verify_get_user(:activate)
+    user, key = verify_get_user(:activate)
     raise(User::PrivilegeError, "Account cannot be activated because the email is not allowed.") if EmailBlacklist.is_banned?(user.email)
     raise(User::PrivilegeError, "Account already activated.") if user.is_verified?
+    raise(User::PrivilegeError, "Invalid activation link.") unless user.email_verification_key_matches?(key)
 
     user.mark_verified!(CurrentUser.user)
     UserEvent.create_from_request!(user, :email_verify, request)
@@ -39,9 +40,12 @@ class EmailsController < ApplicationController
 
   private
 
+  # Links carry [user_id, email_verification_key]; older id-only links are rejected
   def verify_get_user(purpose)
     message = EmailLinkValidator.validate(params[:sig], purpose)
-    raise(User::PrivilegeError, "Invalid activation link.") if message.blank? || !message
-    User.find(message.to_i)
+    raise(User::PrivilegeError, "Invalid activation link.") unless message.is_a?(Array) && message.size == 2
+    user = User.find_by(id: message[0])
+    raise(User::PrivilegeError, "Invalid activation link.") if user.nil?
+    [user, message[1]]
   end
 end

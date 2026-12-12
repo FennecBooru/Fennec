@@ -4339,7 +4339,8 @@ CREATE TABLE public.users (
     forum_post_vote_count integer DEFAULT 0 NOT NULL,
     character_update_count integer DEFAULT 0 NOT NULL,
     set_update_count integer DEFAULT 0 NOT NULL,
-    webauthn_id character varying
+    webauthn_id character varying,
+    email_verification_key character varying
 );
 
 
@@ -10549,6 +10550,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261212060342'),
 ('20261211100319'),
 ('20261210054550'),
 ('20261207193802'),

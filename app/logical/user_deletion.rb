@@ -51,20 +51,21 @@ class UserDeletion
     user.api_keys.destroy_all
     user.revoke_oauth_credentials!
     user.update_columns(
-      recent_tags:      "",
-      favorite_tags:    "",
-      blacklisted_tags: "",
-      time_zone:        AdminConfig.instance.default_user_timezone,
-      email:            "",
-      avatar_id:        nil,
-      profile_about:    "",
-      profile_artinfo:  "",
-      custom_style:     "",
-      level:            User::Levels::MEMBER,
-      mfa_secret:       nil,
-      backup_codes:     [],
-      webauthn_id:      nil,
-      bit_prefs:        (user.bit_prefs & RETAINED_PREFERENCES) | FORCED_PREFERENCES,
+      recent_tags:            "",
+      favorite_tags:          "",
+      blacklisted_tags:       "",
+      time_zone:              AdminConfig.instance.default_user_timezone,
+      email:                  "",
+      email_verification_key: nil,
+      avatar_id:              nil,
+      profile_about:          "",
+      profile_artinfo:        "",
+      custom_style:           "",
+      level:                  User::Levels::MEMBER,
+      mfa_secret:             nil,
+      backup_codes:           [],
+      webauthn_id:            nil,
+      bit_prefs:              (user.bit_prefs & RETAINED_PREFERENCES) | FORCED_PREFERENCES,
     )
   end
 

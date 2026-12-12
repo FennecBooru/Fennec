@@ -66,7 +66,7 @@ class UsersController < ApplicationController
           SessionCreator.new(session, cookies, nil, nil, request.remote_ip, request).establish(@user)
           PendingAccountLink.finalize!(session, @user, request: request, category: :linked_account_signup)
           if Fennec.config.enable_email? && AdminConfig.instance.enable_email_verification?
-            Users::EmailConfirmationMailer.confirmation(@user).deliver_now
+            @user.send_email_confirmation
           end
           UserEvent.create_from_request!(@user, :user_creation, request)
         else

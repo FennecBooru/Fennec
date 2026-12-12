@@ -29,6 +29,16 @@ module Users
             assert_equal("abc@ogres.net", @user.email)
             assert_predicate(@user.user_events.email_change, :exists?)
           end
+
+          should("send an activation link for the new address only") do
+            @user.send_email_confirmation
+            old_key = @user.email_verification_key
+            post_auth(users_email_change_path, @user, params: { email_change: { password: "password", email: "abc@ogres.net" } })
+
+            assert_not_nil(@user.reload.email_verification_key)
+            assert_not_equal(old_key, @user.email_verification_key)
+            assert_equal(["abc@ogres.net"], ActionMailer::Base.deliveries.last.to)
+          end
         end
 
         context("with the incorrect password") do

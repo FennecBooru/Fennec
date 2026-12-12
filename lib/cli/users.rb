@@ -20,7 +20,7 @@ module CLI
       save!(user)
       say("Created #{user.name} (#{user.id}) as #{user.level_string}")
       if verify
-        ::Users::EmailConfirmationMailer.confirmation(user).deliver_now
+        user.send_email_confirmation
         say("Sent a confirmation email to #{user.email}")
       end
       say("Password: #{password}") unless options[:password]
