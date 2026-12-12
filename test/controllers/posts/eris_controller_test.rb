@@ -104,6 +104,13 @@ module Posts
             assert_response(:service_unavailable)
           end
 
+          should("return 422 for an image over the size limits") do
+            ErisProxy.expects(:make_request).never
+            post_auth(posts_eris_path, @user, params: { file: Rack::Test::UploadedFile.new(oversized_png.path, "image/png") })
+
+            assert_response(:unprocessable_content)
+          end
+
           should("return 422 when the url can't be downloaded") do
             create(:upload_whitelist, pattern: "*google.com")
             ErisProxy.stubs(:query_url).raises(Downloads::File::Error, "HTTP error code: 404 Not Found")

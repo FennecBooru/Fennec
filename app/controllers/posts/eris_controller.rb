@@ -41,7 +41,7 @@ module Posts
           render(json: @matches)
         end
       end
-    rescue Downloads::File::Error, ActiveModel::ValidationError => e
+    rescue Downloads::File::Error, ActiveModel::ValidationError, ErisProxy::TooLargeError => e
       render_eris_error(422, e.message)
     rescue ErisProxy::BusyError => e
       render_eris_error(429, e.message)

@@ -934,4 +934,46 @@ class FileMethodsTest < ActiveSupport::TestCase
       assert_equal(FileMethods.transcode_timeout(AdminConfig.instance.max_video_duration), FileMethods.transcode_timeout(nil))
     end
   end
+
+  context("image_too_large?") do
+    should("read the size from the header") do
+      assert(FileMethods.image_too_large?(oversized_png.path))
+      assert(FileMethods.image_too_large?(oversized_png(width: 45_000, height: 10).path))
+      assert_not(FileMethods.image_too_large?(@png))
+      assert_not(FileMethods.image_too_large?(@tiff))
+    end
+
+    should("keep oversized images from being decoded") do
+      file = oversized_png
+
+      assert_nil(@obj.pixel_hash(file.path))
+    end
+  end
+
+  context("libvips") do
+    should("only load the accepted formats") do
+      [@jpg, @png, @gif, @webp].each { |path| assert_nothing_raised { Vips::Image.new_from_file(path).avg } }
+      assert_raises(Vips::Error) { Vips::Image.new_from_file(@tiff) }
+    end
+  end
+
+  context("is_animated_webp?") do
+    setup do
+      @webp_with = ->(junk_chunks) do
+        body = "WEBP".b + (("JUNK".b + [0].pack("V")) * junk_chunks) + "ANIM".b + [6].pack("V") + ("\0" * 6)
+        file = Tempfile.new(%w[chunks .webp], binmode: true)
+        file.write("RIFF".b + [body.bytesize].pack("V") + body)
+        file.flush
+        file
+      end
+    end
+
+    should("find animation chunks") do
+      assert(@obj.is_animated_webp?(@webp_with.call(10).path))
+    end
+
+    should("stop walking after the chunk limit") do
+      assert_not(@obj.is_animated_webp?(@webp_with.call(FileMethods::ClassMethods::WEBP_CHUNK_LIMIT + 1).path))
+    end
+  end
 end

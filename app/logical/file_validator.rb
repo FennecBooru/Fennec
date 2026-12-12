@@ -15,8 +15,13 @@ class FileValidator
     max_width ||= AdminConfig.image_width[:max]
     min_height ||= AdminConfig.image_height[:min]
     max_height ||= AdminConfig.image_height[:max]
+    error_count = record.errors.count
     validate_file_ext(max_file_sizes)
     validate_file_size(max_file_sizes)
+    validate_resolution(min_width, max_width, min_height, max_height)
+    # the rest decode the file, which isn't worth it for one that's already rejected
+    return if record.errors.count > error_count
+
     validate_file_integrity
     if record.is_video?
       video = MediaAsset.video(file_path)
@@ -25,7 +30,6 @@ class FileValidator
       validate_colorspace(video)
       validate_sar(video) if record.is_webm?
     end
-    validate_resolution(min_width, max_width, min_height, max_height)
   end
 
   def validate_file_integrity
