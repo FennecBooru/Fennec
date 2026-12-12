@@ -50,6 +50,7 @@ class UserDeletionTest < ActiveSupport::TestCase
       @user.update_columns(bit_prefs: User::Preferences::CAN_APPROVE_POSTS | User::Preferences::UNRESTRICTED_UPLOADS | User::Preferences::NO_FLAGGING)
       @api_key = create(:api_key, user: @user)
       @oauth_token = Doorkeeper::AccessToken.create!(resource_owner_id: @user.id, application: create(:oauth_application), scopes: "openid", expires_in: 900)
+      @reset_nonce = create(:user_password_reset_nonce, user: @user)
 
       @deletion = UserDeletion.new(@user, "password", @request)
       with_inline_jobs { @deletion.delete! }
@@ -75,6 +76,10 @@ class UserDeletionTest < ActiveSupport::TestCase
 
     should("remove any api keys") do
       assert_raises(ActiveRecord::RecordNotFound) { @api_key.reload }
+    end
+
+    should("remove any password reset links") do
+      assert_not(UserPasswordResetNonce.exists?(@reset_nonce.id))
     end
 
     should("revoke any oauth tokens") do

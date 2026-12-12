@@ -15,8 +15,23 @@ class UserPasswordResetNonce < ApplicationRecord
     end
   end
 
+  # only the password validations need to pass, so accounts that are otherwise invalid can still recover
   def reset_user!(pass, confirm)
-    return false unless ActiveSupport::SecurityUtils.secure_compare(pass, confirm)
+    pass = "" unless pass.is_a?(String)
+    confirm = "" unless confirm.is_a?(String)
+    user.password = pass
+    user.password_confirmation = confirm
+    user.validate
+    # the length validation is skipped for a blank password on existing users
+    user.errors.add(:password, :blank) if pass.blank?
+
+    password_errors = user.errors.where(:password) + user.errors.where(:password_confirmation)
+    if password_errors.any?
+      password_errors.each { |error| errors.add(:base, error.full_message) }
+      return false
+    end
+
+    # also removes this nonce
     user.upgrade_password(pass)
     true
   end

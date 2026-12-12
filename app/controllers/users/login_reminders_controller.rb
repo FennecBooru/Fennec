@@ -2,20 +2,23 @@
 
 module Users
   class LoginRemindersController < ApplicationController
+    include(RecoveryRequestGuard)
+
     requires_email
 
     def new
     end
 
     def create
-      @user = User.with_email(params.dig(:user, :email)).first
-      if @user
-        LoginReminderMailer.notice(@user).deliver_now
+      email = params.dig(:user, :email).to_s.strip
+      case throttle_recovery_request(email, new_users_login_reminder_path, "login_reminder")
+      when :rejected
+        return
+      when :allowed
+        user = User.with_email(email).first
+        LoginReminderMailer.notice(user).deliver_now if user
       end
-
-      flash[:notice] = "If your email was on file, an email has been sent your way. It should arrive within the next few minutes. Make sure to check your spam folder"
-
-      redirect_to(new_users_login_reminder_path)
+      redirect_to(new_users_login_reminder_path, notice: RecoveryRequestGuard::GENERIC_NOTICE)
     end
   end
 end

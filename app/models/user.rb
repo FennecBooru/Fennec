@@ -210,6 +210,8 @@ class User < ApplicationRecord
   before_update(:encrypt_password_on_update)
   after_update(:log_update, if: :is_admin_edit)
   after_update(:revoke_sessions_on_password_change, if: :saved_change_to_bcrypt_password_hash?)
+  # a reset link sent before the password or email changed shouldn't still work
+  after_update(:invalidate_password_reset_nonces, if: -> { saved_change_to_bcrypt_password_hash? || saved_change_to_email? })
   after_save(:update_cache)
   after_update(if: ->(rec) { rec.saved_change_to_profile_about? || rec.saved_change_to_profile_artinfo? || rec.saved_change_to_blacklisted_tags? }) do |rec|
     UserTextVersion.create_version(rec, updater || self)
@@ -434,6 +436,11 @@ class User < ApplicationRecord
       update_columns(password_hash: "", bcrypt_password_hash: User.bcrypt(pass))
       # update_columns skips the after_update hook
       UserSession.revoke_all!(self, reason: "password_change")
+      invalidate_password_reset_nonces
+    end
+
+    def invalidate_password_reset_nonces
+      UserPasswordResetNonce.where(user_id: id).delete_all
     end
 
     # changing your own password keeps the current login

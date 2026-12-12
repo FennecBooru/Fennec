@@ -68,6 +68,7 @@ module Admin
         @user.revoke_oauth_credentials!
       end
 
+      @user.invalidate_password_reset_nonces
       @reset_key = UserPasswordResetNonce.create(user_id: @user.id)
     end
   end
