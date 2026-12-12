@@ -13,6 +13,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
 
     context("create action") do
+      should("store a user agent with invalid utf-8") do
+        user = create(:user, password: "password")
+        post(session_path, params: { session: { name: user.name, password: "password" } }, headers: { "User-Agent" => "Mozilla/5.0 \xFF\xFEbad".b })
+
+        assert_equal(user.id, session[:user_id])
+        assert_equal("Mozilla/5.0 bad", UserSession.where(user: user).last.user_agent)
+        assert_equal("Mozilla/5.0 bad", user.user_events.last.user_agent)
+      end
+
       should("lock out an ip after too many failed logins") do
         user = create(:user, password: "password")
         15.times { post(session_path, params: { session: { name: user.name, password: "wrong" } }) }

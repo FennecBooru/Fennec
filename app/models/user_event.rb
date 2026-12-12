@@ -53,7 +53,7 @@ class UserEvent < ApplicationRecord
       raise(StandardError, "Anonymous user supplied to UserEvent#create_from_request!") if user == User.anonymous
       ip_addr = request.remote_ip
       user_session = CurrentUser.session if CurrentUser.session&.user_id == user.id # rubocop:disable YiffSpace/CurrentOutsideOfRequests
-      user.user_events.create!(category: category, user_session: user_session, user_ip_addr: ip_addr, session_id: request.session[:session_id], user_agent: request.user_agent, metadata: metadata)
+      user.user_events.create!(category: category, user_session: user_session, user_ip_addr: ip_addr, session_id: request.session[:session_id], user_agent: Utf8.clean(request.user_agent), metadata: metadata)
     end
   end
 

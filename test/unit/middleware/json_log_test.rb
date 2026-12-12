@@ -75,6 +75,13 @@ module Middleware
       assert_equal("[FILTERED]", request_json["response_headers"]["set-cookie"])
     end
 
+    should("log requests with invalid utf-8 in headers") do
+      middleware = build_middleware(->(_env) { [200, {}, [""]] })
+      middleware.call(Rack::MockRequest.env_for("/test", "HTTP_USER_AGENT" => "a\xFFb".b))
+
+      assert_equal("ab", JSON.parse(last_request_line)["user_agent"])
+    end
+
     should("ignore internal SCHEMA/EXPLAIN queries") do
       app = ->(_env) do
         ActiveSupport::Notifications.instrument("sql.active_record", sql: "PRAGMA foreign_keys", name: "SCHEMA", connection: ::ActiveRecord::Base.connection)
