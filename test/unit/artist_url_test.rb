@@ -27,6 +27,14 @@ class ArtistUrlTest < ActiveSupport::TestCase
       assert_match(/must begin with http/, url.errors.full_messages.join)
     end
 
+    should("limit the url length") do
+      assert_predicate(build(:artist_url, url: "https://example.com/#{'a' * 400}"), :valid?)
+      url = build(:artist_url, url: "https://example.com/#{'a' * 500}")
+
+      assert_not(url.valid?)
+      assert_match(/too long/, url.errors.full_messages.join)
+    end
+
     should("always add a trailing slash when normalized") do
       url = create(:artist_url, url: "http://monet.com")
 
