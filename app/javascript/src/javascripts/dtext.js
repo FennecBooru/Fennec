@@ -83,10 +83,10 @@ function update_preview (input, preview, allowColor = false) {
           .html(response.html);
         $(window).trigger("e621:add_deferred_posts", response.posts);
       },
-      error: () => {
+      error: (xhr) => {
         preview
           .attr("loading", "false")
-          .text("Unable to fetch DText preview.");
+          .text(DText.preview_error(xhr));
         input.removeData("cache");
       },
     });
@@ -121,6 +121,16 @@ DText.process_formatting = function (content, input) {
   input.prop("selectionStart", position.start + offset.start);
   input.prop("selectionEnd", position.start + content.length - offset.end);
   input.trigger("focus");
+};
+
+/**
+ * The server's reason a preview failed, if it gave one.
+ * @param {JQuery.jqXHR} xhr Failed request
+ * @returns {string} Message to show in place of the preview
+ */
+DText.preview_error = function (xhr) {
+  const reason = xhr?.responseJSON?.reason ?? xhr?.responseJSON?.message;
+  return (typeof reason === "string" && reason) ? reason : "Unable to fetch DText preview.";
 };
 
 /** Add formatters to all appropriate inputs */
