@@ -21,6 +21,60 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
         assert_nil(session[:user_id])
       end
 
+      context("with too many failed logins for one account") do
+        setup do
+          @user = create(:user, password: "password")
+          # spread across ips so the per-ip limit isn't what stops them
+          20.times { |i| post(session_path, params: { session: { name: @user.name, password: "wrong" } }, env: { "REMOTE_ADDR" => "203.0.113.#{i}" }) }
+        end
+
+        should("refuse logins from new ips") do
+          post(session_path, params: { session: { name: @user.name, password: "password" } }, env: { "REMOTE_ADDR" => "198.51.100.1" })
+
+          assert_nil(session[:user_id])
+          assert_redirected_to(new_session_path)
+        end
+
+        should("allow logins from an ip the user has logged in from") do
+          @user.update_columns(last_ip_addr: "198.51.100.1")
+          post(session_path, params: { session: { name: @user.name, password: "password" } }, env: { "REMOTE_ADDR" => "198.51.100.1" })
+
+          assert_equal(@user.id, session[:user_id])
+        end
+
+        should("count names that don't exist") do
+          20.times { |i| post(session_path, params: { session: { name: "nobody_here", password: "wrong" } }, env: { "REMOTE_ADDR" => "192.0.2.#{i}" }) }
+          RateLimiter.any_instance.expects(:hit!).never
+          post(session_path, params: { session: { name: "nobody_here", password: "wrong" } }, env: { "REMOTE_ADDR" => "198.51.100.1" })
+        end
+
+        context("with turnstile enabled") do
+          setup do
+            Turnstile.stubs(:enabled?).returns(true)
+          end
+
+          should("ask for a captcha") do
+            post(session_path, params: { session: { name: @user.name, password: "password" } }, env: { "REMOTE_ADDR" => "198.51.100.1" })
+
+            assert_nil(session[:user_id])
+            assert_redirected_to(new_session_path(captcha: 1))
+          end
+
+          should("show the captcha on the login page") do
+            get(new_session_path(captcha: 1))
+
+            assert_select(".cf-turnstile[data-action=login]")
+          end
+
+          should("allow logins with a solved captcha") do
+            stub_request(:post, Turnstile::VERIFY_URL).to_return(body: { success: true, action: "login", hostname: Turnstile.hostname }.to_json)
+            post(session_path, params: { "session": { name: @user.name, password: "password" }, "cf-turnstile-response": "token" }, env: { "REMOTE_ADDR" => "198.51.100.1" })
+
+            assert_equal(@user.id, session[:user_id])
+          end
+        end
+      end
+
       should("create a new session") do
         @user = create(:user)
 

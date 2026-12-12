@@ -13,10 +13,14 @@ class SessionsController < ApplicationController
       Fennec::Logger.add_attributes("user.login" => "rate_limited")
       return redirect_to(new_session_path, notice: "Username/Password was incorrect")
     end
+    account_limiter = account_limiter_for(sparams[:name])
+    return if account_limiter&.throttled? && !known_ip?(sparams[:name]) && reject_throttled_account?(sparams[:url])
+
     session_creator = SessionCreator.new(session, cookies, sparams[:name], sparams[:password], request.remote_ip, request, remember: sparams[:remember], secure: request.ssl?)
 
     @type = sparams[:type].presence || "login"
     if (@user = session_creator.authenticate(@type))
+      account_limiter&.reset!
       @url = (sparams[:url] if sparams[:url]&.start_with?("/") && !sparams[:url].start_with?("//")) || posts_path
       if @user&.two_factor_enabled?
         @remember = sparams[:remember]
@@ -28,6 +32,7 @@ class SessionsController < ApplicationController
       end
     else
       limiter.hit!
+      account_limiter&.hit!
       Fennec::Logger.add_attributes("user.login" => "fail")
       redirect_back_or_to(new_session_path, notice: "Username/Password was incorrect")
     end
@@ -80,5 +85,38 @@ class SessionsController < ApplicationController
     @user.errors.add(:base, "Passkey verification failed")
     prepare_confirm_mfa(@user)
     render(:confirm_mfa)
+  end
+
+  private
+
+  # spread across many ips, guessing is still limited per account. Names that don't exist count too, so this doesn't
+  # reveal which do
+  def account_limiter_for(name)
+    normalized = User.normalize_name(name)
+    return nil if normalized.blank? || normalized.length > 20
+    RateLimiter.new("login:account:#{normalized}", limit: 20, period: 1.hour)
+  end
+
+  # so someone else failing logins can't lock the owner out from where they usually log in
+  def known_ip?(name)
+    user = User.find_by_normalized_name(name)
+    return false if user.nil?
+    ip = IPAddr.new(request.remote_ip).native.to_s
+    user.last_ip_addr.to_s == ip || UserSession.where(user_id: user.id).where(created_ip: ip).or(UserSession.where(user_id: user.id, last_ip: ip)).exists?
+  rescue IPAddr::Error
+    false
+  end
+
+  # renders the rejection and returns true, unless a captcha was solved
+  def reject_throttled_account?(url)
+    if Turnstile.enabled?
+      return false if Turnstile.verify(params["cf-turnstile-response"], action: "login", remote_ip: request.remote_ip)
+      Fennec::Logger.add_attributes("user.login" => "captcha_required")
+      redirect_to(new_session_path(url: url, captcha: 1), notice: "Too many failed login attempts for this account. Complete the captcha and try again.")
+    else
+      Fennec::Logger.add_attributes("user.login" => "account_rate_limited")
+      redirect_to(new_session_path, notice: "Too many failed login attempts for this account. Try again later.")
+    end
+    true
   end
 end

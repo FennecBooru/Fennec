@@ -8,6 +8,9 @@
       <%= f.input(:name, label: "Username") %>
       <%= f.input(:password, label: "Password") %>
       <%= f.input(:remember, as: :boolean, label: "Remember", input_html: { checked: true }) %>
+      <% if params[:captcha].present? && Turnstile.enabled? %>
+        <%= turnstile_tags(action: "login") %>
+      <% end %>
       <%= f.submit("Sign in") %>
     <% end %>
 
