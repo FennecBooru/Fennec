@@ -14,7 +14,7 @@ module VideoResizer
 
   def extract_frame(file_path, frame)
     output_file = Tempfile.new(%w[video-preview .webp], binmode: true)
-    stdout, stderr, status = Open3.capture3(Fennec.config.ffmpeg_path, "-y", "-i", file_path, "-vf", "select=eq(n\\,#{frame - 1})", "-frames:v", "1", output_file.path)
+    stdout, stderr, status = ExternalCommand.run(Fennec.config.ffmpeg_path, "-y", *input_args(file_path), "-vf", "select=eq(n\\,#{frame - 1})", "-frames:v", "1", output_file.path, timeout: FileMethods::SNAPSHOT_TIMEOUT)
 
     unless status == 0
       Rails.logger.warn("[FFMPEG FRAME STDOUT] #{stdout.chomp!}")
@@ -42,7 +42,7 @@ module VideoResizer
       o = opt.pop
       opt.push("#{o},scale=-1:#{height}")
     end
-    stdout, stderr, status = Open3.capture3(Fennec.config.ffmpeg_path, "-y", "-i", file_path, *opt, "-frames:v", "1", output_file.path)
+    stdout, stderr, status = ExternalCommand.run(Fennec.config.ffmpeg_path, "-y", *input_args(file_path), *opt, "-frames:v", "1", output_file.path, timeout: FileMethods::SNAPSHOT_TIMEOUT)
 
     unless status == 0
       Rails.logger.warn("[FFMPEG SAMPLE STDOUT] #{stdout.chomp!}")
@@ -50,5 +50,9 @@ module VideoResizer
       raise(StandardError, "could not generate sample")
     end
     output_file
+  end
+
+  def input_args(file_path)
+    ["-threads", FileMethods::DECODE_THREADS.to_s, "-filter_threads", "1", *FileMethods.ffmpeg_input(file_path)]
   end
 end

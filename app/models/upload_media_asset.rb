@@ -205,8 +205,11 @@ class UploadMediaAsset < MediaAssetWithVariants
       width, height = scaled_dimensions
       method = ext == "webm" ? :scale_options_webm : :scale_options_mp4
       file = Tempfile.new(%W[video-sample .#{ext}], binmode: true)
-      args = [*Fennec.config.video.public_send(method, width, height, file.path), "-y", "-i", original_file.path]
-      stdout, stderr, status = Open3.capture3(Fennec.config.ffmpeg_path, *args)
+      input = ["-threads", FileMethods::DECODE_THREADS.to_s, "-filter_threads", FileMethods::FILTER_THREADS.to_s, *FileMethods.ffmpeg_input(original_file.path)]
+      args = [*Fennec.config.video.public_send(method, width, height, file.path), "-y", *input]
+      timeout = FileMethods.transcode_timeout(media_asset.duration)
+      # the encoder's threads come from the config, so the cpu limit only stops a runaway, the timeout does the rest
+      stdout, stderr, status = ExternalCommand.run(Fennec.config.ffmpeg_path, *args, timeout: timeout, cpu: timeout * Etc.nprocessors)
 
       unless status == 0
         logger.warn("[FFMPEG TRANSCODE STDOUT] #{stdout.chomp}")
