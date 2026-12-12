@@ -3,6 +3,13 @@
 require("test_helper")
 
 class ExternalCommandTest < ActiveSupport::TestCase
+  should("not let commands read the environment of the rails process") do
+    _stdout, stderr, status = ExternalCommand.run("cat", "/proc/#{Process.pid}/environ", timeout: 5)
+
+    assert_not_predicate(status, :success?)
+    assert_includes(stderr, "Permission denied")
+  end
+
   should("return the output and status") do
     stdout, stderr, status = ExternalCommand.run("sh", "-c", "echo out; echo err >&2; exit 3", timeout: 5)
 
