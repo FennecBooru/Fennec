@@ -208,6 +208,18 @@ class TagQueryTest < ActiveSupport::TestCase
     end
   end
 
+  context("repeated metatags") do
+    # identical terms are already dropped by scan, these are different terms with the same value
+    should("only add each value once") do
+      query = TagQuery.new("rating:s rating:safe -rating:e -rating:explicit ~rating:q ~rating:questionable source:a** source:a*", @user)
+
+      assert_equal(["s"], query[:rating])
+      assert_equal(["e"], query[:rating_must_not])
+      assert_equal(["q"], query[:rating_should])
+      assert_equal(["a*"], query[:sources])
+    end
+  end
+
   context("() tag group syntax") do
     should("keep a () block as one token when scanning, prefix included") do
       assert_equal(["( a b c )"], TagQuery.scan("( a b c )"))
@@ -356,6 +368,33 @@ class TagQueryTest < ActiveSupport::TestCase
       assert_nothing_raised do
         TagQuery.new(nested, @user)
       end
+    end
+
+    should("reject deep unclosed nesting before running the group regex") do
+      assert_raise(TagQuery::CountExceededError) do
+        TagQuery.new("( " * 5000, @user)
+      end
+    end
+
+    should("scan deep nesting without the group regex") do
+      assert_equal(["(", "a", "b)"], TagQuery.scan("( ( ( ( ( a b)"))
+      assert_nothing_raised { TagQuery.scan("-( " * 8000) }
+      assert_nothing_raised { TagQuery.scan("( ( a ) " * 2000) }
+    end
+
+    should("not backtrack through an unclosed group of quoted metatags") do
+      assert_nothing_raised { TagQuery.scan("( #{'a:"b" ' * 3000}") }
+      assert_nothing_raised { TagQuery.scan("( #{'a:"b ' * 3000}") }
+    end
+
+    should("count group depth the same way the group regex does") do
+      assert_not(TagQuery.group_depth_exceeded?("( a ( b ( c ) ) )"))
+      assert_not(TagQuery.group_depth_exceeded?("( a ) ( b ) ( c ) ( d ) ( e )"))
+      assert_not(TagQuery.group_depth_exceeded?("( x_(a) ( y_(b) ( z_(c) ) ) )"))
+      assert_not(TagQuery.group_depth_exceeded?('( ( ( description:"( ( (" ) ) )'))
+      assert(TagQuery.group_depth_exceeded?("( a ( b ( c ( d ) ) ) )"))
+      assert(TagQuery.group_depth_exceeded?("( ( ( x_(a) ( d"))
+      assert_not(TagQuery.group_depth_exceeded?("( ( a)) ( ( b"))
     end
   end
 end

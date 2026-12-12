@@ -6,10 +6,15 @@ class ApplicationController < ActionController::Base
   class APIThrottled < StandardError; end
   class FeatureUnavailable < StandardError; end
   class RequestTimeoutError < StandardError; end
+  class ParamTooLongError < StandardError; end
+
+  # the url length limit normally bounds GET params, but X-HTTP-Method-Override: GET moves a POST body into them
+  MAX_GET_PARAMETER_LENGTH = 16.kilobytes
 
   skip_forgery_protection(if: -> { SessionLoader.new(request).can_skip_forgery_protection? || request.options? })
   before_action(:reset_current_user)
   before_action(:set_current_user)
+  before_action(:check_oversized_get_params)
   before_action(:enforce_anonymous_tag_limit)
   # Registered after set_current_user (so CurrentUser is resolved) but before everything else, so
   # it wraps the rest of the before_actions, the action itself, and rendering - the parts the
@@ -89,7 +94,7 @@ class ApplicationController < ActionController::Base
       render_expected_error(429, "Throttled: Too many requests")
     when ActiveRecord::QueryCanceled
       render_error_page(500, exception, message: "The database timed out running your query.")
-    when ActionController::BadRequest, PostVersion::UndoError, Undoable::UndoError
+    when ActionController::BadRequest, ActionDispatch::Http::Parameters::ParseError, PostVersion::UndoError, Undoable::UndoError
       render_error_page(400, exception)
     when SessionLoader::AuthenticationFailure
       SessionCreator.clear_login(session, cookies) if exception.cookie_login?
@@ -122,8 +127,16 @@ class ApplicationController < ActionController::Base
       render_unsupported_format
     when Fennec::Paginator::PaginationError
       render_expected_error(410, exception.message)
-    when TagQuery::CountExceededError, TagQuery::TermNotAllowedError, IdempotencyToken::Error
+    when TagQuery::CountExceededError, TagQuery::TermNotAllowedError, IdempotencyToken::Error, ParamTooLongError
       render_expected_error(422, exception.message)
+    when Regexp::TimeoutError
+      render_expected_error(422, "Your query was too complex to process. Try simplifying it.")
+    when Elastic::Transport::Transport::Errors::BadRequest
+      if exception.message.include?("maxClauseCount") || exception.message.include?("too_many_clauses") || exception.message.include?("too_many_nested_clauses")
+        render_expected_error(422, "Your query was too complex to process. Try simplifying it.")
+      else
+        render_error_page(500, exception)
+      end
     when FeatureUnavailable
       render_expected_error(501, "This feature isn't available")
     when PG::ConnectionBad
@@ -288,6 +301,22 @@ class ApplicationController < ActionController::Base
   %i[can_view_staff_notes can_handle_takedowns can_manage_aibur can_edit_avoid_posting_entries].each do |role|
     define_method("#{role}_only") do
       user_access_check("#{role}?")
+    end
+  end
+
+  def check_oversized_get_params
+    return unless request.get? || request.head?
+    params.except(:controller, :action, :format).each { |name, value| check_param_length!(name.to_s, value) }
+  end
+
+  def check_param_length!(name, value)
+    case value
+    when String
+      raise(ParamTooLongError, "#{name} parameter is too long (max: #{MAX_GET_PARAMETER_LENGTH} bytes)") if value.bytesize > MAX_GET_PARAMETER_LENGTH
+    when ActionController::Parameters
+      value.each_value { |item| check_param_length!(name, item) }
+    when Array
+      value.each { |item| check_param_length!(name, item) }
     end
   end
 
