@@ -136,6 +136,7 @@ module TestHelpers
     # authenticate with an api key instead of logging in
     def api_key
       @api_key = true
+      @format ||= :json
       self
     end
 
