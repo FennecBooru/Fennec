@@ -53,10 +53,11 @@ class SessionCreator
 
   def verify_mfa(user, code, type = :login)
     raise(AuthTypeError, "Invalid authentication type: #{type}") unless AUTH_TYPES.include?(type.to_s)
-    if user.mfa&.verify(code)
+    case user.consume_mfa_code!(code)
+    when :totp
       process_login(user, type, mfa: true)
       user
-    elsif user.verify_backup_code(code)
+    when :backup
       process_login(user, type, mfa: true, backup: true)
       user
     else

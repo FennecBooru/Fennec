@@ -299,6 +299,34 @@ class UserTest < ActiveSupport::TestCase
       end
     end
 
+    context("consuming an mfa code") do
+      setup do
+        @user = create(:user_with_mfa)
+        # a second copy stands in for a concurrent request that loaded the user before the code was used
+        @stale = User.find(@user.id)
+        @stale.mfa
+      end
+
+      should("only accept a totp code once") do
+        code = @user.mfa.code
+
+        assert_equal(:totp, @user.consume_mfa_code!(code))
+        assert_nil(@stale.consume_mfa_code!(code))
+      end
+
+      should("only accept a backup code once") do
+        code = @user.backup_codes.first
+
+        assert_equal(:backup, @user.consume_mfa_code!(code))
+        assert_nil(@stale.consume_mfa_code!(code))
+        assert_not_includes(@user.reload.backup_codes, code)
+      end
+
+      should("reject a wrong code") do
+        assert_nil(@user.consume_mfa_code!("000000"))
+      end
+    end
+
     context("when fixing counts") do
       should("not raise") do
         assert_nothing_raised { @user.refresh_counts! }
