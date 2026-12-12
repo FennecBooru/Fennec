@@ -125,6 +125,24 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
         assert_nil(json["last_logged_in_at"])
       end
 
+      should("only show the favorite count when favorites are visible") do
+        @another = create(:user)
+        get_auth(user_path(@another), @user, params: { format: :json })
+
+        assert_equal(0, response.parsed_body["favorite_count"])
+
+        @another.update_columns(bit_prefs: @another.bit_prefs | User::Preferences::ENABLE_PRIVACY_MODE)
+        get_auth(user_path(@another), @user, params: { format: :json })
+
+        assert_not(response.parsed_body.key?("favorite_count"))
+        get_auth(user_path(@another), @another, params: { format: :json })
+
+        assert_equal(0, response.parsed_body["favorite_count"])
+        get_auth(user_path(@another), create(:moderator_user), params: { format: :json })
+
+        assert_equal(0, response.parsed_body["favorite_count"])
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::ANONYMOUS).get { user_path(@user) }

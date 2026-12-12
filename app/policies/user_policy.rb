@@ -54,10 +54,11 @@ class UserPolicy < ApplicationPolicy
       level_string avatar_id wiki_page_version_count
       artist_version_count pool_version_count
       forum_post_count comment_count
-      favorite_count positive_feedback_count
       positive_feedback_count neutral_feedback_count negative_feedback_count
       upload_limit profile_about profile_artinfo
     ] + User::Preferences.public_list
+    # the profile doesn't show it either
+    attr += %i[favorite_count] unless record.hide_favorites?(user)
 
     if record.id == user.id
       attr += User::Preferences.private_list + %i[
