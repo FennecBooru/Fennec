@@ -5,6 +5,10 @@ module UsersHelper
     EmailLinkValidator.generate(user.id.to_s, purpose, expires)
   end
 
+  def email_activation_sig(user)
+    EmailLinkValidator.generate([user.id, user.email_verification_key], :activate, 48.hours)
+  end
+
   def email_domain_search(email)
     return unless email.to_s.include?("@")
 

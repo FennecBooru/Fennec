@@ -197,6 +197,7 @@ class User < ApplicationRecord
   before_validation(:normalize_blacklisted_tags, if: ->(rec) { rec.blacklisted_tags_changed? })
   before_validation(:staff_cant_disable_dmail)
   before_validation(:blank_out_nonexistent_avatars)
+  before_save(:clear_email_verification_key, if: :will_save_change_to_email?)
   validates(:blacklisted_tags, length: { maximum: -> { AdminConfig.instance.blacklisted_tags_max_size } })
   validates(:custom_style, length: { maximum: -> { AdminConfig.instance.custom_style_max_size } })
   validates(:profile_about, length: { maximum: -> { AdminConfig.instance.user_about_max_size } })
@@ -631,11 +632,26 @@ class User < ApplicationRecord
     end
 
     def mark_unverified!(user)
-      update!(email_verified: false, updater: user)
+      update!(email_verified: false, email_verification_key: nil, updater: user)
     end
 
     def mark_verified!(user)
-      update!(email_verified: true, updater: user)
+      update!(email_verified: true, email_verification_key: nil, updater: user)
+    end
+
+    # A new key per send, so earlier activation links stop working
+    def send_email_confirmation
+      update_columns(email_verification_key: SecureRandom.hex(16))
+      Users::EmailConfirmationMailer.confirmation(self).deliver_now
+    end
+
+    def email_verification_key_matches?(key)
+      return false unless key.is_a?(String) && key.present? && email_verification_key.present?
+      ActiveSupport::SecurityUtils.secure_compare(email_verification_key, key)
+    end
+
+    def clear_email_verification_key
+      self.email_verification_key = nil
     end
 
     def enable_email_verification?

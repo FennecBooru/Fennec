@@ -31,7 +31,7 @@ class UserEmailChange
       if user.errors.empty?
         limiter.hit!
         if AdminConfig.instance.enable_email_verification
-          Users::EmailConfirmationMailer.confirmation(user).deliver_now
+          user.send_email_confirmation
         end
       end
     end

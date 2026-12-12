@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_100319) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_060342) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -2129,6 +2129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100319) do
     t.integer "character_update_count", default: 0, null: false
     t.integer "set_update_count", default: 0, null: false
     t.string "webauthn_id"
+    t.string "email_verification_key"
     t.index "lower((email)::text)", name: "index_user_lower_email"
     t.index "lower((name)::text)", name: "index_users_on_name", unique: true
     t.index "lower(profile_about) gin_trgm_ops", name: "index_users_on_lower_profile_about_trgm", using: :gin
