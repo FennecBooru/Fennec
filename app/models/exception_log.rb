@@ -9,8 +9,8 @@ class ExceptionLog < ApplicationRecord
       host:       Fennec.config.server_name,
       params:     request.try(:filtered_parameters),
       user_id:    user_id,
-      referrer:   request.try(:referrer),
-      user_agent: request.try(:user_agent) || "Internal",
+      referrer:   Utf8.clean(request.try(:referrer)),
+      user_agent: Utf8.clean(request.try(:user_agent)) || "Internal",
       source:     source,
       **extra,
     }
@@ -34,7 +34,7 @@ class ExceptionLog < ApplicationRecord
       trace:        unwrapped_exception.backtrace.try(:join, "\n") || "",
       code:         SecureRandom.uuid,
       version:      GitHelper.instance.local.short_commit,
-      extra_params: extra_params,
+      extra_params: Utf8.deep_clean(extra_params),
     )
 
     DiscordExceptionNotification.deliver_later(log)

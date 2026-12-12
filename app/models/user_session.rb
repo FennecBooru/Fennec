@@ -38,7 +38,7 @@ class UserSession < ApplicationRecord
         user:          user,
         secret_digest: digest(secret),
         remember:      remember,
-        user_agent:    request.user_agent.to_s.scrub("").truncate(USER_AGENT_LIMIT),
+        user_agent:    Utf8.clean(request.user_agent.to_s).truncate(USER_AGENT_LIMIT),
         created_ip:    request.remote_ip,
         last_ip:       request.remote_ip,
         last_seen_at:  now,

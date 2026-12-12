@@ -34,13 +34,13 @@ module Middleware
         request_line = request_content(env, request: request, start: started_at, status: status, headers: headers, body: body, exception: exception)
         File.open(@request_path, "a") do |f|
           f.flock(File::LOCK_EX)
-          f.puts(request_line.to_json)
+          f.puts(Utf8.deep_clean(request_line).to_json)
         end
 
         performance_line = performance_content(env, request: request, queries: queries, renders: renders)
         File.open(@performance_path, "a") do |f|
           f.flock(File::LOCK_EX)
-          f.puts(performance_line.to_json)
+          f.puts(Utf8.deep_clean(performance_line).to_json)
         end
       end
 
