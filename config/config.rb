@@ -55,6 +55,7 @@ module Fennec
     config(:enable_performance_logs, :boolean) { true }
 
     config(:ffmpeg_path) { "/usr/bin/ffmpeg" }
+    config(:ffprobe_path) { "/usr/bin/ffprobe" }
     config(:post_path_prefix) { "posts/" }
     config(:protected_path_prefix) { "deleted/" }
     config(:replacement_path_prefix) { "replacements/" }

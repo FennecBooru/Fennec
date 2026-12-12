@@ -65,8 +65,8 @@ class FileMethodsTest < ActiveSupport::TestCase
 
   context("video") do
     should("work for videos") do
-      assert_instance_of(FFMPEG::Movie, @obj.video(@mp4))
-      assert_instance_of(FFMPEG::Movie, @obj.video(@webm))
+      assert_instance_of(VideoProbe, @obj.video(@mp4))
+      assert_instance_of(VideoProbe, @obj.video(@webm))
     end
 
     should("not work for images") do
