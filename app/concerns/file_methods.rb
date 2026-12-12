@@ -81,7 +81,7 @@ module FileMethods
 
     def video(file_path, ...)
       return unless is_file_video?(file_path)
-      FFMPEG::Movie.new(file_path, ...)
+      VideoProbe.new(file_path, ...)
     end
 
     def video_metadata(file_path)
@@ -111,14 +111,14 @@ module FileMethods
 
     def audio(file_path, ...)
       return unless is_file_audio?(file_path)
-      FFMPEG::Movie.new(file_path, ...)
+      VideoProbe.new(file_path, ...)
     end
 
     # Audio-only equivalent of #video_metadata - no width/height/video_codec, and frame_rate is
     # always 0.0 (the "not applicable" placeholder MediaAsset::FileMethods#set_file_attributes
     # already expects, since framecount = duration * frame_rate for every media type).
     def audio_metadata(file_path)
-      movie = FFMPEG::Movie.new(file_path)
+      movie = VideoProbe.new(file_path)
       hash = {}
       %i[container duration bitrate].each do |p|
         hash[p] = movie.public_send(p)
@@ -173,7 +173,7 @@ module FileMethods
 
     def gif(file_path, ...)
       return unless is_file_gif?(file_path)
-      FFMPEG::Movie.new(file_path, ...)
+      VideoProbe.new(file_path, ...)
     end
 
     def gif_metadata(file_path)

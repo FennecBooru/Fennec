@@ -4,12 +4,22 @@ module VideoResizer
   module_function
 
   def crop(file_path, width, height, frame: nil)
-    video = FFMPEG::Movie.new(file_path)
-    vp = Tempfile.new(%w[video-preview .webp], binmode: true)
-    video.screenshot(vp.path, { resolution: "#{video.width}x#{video.height}", custom: (%W[-vf select=eq(n\\,#{frame - 1})] if frame.present? && frame != 0) })
+    vp = frame.present? && frame != 0 ? extract_frame(file_path, frame) : first_frame(file_path)
     crop = ImageResizer.crop(vp, width, height, 87)
     vp.close(unlink: true)
     crop
+  end
+
+  def first_frame(file_path)
+    output_file = Tempfile.new(%w[video-preview .webp], binmode: true)
+    stdout, stderr, status = ExternalCommand.run(Fennec.config.ffmpeg_path, "-y", *input_args(file_path), "-frames:v", "1", output_file.path, timeout: FileMethods::SNAPSHOT_TIMEOUT)
+
+    unless status == 0
+      Rails.logger.warn("[FFMPEG FRAME STDOUT] #{stdout.chomp!}")
+      Rails.logger.warn("[FFMPEG FRAME STDERR] #{stderr.chomp!}")
+      raise(StandardError, "could not extract frame")
+    end
+    output_file
   end
 
   def extract_frame(file_path, frame)
