@@ -2397,6 +2397,12 @@ class PostTest < ActiveSupport::TestCase
       assert_tag_match([clean, pending_replacement], "-status:modqueue")
       assert_equal([pending_audio.id], Post.tag_match_sql("status:modqueue", @user).pluck(:id))
       assert_equal([pending_replacement, clean].map(&:id).sort, Post.tag_match_sql("-status:modqueue", @user).pluck(:id).sort)
+
+      stub_admin_config(:enable_audio_tracks, false)
+
+      assert_tag_match([], "status:modqueue")
+      assert_empty(Post.tag_match_sql("status:modqueue", @user).to_a)
+      assert_equal(3, Post.tag_match_sql("-status:modqueue", @user).count)
     end
 
     should("hide unlisted posts from search unless searched for by status or id") do

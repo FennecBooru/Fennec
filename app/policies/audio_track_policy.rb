@@ -2,7 +2,7 @@
 
 class AudioTrackPolicy < ApplicationPolicy
   def create?
-    member? && user.can_replace?
+    Feature.enabled?(:audio_tracks) && member? && user.can_replace?
   end
 
   def approve?

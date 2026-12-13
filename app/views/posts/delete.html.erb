@@ -16,7 +16,7 @@
       <div class="input">
         <label for="move_favorites">
           <%= check_box_tag("move_favorites", true, @reason.starts_with?("Inferior")) %>
-          Move favorites to parent?
+          Move <%= Feature.enabled?(:favorites) ? "favorites" : "votes" %> to parent?
         </label>
         <label for="copy_tags">
           <%= check_box_tag("copy_tags", false, false) %>

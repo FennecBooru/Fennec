@@ -2,22 +2,28 @@
 
 class FavoritePolicy < ApplicationPolicy
   def index?
-    unbanned? || user.is_pending?
+    allowed?
   end
 
   def clear?
-    unbanned? || user.is_pending?
+    allowed?
   end
 
   def create?
-    unbanned? || user.is_pending?
+    allowed?
   end
 
   def destroy?
-    unbanned? || user.is_pending?
+    allowed?
   end
 
   def api_attributes
     super + %i[post]
+  end
+
+  private
+
+  def allowed?
+    Feature.enabled?(:favorites) && (unbanned? || user.is_pending?)
   end
 end

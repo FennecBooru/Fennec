@@ -1,10 +1,11 @@
-<h1>Move Favorites to Parent</h1>
+<% name = Feature.enabled?(:favorites) ? "favorites" : "votes" %>
+<h1>Move <%= name.titleize %> to Parent</h1>
 
 <div>
   <%= PostPresenter.preview(@post, show_deleted: true) %>
 </div>
 
-<p style="clear: both;">This will move all the post's favorites to its parent post. Are you sure?</p>
+<p style="clear: both;">This will move all the post's <%= name %> to its parent post. Are you sure?</p>
 
 <%= form_tag(move_favorites_post_path(@post), style: "clear: both;", method: :post, class: "simple_form") do %>
   <%= submit_tag("Submit") %>
@@ -12,5 +13,5 @@
 <% end %>
 
 <% content_for(:page_title) do %>
-  Move Favorites - #<%= @post.id %>
+  Move <%= name.titleize %> - #<%= @post.id %>
 <% end %>

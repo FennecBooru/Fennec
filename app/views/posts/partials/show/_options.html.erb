@@ -33,8 +33,8 @@
 
     <% if post.is_deleted? && policy(post).undelete? %>
       <li><%= tag.a("Undelete", "href": "#", "class": "undelete-post-link", "data-pid": post.id) %></li>
-      <% if (post.fav_count > 0 || post.votes.exists?) && post.parent_id && policy(post).move_favorites? %>
-        <li><%= link_to("Move favorites", move_favorites_post_path(post)) %></li>
+      <% if ((Feature.enabled?(:favorites) && post.fav_count > 0) || post.votes.exists?) && post.parent_id && policy(post).move_favorites? %>
+        <li><%= link_to(Feature.enabled?(:favorites) ? "Move favorites" : "Move votes", move_favorites_post_path(post)) %></li>
       <% end %>
     <% elsif policy(post).delete? %>
       <li><%= link_to("Delete", delete_post_path(post)) %></li>

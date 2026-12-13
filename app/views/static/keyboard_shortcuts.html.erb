@@ -28,8 +28,10 @@
     <li><kbd class="key">s</kbd> Scroll down</li>
     <li><kbd class="key">a</kbd> Previous post</li>
     <li><kbd class="key">d</kbd> Next post</li>
-    <li><kbd class="key">f</kbd> Favorite post</li>
-    <li><kbd class="key">shift</kbd>+<kbd class="key">f</kbd> Unfavorite post</li>
+    <% if Feature.enabled?(:favorites) %>
+      <li><kbd class="key">f</kbd> Favorite post</li>
+      <li><kbd class="key">shift</kbd>+<kbd class="key">f</kbd> Unfavorite post</li>
+    <% end %>
     <li><kbd class="key">v</kbd> Toggle between sample and full size</li>
   </ul>
 </section>

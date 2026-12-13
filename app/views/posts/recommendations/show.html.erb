@@ -1,7 +1,7 @@
 <h1>Recommended Posts</h1>
 
 <%= form_search(path: post_recommendations_path, always_display: true) do |f| %>
-  <%= f.user(:user, label: "User") %>
+  <%= f.user(:user, label: "User") if Feature.enabled?(:favorites) %>
   <%= f.input(:post_id, label: "Post") %>
   <%= f.input(:post_tags_match, label: "Tags", autocomplete: "tag")  %>
 <% end %>

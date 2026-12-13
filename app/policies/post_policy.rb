@@ -42,7 +42,7 @@ class PostPolicy < ApplicationPolicy
   end
 
   def regenerate_audio_track?
-    user.is_janitor?
+    Feature.enabled?(:audio_tracks) && user.is_janitor?
   end
 
   def uploaders?
@@ -82,7 +82,7 @@ class PostPolicy < ApplicationPolicy
   end
 
   def favorites?
-    unbanned?
+    Feature.enabled?(:favorites) && unbanned?
   end
 
   def deleted?

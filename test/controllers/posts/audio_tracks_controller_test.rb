@@ -203,6 +203,33 @@ module Posts
           end
         end
       end
+
+      context("when audio tracks are disabled") do
+        setup do
+          @approved = create(:audio_track, creator: @user, post: @post, status: "approved")
+          stub_admin_config(:enable_audio_tracks, false)
+        end
+
+        should("not be available") do
+          assert_feature_unavailable([post_audio_tracks_path, new_post_audio_track_path(post_id: @post.id), audio_track_media_assets_path], as: @admin)
+          put_auth(regenerate_audio_track_post_path(@post, format: :json), @admin)
+
+          assert_response(:forbidden)
+          assert(AudioTrack.exists?(@approved.id))
+        end
+
+        should("play the video's own audio and hide the links") do
+          get_auth(post_path(@post), @admin)
+
+          assert_response(:success)
+          assert_select("#video-player[data-audio-tracks='[]']")
+          assert_select("a[href*='audio_tracks'], #regenerate-audio-track-link", count: 0)
+        end
+
+        should("still index the tracks") do
+          assert_equal(1, @post.as_indexed_json[:audiocount])
+        end
+      end
     end
   end
 end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class PostsController < ApplicationController
+  requires_feature(:favorites, only: %i[favorites favorite unfavorite])
   respond_to(:html, :json)
   before_action(:ensure_lockdown_disabled, except: %i[index show show_seq random uploaders search search_definitions])
   # Combining if: with only: here would NOT AND them - only:/except: attach as their own
