@@ -148,10 +148,12 @@ module Migrations
     end
 
     # rename_column/rename_table don't rename constraints named after the old column/table name -
-    # Postgres leaves them as-is. Not reversible on its own; wrap in `reversible` at the call site
-    # with `from`/`to` swapped, same as add_foreign_key/remove_foreign_key pairs elsewhere.
+    # Postgres leaves them as-is.
     def rename_constraint(table, from, to)
-      execute("ALTER TABLE #{quote_table_name(table)} RENAME CONSTRAINT #{quote_column_name(from)} TO #{quote_column_name(to)}")
+      reversible do |dir|
+        dir.up   { execute(rename_constraint_sql(table, from, to)) }
+        dir.down { execute(rename_constraint_sql(table, to, from)) }
+      end
     end
 
     # Same as rename_constraint, but a no-op if `from` doesn't currently exist. A rename_column that
@@ -160,10 +162,10 @@ module Migrations
     # running continuously across a Postgres major-version upgrade may already carry the canonical
     # name, since the upgrade backfills constraint catalog rows from the column's current name.
     def rename_constraint_if_exists(table, from, to)
-      exists = select_value(<<~SQL.squish)
-        SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = #{quote(table.to_s)}::regclass AND conname = #{quote(from)})
-      SQL
-      rename_constraint(table, from, to) if exists
+      reversible do |dir|
+        dir.up   { execute(rename_constraint_sql(table, from, to)) if constraint_exists?(table, from) }
+        dir.down { execute(rename_constraint_sql(table, to, from)) if constraint_exists?(table, to) }
+      end
     end
 
     def update_change_seq(columns = nil, add: [], remove: [])
@@ -192,6 +194,14 @@ module Migrations
     end
 
     private
+
+    def rename_constraint_sql(table, from, to)
+      "ALTER TABLE #{quote_table_name(table)} RENAME CONSTRAINT #{quote_column_name(from)} TO #{quote_column_name(to)}"
+    end
+
+    def constraint_exists?(table, name)
+      select_value("SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = #{quote(table.to_s)}::regclass AND conname = #{quote(name)})")
+    end
 
     # Deliberately lazy (not a module-level constant) - `include(MigrationHelpers)` runs for every
     # migration via ActiveRecord::Migration.[], so a constant here would eagerly load User/AdminConfig

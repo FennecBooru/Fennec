@@ -5,9 +5,6 @@
 # "ip_addr".
 class RenameUserEventsIpAddrNotNullConstraint < ActiveRecord::Migration[8.1]
   def change
-    reversible do |dir|
-      dir.up   { rename_constraint_if_exists(:user_events, "user_events_ip_addr_not_null", "user_events_user_ip_addr_not_null") }
-      dir.down { rename_constraint_if_exists(:user_events, "user_events_user_ip_addr_not_null", "user_events_ip_addr_not_null") }
-    end
+    rename_constraint_if_exists(:user_events, "user_events_ip_addr_not_null", "user_events_user_ip_addr_not_null")
   end
 end
