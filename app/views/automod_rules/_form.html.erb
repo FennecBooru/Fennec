@@ -6,7 +6,7 @@
   <%= f.input(:regex, as: :string, label: "Regex", hint: "Ruby regular expression, case insensitive.") %>
   <%= f.input(:enabled, as: :boolean) %>
   <%= f.input(:comments, as: :boolean, label: "Check comments") if Feature.enabled?(:comments) %>
-  <%= f.input(:forum_posts, as: :boolean, label: "Check forum posts") %>
+  <%= f.input(:forum_posts, as: :boolean, label: "Check forum posts") if Feature.enabled?(:forums) %>
   <%= f.input(:dmails, as: :boolean, label: "Check DMails", hint: "Title and body.") %>
   <%= f.input(:usernames, as: :boolean, label: "Check usernames", hint: "On signup and name changes.") %>
   <%= f.input(:profile_text, as: :boolean, label: "Check profile text", hint: "About and art info.") %>

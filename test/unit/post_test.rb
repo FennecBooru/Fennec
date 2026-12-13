@@ -3180,6 +3180,13 @@ class PostTest < ActiveSupport::TestCase
         assert_equal([{ "tags" => %w[fluffy_(oc)] }], @post.character_groups)
       end
 
+      should("leave the groups out of post versions") do
+        version = @post.versions.last
+
+        assert_empty(version.send(:group_label_map))
+        assert_empty(version.send(:anonymous_group_tag_sets))
+      end
+
       should("send every tag to the editor without groups") do
         settings = UploadSettings.new(@janitor, @post)
 

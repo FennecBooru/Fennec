@@ -25,7 +25,7 @@
     <%= link_to("»", post_appeals_path(search: @search_params.merge(creator_id: post_appeal.creator_id))) %>
     <p><%= compact_time(post_appeal.created_at) %></p>
   <% end %>
-  <% t.column("Approver", width: "15%") do |post_appeal| %>
+  <% t.column("Approver", width: "15%", if: Feature.enabled?(:post_approvals)) do |post_appeal| %>
     <% if post_appeal.post.approver %>
       <%= link_to_user(post_appeal.post.approver) %>
       <%= link_to("»", post_appeals_path(search: @search_params.merge(post_tags_match: "#{@search_params[:post_tags_match]} approver:!#{post_appeal.post.approver_id}".strip))) %>

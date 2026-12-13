@@ -321,6 +321,13 @@ class TagsControllerTest < ActionDispatch::IntegrationTest
         stub_admin_config(:enable_tag_following, false)
       end
 
+      should("leave the follower count out of the api") do
+        get_auth(tag_path(@tag, format: :json), @user)
+
+        assert_response(:success)
+        assert_not(response.parsed_body.key?("follower_count"))
+      end
+
       should("not be available") do
         put_auth(follow_tag_path(@tag), @user)
 

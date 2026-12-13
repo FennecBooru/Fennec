@@ -3,6 +3,7 @@
 module Posts
   class ApprovalsController < ApplicationController
     skip_before_action(:api_check, except: %i[index])
+    requires_feature(:post_approvals, only: %i[index])
     respond_to(:html, :json)
 
     def index

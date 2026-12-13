@@ -174,6 +174,17 @@ class TagQueryTest < ActiveSupport::TestCase
       assert_equal([], query[:tag_groups][:must_not])
     end
 
+    should("only need the tags to be on the same post when character groups are disabled") do
+      stub_admin_config(:enable_character_groups, false)
+
+      query = TagQuery.new("{aaa bbb} -{ccc ddd}", @user)
+
+      assert_equal(4, query.tag_count)
+      assert_equal({ must: [], must_not: [] }, query[:tag_groups])
+      assert_equal(%w[aaa bbb], query[:groups][:must].first[:tags][:must])
+      assert_equal(%w[ccc ddd], query[:groups][:must_not].first[:tags][:must])
+    end
+
     should("parse -{a b c} into a must_not tag_groups entry") do
       query = TagQuery.new("-{fluffy_(oc) blue_eyes}", @user)
 

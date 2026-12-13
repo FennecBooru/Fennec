@@ -42,7 +42,7 @@
     <% end %>
     <p><%= compact_time(post_flag.created_at) %></p>
   <% end %>
-  <% t.column("Approver", width: "15%") do |post_flag| %>
+  <% t.column("Approver", width: "15%", if: Feature.enabled?(:post_approvals)) do |post_flag| %>
     <% if post_flag.post.approver %>
       <%= link_to_user(post_flag.post.approver) %>
       <%= link_to("»", post_flags_path(search: @search_params.merge(post_tags_match: "#{@search_params[:post_tags_match]} approver:!#{post_flag.post.approver_id}".strip))) %>
