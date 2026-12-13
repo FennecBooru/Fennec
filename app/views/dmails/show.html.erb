@@ -37,7 +37,7 @@
 
   <p>
     <% if @dmail.to_id == CurrentUser.user.id %>
-      <%= link_to_if(!@dmail.is_automated? || @dmail.respond_to_id.present?, "Respond", new_dmail_path(respond_to_id: @dmail)) %>
+      <%= link_to_if((!@dmail.is_automated? || @dmail.respond_to_id.present?) && CurrentUser.user.can_dmail?(@dmail.respond_to || @dmail.from), "Respond", new_dmail_path(respond_to_id: @dmail)) %>
       | <%= link_to("Forward", new_dmail_path(respond_to_id: @dmail, forward: true)) %>
     <% end %>
     | <%= link_to("Share", dmail_url(@dmail, key: @dmail.key), id: "share-dmail-link") %>

@@ -297,6 +297,30 @@ class DmailTest < ActiveSupport::TestCase
       end
     end
 
+    context("when messages between members are disabled") do
+      setup do
+        @recipient = create(:user)
+        @existing = create(:dmail, to: @recipient, from: @user)
+        stub_admin_config(:enable_user_dmails, false)
+      end
+
+      should("not allow members to message each other") do
+        dmail = build(:dmail, to: @recipient, from: @user)
+        reply = build(:dmail, to: @user, from: @recipient, parent: @existing)
+
+        assert_not(dmail.valid?)
+        assert_includes(dmail.errors[:to_name], "is not a valid recipient. You may only message staff")
+        assert_not(reply.valid?)
+      end
+
+      should("still allow messages with staff and automated messages") do
+        assert_predicate(build(:dmail, to: @mod, from: @user), :valid?)
+        assert_predicate(build(:dmail, to: @user, from: @mod), :valid?)
+        assert_predicate(build(:dmail, to: @user, from: User.system), :valid?)
+        assert_predicate(build(:dmail, to: @recipient, from: @user, bypass_limits: true), :valid?)
+      end
+    end
+
     context("during validation") do
       subject { build(:dmail) }
 

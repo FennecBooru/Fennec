@@ -2,8 +2,8 @@
   <%= subnav_link_to("Listing", tag_aliases_path) %>
   <%= subnav_link_to("Implication Listing", tag_implications_path) %>
   <%= subnav_link_to("MetaSearch", meta_search_tags_path) %>
-  <%= subnav_link_to("Request alias", new_tag_alias_path) %>
-  <%= subnav_link_to("Request bulk update", new_bulk_update_request_path) %>
+  <%= subnav_link_to_if(Feature.available?(:tag_change_requests, CurrentUser.user), "Request alias", new_tag_alias_path) %>
+  <%= subnav_link_to_if(Feature.available?(:tag_change_requests, CurrentUser.user), "Request bulk update", new_bulk_update_request_path) %>
   <%= subnav_link_to("Help", help_page_path(id: "tag_aliases")) %>
   <% if @tag_alias %>
     |

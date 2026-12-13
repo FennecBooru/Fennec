@@ -438,5 +438,39 @@ class DmailsControllerTest < ActionDispatch::IntegrationTest
         end
       end
     end
+
+    context("when messages between members are disabled") do
+      setup do
+        stub_admin_config(:enable_user_dmails, false)
+      end
+
+      should("keep existing messages readable without a respond link") do
+        get_auth(dmails_path, @user)
+
+        assert_response(:success)
+        get_auth(dmail_path(@dmail), @user)
+
+        assert_response(:success)
+        assert_select("a", text: "Respond", count: 0)
+      end
+
+      should("not send messages to other members") do
+        assert_no_difference("Dmail.count") do
+          post_auth(dmails_path, @user, params: { dmail: { to_id: @user2.id, title: "abc", body: "abc" } })
+        end
+        assert_difference("Dmail.count", 1) do
+          post_auth(dmails_path, @user, params: { dmail: { to_id: @mod.id, title: "abc", body: "abc" } })
+        end
+      end
+
+      should("only link to messaging staff on profiles") do
+        get_auth(user_path(@user2), @user)
+
+        assert_select("a", text: "Send message", count: 0)
+        get_auth(user_path(@mod), @user)
+
+        assert_select("a", text: "Send message")
+      end
+    end
   end
 end

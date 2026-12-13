@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class BulkUpdateRequestPolicy < ApplicationPolicy
+  def create?
+    Feature.available?(:tag_change_requests, user) && member?
+  end
+
   def update?
     return member? unless record.is_a?(BulkUpdateRequest)
     member? && record.editable?(user)

@@ -3,7 +3,7 @@
 class TagRelationshipPolicy < ApplicationPolicy
   def create?
     # record: TagAliasRequest or TagImplicationRequest
-    member?
+    Feature.available?(:tag_change_requests, user) && member?
   end
 
   def destroy?

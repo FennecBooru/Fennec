@@ -383,5 +383,46 @@ class BulkUpdateRequestsControllerTest < ActionDispatch::IntegrationTest
         end
       end
     end
+
+    context("when tag change requests are disabled") do
+      setup do
+        @bulk_update_request = create(:bulk_update_request, creator: @user)
+        stub_admin_config(:enable_tag_change_requests, false)
+        @paths = [new_bulk_update_request_path, new_tag_alias_path, new_tag_implication_path]
+      end
+
+      should("only let staff make new requests") do
+        assert_feature_unavailable(@paths, as: @user)
+        assert_no_difference(%w[BulkUpdateRequest.count TagAlias.count TagImplication.count]) do
+          post_auth(bulk_update_requests_path, @user, params: { bulk_update_request: { title: "abc", reason: "abcdef", script: "alias aaa -> bbb" } })
+
+          assert_response(:not_implemented)
+          post_auth(tag_aliases_path, @user, params: { tag_alias: { antecedent_name: "aaa", consequent_name: "bbb", reason: "abcdef" } })
+
+          assert_response(:not_implemented)
+          post_auth(tag_implications_path, @user, params: { tag_implication: { antecedent_name: "aaa", consequent_name: "bbb", reason: "abcdef" } })
+
+          assert_response(:not_implemented)
+        end
+        @paths.each do |path|
+          get_auth(path, @admin)
+
+          assert_response(:success, path)
+        end
+      end
+
+      should("keep the listings and let existing requests be handled") do
+        [bulk_update_requests_path, tag_aliases_path, tag_implications_path, forums_path].each do |path|
+          get_auth(path, @user)
+
+          assert_response(:success, path)
+          @paths.each { |link| assert_select("a[href='#{link}']", { count: 0 }, path) }
+        end
+        post_auth(approve_bulk_update_request_path(@bulk_update_request, format: :json), @admin)
+
+        assert_response(:success)
+        assert_not_equal("pending", @bulk_update_request.reload.status)
+      end
+    end
   end
 end

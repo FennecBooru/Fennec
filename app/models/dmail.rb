@@ -155,6 +155,11 @@ class Dmail < ApplicationRecord
     end
     return true if User.system.is?(from_id)
     return true if from.is_janitor?
+    # ticket replies are sent as the user, but aren't a message they wrote
+    unless bypass_limits || from.can_dmail?(to)
+      errors.add(:to_name, "is not a valid recipient. You may only message staff")
+      return false
+    end
     if to.disable_user_dmails?
       errors.add(:to_name, "has disabled DMails")
       return false

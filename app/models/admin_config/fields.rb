@@ -284,6 +284,8 @@ class AdminConfig
       add_boolean_field(:enable_pool_artists, hint: "Show the artists of each pool's posts on the pool list, and allow searching pools by artist. Has no effect if pools are disabled")
       add_boolean_field(:enable_forums, hint: "Enable the forums. When disabled, alias, implication, and bulk update requests never create or update forum topics")
       add_boolean_field(:enable_discord, hint: "Show the Discord links and page. Unlike the Discord lockdown, this also hides it from staff")
+      add_boolean_field(:enable_user_dmails, name: "Enable DMails Between Members", hint: "Let members message each other. When disabled, existing messages can still be read, messages to and from staff still work, and so do automated ones")
+      add_boolean_field(:enable_tag_change_requests, hint: "Let members request aliases, implications, and bulk updates. When disabled, only staff can make new ones, and existing requests can still be handled")
       add_boolean_field(:enable_user_feedback, name: "Enable Records", hint: "Enable user records (feedback). Disabling it keeps existing records, but hides them, and bans stop creating one")
       add_boolean_field(:enable_rules, hint: "Enable the rules page, rule categories, and quick rules. Disabling it also removes the record builder from bans and feedback")
       add_boolean_field(:enable_post_appeals, hint: "Enable appealing deleted posts. Disabling it accepts all pending appeals")

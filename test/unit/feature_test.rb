@@ -49,21 +49,23 @@ class FeatureTest < ActiveSupport::TestCase
           stub_admin_config(feature.column, false)
         end
 
-        should("ignore its metatags in searches, and refuse them when changing posts") do
-          @owned[:metatags].each do |metatag|
-            name, value = metatag.split(":")
+        if feature.owned.key?(:metatags)
+          should("ignore its metatags in searches, and refuse them when changing posts") do
+            @owned[:metatags].each do |metatag|
+              name, value = metatag.split(":")
 
-            assert_includes(TagQuery::METATAGS, name)
-            if value
-              assert_not_includes(PostSearch::Fields.find(name).options.map(&:second), value)
-            else
-              assert_nil(PostSearch::Fields.find(name))
-            end
+              assert_includes(TagQuery::METATAGS, name)
+              if value
+                assert_not_includes(PostSearch::Fields.find(name).options.map(&:second), value)
+              else
+                assert_nil(PostSearch::Fields.find(name))
+              end
 
-            queries = value ? [metatag, "-#{metatag}", "#{name}:\"#{value}\""] : ["#{name}:1", "-#{name}:any", "~#{name.upcase}:true"]
-            queries.each do |query|
-              assert_equal(TagQuery.new("", @user).q, TagQuery.new(query, @user).q, query)
-              assert_raises(TagQuery::TermNotAllowedError, query) { TagQuery.ensure_metatags_enabled!("aaa (#{query} bbb)") }
+              queries = value ? [metatag, "-#{metatag}", "#{name}:\"#{value}\""] : ["#{name}:1", "-#{name}:any", "~#{name.upcase}:true"]
+              queries.each do |query|
+                assert_equal(TagQuery.new("", @user).q, TagQuery.new(query, @user).q, query)
+                assert_raises(TagQuery::TermNotAllowedError, query) { TagQuery.ensure_metatags_enabled!("aaa (#{query} bbb)") }
+              end
             end
           end
         end
@@ -82,10 +84,12 @@ class FeatureTest < ActiveSupport::TestCase
           assert_empty(UserInfo.new(@user).throttles.keys & @owned[:throttles])
         end
 
-        should("not allow reporting its models") do
-          @owned[:models].each do |model|
-            assert_includes(Ticket::MODELS[:types], model)
-            assert_not(Ticket.new(model_type: model, creator: @user).can_create_for?(@user))
+        if feature.owned.key?(:models)
+          should("not allow reporting its models") do
+            @owned[:models].each do |model|
+              assert_includes(Ticket::MODELS[:types], model)
+              assert_not(Ticket.new(model_type: model, creator: @user).can_create_for?(@user))
+            end
           end
         end
 
