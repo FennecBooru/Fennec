@@ -107,15 +107,15 @@ class TagQuery
   end
 
   def self.negatable_metatags
-    NEGATABLE_METATAGS + category_metatags
+    NEGATABLE_METATAGS + category_metatags + PostMetatag.names
   end
 
   def self.metatags
-    METATAGS + category_metatags
+    METATAGS + category_metatags + PostMetatag.names
   end
 
   def self.order_metatags
-    ORDER_METATAGS + category_metatags.flat_map { |metatag| [metatag, "#{metatag}_asc"] }
+    ORDER_METATAGS + category_metatags.flat_map { |metatag| [metatag, "#{metatag}_asc"] } + PostMetatag.order_names
   end
 
   # The metatags in a query that belong to disabled features, including inside groups
@@ -171,16 +171,22 @@ class TagQuery
     end
 
     @q = {
-      tags:       {
+      tags:            {
         must:     [],
         must_not: [],
         should:   [],
       },
-      tag_groups: {
+      tag_groups:      {
         must:     [],
         must_not: [],
       },
-      groups:     {
+      groups:          {
+        must:     [],
+        must_not: [],
+        should:   [],
+      },
+      # opensearch clauses, see PostMetatag
+      plugin_metatags: {
         must:     [],
         must_not: [],
         should:   [],
@@ -312,6 +318,12 @@ class TagQuery
       next if disabled_metatags.include?(name) || disabled_metatags.include?("#{name}:#{g2.downcase}")
 
       type = METATAG_SEARCH_TYPE.fetch(metatag_name[0], :must)
+      if (metatag = PostMetatag.find(name))
+        clause = metatag.clause(g2)
+        q[:plugin_metatags][type] |= [clause] if clause
+        next
+      end
+
       case metatag_name.downcase
       when "user", "-user", "~user"
         add_to_query(type, :uploader_ids) do

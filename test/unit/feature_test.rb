@@ -54,7 +54,7 @@ class FeatureTest < ActiveSupport::TestCase
             @owned[:metatags].each do |metatag|
               name, value = metatag.split(":")
 
-              assert_includes(TagQuery::METATAGS, name)
+              assert_includes(TagQuery.metatags, name)
               if value
                 assert_not_includes(PostSearch::Fields.find(name).options.map(&:second), value)
               else

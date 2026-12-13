@@ -69,7 +69,9 @@ class ElasticQueryBuilder
     { bool: { must_not: args } }
   end
 
-  def range_relation(arr, field)
+  delegate(:range_relation, to: :class)
+
+  def self.range_relation(arr, field)
     return if arr.nil?
     return if arr.size < 2
     return if arr[1].nil?

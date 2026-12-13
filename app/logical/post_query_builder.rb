@@ -227,6 +227,10 @@ class PostQueryBuilder
       relation = relation.where("posts.rating = ?", rating)
     end
 
+    if q[:plugin_metatags].values.any?(&:any?)
+      relation = relation.where(Arel.sql(DocumentStore::SQLQuery.new(Post).condition({ bool: q[:plugin_metatags] })))
+    end
+
     add_tag_string_search_relation(q[:tags], relation)
   end
 end

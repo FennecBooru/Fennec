@@ -13,7 +13,7 @@ class AutomodRulesController < ApplicationController
   end
 
   def new
-    @rule = authorize(AutomodRule.new_with_current(:creator, comments: true))
+    @rule = authorize(AutomodRule.new_with_current(:creator, targets: %w[comments]))
   end
 
   def edit

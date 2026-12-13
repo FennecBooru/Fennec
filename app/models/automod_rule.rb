@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 class AutomodRule < ApplicationRecord
-  # append new targets to the end, the values are stored
-  TARGETS = %w[comments forum_posts dmails usernames profile_text].freeze
-  has_bit_flags(TARGETS.each_with_index.to_h { |name, index| [name, 1 << index] }, field: "apply_to")
-
   belongs_to_user(:creator, ip: true, clones: :updater)
   belongs_to_user(:updater, ip: true)
   resolvable(:destroyer)
@@ -12,6 +8,8 @@ class AutomodRule < ApplicationRecord
   validates(:description, length: { maximum: 1_000 })
   validates(:regex, presence: true, length: { maximum: 1_000 })
   validate(:validate_regex)
+  validate(:validate_targets)
+  normalizes(:targets, with: ->(targets) { targets.compact_blank.uniq })
 
   scope(:enabled, -> { where(enabled: true) })
 
@@ -50,26 +48,13 @@ class AutomodRule < ApplicationRecord
     return if Ticket.active.exists?(model: record)
     rules = enabled.order(:id).to_a
     rule = targets.lazy.filter_map do |target|
-      text = text_for(record, target)
+      text = AutomodTarget.text_for(record, target)
       next if text.blank?
-      rules.find { |r| r.send(target) && r.match?(text) }
+      rules.find { |r| r.targets.include?(target.to_s) && r.match?(text) }
     end.first
     return if rule.nil?
 
     Ticket.create!(model: record, creator: User.system, creator_ip_addr: "127.0.0.1", reason: rule.ticket_reason)
-  end
-
-  def self.text_for(record, target)
-    case target.to_s
-    when "comments", "forum_posts" then record.body
-    when "dmails" then "#{record.title}\n#{record.body}"
-    when "usernames" then record.name
-    when "profile_text" then [record.profile_about, record.profile_artinfo].compact_blank.join("\n")
-    end
-  end
-
-  def applies_to
-    TARGETS.select { |target| send(target) }
   end
 
   def match?(text)
@@ -86,6 +71,12 @@ class AutomodRule < ApplicationRecord
 
   def compile(timeout)
     Regexp.new(regex, Regexp::IGNORECASE, timeout: timeout)
+  end
+
+  # ones that are already there can be from a plugin that was removed
+  def validate_targets
+    invalid = targets - targets_was - AutomodTarget.names
+    errors.add(:targets, "are invalid: #{invalid.join(', ')}") if invalid.any?
   end
 
   def validate_regex

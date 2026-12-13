@@ -93,7 +93,7 @@ module PostSearch
       # The tag category count fields depend on which categories exist, so they're added here
       def fields
         disabled = Feature.disabled(:metatags)
-        static_fields.reject { |f| disabled.include?(f.metatag.to_s) } + TagCategory.categories.map do |category|
+        (static_fields + PostMetatag.form_fields).reject { |f| disabled.include?(f.metatag.to_s) } + TagCategory.categories.map do |category|
           short_name = category.aliases.first || category.name
           Field.new(type: :range, category: "Scores & Counts", metatag: :"#{short_name}tags", name: "#{category.title} Tag Count", negatable: true, input_options: {})
         end
