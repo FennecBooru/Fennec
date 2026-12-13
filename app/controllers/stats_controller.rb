@@ -4,7 +4,7 @@ class StatsController < ApplicationController
   respond_to(:html, :json)
 
   def index
-    @stats = StatsUpdater.get
+    @stats = StatsUpdater.get.except(*Feature.disabled(:stats))
     respond_with(@stats)
   end
 end

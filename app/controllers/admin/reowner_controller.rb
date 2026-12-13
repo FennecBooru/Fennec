@@ -20,6 +20,7 @@ module Admin
         return
       end
 
+      TagQuery.ensure_metatags_enabled!(query)
       moved_post_ids = []
       Post.tag_match_current("user:!#{@old_user.id} #{query}").limit(300).each do |p|
         moved_post_ids << p.id

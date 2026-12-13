@@ -356,6 +356,69 @@ class PoolsControllerTest < ActionDispatch::IntegrationTest
 
         assert_select("a[href='#{pools_path}']", count: 0)
       end
+
+      should("ignore pool metatags in searches") do
+        reset_post_index
+        posts = create_list(:post, 2)
+        get_auth(posts_path(tags: "pool:#{@pool.id}", format: :json), @user)
+
+        assert_response(:success)
+        assert_equal(posts.map(&:id).sort, response.parsed_body.pluck("id").sort)
+        assert_not(response.parsed_body.first.key?("pools"))
+      end
+
+      should("refuse pool metatags when changing posts") do
+        owner = create(:owner_user)
+        new_owner = create(:user)
+        post_auth(admin_reowner_path, owner, params: { reowner: { old_owner: @post.uploader.name, new_owner: new_owner.name, search: "pool:#{@pool.id}" } })
+
+        assert_response(:unprocessable_entity)
+        assert_not_equal(new_owner.id, @post.reload.uploader_id)
+
+        post_auth(admin_stuck_dnp_path, owner, params: { stuck_dnp: { query: "pool:#{@pool.id}" } })
+
+        assert_response(:unprocessable_entity)
+
+        stub_admin_config(:enable_takedowns, true)
+        takedown = create(:takedown)
+        post_auth(add_by_tags_takedown_path(takedown), owner, params: { post_tags: "pool:#{@pool.id}", format: :json })
+
+        assert_response(:unprocessable_entity)
+        assert_empty(takedown.reload.post_array)
+      end
+
+      should("hide pools from the stats, exports, dtext links, and reports") do
+        stub_admin_config(:enable_db_exports, true)
+        create(:db_export, name: "pools")
+        create(:db_export, name: "tags")
+        @pool.update_with!(@user, description: "[[test]]")
+        StatsUpdater.stubs(:get).returns(StatsUpdater.run!.as_json)
+
+        get_auth(stats_path(format: :json), @user)
+
+        assert_response(:success)
+        assert_not(response.parsed_body.key?("total_pools"))
+
+        get_auth(stats_path, @user)
+
+        assert_response(:success)
+
+        get_auth(db_exports_path(format: :json), @user)
+
+        assert_response(:success)
+        assert_includes(response.body, "tags")
+        assert_not_includes(response.body, "pools")
+
+        get_auth(dtext_links_path(format: :json), @mod)
+
+        assert_response(:success)
+        assert_equal(1, DtextLink.pool.count)
+        assert_not_includes(response.body, "Pool")
+
+        get_auth(new_ticket_path(ticket: { model_type: "Pool", model_id: @pool.id }), @user)
+
+        assert_response(:forbidden)
+      end
     end
   end
 end

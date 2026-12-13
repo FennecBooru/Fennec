@@ -105,6 +105,7 @@ class Takedown < ApplicationRecord
     end
 
     def add_posts_by_tags!(tag_string, user)
+      TagQuery.ensure_metatags_enabled!(tag_string)
       new_ids = Post.tag_match_system("#{tag_string} -status:deleted").limit(1000).pluck(:id)
       add_posts_by_ids!(new_ids.join(" "), user)
     end

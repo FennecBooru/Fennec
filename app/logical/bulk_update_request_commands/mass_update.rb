@@ -17,7 +17,7 @@ module BulkUpdateRequestCommands
       rescue TagQuery::CountExceededError
         errors.add(:base, "antecedent query exceeds the maximum tag count")
       end
-      errors.add(:base, "antecedent query is not simple") if TagQuery.has_any_metatag?(antecedent_query)
+      errors.add(:base, "antecedent query is not simple") if TagQuery.has_any_metatag?(antecedent_query) || TagQuery.disabled_metatags_in(antecedent_query).any?
     end
 
     def consequent_query_valid

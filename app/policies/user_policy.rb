@@ -71,6 +71,6 @@ class UserPolicy < ApplicationPolicy
         tag_query_limit has_mail?
       ]
     end
-    attr
+    attr - Feature.disabled(:user_attributes)
   end
 end

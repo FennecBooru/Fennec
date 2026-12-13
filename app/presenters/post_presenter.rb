@@ -166,7 +166,7 @@ class PostPresenter < Presenter
       locked_tags:   post.locked_tags&.split || [],
       is_favorited:  post.is_favorited?(CurrentUser.user),
       own_vote:      post.own_vote(CurrentUser.user),
-    }
+    }.except(*Feature.disabled(:post_attributes))
   end
 
   def image_attributes

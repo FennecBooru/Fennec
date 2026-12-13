@@ -1632,6 +1632,9 @@ class Post < ApplicationRecord
       parts = %w[fc]
       parts << user.id if TagQuery.has_any_metatag?(tags, list: TagQuery::UNIQUE_METATAGS)
       parts << "safe" if enable_safe_mode
+      # the count is different while they're ignored
+      ignored = TagQuery.disabled_metatags_in(tags)
+      parts << "without-#{ignored.join(',')}" if ignored.any?
       parts << tags
       cache_key = parts.join(":")
 
@@ -2068,7 +2071,7 @@ class Post < ApplicationRecord
         attributes[:preview_height] = find_variant("preview")&.height
       end
 
-      attributes
+      attributes.except(*Feature.disabled(:post_attributes))
     end
 
     def variants(user)
@@ -2177,7 +2180,7 @@ class Post < ApplicationRecord
         qtags:            qtags,
         upload_url:       upload_url,
         min_edit_level:   min_edit_level,
-      }
+      }.except(*Feature.disabled(:post_attributes))
     end
   end
 

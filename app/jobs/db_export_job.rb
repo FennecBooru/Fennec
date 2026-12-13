@@ -12,11 +12,14 @@ class DbExportJob < ApplicationJob
     ["eris_#{File.basename(path, '.sql')}", File.read(path)]
   end.freeze
 
+  # exports with columns that belong to features
+  FEATURE_COLUMNS = { "posts" => :post_attributes, "users" => :user_attributes }.freeze
+
   def perform
     return unless Feature.enabled?(:db_exports)
 
     date = Date.current
-    EXPORTS.each do |name, query|
+    EXPORTS.except(*Feature.disabled(:exports)).each do |name, query|
       generate_export(name, query, date)
     end
     generate_eris_exports(date)
@@ -49,6 +52,11 @@ class DbExportJob < ApplicationJob
 
     export = DbExport.find_or_initialize_by(name: name, date: date)
     columns = export_columns(conn, query)
+    disabled = FEATURE_COLUMNS.key?(name) ? columns.keys & Feature.disabled(FEATURE_COLUMNS[name]).map(&:to_s) : []
+    if disabled.any?
+      columns = columns.except(*disabled)
+      query = "SELECT #{columns.keys.map { |column| conn.quote_ident(column) }.join(', ')} FROM (#{query}) db_export"
+    end
 
     file = Tempfile.new(["#{name}-export", ".csv.gz"], binmode: true)
     write_csv_gz(conn, query, file)

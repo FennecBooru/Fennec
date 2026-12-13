@@ -5,7 +5,9 @@
     <div class="section">
       To submit a ticket about a problematic comment, click "Report" on the comment itself.<br/>
       To submit a ticket about a problematic forum post, click "Report" on the post itself.<br/>
-      To submit a ticket about a problematic pool, click "Report" on the pool page itself.<br/>
+      <% if Feature.enabled?(:pools) %>
+        To submit a ticket about a problematic pool, click "Report" on the pool page itself.<br/>
+      <% end %>
       To submit a ticket about a problematic set, click "Report" on the set page itself.<br/>
       To submit a ticket about a problematic user, click "Report" on the user's profile page.<br/>
       To submit a ticket about a problematic private message, click "Report" on the DMail.<br/>

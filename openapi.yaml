@@ -1305,7 +1305,6 @@ components:
           required:
             - wiki_page_version_count
             - artist_version_count
-            - pool_version_count
             - forum_post_count
             - comment_count
             - flag_count
@@ -2101,7 +2100,6 @@ components:
         - rating
         - fav_count
         - sources
-        - pools
         - relationships
         - approver_id
         - uploader_id
@@ -3204,11 +3202,9 @@ components:
         - total_votes
         - total_notes
         - total_favorites
-        - total_pools
         - public_sets
         - private_sets
         - total_sets
-        - average_posts_per_pool
         - average_posts_per_set
         - safe_posts
         - questionable_posts

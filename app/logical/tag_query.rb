@@ -118,6 +118,19 @@ class TagQuery
     ORDER_METATAGS + category_metatags.flat_map { |metatag| [metatag, "#{metatag}_asc"] }
   end
 
+  # The metatags in a query that belong to disabled features, including inside groups
+  def self.disabled_metatags_in(query)
+    disabled = Feature.disabled(:metatags)
+    return [] if disabled.empty?
+    query.to_s.scan(/(?:\A|[\s(])[-~]?(#{disabled.join('|')}):/i).flatten.map(&:downcase).uniq
+  end
+
+  # Searches ignore disabled metatags, which would match more posts than intended when the posts are going to be changed
+  def self.ensure_metatags_enabled!(query)
+    disabled = disabled_metatags_in(query)
+    raise(TermNotAllowedError, "you cannot use the disabled #{'term'.pluralize(disabled.size)}: #{disabled.join(', ')}") if disabled.any?
+  end
+
   delegate(:[], :include?, to: :@q)
   attr_reader(:q, :user, :resolve_aliases, :tag_count)
 
@@ -263,6 +276,7 @@ class TagQuery
   private
 
   def parse_query(query)
+    disabled_metatags = Feature.disabled(:metatags)
     TagQuery.scan(query).each do |token| # rubocop:disable Metrics/BlockLength
       if token =~ /\A(-?)\{(.*)\}\z/
         add_tag_group(Regexp.last_match(1) == "-" ? :must_not : :must, Regexp.last_match(2).downcase.split)
@@ -282,6 +296,8 @@ class TagQuery
         add_tag(token)
         next
       end
+
+      next if disabled_metatags.include?(metatag_name.downcase.sub(/\A[-~]/, ""))
 
       # Remove quotes from description:"abc def"
       g2 = g2.delete_prefix('"').delete_suffix('"')

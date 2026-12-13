@@ -100,7 +100,7 @@ export default class PostCache {
       uploader: (data.uploader || "").toLowerCase(),
       uploader_id: parseInt(data.uploader_id) || -1,
 
-      pools: data.pools,
+      pools: data.pools || [],
     };
 
     this._cache[id] = value;

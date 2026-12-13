@@ -76,6 +76,7 @@ class TakedownsController < ApplicationController
 
   def count_matching_posts
     authorize(Takedown)
+    TagQuery.ensure_metatags_enabled!(params[:post_tags])
     post_count = Post.tag_match_system(params[:post_tags]).count_only
     render(json: { matched_post_count: post_count })
   end
