@@ -856,23 +856,38 @@ class ModAction < ApplicationRecord
   end
 
   def format_text
-    FORMATTERS[action.to_sym]&.[](:text)&.call(self, user) || format_unknown(self, user)
+    formatters[action.to_sym]&.[](:text)&.call(self, user) || format_unknown(self, user)
   end
 
   def json_keys
-    formatter = FORMATTERS[action.to_sym]&.[](:json)
+    formatter = formatters[action.to_sym]&.[](:json)
     return CurrentUser.user.is_admin? ? values.keys : [] unless formatter
     formatter.is_a?(Proc) ? formatter.call(self, user) : formatter
   end
 
   def format_json
-    keys = FORMATTERS[action.to_sym]&.[](:json)
+    keys = formatters[action.to_sym]&.[](:json)
     return CurrentUser.user.is_admin? ? values : {} if keys.nil?
     keys = keys.call(self, user) if keys.is_a?(Proc)
     keys.index_with(&method(:send))
   end
-  KNOWN_ACTIONS = FORMATTERS.keys.freeze
   # rubocop:enable YiffSpace/CurrentOutsideOfRequests
+
+  class_attribute(:formatters, instance_writer: false, default: FORMATTERS)
+
+  # For plugins to add their own actions. Anything logged that isn't in VALUES has to be listed in values
+  def self.register(action, text:, json: [], values: [])
+    raise(ArgumentError, "Mod action already registered: #{action}") if formatters.key?(action)
+    new_values = values - stored_attributes[:values]
+    taken = new_values.select { |name| method_defined?(name) }
+    raise(ArgumentError, "Mod action values are already methods: #{taken.join(', ')}") if taken.any?
+    store_accessor(:values, *new_values)
+    self.formatters = formatters.merge(action => { text: text, json: json })
+  end
+
+  def self.known_actions
+    formatters.keys
+  end
 
   module SearchMethods
     def query_dsl

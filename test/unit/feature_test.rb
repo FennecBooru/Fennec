@@ -87,7 +87,7 @@ class FeatureTest < ActiveSupport::TestCase
         if feature.owned.key?(:models)
           should("not allow reporting its models") do
             @owned[:models].each do |model|
-              assert_includes(Ticket::MODELS[:types], model)
+              assert_includes(TicketType.names, model)
               assert_not(Ticket.new(model_type: model, creator: @user).can_create_for?(@user))
             end
           end
