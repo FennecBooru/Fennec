@@ -93,6 +93,12 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     true
   end
 
+  def modqueue_relations
+    keys = %i[pending flagged appealed has_pending_audio]
+    keys << :has_pending_replacements if Feature.enabled?(:post_replacements)
+    keys.map { |key| { term: { key => true } } }
+  end
+
   def build
     if @enable_safe_mode && Feature.enabled?(:ratings)
       must.push({ term: { rating: "s" } })
@@ -138,7 +144,7 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     elsif q[:status] == "appealed"
       must.push({ term: { appealed: true } })
     elsif q[:status] == "modqueue"
-      must.push(match_any({ term: { pending: true } }, { term: { flagged: true } }, { term: { appealed: true } }, { term: { has_pending_replacements: true } }, { term: { has_pending_audio: true } }))
+      must.push(match_any(*modqueue_relations))
     elsif q[:status] == "deleted"
       must.push({ term: { deleted: true } })
     elsif q[:status] == "unlisted"
@@ -158,7 +164,7 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     elsif q[:status_must_not] == "appealed"
       must_not.push({ term: { appealed: true } })
     elsif q[:status_must_not] == "modqueue"
-      must_not.push(match_any({ term: { pending: true } }, { term: { flagged: true } }, { term: { appealed: true } }, { term: { has_pending_replacements: true } }, { term: { has_pending_audio: true } }))
+      must_not.push(match_any(*modqueue_relations))
     elsif q[:status_must_not] == "deleted"
       must_not.push({ term: { deleted: true } })
     elsif q[:status_must_not] == "unlisted"

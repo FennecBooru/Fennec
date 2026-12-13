@@ -2,6 +2,8 @@
 
 module MediaAssets
   class PostReplacementsController < BaseController
+    requires_feature(:post_replacements)
+
     def finalize
       @asset = authorize(asset_class.find(params[:id]))
       @asset.finalize!

@@ -67,7 +67,7 @@ module SiteMap
     link("Disapprovals", policy: PostDisapproval, feature: :post_approvals)       { post_disapprovals_path }
     link("Deletion Reasons", policy: PostDeletionReason)                          { post_deletion_reasons_path }
     link("Flag Reasons", feature: :post_flags)                                    { post_flag_reasons_path }
-    link("Replacement Rejection Reasons", policy: PostReplacementRejectionReason) { post_replacement_rejection_reasons_path }
+    link("Replacement Rejection Reasons", policy: PostReplacementRejectionReason, feature: :post_replacements) { post_replacement_rejection_reasons_path }
     link("Help")                                                                  { help_page_path(id: "posts") }
     link("Upload Help")                                                           { help_page_path(id: "uploading") }
   end
@@ -78,7 +78,7 @@ module SiteMap
     link("Approvals", feature: :post_approvals) { post_approvals_path }
     link("Flags")                               { post_flags_path }
     link("Appeals")                             { post_appeals_path }
-    link("Replacements")                        { post_replacements_path }
+    link("Replacements", feature: :post_replacements) { post_replacements_path }
   end
 
   section("Popular") do
@@ -238,7 +238,7 @@ module SiteMap
     link("IP Addresses", policy: Moderator::IpAddrSearch)                           { moderator_ip_addrs_path }
     link("IP Bans", policy: IpBan)                                                  { ip_bans_path }
     link("Email Blacklist", policy: EmailBlacklist, visible: logged_in_with_email)  { email_blacklists_path }
-    link("AutoMod Rules", policy: AutomodRule)                                      { automod_rules_path }
+    link("AutoMod Rules", policy: AutomodRule, feature: :automod)                   { automod_rules_path }
     link("Alt List", policy: %i[admin user], action: :alt_list?)                    { alt_list_admin_users_path }
     link("Quick Rules", policy: QuickRule, action: :create?, feature: :rules)       { quick_rules_path }
     link("Rule Categories", policy: RuleCategory, action: :order?, feature: :rules) { order_rule_categories_path }
@@ -248,8 +248,8 @@ module SiteMap
   end
 
   section("Media Assets") do
-    link("Uploads", policy: UploadMediaAsset)                          { upload_media_assets_path }
-    link("Replacements", policy: PostReplacementMediaAsset)            { post_replacement_media_assets_path }
+    link("Uploads", policy: UploadMediaAsset) { upload_media_assets_path }
+    link("Replacements", policy: PostReplacementMediaAsset, feature: :post_replacements) { post_replacement_media_assets_path }
     link("Audio Tracks", policy: AudioTrackMediaAsset)                 { audio_track_media_assets_path }
     link("Mascots", policy: MascotMediaAsset, feature: :mascots)       { mascot_media_assets_path }
     link("Domain Icons", policy: DomainIconMediaAsset)                 { domain_icon_media_assets_path }

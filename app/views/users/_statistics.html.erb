@@ -177,12 +177,12 @@
             <span><%= link_to(user.post_deleted_count, deleted_posts_path(user_id: user.id)) %></span>
           <% end %>
 
-          <% if user.own_post_replaced_count > 0 %>
+          <% if Feature.enabled?(:post_replacements) && user.own_post_replaced_count > 0 %>
             <span>Replaced</span>
             <span><%= link_to(user.own_post_replaced_count, post_replacements_path(search: { uploader_id_on_approve: user.id })) %></span>
           <% end %>
 
-          <% if user.post_replacement_rejected_count > 0 %>
+          <% if Feature.enabled?(:post_replacements) && user.post_replacement_rejected_count > 0 %>
             <span>Rejected</span>
             <span><%= link_to(user.post_replacement_rejected_count, post_replacements_path(search: { creator_id: user.id, status: "rejected" })) %></span>
           <% end %>

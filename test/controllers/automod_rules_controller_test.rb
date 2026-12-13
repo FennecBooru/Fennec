@@ -95,5 +95,29 @@ class AutomodRulesControllerTest < ActionDispatch::IntegrationTest
         end
       end
     end
+
+    context("when automod is disabled") do
+      setup do
+        stub_admin_config(:enable_automod, false)
+      end
+
+      should("not be available") do
+        assert_feature_unavailable([automod_rules_path, new_automod_rule_path, edit_automod_rule_path(@rule)], as: @admin)
+        get_auth(tickets_path, @admin)
+
+        assert_response(:success)
+        assert_select("a[href='#{automod_rules_path}']", count: 0)
+      end
+
+      should("not check anything") do
+        comment = create(:comment, body: "some forbidden word here")
+
+        assert_no_enqueued_jobs(only: AutomodCheckJob) { AutomodRule.check_later(comment, %i[comments], comment.creator) }
+        assert_no_difference("Ticket.count") { AutomodRule.check!(comment, %w[comments]) }
+        stub_admin_config(:enable_automod, true)
+
+        assert_difference("Ticket.count", 1) { AutomodRule.check!(comment, %w[comments]) }
+      end
+    end
   end
 end

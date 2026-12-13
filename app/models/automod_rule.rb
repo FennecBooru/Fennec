@@ -37,6 +37,7 @@ class AutomodRule < ApplicationRecord
   end
 
   def self.check_later(record, targets, user)
+    return unless Feature.enabled?(:automod)
     return if targets.empty? || user.nil? || user.is_system?
     return unless enabled.exists?
     AutomodCheckJob.perform_later(record, targets.map(&:to_s))
@@ -44,6 +45,8 @@ class AutomodRule < ApplicationRecord
 
   # opens a ticket for the first rule that matches any of the targets
   def self.check!(record, targets)
+    # it may have been turned off since the job was queued
+    return unless Feature.enabled?(:automod)
     return if Ticket.active.exists?(model: record)
     rules = enabled.order(:id).to_a
     rule = targets.lazy.filter_map do |target|

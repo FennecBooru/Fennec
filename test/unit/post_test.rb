@@ -2390,6 +2390,13 @@ class PostTest < ActiveSupport::TestCase
       # same conditions, via the non-Elasticsearch (SQL) fallback query builder
       assert_equal([pending_audio, pending_replacement].map(&:id).sort, Post.tag_match_sql("status:modqueue", @user).pluck(:id).sort)
       assert_equal([clean.id], Post.tag_match_sql("-status:modqueue", @user).pluck(:id))
+
+      stub_admin_config(:enable_post_replacements, false)
+
+      assert_tag_match([pending_audio], "status:modqueue")
+      assert_tag_match([clean, pending_replacement], "-status:modqueue")
+      assert_equal([pending_audio.id], Post.tag_match_sql("status:modqueue", @user).pluck(:id))
+      assert_equal([pending_replacement, clean].map(&:id).sort, Post.tag_match_sql("-status:modqueue", @user).pluck(:id).sort)
     end
 
     should("hide unlisted posts from search unless searched for by status or id") do

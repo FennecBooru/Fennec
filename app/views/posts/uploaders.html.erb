@@ -16,10 +16,12 @@
     <% user = @users.find { |u| u.id == id } %>
     <%= link_to("#{user.uploaders_list_pieces[:approved]} approved", posts_path(tags: "user:!#{id} status:active")) %> /
     <%= link_to("#{user.uploaders_list_pieces[:deleted]} deleted", posts_path(tags: "user:!#{id} status:deleted")) %> /
-    <%= link_to("#{user.uploaders_list_pieces[:flagged]} flagged", posts_path(tags: "user:!#{id} status:flagged")) %> /
-    <%= link_to("#{user.uploaders_list_pieces[:replaced]} replaced", post_replacements_path(search: { uploader_id_on_approve: id })) %>
+    <%= link_to("#{user.uploaders_list_pieces[:flagged]} flagged", posts_path(tags: "user:!#{id} status:flagged")) %>
+    <% if Feature.enabled?(:post_replacements) %>
+      / <%= link_to("#{user.uploaders_list_pieces[:replaced]} replaced", post_replacements_path(search: { uploader_id_on_approve: id })) %>
+    <% end %>
   <% end %>
-  <% t.column("Replacement Stats") do |(id, _count)| %>
+  <% t.column("Replacement Stats", if: Feature.enabled?(:post_replacements)) do |(id, _count)| %>
     <% user = @users.find { |u| u.id == id } %>
     <%= link_to("#{user.uploaders_list_pieces[:replacement_pending]} pending", post_replacements_path(search: { creator_id: id })) %> /
     <%= link_to("#{user.uploaders_list_pieces[:replacement_rejected]} rejected", post_replacements_path(search: { creator_id: id, status: "rejected" })) %> /

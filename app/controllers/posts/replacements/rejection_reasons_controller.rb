@@ -3,6 +3,7 @@
 module Posts
   module Replacements
     class RejectionReasonsController < ApplicationController
+      requires_feature(:post_replacements)
       before_action(:load_reason, only: %i[edit update destroy])
       respond_to(:html, :json)
 

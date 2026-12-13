@@ -1004,7 +1004,7 @@ class User < ApplicationRecord
         rejected_replacement_count = post_replacement_rejected_count
         replaced_penalize_count = own_post_replaced_penalize_count
         unapproved_count = Post.pending_or_flagged.for_uploader(id).count
-        unapproved_replacements_count = post_replacements.pending.count
+        unapproved_replacements_count = Feature.enabled?(:post_replacements) ? post_replacements.pending.count : 0
         approved_count = Post.for_uploader(id).where(is_flagged: false, is_deleted: false, is_pending: false).count
 
         {

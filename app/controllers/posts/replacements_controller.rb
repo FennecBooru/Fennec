@@ -2,6 +2,7 @@
 
 module Posts
   class ReplacementsController < ApplicationController
+    requires_feature(:post_replacements)
     before_action(:ensure_replacements_enabled, only: %i[new create])
     respond_to(:html, :json)
 
