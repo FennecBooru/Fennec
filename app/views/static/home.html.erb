@@ -58,6 +58,8 @@
       | <%= link_to("Privacy", privacy_policy_path, title: "Privacy Policy") %>
     </p>
   </div>
+
+  <%= render_slot(:home) %>
 </div>
 
 <% content_for(:html_header) do %>

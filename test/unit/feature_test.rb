@@ -21,9 +21,9 @@ class FeatureTest < ActiveSupport::TestCase
       assert_raises(ArgumentError) { Feature.enabled?(:nonexistent) }
     end
 
-    should("have a column for every feature") do
+    should("have an option for every feature") do
       Feature.definitions.each do |feature|
-        assert_includes(AdminConfig.column_names, feature.column.to_s, feature.name)
+        assert_respond_to(AdminConfig, feature.column, feature.name)
       end
     end
 

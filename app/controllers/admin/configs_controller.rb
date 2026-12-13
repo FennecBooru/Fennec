@@ -14,7 +14,7 @@ module Admin
       attr = policy(@config).permitted_attributes_for_update
       input.select! { |key,| attr.include?(key.to_sym) }
       values = input.to_h do |key, value|
-        col = AdminConfig.columns.find { |c| c.name == key }
+        col = AdminConfig.config_options.find { |c| c.name == key }
         if col&.type == :jsonb
           next [key, {}] unless value.is_a?(Hash)
           next [key, value.reject { |_k, v| v == "" }.transform_values(&:to_i)]

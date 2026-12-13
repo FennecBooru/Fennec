@@ -14,8 +14,28 @@ class AdminConfig
     end
 
     module Methods
-      def add_field(type, attribute, category: nil, name: attribute.to_s.titleize, hint: nil, disabled: false, input_options: {}, **extra)
-        fields << create_struct(attribute, *extra.keys).new(type, category, attribute, name, AdminConfig.has_bypass?(attribute), hint, disabled, input_options, *extra.values)
+      def add_field(...)
+        fields << build_field(...)
+      end
+
+      def build_field(type, attribute, category: nil, name: attribute.to_s.titleize, hint: nil, disabled: false, input_options: {}, **extra)
+        create_struct(attribute, *extra.keys).new(type, category, attribute, name, AdminConfig.has_bypass?(attribute), hint, disabled, input_options, *extra.values)
+      end
+
+      def all_fields
+        fields + plugin_fields
+      end
+
+      def all_categories
+        (categories + plugin_fields.map(&:category)).uniq
+      end
+
+      def plugin_fields
+        AdminConfig.plugin_options.values.map do |option|
+          raise(ArgumentError, "Plugin option #{option.name} is already a built in option") if AdminConfig.column_names.include?(option.name)
+          extra = option.type == :text ? { large?: false } : {}
+          build_field(PluginOptions::TYPES.fetch(option.type), option.name.to_sym, category: option.category, name: option.label, hint: option.hint, **extra)
+        end
       end
 
       def add_number_field(...)

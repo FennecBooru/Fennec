@@ -31,9 +31,11 @@
       <% if Feature.enabled?(:post_replacements) %>
         <li><%= link_to("Replacements", post_replacements_path(search: { post_id: @post.id })) %></li>
       <% end %>
+      <%= render_slot(:post_history, post: @post) %>
     </ul>
   </section>
 
+  <%= render_slot(:post_sidebar, post: @post) %>
 
   <section id="post-related-images">
       <h1>Related</h1>
@@ -144,6 +146,7 @@
     <div id="image-download-button">
       <%= link_to("Download", @post.file_url(CurrentUser.user), class: "button btn-neutral", download: @post.download_filename) %>
     </div>
+    <%= render_slot(:post_controls, post: @post) %>
   </section>
 
   <div class="bottom-notices">
@@ -190,6 +193,8 @@
       </details>
     </div>
   <% end %>
+
+  <%= render_slot(:post_bottom, post: @post) %>
 
   <ul class="menu mobile-only">
     <li><a href="#image-and-nav">Image</a></li>
