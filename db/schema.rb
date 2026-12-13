@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_013100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_021328) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1279,6 +1279,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_013100) do
     t.index ["post_id"], name: "index_post_events_on_post_id"
   end
 
+  create_table "post_flag_reasons", force: :cascade do |t|
+    t.bigint "creator_id", null: false
+    t.inet "creator_ip_addr", null: false
+    t.bigint "updater_id", null: false
+    t.inet "updater_ip_addr", null: false
+    t.string "name", null: false
+    t.string "reason", null: false
+    t.text "text", default: "", null: false
+    t.boolean "require_explanation", default: false, null: false
+    t.boolean "require_parent", default: false, null: false
+    t.integer "order", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((reason)::text)", name: "index_post_flag_reasons_on_lower_reason", unique: true
+    t.index ["creator_id"], name: "index_post_flag_reasons_on_creator_id"
+    t.index ["name"], name: "index_post_flag_reasons_on_name", unique: true
+    t.index ["order"], name: "index_post_flag_reasons_on_order", unique: true
+    t.index ["updater_id"], name: "index_post_flag_reasons_on_updater_id"
+  end
+
   create_table "post_flags", force: :cascade do |t|
     t.bigint "post_id", null: false
     t.bigint "creator_id", null: false
@@ -2299,6 +2319,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_013100) do
   add_foreign_key "post_disapprovals", "posts"
   add_foreign_key "post_disapprovals", "users"
   add_foreign_key "post_events", "users", column: "creator_id"
+  add_foreign_key "post_flag_reasons", "users", column: "creator_id"
+  add_foreign_key "post_flag_reasons", "users", column: "updater_id"
   add_foreign_key "post_flags", "posts"
   add_foreign_key "post_flags", "users", column: "creator_id"
   add_foreign_key "post_replacement_media_assets", "media_metadata", column: "media_metadata_id"

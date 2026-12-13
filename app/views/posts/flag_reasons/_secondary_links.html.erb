@@ -1,0 +1,9 @@
+<% content_for(:secondary_links) do %>
+  <%= subnav_link_to("Listing", post_flag_reasons_path) %>
+  <%= subnav_link_to_if(policy(PostFlagReason).create?, "New", new_post_flag_reason_path) %>
+  <% if params[:action] == "index" && policy(PostFlagReason).reorder? %>
+    |
+    <%= subnav_link_to("Edit Order", "#", class: "edit-order-link") %>
+    <%= subnav_link_to("Save", "#", class: "save-order-link", li_options: { style: "display: none;" }) %>
+  <% end %>
+<% end %>

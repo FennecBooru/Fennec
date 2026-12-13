@@ -1,0 +1,33 @@
+<h1>Post Flag Reasons</h1>
+
+<%= table_for(@reasons, id: "post-flag-reasons-table") do |t| %>
+  <% t.column("Name") do |reason| %>
+    <%= reason.name %>
+  <% end %>
+  <% t.column("Reason") do |reason| %>
+    <%= format_text(reason.reason, inline: true) %>
+  <% end %>
+  <% t.column("Requires") do |reason| %>
+    <%= safe_join([("Explanation" if reason.require_explanation), ("Parent" if reason.require_parent)].compact, ", ") %>
+  <% end %>
+  <% t.column("Updated") do |reason| %>
+    <%= link_to_user(reason.updater) %>
+    <%= compact_time(reason.updated_at) %>
+  <% end %>
+  <% if policy(PostFlagReason).all?(:update?, :destroy?, :reorder?) %>
+    <% t.column do |reason| %>
+      <%= link_to("Edit", edit_post_flag_reason_path(reason)) %> |
+      <%= link_to("Delete", post_flag_reason_path(reason), method: :delete, data: { confirm: "Are you sure you want to delete this reason?" }) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= render("secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Post Flag Reasons
+<% end %>
+
+<%= javascript_tag(nonce: true) do -%>
+  Fennec.SortableTable.init({ table: "#post-flag-reasons-table", url: "<%= reorder_post_flag_reasons_path(format: :json) %>" });
+<% end %>

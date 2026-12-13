@@ -66,6 +66,7 @@ module SiteMap
     link("Upload Listing", policy: Upload)                                        { uploads_path }
     link("Disapprovals", policy: PostDisapproval, feature: :post_approvals)       { post_disapprovals_path }
     link("Deletion Reasons", policy: PostDeletionReason)                          { post_deletion_reasons_path }
+    link("Flag Reasons", feature: :post_flags)                                    { post_flag_reasons_path }
     link("Replacement Rejection Reasons", policy: PostReplacementRejectionReason) { post_replacement_rejection_reasons_path }
     link("Help")                                                                  { help_page_path(id: "posts") }
     link("Upload Help")                                                           { help_page_path(id: "uploading") }
