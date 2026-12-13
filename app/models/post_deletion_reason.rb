@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class PostDeletionReason < ApplicationRecord
+  include(Reorderable)
+
   belongs_to_user(:creator, ip: true, clones: :updater)
   belongs_to_user(:updater, ip: true)
   resolvable(:destroyer)
