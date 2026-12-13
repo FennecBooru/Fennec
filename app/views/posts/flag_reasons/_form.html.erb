@@ -1,0 +1,12 @@
+<%= custom_form_for(@reason) do |f| %>
+  <% if @reason.new_record? %>
+    <%= f.input(:name, as: :string, hint: "Used by the API and can't be changed later. Lowercase letters, numbers, and underscores only.") %>
+  <% else %>
+    <%= f.input(:name, as: :string, disabled: true) %>
+  <% end %>
+  <%= f.input(:reason, as: :string, hint: "Shown on the flag. Use %PARENT_ID% for the parent post id.") %>
+  <%= f.input(:text, as: :dtext, limit: 1_000, hint: "Explanation shown below the reason when flagging.") %>
+  <%= f.input(:require_explanation, as: :boolean, hint: "The flagger must fill in additional details.") %>
+  <%= f.input(:require_parent, as: :boolean, hint: "The flagger must give a parent post id, which is set as this post's parent.") %>
+  <%= f.button(:submit, "Submit", name: nil) %>
+<% end %>

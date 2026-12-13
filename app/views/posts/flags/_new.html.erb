@@ -14,35 +14,25 @@
     <%= f.hidden_field(:post_id) %>
     <%= idempotency_token_field(PostFlag) %>
     <div class="flag-reason">
-      <% Fennec.config.flag_reasons.each do |flag_reason| %>
-        <% if flag_reason[:name] == "uploading_guidelines" && !@post.flaggable_for_guidelines?(CurrentUser.user) %>
-          <% next %>
-        <% end %>
-
-        <% if flag_reason[:name] == "stuck_in_progress" && !@post.flaggable_for_stuck_in_progress?(CurrentUser.user) %>
-          <% next %>
-        <% end %>
-
-        <% if flag_reason[:name] == "dnp_artist" && !Feature.enabled?(:avoid_posting) %>
-          <% next %>
-        <% end %>
+      <% PostFlagReason.order(:order).each do |flag_reason| %>
+        <% next unless flag_reason.usable_on?(@post, CurrentUser.user) %>
 
         <label class="flag-reason-label">
-          <%= radio_button_tag("post_flag[reason_name]", flag_reason[:name], false, data: { require_explanation: flag_reason[:require_explanation] }) %>
+          <%= radio_button_tag("post_flag[reason_name]", flag_reason.name, false, data: { require_explanation: flag_reason.require_explanation }) %>
           <span class="flag-reason-description">
             <b>
-              <%= format_text(flag_reason[:reason], inline: true) %>
-              <% if flag_reason[:require_explanation] %>
+              <%= format_text(flag_reason.flag_reason("…"), inline: true) %>
+              <% if flag_reason.require_explanation %>
                 <span class="flag-reason-explanation">Additional Details Required</span>
               <% end %>
             </b>
             <span class="dtext-container">
-              <%= format_text(flag_reason[:text]) %>
+              <%= format_text(flag_reason.text) %>
             </span>
           </span>
         </label>
 
-        <% if flag_reason[:parent] %>
+        <% if flag_reason.require_parent %>
           <span class="flag-reason-parent">
             <%= f.input(:parent_id, as: :string, label: "Inferior of Post #", input_html: { value: @post.parent_id || "" }) %>
           </span>

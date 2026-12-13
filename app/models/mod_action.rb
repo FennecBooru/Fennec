@@ -196,6 +196,28 @@ class ModAction < ApplicationRecord
       json: %i[reason old_reason prompt old_prompt title old_title],
     },
 
+    ### Post Flag Reason ###
+    post_flag_reason_create:                    {
+      text: ->(mod, _user) { "Created post flag reason \"#{mod.reason}\" (#{mod.name})" },
+      json: %i[name reason],
+    },
+    post_flag_reason_delete:                    {
+      text: ->(mod, user) { "Deleted post flag reason \"#{mod.reason}\" (#{mod.name}) by #{user}" },
+      json: %i[name reason user_id],
+    },
+    post_flag_reasons_reorder:                  {
+      text: ->(mod, _user) { "Changed the order of #{mod.total} post flag reasons." },
+      json: %i[total],
+    },
+    post_flag_reason_update:                    {
+      text: ->(mod, _user) do
+        text = "Updated post flag reason \"#{mod.reason}\" (#{mod.name})"
+        text += "\nChanged reason from \"#{mod.old_reason}\" to \"#{mod.reason}\"" if mod.reason != mod.old_reason
+        text
+      end,
+      json: %i[name reason old_reason],
+    },
+
     ### Post Replacement Rejection Reason ###
     post_replacement_rejection_reason_create:   {
       text: ->(mod, _user) { "Created post replacement rejection reason \"#{mod.reason}\"" },

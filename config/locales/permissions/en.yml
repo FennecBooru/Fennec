@@ -47,6 +47,7 @@ en:
       "posts/disapprovals": "Post Disapproval"
       "posts/events": "Post Event"
       "posts/flags": "Post Flag"
+      "posts/flag_reasons": "Post Flag Reason"
       "posts/eris": "Eris"
       "posts/recommendations": "Post Recommendation"
       "posts/replacements": "Post Replacement"

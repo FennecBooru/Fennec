@@ -4,6 +4,7 @@ require("digest/md5")
 require("tempfile")
 require("net/http")
 require_relative("seeds/post_deletion_reasons")
+require_relative("seeds/post_flag_reasons")
 require_relative("seeds/post_replacement_rejection_reasons")
 require_relative("seeds/posts")
 
@@ -118,6 +119,7 @@ else
   ModAction.without_logging do
     Seeds.create_aibur_category!(user)
     PostDeletionReasons.run!(user)
+    PostFlagReasons.run!(user)
     PostReplacementRejectionReasons.run!(user)
 
     unless Rails.env.test?

@@ -2628,6 +2628,46 @@ ALTER SEQUENCE public.post_events_id_seq OWNED BY public.post_events.id;
 
 
 --
+-- Name: post_flag_reasons; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.post_flag_reasons (
+    id bigint NOT NULL,
+    creator_id bigint NOT NULL,
+    creator_ip_addr inet NOT NULL,
+    updater_id bigint NOT NULL,
+    updater_ip_addr inet NOT NULL,
+    name character varying NOT NULL,
+    reason character varying NOT NULL,
+    text text DEFAULT ''::text NOT NULL,
+    require_explanation boolean DEFAULT false NOT NULL,
+    require_parent boolean DEFAULT false NOT NULL,
+    "order" integer NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: post_flag_reasons_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.post_flag_reasons_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: post_flag_reasons_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.post_flag_reasons_id_seq OWNED BY public.post_flag_reasons.id;
+
+
+--
 -- Name: post_flags; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4850,6 +4890,13 @@ ALTER TABLE ONLY public.post_events ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: post_flag_reasons id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_flag_reasons ALTER COLUMN id SET DEFAULT nextval('public.post_flag_reasons_id_seq'::regclass);
+
+
+--
 -- Name: post_flags id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5668,6 +5715,14 @@ ALTER TABLE ONLY public.post_disapprovals
 
 ALTER TABLE ONLY public.post_events
     ADD CONSTRAINT post_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: post_flag_reasons post_flag_reasons_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_flag_reasons
+    ADD CONSTRAINT post_flag_reasons_pkey PRIMARY KEY (id);
 
 
 --
@@ -7606,6 +7661,41 @@ CREATE INDEX index_post_events_on_creator_id ON public.post_events USING btree (
 --
 
 CREATE INDEX index_post_events_on_post_id ON public.post_events USING btree (post_id);
+
+
+--
+-- Name: index_post_flag_reasons_on_creator_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_post_flag_reasons_on_creator_id ON public.post_flag_reasons USING btree (creator_id);
+
+
+--
+-- Name: index_post_flag_reasons_on_lower_reason; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_flag_reasons_on_lower_reason ON public.post_flag_reasons USING btree (lower((reason)::text));
+
+
+--
+-- Name: index_post_flag_reasons_on_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_flag_reasons_on_name ON public.post_flag_reasons USING btree (name);
+
+
+--
+-- Name: index_post_flag_reasons_on_order; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_post_flag_reasons_on_order ON public.post_flag_reasons USING btree ("order");
+
+
+--
+-- Name: index_post_flag_reasons_on_updater_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_post_flag_reasons_on_updater_id ON public.post_flag_reasons USING btree (updater_id);
 
 
 --
@@ -9810,6 +9900,14 @@ ALTER TABLE ONLY public.bulk_update_requests
 
 
 --
+-- Name: post_flag_reasons fk_rails_8dc1e9a414; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_flag_reasons
+    ADD CONSTRAINT fk_rails_8dc1e9a414 FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
 -- Name: passkeys fk_rails_902db11bce; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10039,6 +10137,14 @@ ALTER TABLE ONLY public.uploader_buttons
 
 ALTER TABLE ONLY public.notifications
     ADD CONSTRAINT fk_rails_b080fb4855 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: post_flag_reasons fk_rails_b13eea4230; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.post_flag_reasons
+    ADD CONSTRAINT fk_rails_b13eea4230 FOREIGN KEY (updater_id) REFERENCES public.users(id);
 
 
 --
@@ -10552,6 +10658,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213021328'),
 ('20261213013100'),
 ('20261213013046'),
 ('20261212100819'),
@@ -10777,6 +10884,7 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20220106081415');
 
 INSERT INTO "fixes" (id, "index") VALUES
+(252, NULL),
 (250, NULL),
 (249, NULL),
 (248, 2),

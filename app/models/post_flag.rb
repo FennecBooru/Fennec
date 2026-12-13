@@ -5,7 +5,6 @@ class PostFlag < ApplicationRecord
   end
 
   COOLDOWN_PERIOD = 1.day
-  MAPPED_REASONS = Fennec.config.flag_reasons.to_h { |i| [i[:name], i[:reason]] }
 
   belongs_to_user(:creator, ip: true, clones: :updater, counter_cache: "post_flag_count")
   resolvable(:updater)
@@ -109,39 +108,44 @@ class PostFlag < ApplicationRecord
     errors.add(:post, "is deleted") if post.is_deleted?
   end
 
+  def flag_reason
+    return if reason_name.blank? || reason_name == "deletion"
+    return @flag_reason if @flag_reason&.name == reason_name
+    @flag_reason = PostFlagReason.find_by(name: reason_name)
+  end
+
   def validate_reason
-    case reason_name
-    when "deletion"
+    if reason_name == "deletion"
       # You're probably looking at this line as you get this validation failure
       errors.add(:reason, "is not one of the available choices") unless is_deletion
-    when "inferior"
-      if parent_post.blank?
-        errors.add(:parent_id, "must exist")
-        return false
-      end
-      errors.add(:parent_id, "cannot be set to the post being flagged") if parent_post.id == post.id
-    when "uploading_guidelines"
-      errors.add(:reason, "cannot be used") unless post.flaggable_for_guidelines?(creator)
-    when "stuck_in_progress"
-      errors.add(:reason, "cannot be used") unless post.flaggable_for_stuck_in_progress?(creator)
-    else
-      errors.add(:reason, "is not one of the available choices") unless MAPPED_REASONS.key?(reason_name)
+      return
     end
+
+    if flag_reason.nil?
+      errors.add(:reason, "is not one of the available choices")
+      return
+    end
+
+    errors.add(:reason, "cannot be used") unless flag_reason.usable_on?(post, creator)
+    return unless flag_reason.require_parent
+
+    if parent_post.blank?
+      errors.add(:parent_id, "must exist")
+      return false
+    end
+    errors.add(:parent_id, "cannot be set to the post being flagged") if parent_post.id == post.id
   end
 
   def validate_note_required_for_reason
-    return if reason_name.blank?
-    reason = Fennec.config.flag_reasons.find { |r| r[:name].to_s == reason_name.to_s }
-    if reason && reason[:require_explanation] && note.to_s.strip.blank?
+    if flag_reason&.require_explanation && note.to_s.strip.blank?
       errors.add(:note, "is required for the selected reason")
     end
   end
 
   def update_reason
-    case reason_name
-    when "deletion"
-      # NOOP
-    when "inferior"
+    return if flag_reason.nil?
+
+    if flag_reason.require_parent
       return unless parent_post
       old_parent_id = post.parent_id
       post.update_column(:parent_id, parent_post.id)
@@ -154,9 +158,9 @@ class PostFlag < ApplicationRecord
       parent_post.update_has_children_flag
       # Update parent flags on old parent post, if it exists
       Post.find(old_parent_id).update_has_children_flag if old_parent_id && parent_post.id != old_parent_id
-      self.reason = "Inferior version/duplicate of post ##{parent_post.id}"
+      self.reason = flag_reason.flag_reason(parent_post.id)
     else
-      self.reason = MAPPED_REASONS[reason_name]
+      self.reason = flag_reason.flag_reason
     end
   end
 

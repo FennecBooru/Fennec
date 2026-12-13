@@ -363,6 +363,9 @@ Rails.application.routes.draw do
       resources(:disapprovals, controller: "posts/disapprovals", as: "post_disapprovals", only: %i[create index])
       resources(:events, controller: "posts/events", as: "post_events", only: :index)
       resources(:flags, controller: "posts/flags", as: "post_flags", except: %i[edit update])
+      resources(:flag_reasons, controller: "posts/flag_reasons", as: "post_flag_reasons", only: %i[index new create edit update destroy]) do
+        post(:reorder, on: :collection)
+      end
       resource(:eris, controller: "posts/eris", as: "posts_eris", only: %i[show]) do
         collection do
           post(:show)

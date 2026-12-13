@@ -64,7 +64,7 @@ PostFlags.initFlagForm = function () {
 
 
   // Initial state
-  isNoteRequired = form.find("input[name='post_flag[reason_name]']:checked").attr("fata-require-explanation") === "true";
+  isNoteRequired = form.find("input[name='post_flag[reason_name]']:checked").attr("data-require-explanation") === "true";
   isNoteEmpty = (noteField.val() || "").trim() === "";
   noteLabel.toggleClass("required", isNoteRequired);
   toggleSubmitButton();
