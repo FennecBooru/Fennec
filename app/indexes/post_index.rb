@@ -35,7 +35,10 @@ module PostIndex
       mappings: {
         dynamic:           false,
         # tag_category_counts is keyed by category id, so new categories need no mapping change
-        dynamic_templates: [{ tag_category_counts: { path_match: "tag_category_counts.*", mapping: { type: "integer" } } }],
+        dynamic_templates: [
+          { tag_category_counts: { path_match: "tag_category_counts.*", mapping: { type: "integer" } } },
+          { plugin_metatags: { path_match: "plugin_metatags.*", match_mapping_type: "string", mapping: { type: "keyword" } } },
+        ],
         properties:        {
           created_at:               { type: "date" },
           updated_at:               { type: "date" },
@@ -51,6 +54,7 @@ module PostIndex
           change_seq:               { type: "long" },
 
           tag_category_counts:      { type: "object", dynamic: true },
+          plugin_metatags:          { type: "object", dynamic: true },
           comment_count:            { type: "integer" },
           disapproval_count:        { type: "integer" },
 
@@ -174,7 +178,10 @@ module PostIndex
         "artverified"              => { type: :boolean, sql: "EXISTS (SELECT 1 FROM artists WHERE artists.linked_user_id = posts.uploader_id AND artists.name = ANY(string_to_array(posts.tag_string, ' ')))" },
       },
       # posts only have a key for categories they have tags in
-      dynamic_fields: { "tag_category_counts." => ->(id) { { type: :integer, sql: "(posts.tag_category_data->>'#{Integer(id)}')::integer" } } },
+      dynamic_fields: {
+        "tag_category_counts." => ->(id) { { type: :integer, sql: "(posts.tag_category_data->>'#{Integer(id)}')::integer" } },
+        "plugin_metatags."     => ->(name) { PostMetatag.sql_definition(name) },
+      },
       scripts:        { ElasticPostQueryBuilder::RANK_SCRIPT => ElasticPostQueryBuilder::RANK_SQL },
     }
 
@@ -216,6 +223,7 @@ module PostIndex
         has_pending_audio        = data.to_h { |d| [d.id, d.has_pending_audio] }
         audiocounts              = data.to_h { |d| [d.id, d.audiocount] }
         has_verified_artist      = data.to_h { |d| [d.id, d.has_verified_artist] }
+        plugin_metatags          = PostMetatag.index_values(post_ids)
         file_sizes               = data.to_h { |d| [d.id, d.file_size] }
         image_widths             = data.to_h { |d| [d.id, d.image_width] }
         image_heights            = data.to_h { |d| [d.id, d.image_height] }
@@ -246,6 +254,7 @@ module PostIndex
             audiocount:               audiocounts[p.id] || 0,
             disapproval_count:        disapproval_counts[p.id] || 0,
             artverified:              has_verified_artist[p.id] || false,
+            plugin_metatags:          plugin_metatags[p.id] || {},
             views:                    views[p.id] || 0,
             file_size:                file_sizes[p.id] || 0,
             width:                    image_widths[p.id] || 0,
@@ -366,6 +375,7 @@ module PostIndex
       change_seq:               change_seq,
 
       tag_category_counts:      tag_category_data,
+      plugin_metatags:          options_or_get.call(:plugin_metatags, -> { PostMetatag.index_values([id])[id] || {} }),
       comment_count:            options_or_get.call(:comment_count, -> { public_comment_count }),
       disapproval_count:        options_or_get.call(:disapproval_count, -> { ::PostDisapproval.where(post_id: id).pluck(:user_id).size }),
 

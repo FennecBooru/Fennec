@@ -5,10 +5,17 @@
   <%= f.input(:description, as: :string, hint: "Added to the ticket reason.") %>
   <%= f.input(:regex, as: :string, label: "Regex", hint: "Ruby regular expression, case insensitive.") %>
   <%= f.input(:enabled, as: :boolean) %>
-  <%= f.input(:comments, as: :boolean, label: "Check comments") if Feature.enabled?(:comments) %>
-  <%= f.input(:forum_posts, as: :boolean, label: "Check forum posts") if Feature.enabled?(:forums) %>
-  <%= f.input(:dmails, as: :boolean, label: "Check DMails", hint: "Title and body.") %>
-  <%= f.input(:usernames, as: :boolean, label: "Check usernames", hint: "On signup and name changes.") %>
-  <%= f.input(:profile_text, as: :boolean, label: "Check profile text", hint: "About and art info.") %>
+  <% targets = AutomodTarget.available %>
+  <%# keeps the ones that aren't shown, like for features that are turned off %>
+  <% ["", *(@rule.targets - targets.map(&:name))].each do |target| %>
+    <%= hidden_field_tag("automod_rule[targets][]", target, id: nil) %>
+  <% end %>
+  <% targets.each do |target| %>
+    <div class="input boolean">
+      <%= check_box_tag("automod_rule[targets][]", target.name, @rule.targets.include?(target.name), id: "automod_rule_targets_#{target.name}") %>
+      <%= label_tag("automod_rule_targets_#{target.name}", "Check #{target.label}") %>
+      <% if target.hint %><span class="hint"><%= target.hint %></span><% end %>
+    </div>
+  <% end %>
   <%= f.button(:submit, "Submit") %>
 <% end %>

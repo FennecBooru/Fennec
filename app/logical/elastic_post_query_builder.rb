@@ -252,6 +252,7 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     add_tag_string_search_relation(q[:tags])
     add_character_group_search_relation(q[:tag_groups])
     add_group_search_relation(q[:groups])
+    %i[must must_not should].each { |type| send(type).concat(q[:plugin_metatags][type]) }
 
     case q[:order]
     when "id", "id_asc"
@@ -411,8 +412,8 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
 
       order.push({ _score: :desc })
 
-    else # rubocop:disable Lint/DuplicateBranch
-      order.push({ id: :desc })
+    else
+      order.push(PostMetatag.order_clause(q[:order]) || { id: :desc })
     end
 
     # without this ties come back in whatever order the index has them, which can change between

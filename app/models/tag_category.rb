@@ -426,7 +426,7 @@ class TagCategory < ApplicationRecord
 
     added = values - (persisted? ? [name_was, *aliases_was].compact : [])
     added.each do |value|
-      if TagQuery::METATAGS.include?(value) || TagQuery::METATAGS.include?("#{value}tags")
+      if [value, "#{value}tags"].intersect?(TagQuery::METATAGS + PostMetatag.names)
         errors.add(:base, "#{value} is already used by a metatag")
       elsif TagCategory.methods.include?(value.to_sym) || Tag.method_defined?(:"#{value}?") || Post.method_defined?(:"#{value}_tags")
         errors.add(:base, "#{value} is reserved")

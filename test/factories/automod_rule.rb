@@ -6,6 +6,6 @@ FactoryBot.define do
     sequence(:name) { |n| "rule_#{n}" }
     description { "Some description" }
     regex { "forbidden[\\s_]+word" }
-    comments { true }
+    targets { %w[comments] }
   end
 end

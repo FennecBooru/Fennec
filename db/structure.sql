@@ -567,9 +567,9 @@ CREATE TABLE public.automod_rules (
     description text DEFAULT ''::text NOT NULL,
     regex text NOT NULL,
     enabled boolean DEFAULT true NOT NULL,
-    apply_to integer DEFAULT 0 NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    targets character varying[] DEFAULT '{}'::character varying[] NOT NULL
 );
 
 
@@ -10755,6 +10755,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213065811'),
 ('20261213055917'),
 ('20261213055310'),
 ('20261213054456'),

@@ -32,6 +32,16 @@ class AutomodRulesControllerTest < ActionDispatch::IntegrationTest
     end
 
     context("edit action") do
+      should("keep targets that aren't shown") do
+        @rule.update!(targets: %w[comments dmails])
+        stub_admin_config(:enable_comments, false)
+        get_auth(edit_automod_rule_path(@rule), @admin)
+
+        assert_select("input[type=checkbox][value=comments]", count: 0)
+        assert_select("input[type=hidden][value=comments]", count: 1)
+        assert_select("input[type=checkbox][value=dmails][checked]", count: 1)
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::ADMIN).get { edit_automod_rule_path(@rule) }
@@ -42,13 +52,13 @@ class AutomodRulesControllerTest < ActionDispatch::IntegrationTest
     context("create action") do
       should("work") do
         assert_difference(%w[AutomodRule.count ModAction.count], 1) do
-          post_auth(automod_rules_path, @admin, params: { automod_rule: { name: "New", regex: "abc", comments: "1", usernames: "1" } })
+          post_auth(automod_rules_path, @admin, params: { automod_rule: { name: "New", regex: "abc", targets: ["", "comments", "usernames"] } })
         end
 
         rule = AutomodRule.last
 
         assert_redirected_to(automod_rules_path)
-        assert_equal(%w[comments usernames], rule.applies_to)
+        assert_equal(%w[comments usernames], rule.targets)
       end
 
       should("not save an invalid regex") do
@@ -66,13 +76,13 @@ class AutomodRulesControllerTest < ActionDispatch::IntegrationTest
 
     context("update action") do
       should("work") do
-        put_auth(automod_rule_path(@rule), @admin, params: { automod_rule: { regex: "xyz", enabled: "0", comments: "0", dmails: "1" } })
+        put_auth(automod_rule_path(@rule), @admin, params: { automod_rule: { regex: "xyz", enabled: "0", targets: %w[dmails] } })
 
         @rule.reload
 
         assert_equal("xyz", @rule.regex)
         assert_not(@rule.enabled?)
-        assert_equal(%w[dmails], @rule.applies_to)
+        assert_equal(%w[dmails], @rule.targets)
       end
 
       context("access control") do

@@ -26,6 +26,9 @@
 <meta name="enable-autocomplete" content="<%= CurrentUser.user.enable_autocomplete %>">
 <meta name="enable-ratings" content="<%= Feature.enabled?(:ratings) %>">
 <meta name="disabled-metatags" content="<%= Feature.disabled(:metatags).join(" ") %>">
+<% if PostMetatag.names.any? %>
+  <meta name="plugin-metatags" content="<%= { names: PostMetatag.names, order: PostMetatag.order_names }.to_json %>">
+<% end %>
 <meta name="style-usernames" content="<%= CurrentUser.user.style_usernames? %>">
 <meta name="tag-categories" content="<%= TagCategory.as_frontend_json.to_json %>">
 <% if page?("static", "home") %>

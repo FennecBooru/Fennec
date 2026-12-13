@@ -18,7 +18,7 @@ class AutomodRulePolicy < ApplicationPolicy
   end
 
   def permitted_attributes
-    %i[name description regex enabled] + AutomodRule::TARGETS.map(&:to_sym)
+    %i[name description regex enabled] + [{ targets: [] }]
   end
 
   def permitted_search_params

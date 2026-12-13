@@ -10,7 +10,7 @@
   <% end %>
   <% t.column(:description) %>
   <% t.column("Applies To") do |rule| %>
-    <%= rule.applies_to.map(&:humanize).join(", ").presence || "Nothing" %>
+    <%= rule.targets.map(&:humanize).join(", ").presence || "Nothing" %>
   <% end %>
   <% t.column("Enabled") do |rule| %>
     <%= rule.enabled? ? "Yes" : "No" %>

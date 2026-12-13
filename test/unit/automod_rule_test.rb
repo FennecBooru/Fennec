@@ -31,6 +31,30 @@ class AutomodRuleTest < ActiveSupport::TestCase
       end
     end
 
+    should("only allow known targets, but keep ones that are already set") do
+      rule = create(:automod_rule)
+
+      assert_not(rule.update(targets: %w[comments unknown]))
+      rule.reload.update_columns(targets: %w[comments unknown])
+
+      assert(rule.update(targets: %w[dmails unknown]))
+      assert_nil(AutomodTarget.text_for(@user, "unknown"))
+    end
+
+    should("check targets added by plugins") do
+      definitions = AutomodTarget.definitions
+      AutomodTarget.define("mascots", text: ->(mascot) { mascot.artist_name })
+      create(:automod_rule, targets: %w[mascots])
+      mascot = create(:mascot, artist_name: "forbidden_word")
+      names = TicketType.names
+      TicketType.stubs(:names).returns(names + %w[Mascot])
+
+      assert_raises(ArgumentError) { AutomodTarget.define("mascots", text: -> {}) }
+      assert_difference("Ticket.count", 1) { AutomodRule.check!(mascot, %w[mascots]) }
+    ensure
+      AutomodTarget.definitions = definitions
+    end
+
     should("match case insensitively") do
       rule = build(:automod_rule)
 
@@ -42,7 +66,7 @@ class AutomodRuleTest < ActiveSupport::TestCase
 
     context("checking records") do
       setup do
-        @rule = create(:automod_rule, description: "Bad words", comments: true, forum_posts: true, dmails: true, usernames: true, profile_text: true)
+        @rule = create(:automod_rule, description: "Bad words", targets: AutomodTarget.names)
       end
 
       should("open a ticket for a matching comment") do
@@ -104,7 +128,7 @@ class AutomodRuleTest < ActiveSupport::TestCase
       end
 
       should("only check the targets a rule applies to") do
-        @rule.update!(comments: false)
+        @rule.update!(targets: @rule.targets - %w[comments])
 
         assert_no_difference("Ticket.count") do
           perform_enqueued_jobs(only: AutomodCheckJob) do
