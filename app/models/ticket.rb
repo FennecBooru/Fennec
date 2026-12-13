@@ -67,80 +67,9 @@ class Ticket < ApplicationRecord
     .add(:claim, :updater, on: :update, if: -> { saved_change_to_claimant_id? && claimant_id.present? }) { { user_id: claimant_id } }
     .add(:unclaim, :updater, on: :update, if: -> { saved_change_to_claimant_id? && claimant_id.blank? })
 
-  # Permissions Table
-  #
-  # |    Type    |      Can Create     |    Details Visible   |
-  # |:----------:|:-------------------:|:--------------------:|
-  # |   Artist   |         Any         |  Janitor+ / Creator  |
-  # |  Character |         Any         |  Janitor+ / Creator  |
-  # |   Comment  |       Visible       | Moderator+ / Creator |
-  # |    Dmail   | Visible & Recipient | Moderator+ / Creator |
-  # | Forum Post |       Visible       | Moderator+ / Creator |
-  # |    Pool    |         Any         |  Janitor+ / Creator  |
-  # |    Post    |         Any         |  Janitor+ / Creator  |
-  # |  Post Set  |       Visible       | Moderator+ / Creator |
-  # |     Tag    |         Any         |  Janitor+ / Creator  |
-  # |    User    |         Any         |  *Janitor+ / Creator |
-  # |  Wiki Page |         Any         |  Janitor+ / Creator  |
-  # |    Other   |         None        | Moderator+ / Creator |
-  #
-  # * Janitor+ can see details if the creator is Janitor+ or the ticket is a commendation, else Moderator+
-
-  # All procs are executed in context
-  MODELS = {
-    types:        %w[Artist Character Comment Dmail ForumPost Pool Post PostReplacement PostSet Tag User WikiPage],
-    # If the ticket can be viewed
-    view:         {
-      Artist          => ->(user) { user.is_janitor? || user.is?(creator_id) },
-      Character       => ->(user) { user.is_janitor? || user.is?(creator_id) },
-      Comment         => ->(user) { user.is_moderator? || user.is?(creator_id) },
-      Dmail           => ->(user) { user.is_moderator? || user.is?(creator_id) },
-      ForumPost       => ->(user) { user.is_moderator? || user.is?(creator_id) },
-      Pool            => ->(user) { user.is_janitor?  || user.is?(creator_id) },
-      Post            => ->(user) { user.is_janitor?  || user.is?(creator_id) },
-      PostReplacement => ->(user) { user.is_janitor?  || user.is?(creator_id) },
-      PostSet         => ->(user) { user.is_moderator? || user.is?(creator_id) },
-      Tag             => ->(user) { user.is_janitor? || user.is?(creator_id) },
-      User            => ->(user) { user.is_moderator? || user.is?(creator_id) || (user.is_janitor? && (report_type == "commendation" || creator.is_janitor?)) },
-      WikiPage        => ->(user) { user.is_janitor? || user.is?(creator_id) },
-      :default        => ->(user) { user.is_moderator? || user.is?(creator_id) },
-    },
-    # If the ticket's reporter can be seen
-    see_reporter: {
-      default: ->(user) { user.is_moderator? || user.is?(creator_id) },
-    },
-    # If a ticket can be created for the model
-    create:       {
-      Dmail    => ->(user) { model&.visible?(user) && model.to_id == user.id },
-      :default => ->(user) { model&.visible?(user) },
-    },
-    # The target name sent to the bot
-    target:       {
-      Artist          => -> { model&.name },
-      Character       => -> { model&.name },
-      Dmail           => -> { model&.from&.name },
-      Pool            => -> { model&.name },
-      Post            => -> { model&.uploader&.name },
-      PostReplacement => -> { model&.creator&.name },
-      PostSet         => -> { model&.name },
-      Tag             => -> { model&.name },
-      User            => -> { model&.name },
-      WikiPage        => -> { model&.title },
-      :default        => -> {},
-    },
-    accused:      {
-      Comment         => -> { model.creator_id },
-      Dmail           => -> { model.from_id },
-      ForumPost       => -> { model.creator_id },
-      PostReplacement => -> { model.creator_id },
-      User            => -> { model_id },
-      :default        => -> {},
-    },
-  }.to_open_hash.freeze
-
   module ValidationMethods
     def validate_model_type
-      return if MODELS[:types].include?(model_type)
+      return if TicketType.names.include?(model_type)
       errors.add(:model_type, "is not valid")
     end
 
@@ -165,8 +94,7 @@ class Ticket < ApplicationRecord
     end
 
     def initialize_accused
-      proc = MODELS[:accused].fetch(model.class, nil) || MODELS[:accused][:default]
-      self.accused_id = instance_exec(&proc)
+      self.accused_id = instance_exec(&ticket_type.accused)
     end
   end
 
@@ -225,35 +153,26 @@ class Ticket < ApplicationRecord
     end
   end
 
+  def ticket_type
+    # falls back to the default if the model was deleted
+    TicketType.find(model && model_type)
+  end
+
   def bot_target_name
-    case model
-    when Dmail
-      model&.from_name
-    when WikiPage
-      model&.title
-    when Pool, User
-      model&.name
-    when Post
-      model&.uploader_name
-    else
-      model&.creator_name
-    end
+    instance_exec(&ticket_type.target)
   end
 
   def can_see_reporter?(user)
-    proc = MODELS[:see_reporter].fetch(model.class, nil) || MODELS[:see_reporter][:default]
-    instance_exec(user, &proc)
+    user.is_moderator? || user.is?(creator_id)
   end
 
   def can_view?(user)
-    proc = MODELS[:view].fetch(model.class, nil) || MODELS[:view][:default]
-    instance_exec(user, &proc)
+    instance_exec(user, &ticket_type.view)
   end
 
   def can_create_for?(user)
     return false if Feature.disabled(:models).include?(model_type)
-    proc = MODELS[:create].fetch(model.class, nil) || MODELS[:create][:default]
-    instance_exec(user, &proc)
+    instance_exec(user, &ticket_type.create)
   end
 
   def visible?(user)

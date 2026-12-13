@@ -483,7 +483,7 @@ class PostReplacement < ApplicationRecord
     @uploader_linked_artists ||= post.artist_tags.filter_map(&:artist).select { |artist| artist.linked_user_id == creator_id }
   end
 
-  # Used by Ticket#can_create_for? (via MODELS[:create][:default]) to gate reporting a
+  # Used by Ticket#can_create_for? (via TicketType) to gate reporting a
   # specific replacement: staff and the submitter can always report/view it, everyone else
   # only if it isn't rejected and the underlying post is visible to them.
   def visible?(user)
