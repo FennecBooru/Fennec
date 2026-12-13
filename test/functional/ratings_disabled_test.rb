@@ -43,6 +43,23 @@ class RatingsDisabledTest < ActionDispatch::IntegrationTest
       assert_select("input[name='post[rating]']", count: 0)
     end
 
+    should("hide and keep the rating in post versions") do
+      @post.update_with!(@user, rating: "e")
+      version = @post.versions.last
+
+      assert(version.rating_changed)
+      assert_not(version.serializable_hash.key?("rating"))
+      assert_not_includes(version.changes[:added_tags].join(" "), "rating:")
+
+      version.undo!(@user)
+
+      assert_equal("e", @post.reload.rating)
+    end
+
+    should("still count ratings for the stats") do
+      assert_equal(1, StatsUpdater.run![:safe_posts])
+    end
+
     should("leave the rating sections out of the uploader") do
       kinds = UploadSettings.new(@user).layout.pluck(:kind)
 

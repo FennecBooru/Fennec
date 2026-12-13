@@ -3,6 +3,11 @@
 require("test_helper")
 
 class FeatureTest < ActiveSupport::TestCase
+  def post_keys
+    hashes = [@post.serializable_hash(user: @user), @post.thumbnail_attributes(@user), PostPresenter.post_attribute_attribute(@post)]
+    hashes.flat_map { |hash| hash.keys + (hash[:flags].is_a?(Hash) ? hash[:flags].keys : []) }
+  end
+
   context("Feature") do
     should("read the admin config column") do
       assert(Feature.enabled?(:forums))
@@ -32,13 +37,13 @@ class FeatureTest < ActiveSupport::TestCase
     end
 
     # checks everything declared in the registry, so features are covered as soon as they declare what they own
-    Feature.definitions.select { |feature| feature.owned.any? }.each do |feature|
+    Feature.definitions.select { |feature| feature.owned.any? }.each do |feature| # rubocop:disable Metrics/BlockLength
       context("with #{feature.name} disabled") do
         setup do
           @user = create(:user)
           @post = create(:post, uploader: @user)
           @owned = Feature::OWNED_KINDS.index_with { [] }.merge(feature.owned)
-          @post_keys = [@post.serializable_hash(user: @user).keys + @post.thumbnail_attributes(@user).keys].flatten
+          @post_keys = post_keys
           @throttles = UserInfo.new(@user).throttles.keys
           @user_attributes = UserPolicy.new(@user, @user).api_attributes
           stub_admin_config(feature.column, false)
@@ -46,10 +51,17 @@ class FeatureTest < ActiveSupport::TestCase
 
         should("ignore its metatags in searches, and refuse them when changing posts") do
           @owned[:metatags].each do |metatag|
-            assert_includes(TagQuery::METATAGS, metatag)
-            assert_nil(PostSearch::Fields.find(metatag))
+            name, value = metatag.split(":")
 
-            ["#{metatag}:1", "-#{metatag}:any", "~#{metatag.upcase}:true"].each do |query|
+            assert_includes(TagQuery::METATAGS, name)
+            if value
+              assert_not_includes(PostSearch::Fields.find(name).options.map(&:second), value)
+            else
+              assert_nil(PostSearch::Fields.find(name))
+            end
+
+            queries = value ? [metatag, "-#{metatag}", "#{name}:\"#{value}\""] : ["#{name}:1", "-#{name}:any", "~#{name.upcase}:true"]
+            queries.each do |query|
               assert_equal(TagQuery.new("", @user).q, TagQuery.new(query, @user).q, query)
               assert_raises(TagQuery::TermNotAllowedError, query) { TagQuery.ensure_metatags_enabled!("aaa (#{query} bbb)") }
             end
@@ -57,12 +69,15 @@ class FeatureTest < ActiveSupport::TestCase
         end
 
         should("leave its attributes out") do
-          @owned[:post_attributes].each { |attribute| assert_includes(@post_keys, attribute) }
+          # some are only in the exports
+          columns = (Post.column_names + PostVersion.column_names).map(&:to_sym)
+
+          @owned[:post_attributes].each { |attribute| assert_includes(@post_keys + columns, attribute) }
           @owned[:user_attributes].each { |attribute| assert_includes(@user_attributes, attribute) }
           @owned[:throttles].each { |throttle| assert_includes(@throttles, throttle) }
 
-          assert_empty(@post.serializable_hash(user: @user).keys & @owned[:post_attributes])
-          assert_empty(@post.thumbnail_attributes(@user).keys & @owned[:post_attributes])
+          assert_empty(post_keys & @owned[:post_attributes])
+          assert_empty(PostVersionPolicy.new(@user, @post.versions.first).api_attributes & @owned[:post_attributes])
           assert_empty(UserPolicy.new(@user, @user).api_attributes & @owned[:user_attributes])
           assert_empty(UserInfo.new(@user).throttles.keys & @owned[:throttles])
         end
@@ -82,7 +97,9 @@ class FeatureTest < ActiveSupport::TestCase
           DbExportJob.perform_now
 
           assert_equal(DbExportJob::EXPORTS.keys.sort - @owned[:exports], DbExport.pluck(:name).sort)
-          assert_empty(DbExport.find_by!(name: "posts").columns.keys & @owned[:post_attributes].map(&:to_s))
+          %w[posts post_versions].each do |name|
+            assert_empty(DbExport.find_by!(name: name).columns.keys & @owned[:post_attributes].map(&:to_s))
+          end
           assert_empty(DbExport.find_by!(name: "users").columns.keys & @owned[:user_attributes].map(&:to_s))
         end
       end

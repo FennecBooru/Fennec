@@ -122,7 +122,11 @@ class TagQuery
   def self.disabled_metatags_in(query)
     disabled = Feature.disabled(:metatags)
     return [] if disabled.empty?
-    query.to_s.scan(/(?:\A|[\s(])[-~]?(#{disabled.join('|')}):/i).flatten.map(&:downcase).uniq
+    regex = disabled.map do |metatag|
+      name, value = metatag.split(":")
+      value ? "#{name}:\"?#{value}\"?(?=[\\s)]|\\z)" : "#{name}(?=:)"
+    end
+    query.to_s.scan(/(?:\A|[\s(])[-~]?(#{regex.join('|')})/i).flatten.map { |metatag| metatag.downcase.delete('"') }.uniq
   end
 
   # Searches ignore disabled metatags, which would match more posts than intended when the posts are going to be changed
@@ -297,10 +301,11 @@ class TagQuery
         next
       end
 
-      next if disabled_metatags.include?(metatag_name.downcase.sub(/\A[-~]/, ""))
-
       # Remove quotes from description:"abc def"
       g2 = g2.delete_prefix('"').delete_suffix('"')
+
+      name = metatag_name.downcase.sub(/\A[-~]/, "")
+      next if disabled_metatags.include?(name) || disabled_metatags.include?("#{name}:#{g2.downcase}")
 
       type = METATAG_SEARCH_TYPE.fetch(metatag_name[0], :must)
       case metatag_name.downcase

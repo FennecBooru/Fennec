@@ -20,12 +20,13 @@ class UploadPolicy < ApplicationPolicy
   end
 
   def permitted_search_params
-    params = super + %i[uploader_id uploader_name source source_matches rating parent_id post_id has_post post_tags_match status backtrace tag_string] + nested_search_params(uploader: User)
+    params = super + %i[uploader_id uploader_name source source_matches parent_id post_id has_post post_tags_match status backtrace tag_string] + nested_search_params(uploader: User)
+    params << :rating if Feature.enabled?(:ratings)
     params << :ip_addr if can_search_ip_addr?
     params
   end
 
   def api_attributes
-    super + %i[md5 file_ext file_size image_width image_height status status_message uploader_name media_asset_id] - %i[upload_media_asset_id]
+    super + %i[md5 file_ext file_size image_width image_height status status_message uploader_name media_asset_id] - %i[upload_media_asset_id] - Feature.disabled(:post_attributes)
   end
 end

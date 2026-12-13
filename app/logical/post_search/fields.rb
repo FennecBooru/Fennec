@@ -9,7 +9,7 @@ module PostSearch
     mattr_accessor(:static_fields, default: [])
     mattr_accessor(:categories, default: [])
 
-    Field = Struct.new(:type, :category, :metatag, :name, :hint, :negatable, :options, :input_options, :feature, keyword_init: true) do
+    Field = Struct.new(:type, :category, :metatag, :name, :hint, :negatable, :options, :input_options, keyword_init: true) do
       def field_name
         "search[#{metatag}]"
       end
@@ -22,10 +22,12 @@ module PostSearch
         "search_#{metatag}"
       end
 
-      # options can be a proc, for ones that depend on tag categories
+      # options can be a proc, for ones that depend on tag categories. ones that belong to disabled features are left out
       def options
         value = self[:options]
-        value.respond_to?(:call) ? value.call : value
+        value = value.call if value.respond_to?(:call)
+        disabled = Feature.disabled(:metatags)
+        value&.reject { |_label, option| disabled.include?("#{metatag}:#{option}") }
       end
 
       def to_h
@@ -34,9 +36,8 @@ module PostSearch
     end
 
     module Methods
-      # feature: only shown while that feature is enabled
-      def add_field(type, metatag, category:, name: metatag.to_s.titleize, hint: nil, negatable: false, options: nil, input_options: {}, feature: nil)
-        static_fields << Field.new(type: type, category: category, metatag: metatag, name: name, hint: hint, negatable: negatable, options: options, input_options: input_options, feature: feature)
+      def add_field(type, metatag, category:, name: metatag.to_s.titleize, hint: nil, negatable: false, options: nil, input_options: {})
+        static_fields << Field.new(type: type, category: category, metatag: metatag, name: name, hint: hint, negatable: negatable, options: options, input_options: input_options)
       end
 
       def add_text_field(metatag, **)
@@ -92,7 +93,7 @@ module PostSearch
       # The tag category count fields depend on which categories exist, so they're added here
       def fields
         disabled = Feature.disabled(:metatags)
-        static_fields.select { |f| (f.feature.nil? || Feature.enabled?(f.feature)) && disabled.exclude?(f.metatag.to_s) } + TagCategory.categories.map do |category|
+        static_fields.reject { |f| disabled.include?(f.metatag.to_s) } + TagCategory.categories.map do |category|
           short_name = category.aliases.first || category.name
           Field.new(type: :range, category: "Scores & Counts", metatag: :"#{short_name}tags", name: "#{category.title} Tag Count", negatable: true, input_options: {})
         end
@@ -111,16 +112,16 @@ module PostSearch
     RATING_OPTIONS = [%w[Safe s], %w[Questionable q], %w[Explicit e]].freeze
     STATUS_OPTIONS = [%w[Active active], %w[Pending pending], %w[Flagged flagged], %w[Deleted deleted], %w[Appealed appealed],
                       %w[Unlisted unlisted], ["In Progress", "in_progress"], %w[Modqueue modqueue], %w[Any any], %w[All all],].freeze
-    LOCKED_OPTIONS = -> { [(%w[Rating rating] if Feature.enabled?(:ratings)), %w[Note note], %w[Status status]].compact }
+    LOCKED_OPTIONS = [%w[Rating rating], %w[Note note], %w[Status status]].freeze
     CHILD_OPTIONS = [%w[Any any], %w[None none]].freeze
     FILETYPE_OPTIONS = Post::EXTENSIONS.map { |ext| [ext.upcase, ext] }.freeze
     ORDER_OPTIONS = -> { TagQuery.order_metatags.map { |o| [o.tr("_", " ").titleize, o] } }
 
     category("Rating & Status") do
-      add_select_field(:rating, RATING_OPTIONS, negatable: true, hint: "Leave blank for any rating", feature: :ratings)
+      add_select_field(:rating, RATING_OPTIONS, negatable: true, hint: "Leave blank for any rating")
       add_select_field(:status, STATUS_OPTIONS, hint: "Defaults to not deleted or unlisted")
       add_select_field(:locked, LOCKED_OPTIONS, negatable: true, name: "Locked Field")
-      add_boolean_field(:ratinglocked, feature: :ratings)
+      add_boolean_field(:ratinglocked)
       add_boolean_field(:notelocked)
       add_boolean_field(:statuslocked)
     end
@@ -193,7 +194,7 @@ module PostSearch
       add_boolean_field(:inpool, name: "In A Pool")
       add_boolean_field(:pending_replacements, name: "Has Pending Replacements")
       add_boolean_field(:pending_audio, name: "Has Pending Audio Tracks")
-      add_boolean_field(:artverified, name: "Verified Artist Upload", feature: :uploader_verification)
+      add_boolean_field(:artverified, name: "Verified Artist Upload")
     end
 
     category("Misc") do

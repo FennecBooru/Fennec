@@ -16,9 +16,11 @@ class PostsDecorator < ApplicationDecorator
     klass << "post-status-deleted" if post.is_deleted?
     klass << "post-status-has-parent" if post.parent_id
     klass << "post-status-has-children" if post.has_visible_children?(user)
-    klass << "post-rating-safe" if post.rating == "s"
-    klass << "post-rating-questionable" if post.rating == "q"
-    klass << "post-rating-explicit" if post.rating == "e"
+    if Feature.enabled?(:ratings)
+      klass << "post-rating-safe" if post.rating == "s"
+      klass << "post-rating-questionable" if post.rating == "q"
+      klass << "post-rating-explicit" if post.rating == "e"
+    end
     klass << "blacklistable" unless options[:no_blacklist]
     klass
   end
@@ -73,7 +75,7 @@ class PostsDecorator < ApplicationDecorator
       link_params["post_set_id"] = options[:post_set_id]
     end
 
-    tooltip = "Rating: #{post.rating}\nID: #{post.id}\nDate: #{post.created_at}\nStatus: #{post.status}\nScore: #{post.score}"
+    tooltip = "#{"Rating: #{post.rating}\n" if Feature.enabled?(:ratings)}ID: #{post.id}\nDate: #{post.created_at}\nStatus: #{post.status}\nScore: #{post.score}"
     tooltip += "\nUploader: #{post.uploader_name}" if user.is_staff? || user.show_post_uploader?
     if user.is_staff? && (post.is_flagged? || post.is_deleted?)
       flag = post.flags.order(id: :desc).first

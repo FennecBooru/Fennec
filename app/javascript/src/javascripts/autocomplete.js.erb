@@ -69,7 +69,7 @@ Autocomplete.initialize_tag_autocomplete = function() {
         return;
       }
 
-      if (Autocomplete.CATEGORY_METATAGS.includes(metatag) || (Utility.meta("disabled-metatags") || "").split(" ").includes(metatag)) {
+      if (Autocomplete.CATEGORY_METATAGS.includes(metatag) || Autocomplete.is_disabled(metatag)) {
         resp([]);
         return;
       }
@@ -373,6 +373,11 @@ Autocomplete.normal_source = function(term, resp) {
   });
 }
 
+// metatags that belong to features that are turned off
+Autocomplete.is_disabled = function(metatag) {
+  return (Utility.meta("disabled-metatags") || "").split(" ").includes(metatag);
+}
+
 Autocomplete.static_metatags = {
   order: Autocomplete.ORDER_METATAGS,
   status: [
@@ -401,7 +406,7 @@ Autocomplete.static_metatags = {
 Autocomplete.static_metatag_source = function(term, resp, metatag) {
   var sub_metatags = this.static_metatags[metatag];
 
-  var matches = sub_metatags.filter(sub_metatag => sub_metatag.startsWith(term.toLowerCase()));
+  var matches = sub_metatags.filter(sub_metatag => sub_metatag.startsWith(term.toLowerCase()) && !Autocomplete.is_disabled(`${metatag}:${sub_metatag}`));
   matches = matches.map(sub_metatag => `${metatag}:${sub_metatag}`).sort().slice(0, 10);
 
   resp(matches);

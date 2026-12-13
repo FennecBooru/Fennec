@@ -106,9 +106,11 @@ class PostPresenter < Presenter
     klass << "post-status-in-progress" if post.is_in_progress?
     klass << "post-status-has-parent" if post.parent_id
     klass << "post-status-has-children" if post.has_visible_children?(CurrentUser.user)
-    klass << "post-rating-safe" if post.rating == "s"
-    klass << "post-rating-questionable" if post.rating == "q"
-    klass << "post-rating-explicit" if post.rating == "e"
+    if Feature.enabled?(:ratings)
+      klass << "post-rating-safe" if post.rating == "s"
+      klass << "post-rating-questionable" if post.rating == "q"
+      klass << "post-rating-explicit" if post.rating == "e"
+    end
     klass << "blacklistable" unless options[:no_blacklist]
     klass
   end
@@ -120,7 +122,7 @@ class PostPresenter < Presenter
   end
 
   def self.post_attribute_attribute(post)
-    {
+    attributes = {
       id:            post.id,
       created_at:    post.created_at,
       updated_at:    post.updated_at,
@@ -166,7 +168,8 @@ class PostPresenter < Presenter
       locked_tags:   post.locked_tags&.split || [],
       is_favorited:  post.is_favorited?(CurrentUser.user),
       own_vote:      post.own_vote(CurrentUser.user),
-    }.except(*Feature.disabled(:post_attributes))
+    }
+    Post.without_disabled_attributes(attributes)
   end
 
   def image_attributes

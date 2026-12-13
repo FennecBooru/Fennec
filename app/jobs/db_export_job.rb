@@ -13,7 +13,7 @@ class DbExportJob < ApplicationJob
   end.freeze
 
   # exports with columns that belong to features
-  FEATURE_COLUMNS = { "posts" => :post_attributes, "users" => :user_attributes }.freeze
+  FEATURE_COLUMNS = { "posts" => :post_attributes, "post_versions" => :post_attributes, "users" => :user_attributes }.freeze
 
   def perform
     return unless Feature.enabled?(:db_exports)

@@ -14,18 +14,14 @@
       ["Active posts", "active_posts", "total_posts"],
       ["Deleted posts", "deleted_posts", "total_posts"],
       ["Destroyed posts", "destroyed_posts", "total_posts"],
-      *(if Feature.enabled?(:ratings)
-          [["Safe posts", "safe_posts", "existing_posts"],
-           ["Questionable posts", "questionable_posts", "existing_posts"],
-           ["Explicit posts", "explicit_posts", "existing_posts"]]
-        end),
+      ["Safe posts", "safe_posts", "existing_posts"],
+      ["Questionable posts", "questionable_posts", "existing_posts"],
+      ["Explicit posts", "explicit_posts", "existing_posts"],
       ["Total post votes", "total_votes"],
       ["Note count", "total_notes"],
       ["Total favorited posts", "total_favorites"],
-      *(if Feature.enabled?(:pools)
-          [%w[Pools total_pools],
-           ["Average posts per pool", "average_posts_per_pool"]]
-        end),
+      %w[Pools total_pools],
+      ["Average posts per pool", "average_posts_per_pool"],
       ["Public sets", "public_sets", "total_sets"],
       ["Private sets", "private_sets", "total_sets"],
       ["Average posts per set", "average_posts_per_set"],

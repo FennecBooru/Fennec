@@ -12,6 +12,6 @@ class PostVersionPolicy < ApplicationPolicy
   end
 
   def api_attributes
-    super + %i[updater_name]
+    super + %i[updater_name] - Feature.disabled(:post_attributes)
   end
 end
