@@ -1,0 +1,36 @@
+<%= render("search") %>
+<h1>AutoMod Rules</h1>
+
+<p>New and edited content is checked against the enabled rules. When one matches, a ticket is opened for staff to review.</p>
+
+<%= table_for(@rules) do |t| %>
+  <% t.column(:name) %>
+  <% t.column("Regex") do |rule| %>
+    <code><%= rule.regex.truncate(60) %></code>
+  <% end %>
+  <% t.column(:description) %>
+  <% t.column("Applies To") do |rule| %>
+    <%= rule.applies_to.map(&:humanize).join(", ").presence || "Nothing" %>
+  <% end %>
+  <% t.column("Enabled") do |rule| %>
+    <%= rule.enabled? ? "Yes" : "No" %>
+  <% end %>
+  <% t.column("Creator") do |rule| %>
+    <%= link_to_user(rule.creator) %>
+    <p><%= compact_time(rule.created_at) %></p>
+  <% end %>
+  <% if policy(AutomodRule).all?(:update?, :destroy?) %>
+    <% t.column do |rule| %>
+      <%= link_to("Edit", edit_automod_rule_path(rule)) %> |
+      <%= link_to("Delete", automod_rule_path(rule), method: :delete, data: { confirm: "Are you sure you want to delete this rule?" }) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= numbered_paginator(@rules) %>
+
+<%= render("secondary_links") %>
+
+<% content_for(:page_title) do %>
+  AutoMod Rules
+<% end %>

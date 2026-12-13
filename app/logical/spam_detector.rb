@@ -38,7 +38,8 @@ class SpamDetector
   end
 
   def self.ticket_count(user)
-    tickets = User.system.tickets.where("created_at > ?", AUTOBAN_WINDOW.ago)
+    # automod tickets aren't confirmed spam, so they don't count
+    tickets = Ticket.spam.where(created_at: AUTOBAN_WINDOW.ago..)
 
     dmails = tickets.where(model: Dmail.sent_by(user))
     comments = tickets.where(model: user.comments)

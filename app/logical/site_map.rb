@@ -238,6 +238,7 @@ module SiteMap
     link("IP Addresses", policy: Moderator::IpAddrSearch)                           { moderator_ip_addrs_path }
     link("IP Bans", policy: IpBan)                                                  { ip_bans_path }
     link("Email Blacklist", policy: EmailBlacklist, visible: logged_in_with_email)  { email_blacklists_path }
+    link("AutoMod Rules", policy: AutomodRule)                                      { automod_rules_path }
     link("Alt List", policy: %i[admin user], action: :alt_list?)                    { alt_list_admin_users_path }
     link("Quick Rules", policy: QuickRule, action: :create?, feature: :rules)       { quick_rules_path }
     link("Rule Categories", policy: RuleCategory, action: :order?, feature: :rules) { order_rule_categories_path }

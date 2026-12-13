@@ -1,0 +1,5 @@
+<%= form_search(path: automod_rules_path) do |f| %>
+  <%= f.input(:name, hint: "Use * for wildcard") %>
+  <%= f.input(:regex, hint: "Use * for wildcard") %>
+  <%= f.input(:enabled, collection: [%w[Yes true], %w[No false]], include_blank: true) %>
+<% end %>

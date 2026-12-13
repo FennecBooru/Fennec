@@ -28,6 +28,8 @@ class ForumPost < ApplicationRecord
   after_destroy(:update_topic_updated_at_on_destroy)
   after_destroy(-> { category.decrement!(:post_count) })
   after_save(:log_voting_change, if: :saved_change_to_allow_voting?, unless: :destroyed?)
+  after_save(:hide_topic_if_original_post)
+  after_commit(-> { AutomodRule.check_later(self, %i[forum_posts], creator) }, on: %i[create update], if: :saved_change_to_body?)
   normalizes(:body, with: ->(body) { body.gsub("\r\n", "\n") })
   validates(:body, :creator_id, presence: true)
   validates(:body, length: { minimum: 1, maximum: -> { AdminConfig.instance.forum_post_max_size } })
@@ -38,7 +40,6 @@ class ForumPost < ApplicationRecord
   validate(:validate_category_allows_replies, on: :create)
   validate(:validate_creator_is_not_limited, on: :create)
   validate(:validate_not_aibur, if: :will_save_change_to_is_hidden?)
-  after_save(:hide_topic_if_original_post)
 
   attr_accessor(:bypass_limits, :is_merging)
 

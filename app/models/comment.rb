@@ -24,6 +24,7 @@ class Comment < ApplicationRecord
   after_destroy(:refresh_post_public_comment_count)
   after_destroy(:update_last_commented_at_on_destroy)
   after_save(:update_last_commented_at_on_destroy, if: ->(rec) { rec.is_hidden? && rec.saved_change_to_is_hidden? })
+  after_commit(-> { AutomodRule.check_later(self, %i[comments], creator) }, on: %i[create update], if: :saved_change_to_body?)
 
   modactions(:comment)
     .add(:update, :updater, on: :update, if: -> { updater_id != creator_id && !saved_change_to_is_hidden? }) { { user_id: creator_id } }

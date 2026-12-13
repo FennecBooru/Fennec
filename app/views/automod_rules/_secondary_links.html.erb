@@ -1,0 +1,6 @@
+<% content_for(:secondary_links) do %>
+  <%= subnav_link_to("Listing", automod_rules_path) %>
+  <%= subnav_link_to_if(policy(AutomodRule).create?, "New", new_automod_rule_path) %>
+  |
+  <%= subnav_link_to("Tickets", tickets_path) %>
+<% end %>

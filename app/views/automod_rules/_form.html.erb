@@ -1,0 +1,14 @@
+<%= error_messages_for("rule") %>
+
+<%= custom_form_for(@rule) do |f| %>
+  <%= f.input(:name, as: :string, hint: "Shown in the ticket reason.") %>
+  <%= f.input(:description, as: :string, hint: "Added to the ticket reason.") %>
+  <%= f.input(:regex, as: :string, label: "Regex", hint: "Ruby regular expression, case insensitive.") %>
+  <%= f.input(:enabled, as: :boolean) %>
+  <%= f.input(:comments, as: :boolean, label: "Check comments") %>
+  <%= f.input(:forum_posts, as: :boolean, label: "Check forum posts") %>
+  <%= f.input(:dmails, as: :boolean, label: "Check DMails", hint: "Title and body.") %>
+  <%= f.input(:usernames, as: :boolean, label: "Check usernames", hint: "On signup and name changes.") %>
+  <%= f.input(:profile_text, as: :boolean, label: "Check profile text", hint: "About and art info.") %>
+  <%= f.button(:submit, "Submit") %>
+<% end %>
