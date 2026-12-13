@@ -5,15 +5,7 @@
 # after "user_feedback".
 class RenameUserFeedbacksNotNullConstraints < ActiveRecord::Migration[8.1]
   def change
-    reversible do |dir|
-      dir.up do
-        rename_constraint_if_exists(:user_feedbacks, "user_feedback_created_at_not_null", "user_feedbacks_created_at_not_null")
-        rename_constraint_if_exists(:user_feedbacks, "user_feedback_updated_at_not_null", "user_feedbacks_updated_at_not_null")
-      end
-      dir.down do
-        rename_constraint_if_exists(:user_feedbacks, "user_feedbacks_created_at_not_null", "user_feedback_created_at_not_null")
-        rename_constraint_if_exists(:user_feedbacks, "user_feedbacks_updated_at_not_null", "user_feedback_updated_at_not_null")
-      end
-    end
+    rename_constraint_if_exists(:user_feedbacks, "user_feedback_created_at_not_null", "user_feedbacks_created_at_not_null")
+    rename_constraint_if_exists(:user_feedbacks, "user_feedback_updated_at_not_null", "user_feedbacks_updated_at_not_null")
   end
 end
