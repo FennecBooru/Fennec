@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_021328) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_034510) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -339,6 +339,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_021328) do
     t.index ["post_id", "sequence_number"], name: "index_audio_tracks_on_post_id_and_sequence_number", unique: true
     t.index ["post_id"], name: "index_audio_tracks_on_post_id"
     t.index ["rejector_id"], name: "index_audio_tracks_on_rejector_id"
+  end
+
+  create_table "automod_rules", force: :cascade do |t|
+    t.bigint "creator_id", null: false
+    t.inet "creator_ip_addr", null: false
+    t.bigint "updater_id", null: false
+    t.inet "updater_ip_addr", null: false
+    t.string "name", null: false
+    t.text "description", default: "", null: false
+    t.text "regex", null: false
+    t.boolean "enabled", default: true, null: false
+    t.integer "apply_to", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_automod_rules_on_lower_name", unique: true
+    t.index ["creator_id"], name: "index_automod_rules_on_creator_id"
+    t.index ["updater_id"], name: "index_automod_rules_on_updater_id"
   end
 
   create_table "avoid_posting_versions", force: :cascade do |t|
@@ -2223,6 +2240,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_021328) do
   add_foreign_key "audio_tracks", "users", column: "approver_id"
   add_foreign_key "audio_tracks", "users", column: "creator_id"
   add_foreign_key "audio_tracks", "users", column: "rejector_id"
+  add_foreign_key "automod_rules", "users", column: "creator_id"
+  add_foreign_key "automod_rules", "users", column: "updater_id"
   add_foreign_key "avoid_posting_versions", "avoid_postings"
   add_foreign_key "avoid_posting_versions", "users", column: "updater_id"
   add_foreign_key "avoid_postings", "tags"

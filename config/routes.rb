@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     get("yiffspace/callback", controller: "yiffspace", action: "callback")
   end
 
+  resources(:automod_rules, except: %i[show])
   namespace(:admin) do
     resources(:users, only: %i[edit update]) do
       member do

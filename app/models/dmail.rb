@@ -23,6 +23,7 @@ class Dmail < ApplicationRecord
   before_create(:auto_report_spam)
   before_create(:auto_read_if_filtered)
   after_create(:update_recipient)
+  after_commit(-> { AutomodRule.check_later(self, %i[dmails], from) }, on: :create)
   after_commit(:send_email, on: :create, unless: :no_email_notification)
 
   attr_accessor(:bypass_limits, :no_email_notification, :original)

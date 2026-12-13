@@ -548,6 +548,45 @@ ALTER SEQUENCE public.audio_tracks_id_seq OWNED BY public.audio_tracks.id;
 
 
 --
+-- Name: automod_rules; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.automod_rules (
+    id bigint NOT NULL,
+    creator_id bigint NOT NULL,
+    creator_ip_addr inet NOT NULL,
+    updater_id bigint NOT NULL,
+    updater_ip_addr inet NOT NULL,
+    name character varying NOT NULL,
+    description text DEFAULT ''::text NOT NULL,
+    regex text NOT NULL,
+    enabled boolean DEFAULT true NOT NULL,
+    apply_to integer DEFAULT 0 NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: automod_rules_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.automod_rules_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: automod_rules_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.automod_rules_id_seq OWNED BY public.automod_rules.id;
+
+
+--
 -- Name: avoid_posting_versions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4526,6 +4565,13 @@ ALTER TABLE ONLY public.audio_tracks ALTER COLUMN id SET DEFAULT nextval('public
 
 
 --
+-- Name: automod_rules id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.automod_rules ALTER COLUMN id SET DEFAULT nextval('public.automod_rules_id_seq'::regclass);
+
+
+--
 -- Name: avoid_posting_versions id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5259,6 +5305,14 @@ ALTER TABLE ONLY public.audio_track_media_assets
 
 ALTER TABLE ONLY public.audio_tracks
     ADD CONSTRAINT audio_tracks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: automod_rules automod_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.automod_rules
+    ADD CONSTRAINT automod_rules_pkey PRIMARY KEY (id);
 
 
 --
@@ -6310,6 +6364,27 @@ CREATE UNIQUE INDEX index_audio_tracks_on_post_id_file_md5_default_approved ON p
 --
 
 CREATE INDEX index_audio_tracks_on_rejector_id ON public.audio_tracks USING btree (rejector_id);
+
+
+--
+-- Name: index_automod_rules_on_creator_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_automod_rules_on_creator_id ON public.automod_rules USING btree (creator_id);
+
+
+--
+-- Name: index_automod_rules_on_lower_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_automod_rules_on_lower_name ON public.automod_rules USING btree (lower((name)::text));
+
+
+--
+-- Name: index_automod_rules_on_updater_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_automod_rules_on_updater_id ON public.automod_rules USING btree (updater_id);
 
 
 --
@@ -9724,6 +9799,14 @@ ALTER TABLE ONLY public.note_versions
 
 
 --
+-- Name: automod_rules fk_rails_61b6efbf17; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.automod_rules
+    ADD CONSTRAINT fk_rails_61b6efbf17 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
 -- Name: idempotency_tokens fk_rails_6237054a00; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10129,6 +10212,14 @@ ALTER TABLE ONLY public.pools
 
 ALTER TABLE ONLY public.uploader_buttons
     ADD CONSTRAINT fk_rails_ae27ad0a81 FOREIGN KEY (section_id) REFERENCES public.uploader_sections(id) ON DELETE CASCADE;
+
+
+--
+-- Name: automod_rules fk_rails_af3a8c8cd0; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.automod_rules
+    ADD CONSTRAINT fk_rails_af3a8c8cd0 FOREIGN KEY (creator_id) REFERENCES public.users(id);
 
 
 --
@@ -10658,6 +10749,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213034510'),
 ('20261213021328'),
 ('20261213013100'),
 ('20261213013046'),

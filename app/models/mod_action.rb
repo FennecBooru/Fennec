@@ -41,6 +41,7 @@ class ModAction < ApplicationRecord
     message old_message
     domain
     label old_label section_label
+    regex old_regex enabled old_enabled
   ].freeze
 
   store_accessor(:values, *VALUES)
@@ -170,6 +171,35 @@ class ModAction < ApplicationRecord
     comment_update:                             {
       text: ->(mod, user) { "Edited comment ##{mod.subject_id} by #{user}" },
       json: %i[user_id],
+    },
+
+    ### AutoMod Rule ###
+    # regexes are hidden from non-admins so they can't be worked around
+    automod_rule_create:                        {
+      text: ->(mod, _user) do
+        text = "Created automod rule \"#{mod.name}\""
+        text += ": [nodtext]#{mod.regex}[/nodtext]" if CurrentUser.user.is_admin?
+        text
+      end,
+      json: ->(_mod, _user) { CurrentUser.user.is_admin? ? %i[name regex] : %i[name] },
+    },
+    automod_rule_delete:                        {
+      text: ->(mod, _user) do
+        text = "Deleted automod rule \"#{mod.name}\""
+        text += ": [nodtext]#{mod.regex}[/nodtext]" if CurrentUser.user.is_admin?
+        text
+      end,
+      json: ->(_mod, _user) { CurrentUser.user.is_admin? ? %i[name regex] : %i[name] },
+    },
+    automod_rule_update:                        {
+      text: ->(mod, _user) do
+        text = "Updated automod rule \"#{mod.name}\""
+        text += "\nChanged name from \"#{mod.old_name}\" to \"#{mod.name}\"" if mod.name != mod.old_name
+        text += "\nChanged regex from [nodtext]#{mod.old_regex}[/nodtext] to [nodtext]#{mod.regex}[/nodtext]" if mod.regex != mod.old_regex && CurrentUser.user.is_admin?
+        text += "\n#{mod.enabled ? 'Enabled' : 'Disabled'}" if mod.enabled != mod.old_enabled
+        text
+      end,
+      json: ->(_mod, _user) { CurrentUser.user.is_admin? ? %i[name old_name regex old_regex enabled old_enabled] : %i[name old_name enabled old_enabled] },
     },
 
     ### Post Deletion Reason ###

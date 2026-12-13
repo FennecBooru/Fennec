@@ -214,6 +214,7 @@ class User < ApplicationRecord
   # a reset link sent before the password or email changed shouldn't still work
   after_update(:invalidate_password_reset_nonces, if: -> { saved_change_to_bcrypt_password_hash? || saved_change_to_email? })
   after_save(:update_cache)
+  after_commit(:automod_check, on: %i[create update])
   after_update(if: ->(rec) { rec.saved_change_to_profile_about? || rec.saved_change_to_profile_artinfo? || rec.saved_change_to_blacklisted_tags? }) do |rec|
     UserTextVersion.create_version(rec, updater || self)
   end
@@ -402,6 +403,13 @@ class User < ApplicationRecord
     def update_cache
       Cache.write("uin:#{id}", name, expires_in: 4.hours)
       Cache.write("uni:#{User.normalize_name(name)}", id, expires_in: 4.hours)
+    end
+
+    def automod_check
+      targets = []
+      targets << :usernames if saved_change_to_name?
+      targets << :profile_text if saved_change_to_profile_about? || saved_change_to_profile_artinfo?
+      AutomodRule.check_later(self, targets, self)
     end
   end
 
