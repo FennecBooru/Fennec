@@ -9420,14 +9420,6 @@ ALTER TABLE ONLY public.rule_categories
 
 
 --
--- Name: bans fk_rails_2234692cb1; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.bans
-    ADD CONSTRAINT fk_rails_2234692cb1 FOREIGN KEY (creator_id) REFERENCES public.users(id);
-
-
---
 -- Name: post_deletions fk_rails_223f15f198; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10012,6 +10004,14 @@ ALTER TABLE ONLY public.post_set_maintainers
 
 
 --
+-- Name: edit_histories fk_rails_7154af3ea7; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.edit_histories
+    ADD CONSTRAINT fk_rails_7154af3ea7 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
 -- Name: user_events fk_rails_717ccf5f73; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10092,6 +10092,14 @@ ALTER TABLE ONLY public.post_versions
 
 
 --
+-- Name: bans fk_rails_7e7295a4fe; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bans
+    ADD CONSTRAINT fk_rails_7e7295a4fe FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
 -- Name: takedowns fk_rails_81949de190; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10129,22 +10137,6 @@ ALTER TABLE ONLY public.passkeys
 
 ALTER TABLE ONLY public.tag_aliases
     ADD CONSTRAINT fk_rails_90fd158a45 FOREIGN KEY (forum_topic_id) REFERENCES public.forum_topics(id) ON DELETE SET NULL;
-
-
---
--- Name: edit_histories fk_rails_92d53c2439; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.edit_histories
-    ADD CONSTRAINT fk_rails_92d53c2439 FOREIGN KEY (updater_id) REFERENCES public.users(id);
-
-
---
--- Name: user_feedbacks fk_rails_9329a36823; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.user_feedbacks
-    ADD CONSTRAINT fk_rails_9329a36823 FOREIGN KEY (updater_id) REFERENCES public.users(id);
 
 
 --
@@ -10289,14 +10281,6 @@ ALTER TABLE ONLY public.forum_category_visits
 
 ALTER TABLE ONLY public.user_text_versions
     ADD CONSTRAINT fk_rails_a72e6f79a8 FOREIGN KEY (updater_id) REFERENCES public.users(id);
-
-
---
--- Name: favorites fk_rails_a7668ef613; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.favorites
-    ADD CONSTRAINT fk_rails_a7668ef613 FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -10452,6 +10436,14 @@ ALTER TABLE ONLY public.post_set_versions
 
 
 --
+-- Name: user_feedbacks fk_rails_b7a911d899; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_feedbacks
+    ADD CONSTRAINT fk_rails_b7a911d899 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
 -- Name: staff_notes fk_rails_bab7e2d92a; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10596,11 +10588,11 @@ ALTER TABLE ONLY public.audio_tracks
 
 
 --
--- Name: favorites fk_rails_d20e53bb68; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: favorites fk_rails_d15744e438; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.favorites
-    ADD CONSTRAINT fk_rails_d20e53bb68 FOREIGN KEY (post_id) REFERENCES public.posts(id);
+    ADD CONSTRAINT fk_rails_d15744e438 FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -10689,6 +10681,14 @@ ALTER TABLE ONLY public.tag_implications
 
 ALTER TABLE ONLY public.tag_implications
     ADD CONSTRAINT fk_rails_dc36b558a4 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
+-- Name: favorites fk_rails_dcaf44a136; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.favorites
+    ADD CONSTRAINT fk_rails_dcaf44a136 FOREIGN KEY (post_id) REFERENCES public.posts(id);
 
 
 --
@@ -10882,6 +10882,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213150127'),
 ('20261213122415'),
 ('20261213120937'),
 ('20261213071214'),
