@@ -68,7 +68,7 @@ Rails.application.configure do
     method, settings = Fennec.config.email.config
     config.action_mailer.public_send("#{method}=", settings)
   elsif Fennec.config.enable_email?
-    TraceLogger.warn("No email delivery is configured")
+    config.after_initialize { TraceLogger.warn("Email", "No email delivery is configured") }
   end
 
   # Ignore bad email addresses and do not raise email delivery errors.
