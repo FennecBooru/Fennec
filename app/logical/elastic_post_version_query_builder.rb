@@ -16,11 +16,11 @@ class ElasticPostVersionQueryBuilder < ElasticQueryBuilder
     add_range_relation(:updater_id, :updater_id)
     add_range_relation(:post_id, :post_id)
 
-    if q[:rating].present?
+    if q[:rating].present? && Feature.enabled?(:ratings)
       must.concat(q[:rating].split(",").map { |x| { term: { rating: x.to_s.downcase[0] } } })
     end
 
-    if q[:rating_changed].present?
+    if q[:rating_changed].present? && Feature.enabled?(:ratings)
       if q[:rating_changed] != "any"
         must.push({ term: { rating: q[:rating_changed] } })
       end

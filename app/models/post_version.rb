@@ -261,7 +261,8 @@ class PostVersion < ApplicationRecord
   end
 
   def parent_rating_tags(post)
-    result = ["rating:#{post.rating}"]
+    result = []
+    result << "rating:#{post.rating}" if Feature.enabled?(:ratings)
     result << "parent:#{post.parent_id}" unless post.parent_id.nil?
     result
   end
@@ -303,7 +304,7 @@ class PostVersion < ApplicationRecord
       end
     end
 
-    if rating_changed
+    if rating_changed && Feature.enabled?(:ratings)
       delta[:added_tags] << "rating:#{rating}"
 
       if previous
@@ -332,7 +333,7 @@ class PostVersion < ApplicationRecord
       post.description = previous.description
     end
 
-    if rating_changed && !post.is_rating_locked?
+    if rating_changed && !post.is_rating_locked? && Feature.enabled?(:ratings)
       post.rating = previous.rating
     end
 

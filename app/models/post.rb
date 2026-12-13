@@ -1287,7 +1287,7 @@ class Post < ApplicationRecord
           self.rating = $1 if Feature.enabled?(:ratings)
 
         when /^(-?)locked:notes?$/i
-          self.is_note_locked = ($1 != "-") if updater.is_janitor?
+          self.is_note_locked = ($1 != "-") if updater.is_janitor? && Feature.enabled?(:notes)
 
         when /^(-?)locked:rating$/i
           self.is_rating_locked = ($1 != "-") if updater.is_janitor? && Feature.enabled?(:ratings)
@@ -2071,7 +2071,7 @@ class Post < ApplicationRecord
         attributes[:preview_height] = find_variant("preview")&.height
       end
 
-      attributes.except(*Feature.disabled(:post_attributes))
+      Post.without_disabled_attributes(attributes)
     end
 
     def variants(user)
@@ -2116,7 +2116,7 @@ class Post < ApplicationRecord
       options = (options || {}).dup
       options[:user] ||= CurrentUser.user || User.anonymous
       user = options[:user]
-      {
+      attributes = {
         id:               id,
         created_at:       created_at,
         updated_at:       updated_at,
@@ -2180,7 +2180,8 @@ class Post < ApplicationRecord
         qtags:            qtags,
         upload_url:       upload_url,
         min_edit_level:   min_edit_level,
-      }.except(*Feature.disabled(:post_attributes))
+      }
+      Post.without_disabled_attributes(attributes)
     end
   end
 
@@ -2628,6 +2629,13 @@ class Post < ApplicationRecord
       ids = where(id: post_ids).order(:id).lock.pluck(:id)
       where(id: ids).update_all("public_comment_count = (SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id AND comments.is_hidden = FALSE)")
     end
+  end
+
+  def self.without_disabled_attributes(attributes)
+    disabled = Feature.disabled(:post_attributes)
+    attributes = attributes.except(*disabled)
+    attributes[:flags] = attributes[:flags].except(*disabled) if attributes[:flags].is_a?(Hash)
+    attributes
   end
 
   def self.available_includes

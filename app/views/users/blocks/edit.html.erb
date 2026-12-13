@@ -1,7 +1,7 @@
 <h2>Edit User Block</h2>
 
 <%= custom_form_for(@block, url: user_block_path(@user, @block.id)) do |f| %>
-  <%= f.input(:hide_comments) %>
+  <%= f.input(:hide_comments) if Feature.enabled?(:comments) %>
   <%= f.input(:hide_forum_topics) %>
   <%= f.input(:hide_forum_posts) %>
   <%= f.input(:disable_messages) %>

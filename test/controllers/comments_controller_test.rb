@@ -552,6 +552,36 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
         assert_select("a[href='#{search_comments_path}']", count: 0)
       end
 
+      should("hide the edit histories") do
+        @comment.update_with!(@user, body: "changed")
+        edits = EditHistory.where(versionable: @comment).order(:id).to_a
+
+        assert_not_empty(edits)
+        assert_empty(EditHistory.visible(@mod).where(versionable: @comment))
+
+        get_auth(comment_edits_path(@comment), @mod)
+
+        assert_response(:not_implemented)
+
+        get_auth(diff_edit_histories_path(thisversion: edits.last.id, otherversion: edits.first.id), @mod)
+
+        assert_response(:not_implemented)
+      end
+
+      should("hide comments from the dashboard and stats") do
+        get_auth(moderator_dashboard_path, @mod)
+
+        assert_response(:success)
+        assert_not_includes(response.body, "Comment Activity")
+
+        get_auth(stats_path, @user)
+
+        assert_response(:success)
+        assert_not_includes(response.body, "Hidden comments")
+        assert_select("h2", text: "Comments", count: 0)
+        assert_select("h2", text: "Tags")
+      end
+
       should("not let the comment locks be changed") do
         put_auth(post_path(@post), create(:admin_user), params: { post: { is_comment_locked: true, is_comment_disabled: true } })
 

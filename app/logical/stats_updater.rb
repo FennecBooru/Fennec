@@ -30,9 +30,11 @@ module StatsUpdater
     stats[:average_posts_per_pool] = Pool.average(Arel.sql("cardinality(post_ids)")).to_i
     stats[:average_posts_per_set] = PostSet.average(Arel.sql("cardinality(post_ids)")).to_i
 
-    stats[:safe_posts] = Post.tag_match("status:any rating:s", user).count_only
-    stats[:questionable_posts] = Post.tag_match("status:any rating:q", user).count_only
-    stats[:explicit_posts] = Post.tag_match("status:any rating:e", user).count_only
+    # not searched for, the rating metatag is ignored while ratings are disabled
+    ratings = Post.group(:rating).count
+    stats[:safe_posts] = ratings["s"].to_i
+    stats[:questionable_posts] = ratings["q"].to_i
+    stats[:explicit_posts] = ratings["e"].to_i
     stats[:jpg_posts] = Post.tag_match("status:any type:jpg", user).count_only
     stats[:png_posts] = Post.tag_match("status:any type:png", user).count_only
     stats[:gif_posts] = Post.tag_match("status:any type:gif", user).count_only

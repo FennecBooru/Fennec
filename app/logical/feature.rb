@@ -4,9 +4,9 @@
 # staff_access: features stay usable by staff while off, for ones other things are managed through.
 # The OWNED_KINDS are the parts of shared things that belong to the feature, which are left out while it's off.
 module Feature
-  # metatags: ignored in searches, and refused by anything that changes the matched posts
+  # metatags: ignored in searches, and refused by anything that changes the matched posts. can also be a single value, like order:note
   # post_attributes, user_attributes: left out of the api and database exports
-  # models: can't be reported, and their dtext links aren't listed
+  # models: can't be reported, and their dtext links and edit histories aren't listed
   # exports: not generated or listed
   OWNED_KINDS = %i[metatags post_attributes user_attributes models exports stats throttles].freeze
   Definition = Struct.new(:name, :column, :staff_access, :owned)
@@ -48,12 +48,32 @@ module Feature
   define(:avoid_posting)
   define(:character_groups)
   define(:character_pages)
-  define(:comments)
+  define(
+    :comments,
+    metatags:        %w[
+      commenter comm comment_count
+      order:comment order:comment_asc order:comm order:comm_asc order:comment_bumped order:comment_bumped_asc
+      order:comment_count order:comment_count_asc order:comment_count_desc
+    ],
+    post_attributes: %i[comment_count last_commented_at last_comment_bumped_at],
+    user_attributes: %i[comment_count],
+    models:          %w[Comment],
+    stats:           %w[total_comments active_comments hidden_comments deleted_comments average_comments_per_day],
+    throttles:       %i[comment comment_vote],
+  )
   define(:db_exports)
   define(:discord)
   define(:forums)
   define(:mascots)
-  define(:notes)
+  define(
+    :notes,
+    metatags:        %w[note noter noteupdater notelocked locked:note locked:notes order:note order:note_asc],
+    post_attributes: %i[has_notes note_locked is_note_locked last_noted_at],
+    user_attributes: %i[note_update_count],
+    exports:         %w[notes note_versions],
+    stats:           %w[total_notes],
+    throttles:       %i[note_edit],
+  )
   define(:oauth)
   define(:pool_artists)
   define(
@@ -69,9 +89,20 @@ module Feature
   define(:post_appeals)
   define(:post_approvals)
   define(:post_flags)
-  define(:post_sets)
+  define(
+    :post_sets,
+    metatags:  %w[set],
+    models:    %w[PostSet],
+    stats:     %w[public_sets private_sets total_sets average_posts_per_set],
+    throttles: %i[post_set_create],
+  )
   # when off new posts are saved as questionable, so they're filtered if ratings are turned back on
-  define(:ratings)
+  define(
+    :ratings,
+    metatags:        %w[rating ratinglocked locked:rating],
+    post_attributes: %i[rating rating_changed rating_locked is_rating_locked],
+    stats:           %w[safe_posts questionable_posts explicit_posts],
+  )
   define(:recommendations)
   define(:replacement_approvals)
   define(:reports)
@@ -82,7 +113,7 @@ module Feature
   # staff handle existing tickets and the ones created automatically, like spam reports
   define(:tickets, staff_access: true)
   define(:upload_whitelist)
-  define(:uploader_verification)
+  define(:uploader_verification, metatags: %w[artverified])
   define(:user_feedback)
   define(:view_tracking)
   # the static and help pages are wiki pages, staff still need to edit them

@@ -12,6 +12,7 @@ class EditHistoriesController < ApplicationController
 
   def show
     @edit_class = edit_class
+    feature_unavailable! if Feature.disabled(:models).include?(@edit_class)
     @id_param = id_param
     @edit_histories = authorize(EditHistory).html_includes(request, :updater)
                                             .where(versionable_id: params[@id_param], versionable_type: @edit_class)
@@ -29,6 +30,7 @@ class EditHistoriesController < ApplicationController
 
     @otherversion = authorize(EditHistory.find(params[:otherversion]))
     @thisversion = authorize(EditHistory.find(params[:thisversion]))
+    feature_unavailable! if Feature.disabled(:models).intersect?([@otherversion.versionable_type, @thisversion.versionable_type])
     redirect_back_or_to({ action: :index }, notice: "You cannot diff different versionables") if @otherversion.versionable_type != @thisversion.versionable_type || @otherversion.versionable_id != @thisversion.versionable_id
   end
 

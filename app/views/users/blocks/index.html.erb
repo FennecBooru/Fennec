@@ -2,7 +2,7 @@
   <% t.column("User") do |block| %>
     <%= link_to_user(block.target) %>
   <% end %>
-  <% t.column("Hide Comments") do |block| %>
+  <% t.column("Hide Comments", if: Feature.enabled?(:comments)) do |block| %>
     <%= block.hide_comments ? "Yes" : "No" %>
   <% end %>
   <% t.column("Hide Forum Topics") do |block| %>
