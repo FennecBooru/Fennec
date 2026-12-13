@@ -48,34 +48,27 @@ module Posts
 
     def reorder
       authorize(PostDeletionReason)
-      new_orders = params[:_json].reject { |o| o[:id].nil? }
+      new_orders = Array(params[:_json]).reject { |o| o[:id].nil? }
       new_ids = new_orders.pluck(:id)
       current_ids = PostDeletionReason.pluck(:id)
       missing = current_ids - new_ids
       extra = new_ids - current_ids
       duplicate = new_ids.select { |id| new_ids.count(id) > 1 }.uniq
+      orders = new_orders.to_h { |o| [o[:id], o[:order].to_i] }
+      duplicate_orders = orders.values.select { |order| orders.values.count(order) > 1 }.uniq
 
       return render_expected_error(400, "Missing ids: #{missing.join(', ')}") if missing.any?
       return render_expected_error(400, "Extra ids provided: #{extra.join(', ')}") if extra.any?
       return render_expected_error(400, "Duplicate ids provided: #{duplicate.join(', ')}") if duplicate.any?
+      return render_expected_error(400, "Duplicate orders provided: #{duplicate_orders.join(', ')}") if duplicate_orders.any?
 
-      changes = 0
-      PostDeletionReason.find_each do |reason|
-        order = new_orders.find { |o| o[:id] == reason.id }
-        if reason.order != order[:order]
-          reason.update_column(:order, order[:order])
-          changes += 1
-        end
-      end
-
+      changes = PostDeletionReason.apply_order!(orders)
       PostDeletionReason.log_reorder(changes, CurrentUser.user) if changes != 0
 
       respond_to do |format|
         format.html { redirect_back_or_to(post_deletion_reasons_path) }
-        format.json
+        format.json { head(:no_content) }
       end
-    rescue ActiveRecord::RecordNotFound
-      render_expected_error(400, "Deletion reason not found")
     end
 
     private
