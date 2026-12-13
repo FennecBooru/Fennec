@@ -162,6 +162,23 @@ module Posts
           assert_response(:forbidden)
         end
 
+        should("hide the approvals and disapprovals") do
+          get_auth(post_approvals_path, @janitor)
+
+          assert_response(:not_implemented)
+          get_auth(post_disapprovals_path, @janitor)
+
+          assert_response(:not_implemented)
+          get_auth(post_flags_path, @janitor)
+
+          assert_response(:success)
+          assert_select("th", text: "Approver", count: 0)
+          get_auth(user_path(@janitor), @janitor)
+
+          assert_response(:success)
+          assert_select("span", text: "Approvals", count: 0)
+        end
+
         should("still allow deleting and undeleting") do
           delete_auth(post_path(@post), @janitor, params: { reason: "test" })
 

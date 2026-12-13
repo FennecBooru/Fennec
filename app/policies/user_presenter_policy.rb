@@ -10,7 +10,7 @@ class UserPresenterPolicy < ApplicationPolicy
   end
 
   def show_approvals?
-    record.can_approve_posts? || Post.exists?(approver: record)
+    Feature.enabled?(:post_approvals) && (record.can_approve_posts? || Post.exists?(approver: record))
   end
 
   def show_flags?

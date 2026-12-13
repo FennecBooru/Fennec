@@ -5,10 +5,10 @@
   <% t.column("Hide Comments", if: Feature.enabled?(:comments)) do |block| %>
     <%= block.hide_comments ? "Yes" : "No" %>
   <% end %>
-  <% t.column("Hide Forum Topics") do |block| %>
+  <% t.column("Hide Forum Topics", if: Feature.enabled?(:forums)) do |block| %>
     <%= block.hide_forum_topics ? "Yes" : "No" %>
   <% end %>
-  <% t.column("Hide Forum Posts") do |block| %>
+  <% t.column("Hide Forum Posts", if: Feature.enabled?(:forums)) do |block| %>
     <%= block.hide_forum_posts ? "Yes" : "No" %>
   <% end %>
   <% t.column("Disable Messages") do |block| %>

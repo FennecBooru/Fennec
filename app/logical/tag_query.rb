@@ -281,9 +281,13 @@ class TagQuery
 
   def parse_query(query)
     disabled_metatags = Feature.disabled(:metatags)
+    grouping = Feature.enabled?(:character_groups)
     TagQuery.scan(query).each do |token| # rubocop:disable Metrics/BlockLength
       if token =~ /\A(-?)\{(.*)\}\z/
-        add_tag_group(Regexp.last_match(1) == "-" ? :must_not : :must, Regexp.last_match(2).downcase.split)
+        type = Regexp.last_match(1) == "-" ? :must_not : :must
+        names = Regexp.last_match(2).downcase
+        # without groups the tags only need to be on the same post
+        grouping ? add_tag_group(type, names.split) : add_bool_group(type, names)
         next
       end
 

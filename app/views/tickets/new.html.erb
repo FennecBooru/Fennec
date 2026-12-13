@@ -6,7 +6,9 @@
       <% if Feature.enabled?(:comments) %>
         To submit a ticket about a problematic comment, click "Report" on the comment itself.<br/>
       <% end %>
-      To submit a ticket about a problematic forum post, click "Report" on the post itself.<br/>
+      <% if Feature.enabled?(:forums) %>
+        To submit a ticket about a problematic forum post, click "Report" on the post itself.<br/>
+      <% end %>
       <% if Feature.enabled?(:pools) %>
         To submit a ticket about a problematic pool, click "Report" on the pool page itself.<br/>
       <% end %>

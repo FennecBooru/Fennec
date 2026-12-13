@@ -1302,14 +1302,8 @@ components:
         - $ref: "#/components/schemas/User"
         - type: object
           required:
-            - wiki_page_version_count
-            - artist_version_count
-            - forum_post_count
             - flag_count
             - favorite_count
-            - positive_feedback_count
-            - neutral_feedback_count
-            - negative_feedback_count
             - upload_limit
             - profile_about
             - profile_artinfo
@@ -2098,7 +2092,6 @@ components:
         - fav_count
         - sources
         - relationships
-        - approver_id
         - uploader_id
         - description
         - is_favorited
@@ -3217,10 +3210,6 @@ components:
         - unactivated_users
         - total_dmails
         - average_registrations_per_day
-        - total_forum_topics
-        - total_forum_posts
-        - average_posts_per_topic
-        - average_forum_posts_per_day
         - total_tags
         - general_tags
         - artist_tags
@@ -3375,7 +3364,6 @@ components:
         - created_at
         - updated_at
         - is_locked
-        - follower_count
       properties:
         id:
           type: number

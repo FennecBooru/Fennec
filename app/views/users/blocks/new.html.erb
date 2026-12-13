@@ -3,8 +3,8 @@
 <%= custom_form_for(@block) do |f| %>
   <%= f.input(:target_name, label: "User") %>
   <%= f.input(:hide_comments) if Feature.enabled?(:comments) %>
-  <%= f.input(:hide_forum_topics) %>
-  <%= f.input(:hide_forum_posts) %>
+  <%= f.input(:hide_forum_topics) if Feature.enabled?(:forums) %>
+  <%= f.input(:hide_forum_posts) if Feature.enabled?(:forums) %>
   <%= f.input(:disable_messages) %>
   <%= f.input(:suppress_mentions) %>
   <%= f.button(:submit, "Block") %>

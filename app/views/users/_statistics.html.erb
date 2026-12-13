@@ -30,8 +30,10 @@
           <%= link_to_enclosed_if(policy(UserRevert).create? && UserRevert.can_revert?(user), "revert all", new_user_revert_path(user_id: user.id), char: "[]") %>
         </span>
 
-        <span>Wiki Page Changes</span>
-        <span><%= presenter.wiki_page_version_count %></span>
+        <% if Feature.enabled?(:wiki) %>
+          <span>Wiki Page Changes</span>
+          <span><%= presenter.wiki_page_version_count %></span>
+        <% end %>
 
         <% if Feature.enabled?(:forums) %>
           <span>Forum Posts</span>

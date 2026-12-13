@@ -173,7 +173,7 @@ class PostVersion < ApplicationRecord
   # tag_name => character_label, for every tag (including the character tag itself) in a
   # named group - i.e. a group with at least one character-category tag in it.
   def group_label_map
-    return {} if character_groups.blank?
+    return {} if character_groups.blank? || !Feature.enabled?(:character_groups)
     categories = Tag.categories_for(character_groups.flat_map { |g| Array(g["tags"]) })
     character_groups.each_with_object({}) do |g, map|
       tags = Array(g["tags"])
@@ -187,7 +187,7 @@ class PostVersion < ApplicationRecord
   # One tag array per group with no character-category tag in it - these have no stable
   # identity across versions, so they can only be labeled by position ("Unnamed #1").
   def anonymous_group_tag_sets
-    return [] if character_groups.blank?
+    return [] if character_groups.blank? || !Feature.enabled?(:character_groups)
     categories = Tag.categories_for(character_groups.flat_map { |g| Array(g["tags"]) })
     character_groups.filter_map do |g|
       tags = Array(g["tags"])

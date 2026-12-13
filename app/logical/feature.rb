@@ -44,10 +44,17 @@ module Feature
   define(:api_key_usage_tracking)
   define(:api_keys)
   # avoid posting entries and linked uploaders are managed through artists
-  define(:artist_pages, staff_access: true)
+  define(
+    :artist_pages,
+    staff_access:    true,
+    user_attributes: %i[artist_version_count],
+    models:          %w[Artist],
+    exports:         %w[artists artist_versions],
+    throttles:       %i[artist_edit],
+  )
   define(:avoid_posting)
-  define(:character_groups)
-  define(:character_pages)
+  define(:character_groups, post_attributes: %i[character_groups ungrouped_tags])
+  define(:character_pages, models: %w[Character], throttles: %i[character_edit])
   define(
     :comments,
     metatags:        %w[
@@ -63,7 +70,13 @@ module Feature
   )
   define(:db_exports)
   define(:discord)
-  define(:forums)
+  define(
+    :forums,
+    user_attributes: %i[forum_post_count],
+    models:          %w[ForumPost],
+    stats:           %w[total_forum_topics total_forum_posts average_posts_per_topic average_forum_posts_per_day],
+    throttles:       %i[forum_post forum_vote],
+  )
   define(:mascots)
   define(
     :notes,
@@ -86,9 +99,14 @@ module Feature
     stats:           %w[total_pools average_posts_per_pool],
     throttles:       %i[pool pool_edit pool_post_edit],
   )
-  define(:post_appeals)
-  define(:post_approvals)
-  define(:post_flags)
+  # existing appeals and flags can still be handled, and deletions are flags too
+  define(:post_appeals, metatags: %w[status:appealed], throttles: %i[post_appeal])
+  define(
+    :post_approvals,
+    metatags:        %w[approver disapprover disapprovals order:disapprovals order:disapprovals_desc order:disapprovals_asc],
+    post_attributes: %i[approver_id approver_name],
+  )
+  define(:post_flags, throttles: %i[post_flag])
   define(
     :post_sets,
     metatags:  %w[set],
@@ -108,14 +126,21 @@ module Feature
   define(:reports)
   define(:rules)
   define(:search_tracking)
-  define(:tag_following)
+  define(:tag_following, user_attributes: %i[followed_tags_list])
   define(:takedowns)
   # staff handle existing tickets and the ones created automatically, like spam reports
-  define(:tickets, staff_access: true)
+  define(:tickets, staff_access: true, throttles: %i[ticket])
   define(:upload_whitelist)
   define(:uploader_verification, metatags: %w[artverified])
-  define(:user_feedback)
+  define(:user_feedback, user_attributes: %i[positive_feedback_count neutral_feedback_count negative_feedback_count])
   define(:view_tracking)
   # the static and help pages are wiki pages, staff still need to edit them
-  define(:wiki, staff_access: true)
+  define(
+    :wiki,
+    staff_access:    true,
+    user_attributes: %i[wiki_page_version_count],
+    models:          %w[WikiPage],
+    exports:         %w[wiki_pages wiki_page_versions],
+    throttles:       %i[wiki_edit],
+  )
 end

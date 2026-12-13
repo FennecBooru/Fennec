@@ -1,4 +1,4 @@
-<% if CurrentUser.can_approve_posts? && !disapprovals.empty? %>
+<% if Feature.enabled?(:post_approvals) && CurrentUser.can_approve_posts? && !disapprovals.empty? %>
   <p>
     It has been reviewed by <%= link_to(pluralize(disapprovals.length, "approver"), post_disapprovals_path(search: { post_id: post.id })) %>.
 

@@ -51,6 +51,10 @@ class TagPolicy < ApplicationPolicy
     params
   end
 
+  def api_attributes
+    following_enabled? ? super : super - %i[follower_count]
+  end
+
   private
 
   def following_enabled?
