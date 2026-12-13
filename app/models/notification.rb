@@ -62,7 +62,7 @@ class Notification < ApplicationRecord
     when "appeal_accept", "appeal_reject"
       "Your appeal on post ##{post_appeal_id} was #{category[7..]}ed"
     when "replacement_approve", "replacement_reject", "replacement_promote"
-      "Your replacement on post ##{post_replacement_id} was #{category[12..]}#{'e' unless category.ends_with?('e')}d"
+      "Your replacement on post ##{post_id} was #{category[12..]}#{'e' unless category.ends_with?('e')}d"
     else
       "Unknown notification category: #{category}"
     end

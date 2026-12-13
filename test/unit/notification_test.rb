@@ -26,6 +26,15 @@ class NotificationTest < ActiveSupport::TestCase
       assert_not(@user.reload.has_unread_notifications?)
     end
 
+    should("link the post for replacement notifications") do
+      @user.update_columns(created_at: 2.weeks.ago)
+      replacement = create(:png_replacement, creator: @user, post: create(:post))
+      @user.update!(upload_notifications: %w[replacement_approve])
+      @user.notify_for_upload(replacement, :replacement_approve)
+
+      assert_equal("Your replacement on post ##{replacement.post_id} was approved", @user.notifications.last.message)
+    end
+
     should("also mark the dmail as read for dmail notifications") do
       dmail = create(:dmail, to: @user)
       notification = create(:notification, user: @user, category: "dmail", data: { dmail_id: dmail.id })
