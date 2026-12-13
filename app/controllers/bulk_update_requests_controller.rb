@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class BulkUpdateRequestsController < ApplicationController
+  requires_feature(:tag_change_requests, only: %i[new create])
   respond_to(:html, :json)
   before_action(:load_bulk_update_request, except: %i[new create index])
   before_action(:ensure_lockdown_disabled, except: %i[index show])

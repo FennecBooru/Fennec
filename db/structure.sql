@@ -296,7 +296,9 @@ CREATE TABLE public.admin_config (
     enable_automod boolean DEFAULT true NOT NULL,
     enable_post_replacements boolean DEFAULT true NOT NULL,
     enable_audio_tracks boolean DEFAULT true NOT NULL,
-    enable_favorites boolean DEFAULT true NOT NULL
+    enable_favorites boolean DEFAULT true NOT NULL,
+    enable_user_dmails boolean DEFAULT true NOT NULL,
+    enable_tag_change_requests boolean DEFAULT true NOT NULL
 );
 
 
@@ -10753,6 +10755,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213055917'),
 ('20261213055310'),
 ('20261213054456'),
 ('20261213034510'),

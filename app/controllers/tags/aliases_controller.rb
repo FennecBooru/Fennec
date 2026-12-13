@@ -2,6 +2,7 @@
 
 module Tags
   class AliasesController < ApplicationController
+    requires_feature(:tag_change_requests, only: %i[new create])
     respond_to(:html, :json)
     wrap_parameters(:tag_alias)
     before_action(:ensure_lockdown_disabled)

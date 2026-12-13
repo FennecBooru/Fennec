@@ -620,6 +620,11 @@ class User < ApplicationRecord
       policy_for(Comment).create?
     end
 
+    # members can always reach staff, and the other way around
+    def can_dmail?(user)
+      Feature.enabled?(:user_dmails) || is_staff? || user.is_staff?
+    end
+
     def staff_cant_disable_dmail
       self.disable_user_dmails = false if is_janitor?
     end

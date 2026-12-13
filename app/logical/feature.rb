@@ -140,12 +140,16 @@ module Feature
   define(:reports)
   define(:rules)
   define(:search_tracking)
+  # only covers making new requests, staff handle the existing ones
+  define(:tag_change_requests, staff_access: true, throttles: %i[suggest_tag])
   define(:tag_following, user_attributes: %i[followed_tags_list])
   define(:takedowns)
   # staff handle existing tickets and the ones created automatically, like spam reports
   define(:tickets, staff_access: true, throttles: %i[ticket])
   define(:upload_whitelist)
   define(:uploader_verification, metatags: %w[artverified])
+  # only covers messages between members, see User#can_dmail?
+  define(:user_dmails)
   define(:user_feedback, user_attributes: %i[positive_feedback_count neutral_feedback_count negative_feedback_count])
   define(:view_tracking)
   # the static and help pages are wiki pages, staff still need to edit them
