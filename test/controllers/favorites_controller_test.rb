@@ -123,5 +123,33 @@ class FavoritesControllerTest < ActionDispatch::IntegrationTest
         end
       end
     end
+
+    context("when favorites are disabled") do
+      setup do
+        @post = create(:post)
+        FavoriteManager.add!(user: @user, post: @post)
+        stub_admin_config(:enable_favorites, false)
+      end
+
+      should("not be available, and keep existing favorites") do
+        assert_feature_unavailable([favorites_path, clear_favorites_path, favorites_post_path(@post)], as: @user)
+        delete_auth(favorite_path(@post, format: :json), @user)
+
+        assert_response(:not_implemented)
+        post_auth(unfavorite_post_path(@post, format: :json), @user)
+
+        assert_response(:not_implemented)
+        assert(Favorite.exists?(user: @user, post: @post))
+      end
+
+      should("hide favorites") do
+        [posts_path, post_path(@post), user_path(@user), home_users_path, keyboard_shortcuts_path, site_map_path].each do |path|
+          get_auth(path, @user)
+
+          assert_response(:success, path)
+          assert_select("a[href*='favorites'], form[action*='favorite'], .post-score-faves, #add-to-favorites, .user-favorites", { count: 0 }, path)
+        end
+      end
+    end
   end
 end

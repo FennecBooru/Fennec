@@ -94,7 +94,8 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
   end
 
   def modqueue_relations
-    keys = %i[pending flagged appealed has_pending_audio]
+    keys = %i[pending flagged appealed]
+    keys << :has_pending_audio if Feature.enabled?(:audio_tracks)
     keys << :has_pending_replacements if Feature.enabled?(:post_replacements)
     keys.map { |key| { term: { key => true } } }
   end

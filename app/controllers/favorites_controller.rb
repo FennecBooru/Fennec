@@ -4,6 +4,7 @@ class FavoritesController < ApplicationController
   # favorites skip the api token bucket, so they get their own per-user limit
   FAVORITES_PER_MINUTE = 60
 
+  requires_feature(:favorites)
   respond_to(:html, :json)
   before_action(:ensure_lockdown_disabled, except: %i[index])
   before_action(:throttle_favorites, only: %i[create destroy])

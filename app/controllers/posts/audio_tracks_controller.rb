@@ -2,6 +2,7 @@
 
 module Posts
   class AudioTracksController < ApplicationController
+    requires_feature(:audio_tracks)
     before_action(:ensure_audio_tracks_enabled, only: %i[new create])
     respond_to(:html, :json)
 

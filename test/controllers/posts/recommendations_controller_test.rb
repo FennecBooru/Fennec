@@ -27,6 +27,18 @@ module Posts
           assert_response(:not_implemented)
         end
 
+        should("only recommend by post when favorites are disabled") do
+          stub_admin_config(:enable_favorites, false)
+          Recommender.expects(:recommend_for_user).never
+          Recommender.expects(:recommend_for_post).returns([{ score: 1, post: @post }])
+          get_auth(post_recommendations_path, @user, params: { search: { user_id: @user.id } })
+
+          assert_response(:not_implemented)
+          get_auth(post_recommendations_path, @user, params: { search: { post_id: @post.id } })
+
+          assert_response(:success)
+        end
+
         should("not be available without a recommender server") do
           Fennec.config.stubs(:recommender_server).returns(nil)
           get_auth(post_recommendations_path, @user)

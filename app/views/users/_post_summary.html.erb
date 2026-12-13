@@ -4,7 +4,7 @@
       <%= link_to(sanitize("<b>#{user.artists.length == 1 ? 'Artwork' : artist.name}</b>"), posts_path(tags: artist.name)) %>
     </h2>
     <span class="box-extra">
-      <%= link_to(sanitize("<b>#{artist.post_count} total</b>"), favorites_path(user_id: user.id)) %>
+      <%= link_to(sanitize("<b>#{artist.post_count} total</b>"), posts_path(tags: artist.name)) %>
       <%= link_to(sanitize("<b>Comments</b>"), comments_path(group_by: "comment", search: { post_tags_match: artist.name })) if Feature.enabled?(:comments) %>
     </span>
     <div class="box-posts">
@@ -37,7 +37,7 @@
   </div>
 <% end %>
 
-<% if presenter.has_favorites? && !@user.hide_favorites?(CurrentUser.user) %>
+<% if Feature.enabled?(:favorites) && presenter.has_favorites? && !@user.hide_favorites?(CurrentUser.user) %>
   <div class="box user-favorites">
     <h2 class="box-label">
       <%= link_to("Favorites", favorites_path(user_id: user.id)) %>

@@ -11,6 +11,8 @@ module Posts
       sp = search_params
       sp[:post_id] = params[:post_id] if params[:post_id].present?
       sp[:user_id] = params[:user_id] if params[:user_id].present?
+      # they're based on the user's favorites
+      feature_unavailable! if !Feature.enabled?(:favorites) && (sp[:user_id].present? || sp[:user_name].present?)
       @recs = Recommender.search(sp, CurrentUser.user).take(limit)
       @posts = @recs.pluck(:post)
 

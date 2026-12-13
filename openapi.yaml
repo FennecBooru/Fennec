@@ -775,7 +775,6 @@ components:
             - api_burst_limit
             - remaining_api_limit
             - statement_timeout
-            - favorite_limit
             - tag_query_limit
             - has_mail
             - description_collapsed_initially
@@ -1303,7 +1302,6 @@ components:
         - type: object
           required:
             - flag_count
-            - favorite_count
             - upload_limit
             - profile_about
             - profile_artinfo
@@ -2089,12 +2087,10 @@ components:
         - locked_tags
         - change_seq
         - flags
-        - fav_count
         - sources
         - relationships
         - uploader_id
         - description
-        - is_favorited
         - own_vote
         - duration
         - framecount
@@ -3184,7 +3180,6 @@ components:
         - existing_posts
         - destroyed_posts
         - total_votes
-        - total_favorites
         - jpg_posts
         - png_posts
         - gif_posts

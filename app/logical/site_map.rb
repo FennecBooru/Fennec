@@ -57,11 +57,11 @@ module SiteMap
     link("Advanced Search", policy: Post, action: :search?)                       { search_posts_path }
     link("Upload", policy: Upload, action: :create?)                              { new_upload_path }
     link("Random", policy: Post, action: :random?)                                { random_posts_path }
-    link("Favorites", policy: Favorite)                                           { favorites_path }
+    link("Favorites", policy: Favorite, feature: :favorites)                      { favorites_path }
     link("Recommendations", visible: ->(_) { Recommender.enabled? })              { post_recommendations_path }
     link("Similar Images Search", visible: ->(_) { ErisProxy.enabled? })          { posts_eris_path }
     link("Deleted Index")                                                         { deleted_posts_path }
-    link("Audio Tracks", policy: AudioTrack)                                      { post_audio_tracks_path }
+    link("Audio Tracks", policy: AudioTrack, feature: :audio_tracks)              { post_audio_tracks_path }
     link("Uploaders", policy: Post, action: :uploaders?)                          { uploaders_posts_path }
     link("Upload Listing", policy: Upload)                                        { uploads_path }
     link("Disapprovals", policy: PostDisapproval, feature: :post_approvals)       { post_disapprovals_path }
@@ -250,7 +250,7 @@ module SiteMap
   section("Media Assets") do
     link("Uploads", policy: UploadMediaAsset) { upload_media_assets_path }
     link("Replacements", policy: PostReplacementMediaAsset, feature: :post_replacements) { post_replacement_media_assets_path }
-    link("Audio Tracks", policy: AudioTrackMediaAsset)                 { audio_track_media_assets_path }
+    link("Audio Tracks", policy: AudioTrackMediaAsset, feature: :audio_tracks) { audio_track_media_assets_path }
     link("Mascots", policy: MascotMediaAsset, feature: :mascots)       { mascot_media_assets_path }
     link("Domain Icons", policy: DomainIconMediaAsset)                 { domain_icon_media_assets_path }
     link("Site Assets", policy: SiteMediaAsset)                        { site_media_assets_path }

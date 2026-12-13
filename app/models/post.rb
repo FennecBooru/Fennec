@@ -380,6 +380,7 @@ class Post < ApplicationRecord
     end
 
     def approved_audio_tracks
+      return audio_tracks.none unless Feature.enabled?(:audio_tracks)
       audio_tracks.approved.where(file_md5: md5)
     end
 

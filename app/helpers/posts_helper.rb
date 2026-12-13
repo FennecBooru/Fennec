@@ -89,10 +89,13 @@ module PostsHelper
       amount = tag.span(post.score, class: "post-score-score-#{post.id}")
       icon + amount
     end
-    favs = tag.span(class: "post-score-faves post-score-faves-classes-#{post.id}") do
-      icon = tag.span("♥", class: "post-score-faves-icon-#{post.id}")
-      amount = tag.span(post.fav_count, class: "post-score-faves-faves-#{post.id}")
-      icon + amount
+    favs = ""
+    if Feature.enabled?(:favorites)
+      favs = tag.span(class: "post-score-faves post-score-faves-classes-#{post.id}") do
+        icon = tag.span("♥", class: "post-score-faves-icon-#{post.id}")
+        amount = tag.span(post.fav_count, class: "post-score-faves-faves-#{post.id}")
+        icon + amount
+      end
     end
     comments = Feature.enabled?(:comments) ? tag.span("C#{post.visible_comment_count(CurrentUser)}", class: "post-score-comments") : ""
     rating = Feature.enabled?(:ratings) ? tag.span(post.rating.upcase, class: "post-score-rating") : ""
@@ -248,10 +251,14 @@ module PostsHelper
         button_to(Routes.post_votes_path(post_id: post.id), method: :post, params: { score: -1, tags: tags }, disabled: post.is_vote_locked?(user), authenticity_token: false, class: "button vote-button vote vote-down score-#{post.is_voted_down?(user) ? 'negative' : 'neutral'}") do
           tag.span(class: "post-vote-down-#{post.id} score-#{post.is_voted_down?(user) ? 'negative' : 'neutral'}")
         end,
-        button_to(post.is_favorited?(user) ? Routes.unfavorite_post_path(post) : Routes.favorite_post_path(post), method: :post, params: { tags: tags }, authenticity_token: false, class: "button vote-button fav score-neutral") do
-          tag.span(class: "post-favorite-#{post.id} score-neutral#{' is-favorited' if post.is_favorited?(user)}")
-        end,
-      ])
+        (post_favorite_button(post, user, tags) if Feature.enabled?(:favorites)),
+      ].compact)
+    end
+  end
+
+  def post_favorite_button(post, user, tags)
+    button_to(post.is_favorited?(user) ? Routes.unfavorite_post_path(post) : Routes.favorite_post_path(post), method: :post, params: { tags: tags }, authenticity_token: false, class: "button vote-button fav score-neutral") do
+      tag.span(class: "post-favorite-#{post.id} score-neutral#{' is-favorited' if post.is_favorited?(user)}")
     end
   end
 end

@@ -30,7 +30,9 @@ Disallow: <%= dtext_preview_path %>
 Disallow: <%= edit_histories_path %>
 Disallow: <%= email_blacklists_path %>
 Disallow: /email
+<% if Feature.enabled?(:favorites) %>
 Disallow: <%= favorites_path %>
+<% end %>
 <% if Feature.enabled?(:forums) %>
 Disallow: <%= forum_categories_path %>
 Disallow: <%= forum_post_edits_path(forum_post_id: "*") %>

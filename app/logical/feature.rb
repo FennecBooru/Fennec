@@ -43,6 +43,11 @@ module Feature
 
   define(:api_key_usage_tracking)
   define(:api_keys)
+  define(
+    :audio_tracks,
+    metatags:        %w[pending_audio audiocount order:audiocount order:audiocount_asc order:audiocount_desc],
+    post_attributes: %i[audio_tracks],
+  )
   define(:automod)
   # avoid posting entries and linked uploaders are managed through artists
   define(
@@ -71,6 +76,13 @@ module Feature
   )
   define(:db_exports)
   define(:discord)
+  define(
+    :favorites,
+    metatags:        %w[fav favoritedby favcount order:favcount order:favcount_desc order:favcount_asc],
+    post_attributes: %i[fav_count is_favorited],
+    user_attributes: %i[favorite_count favorite_limit],
+    stats:           %w[total_favorites],
+  )
   define(
     :forums,
     user_attributes: %i[forum_post_count],

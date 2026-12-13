@@ -414,7 +414,7 @@ module PostIndex
       has_children:             has_children,
       has_pending_replacements: options_or_get.call(:has_pending_replacements, -> { replacements.pending.any? }),
       has_pending_audio:        options_or_get.call(:has_pending_audio, -> { audio_tracks.pending.where(file_md5: md5).any? }),
-      audiocount:               options_or_get.call(:audiocount, -> { approved_audio_tracks.count }),
+      audiocount:               options_or_get.call(:audiocount, -> { audio_tracks.approved.where(file_md5: md5).count }),
       artverified:              options_or_get.call(:artverified, -> { uploader_linked_artists.any? }),
     }
   end

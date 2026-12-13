@@ -4,8 +4,10 @@
     <select name="mode" id="mode-box-mode">
       <option value="view">View</option>
       <option value="edit">Edit</option>
-      <option value="add-fav">Favorite</option>
-      <option value="remove-fav">Unfavorite</option>
+      <% if Feature.enabled?(:favorites) %>
+        <option value="add-fav">Favorite</option>
+        <option value="remove-fav">Unfavorite</option>
+      <% end %>
       <option value="vote-up">Vote up</option>
       <option value="vote-down">Vote down</option>
       <option value="remove-vote">Remove vote</option>

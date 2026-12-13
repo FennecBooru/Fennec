@@ -148,12 +148,16 @@
       <% if Fennec.config.enable_email? && AdminConfig.instance.enable_email_verification && !CurrentUser.user.is_verified? %>
         <li>» <%= link_to("Resend activation email", resend_confirmation_email_path) %></li>
       <% end %>
-      <li>» <%= link_to("Clear favorites", clear_favorites_path) %></li>
+      <% if Feature.enabled?(:favorites) %>
+        <li>» <%= link_to("Clear favorites", clear_favorites_path) %></li>
+      <% end %>
       <br>
       <li>» <%= link_to("My profile", user_path(CurrentUser.user)) %></li>
       <li>» <%= link_to("My messages", dmails_path) %></li>
-      <li>» <%= link_to("My favorites", favorites_path) %></li>
-      <% if Recommender.enabled? %>
+      <% if Feature.enabled?(:favorites) %>
+        <li>» <%= link_to("My favorites", favorites_path) %></li>
+      <% end %>
+      <% if Recommender.enabled? && Feature.enabled?(:favorites) %>
         <li>» <%= link_to("My recommendations", post_recommendations_path(search: { user_id: CurrentUser.user.id })) %></li>
       <% end %>
       <li>» <%= link_to("My blocked users", user_blocks_path(CurrentUser.user)) %></li>

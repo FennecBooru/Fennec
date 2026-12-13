@@ -294,7 +294,9 @@ CREATE TABLE public.admin_config (
     oauth_application_limit integer DEFAULT 5 NOT NULL,
     avoid_posting_categories character varying DEFAULT 'artist character'::character varying NOT NULL,
     enable_automod boolean DEFAULT true NOT NULL,
-    enable_post_replacements boolean DEFAULT true NOT NULL
+    enable_post_replacements boolean DEFAULT true NOT NULL,
+    enable_audio_tracks boolean DEFAULT true NOT NULL,
+    enable_favorites boolean DEFAULT true NOT NULL
 );
 
 
@@ -10751,6 +10753,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213055310'),
 ('20261213054456'),
 ('20261213034510'),
 ('20261213021328'),

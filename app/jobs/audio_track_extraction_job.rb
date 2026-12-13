@@ -10,6 +10,8 @@ class AudioTrackExtractionJob < ApplicationJob
   retry_on(StandardError, attempts: 3)
 
   def perform(id)
+    return unless Feature.enabled?(:audio_tracks)
+
     asset = UploadMediaAsset.find(id)
     raise(StandardError, "upload is still in progress") if asset.in_progress?
     raise(StandardError, "post not yet created") if asset.post.blank?

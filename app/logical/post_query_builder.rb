@@ -103,7 +103,7 @@ class PostQueryBuilder
       relation = relation.where("posts.is_pending": true)
                          .or(relation.where("posts.is_flagged": true))
                          .or(relation.where.not("post_appeals.id": nil).where("post_appeals.status": :pending))
-                         .or(relation.where(PENDING_AUDIO_SQL))
+                         .or(Feature.enabled?(:audio_tracks) ? relation.where(PENDING_AUDIO_SQL) : relation.none)
                          .or(Feature.enabled?(:post_replacements) ? relation.where(PENDING_REPLACEMENTS_SQL) : relation.none)
     elsif q[:status] == "deleted"
       relation = relation.where("posts.is_deleted": true)
@@ -126,7 +126,7 @@ class PostQueryBuilder
       relation = relation.left_joins(:appeals) # required for both for enum conversion, and outside for structure
       relation = relation.where("posts.is_pending": false, "posts.is_flagged": false)
                          .and(relation.where("post_appeals.id": nil).or(relation.where.not("post_appeals.status": :pending)))
-                         .and(relation.where.not(PENDING_AUDIO_SQL))
+      relation = relation.where.not(PENDING_AUDIO_SQL) if Feature.enabled?(:audio_tracks)
       relation = relation.where.not(PENDING_REPLACEMENTS_SQL) if Feature.enabled?(:post_replacements)
     elsif q[:status_must_not] == "deleted"
       relation = relation.where("posts.is_deleted": false)

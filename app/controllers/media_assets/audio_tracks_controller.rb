@@ -2,6 +2,8 @@
 
 module MediaAssets
   class AudioTracksController < BaseController
+    requires_feature(:audio_tracks)
+
     def finalize
       @asset = authorize(asset_class.find(params[:id]))
       @asset.finalize!

@@ -12,6 +12,14 @@ class AudioTrackExtractionJobTest < ActiveSupport::TestCase
   end
 
   context("AudioTrackExtractionJob") do
+    should("not extract anything when audio tracks are disabled") do
+      stub_admin_config(:enable_audio_tracks, false)
+      upload = upload_with_audio
+      perform_enqueued_jobs(only: AudioTrackExtractionJob)
+
+      assert_equal(0, upload.post.audio_tracks.count)
+    end
+
     should("extract the default audio track for a video with audio") do
       upload = upload_with_audio
       AudioTrackExtractionJob.perform_now(upload.upload_media_asset_id)
