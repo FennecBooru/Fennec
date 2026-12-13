@@ -23,8 +23,8 @@
     <span class="box-extra">
       <%= link_to(sanitize("<b>#{user.post_upload_count - user.post_deleted_count} total</b>"), posts_path(tags: "user:#{user.name}")) %>
       <%= link_to(sanitize("<b>#{user.post_deleted_count} deleted</b>"), deleted_posts_path(user_id: user.id)) %>
-      <%= link_to(sanitize("<b>#{user.own_post_replaced_count} replaced</b>"), post_replacements_path(search: { uploader_id_on_approve: user.id })) %>
-      <%= link_to(sanitize("<b>#{user.post_replacement_rejected_count} rejected</b>"), post_replacements_path(search: { creator_id: user.id, status: "rejected" })) %>
+      <%= link_to(sanitize("<b>#{user.own_post_replaced_count} replaced</b>"), post_replacements_path(search: { uploader_id_on_approve: user.id })) if Feature.enabled?(:post_replacements) %>
+      <%= link_to(sanitize("<b>#{user.post_replacement_rejected_count} rejected</b>"), post_replacements_path(search: { creator_id: user.id, status: "rejected" })) if Feature.enabled?(:post_replacements) %>
       <%= link_to_if(PostVotePolicy.new(CurrentUser.user, presenter).index?, sanitize("<b>#{user.post_vote_count} Votes</b>"), { controller: "posts/votes", search: { user_name: user.name } }) { "" } %>
       <span class="spacer"></span>
       <%= link_to(sanitize("<b>Comments</b>"), comments_path(group_by: "comment", search: { poster_id: user.id })) if Feature.enabled?(:comments) %>

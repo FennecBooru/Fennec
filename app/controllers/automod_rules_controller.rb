@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class AutomodRulesController < ApplicationController
+  requires_feature(:automod)
   before_action(:load_rule, only: %i[edit update destroy])
   respond_to(:html, :json)
 

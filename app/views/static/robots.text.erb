@@ -61,7 +61,9 @@ Disallow: <%= post_flags_path %>
 Disallow: <%= posts_eris_path %>
 Disallow: <%= iqdb_posts_path %>
 Disallow: <%= post_recommendations_path %>
+<% if Feature.enabled?(:post_replacements) %>
 Disallow: <%= post_replacements_path %>
+<% end %>
 Disallow: <%= post_versions_path %>
 Disallow: <%= url_for(controller: "posts/votes", action: "index") %>
 Disallow: <%= random_posts_path %>
@@ -125,7 +127,9 @@ Disallow: <%= site_media_assets_path %>
 Disallow: <%= domain_icon_media_assets_path %>
 Disallow: <%= site_assets_path %>
 Disallow: <%= upload_media_assets_path %>
+<% if Feature.enabled?(:post_replacements) %>
 Disallow: <%= post_replacement_media_assets_path %>
+<% end %>
 
 User-agent: MJ12bot
 User-agent: dotbot

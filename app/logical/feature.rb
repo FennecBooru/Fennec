@@ -43,6 +43,7 @@ module Feature
 
   define(:api_key_usage_tracking)
   define(:api_keys)
+  define(:automod)
   # avoid posting entries and linked uploaders are managed through artists
   define(
     :artist_pages,
@@ -107,6 +108,7 @@ module Feature
     post_attributes: %i[approver_id approver_name],
   )
   define(:post_flags, throttles: %i[post_flag])
+  define(:post_replacements, metatags: %w[pending_replacements], models: %w[PostReplacement])
   define(
     :post_sets,
     metatags:  %w[set],

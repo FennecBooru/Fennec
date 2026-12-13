@@ -2,7 +2,7 @@
 
 class PostReplacementPolicy < ApplicationPolicy
   def create?
-    member? && user.can_replace?
+    Feature.enabled?(:post_replacements) && member? && user.can_replace?
   end
 
   def approve?

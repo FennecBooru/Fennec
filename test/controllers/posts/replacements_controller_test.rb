@@ -491,6 +491,36 @@ module Posts
           end
         end
       end
+
+      context("when replacements are disabled") do
+        setup do
+          stub_admin_config(:enable_post_replacements, false)
+        end
+
+        should("not be available") do
+          assert_feature_unavailable([post_replacements_path, new_post_replacement_path(post_id: @post.id), post_replacement_rejection_reasons_path, post_replacement_media_assets_path], as: @admin)
+          put_auth(approve_post_replacement_path(@replacement), @admin, params: { format: :json })
+
+          assert_response(:not_implemented)
+          assert_predicate(@replacement.reload, :pending?)
+        end
+
+        should("hide the links and notices") do
+          [post_path(@post), user_path(@user), uploaders_posts_path, post_events_path, site_map_path].each do |path|
+            get_auth(path, @admin)
+
+            assert_response(:success, path)
+            assert_select("a[href*='replacements']", { count: 0 }, path)
+          end
+        end
+
+        should("not count pending replacements towards the upload limit") do
+          assert_equal(0, User.find(@user.id).upload_limit_pieces[:pending])
+          stub_admin_config(:enable_post_replacements, true)
+
+          assert_equal(1, User.find(@user.id).upload_limit_pieces[:pending])
+        end
+      end
     end
   end
 end

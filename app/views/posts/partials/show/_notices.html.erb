@@ -6,8 +6,8 @@
 
 <% if post.is_in_progress? %>
   <div class="notice notice-in-progress">
-    <p>This post is in progress. It won't appear in search results unless searched for directly by id or status:in_progress. Replacements are applied instantly while it's in progress.</p>
-    <% if post.replacements.approved.any? %>
+    <p>This post is in progress. It won't appear in search results unless searched for directly by id or status:in_progress.<%= " Replacements are applied instantly while it's in progress." if Feature.enabled?(:post_replacements) %></p>
+    <% if Feature.enabled?(:post_replacements) && post.replacements.approved.any? %>
       <p>This post's file has been replaced from the original upload. <%= link_to("View replacement history.", post_replacements_path(search: { post_id: post.id })) %></p>
     <% end %>
     <% if policy(post).finish_in_progress? %>
@@ -89,7 +89,7 @@
   <%= render("posts/partials/show/avoid_posting", post: post) %>
 <% end %>
 
-<% if post.replacements.pending.any? %>
+<% if Feature.enabled?(:post_replacements) && post.replacements.pending.any? %>
   <div class="notice notice-flagged">
     <p>This post has <%= link_to("pending replacements.", post_replacements_path(search: { post_id: @post.id })) %></p>
   </div>
