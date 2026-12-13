@@ -18,6 +18,8 @@ class TagMover
           success = undo_update_tag_category!(undo.second[:id], undo.second[:old], undo.second[:new])
         when :update_artist_name
           success = undo_update_artist_name!(undo.second[:id], undo.second[:old], undo.second[:new])
+        when :update_avoid_posting_tag
+          success = undo_update_avoid_posting_tag!(undo.second[:id], undo.second[:old], undo.second[:new])
         when :update_wiki_page_title
           success = undo_update_wiki_page_title!(undo.second[:id], undo.second[:old], undo.second[:new])
         when :update_tag_alias_consequent_name
@@ -74,6 +76,15 @@ class TagMover
       artist.name = old
       artist.updater = user
       artist.save!
+      true
+    end
+
+    def undo_update_avoid_posting_tag!(id, old, new)
+      entry = AvoidPosting.find_by(id: id)
+      old_tag = Tag.find_by(name: old)
+      return false unless entry && old_tag && entry.tag_name == new && !AvoidPosting.exists?(tag: old_tag)
+      entry.update_columns(tag_id: old_tag.id, updated_at: Time.current)
+      entry.invalidate_cache
       true
     end
 

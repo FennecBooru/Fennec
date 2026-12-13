@@ -117,7 +117,7 @@ class AdminConfig
       add_number_field(:post_edit_limit, name: "Hourly Post Edit Limit")
       add_number_field(:pool_limit, name: "Hourly Pool Creation Limit")
       add_number_field(:pool_edit_limit, name: "Hourly Pool Edit Limit")
-      add_number_field(:pool_post_edit_limit, name: "Hourly PoolPost Edit  Limit")
+      add_number_field(:pool_post_edit_limit, name: "Hourly Pool Post Edit  Limit")
       add_number_field(:post_appeal_limit, name: "Hourly Post Appeal Limit")
       add_number_field(:post_flag_limit, name: "Hourly Post Flag Limit")
       add_number_field(:hourly_upload_limit)
@@ -214,6 +214,7 @@ class AdminConfig
       add_text_field(:missing_preview_url, hint: "Shown in place of a post replacement's thumbnail when it's a metadata-only backup with no real file (see PostReplacement#metadata_only?)")
       add_text_field(:placeholder_preview_url, hint: "Shown in place of a user avatar thumbnail while the real one hasn't loaded yet")
       add_text_field(:anonymous_restricted_search_terms, hint: "Meta tags separated by spaces (aliases are not included)")
+      add_text_field(:avoid_posting_categories, hint: "Tag categories that can have avoid posting entries, separated by spaces. Entries in other categories are kept, but aren't shown or enforced")
     end
 
     category("Timeouts") do

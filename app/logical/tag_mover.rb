@@ -14,6 +14,7 @@ class TagMover
   def move!
     update_tag_category!
     move_artist!
+    move_avoid_posting!
     move_wiki!
     move_posts!
     update_locked_tags!
@@ -67,6 +68,15 @@ class TagMover
       # we consider merging undoable
       merge_artists!
     end
+  end
+
+  # renaming the artist above already moves it
+  def move_avoid_posting!
+    entry = AvoidPosting.find_by(tag: old_tag)
+    return if entry.nil? || new_tag.new_record? || AvoidPosting.exists?(tag: new_tag)
+    undos << [:update_avoid_posting_tag, { id: entry.id, old: old_tag.name, new: new_tag.name }]
+    entry.update_columns(tag_id: new_tag.id, updated_at: Time.current)
+    entry.invalidate_cache
   end
 
   def merge_artists!

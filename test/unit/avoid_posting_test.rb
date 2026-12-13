@@ -82,5 +82,51 @@ class AvoidPostingTest < ActiveSupport::TestCase
       assert_equal("test", @apv.details)
       assert_equal(@owner_user.id, @apv.updater_id)
     end
+
+    should("only allow the categories in the admin config") do
+      entry = build(:avoid_posting, tag: create(:tag))
+
+      assert_not(entry.valid?)
+      assert_equal(["Tag must be in the artist or character category"], entry.errors.full_messages)
+
+      stub_admin_config(:avoid_posting_categories, "artist general")
+
+      assert_predicate(entry, :valid?)
+    end
+
+    should("follow aliases when given a tag name") do
+      tag = create(:character_tag)
+      create(:tag_alias, antecedent_name: "aliased_character", consequent_name: tag.name, status: "active")
+      entry = AvoidPosting.new(creator: @owner_user, tag_name: "aliased_character")
+
+      assert_equal(tag, entry.tag)
+    end
+
+    context("when its tag is moved") do
+      setup do
+        @entry = create(:character_avoid_posting)
+        @old_name = @entry.tag_name
+        @mover = TagMover.new(@old_name, "moved_character", user: @owner_user)
+        @mover.move!
+      end
+
+      should("move to the new tag") do
+        assert_equal("moved_character", @entry.reload.tag_name)
+      end
+
+      should("move back when undone") do
+        TagMover::Undo.new(@mover.undos, user: @owner_user).undo!
+
+        assert_equal(@old_name, @entry.reload.tag_name)
+      end
+    end
+
+    should("move with its artist when the artist tag is moved") do
+      old_name = @avoid_posting.tag_name
+      TagMover.new(old_name, "moved_artist", user: @owner_user).move!
+
+      assert_equal("moved_artist", @avoid_posting.reload.tag_name)
+      assert_equal("moved_artist", @avoid_posting.artist.name)
+    end
   end
 end

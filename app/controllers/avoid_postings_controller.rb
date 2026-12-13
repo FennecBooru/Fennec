@@ -7,7 +7,7 @@ class AvoidPostingsController < ApplicationController
   helper_method(:search_params)
 
   def index
-    @avoid_postings = authorize(AvoidPosting).html_includes(request, :artist, :creator)
+    @avoid_postings = authorize(AvoidPosting).html_includes(request, :tag, :creator, :artist)
                                              .search_current(search_params(AvoidPosting))
                                              .paginate(params[:page], limit: params[:limit])
     respond_with(@avoid_postings)
@@ -19,9 +19,9 @@ class AvoidPostingsController < ApplicationController
   end
 
   def new
-    @avoid_posting = authorize(AvoidPosting.new_with_current(:creator, permitted_attributes(AvoidPosting)))
-    @avoid_posting.artist = Artist.new_with_current(:creator, permitted_attributes(AvoidPosting)[:artist_attributes])
-    respond_with(@artist)
+    @avoid_posting = authorize(AvoidPosting.new_with_current(:creator, permitted_attributes(AvoidPosting).except(:artist_attributes)))
+    @avoid_posting.category ||= AvoidPosting.categories.first&.name
+    respond_with(@avoid_posting)
   end
 
   def edit
@@ -29,40 +29,14 @@ class AvoidPostingsController < ApplicationController
   end
 
   def create
-    pparams = permitted_attributes(AvoidPosting)
-    @avoid_posting = authorize(AvoidPosting.new_with_current(:creator, pparams))
-    artparams = pparams.try(:[], :artist_attributes)
-    if artparams.present? && (artist = Artist.named(artparams[:name]))
-      @avoid_posting.artist = artist
-      notices = []
-      if artist.other_names.present? && (artparams.key?(:other_names_string) || artparams.key?(:other_names))
-        on = artparams[:other_names_string].try(:split) || artparams[:other_names]
-        artparams.delete(:other_names_string)
-        artparams.delete(:other_names)
-        if on.present?
-          artparams[:other_names] = (artist.other_names + on).uniq
-          notices << "Artist already had other names, the provided names were merged into the existing names."
-        end
-      end
-      if artist.linked_user_id.present? && artparams.key?(:linked_user_id)
-        if artparams[:linked_user_id].present?
-          notices << "Artist is already linked to \"#{artist.linked_user.name}\":/users/#{artist.linked_user_id}, no change was made."
-        end
-        artparams.delete(:linked_user_id)
-      end
-      notices = notices.join("\n")
-      # Remove period from last notice
-      flash[:notice] = notices[0..-2] if notices.present?
-      artist.update_with_current(:updater, artparams)
-    end
+    @avoid_posting = authorize(AvoidPosting.new_with_current(:creator, ordered_attributes))
     @avoid_posting.save
+    flash[:notice] = @avoid_posting.artist_notices.join("\n") if @avoid_posting.persisted? && @avoid_posting.artist_notices.any?
     respond_with(@avoid_posting)
   end
 
   def update
-    pparams = permitted_attributes(@avoid_posting)
-    @avoid_posting.artist.updater = CurrentUser.user if pparams[:artist_attributes].present?
-    authorize(@avoid_posting).update_with_current(:updater, pparams)
+    authorize(@avoid_posting).update_with_current(:updater, ordered_attributes)
     notice(@avoid_posting.valid? ? "Avoid posting entry updated" : @avoid_posting.errors.full_messages.join("; "))
     respond_with(@avoid_posting)
   end
@@ -71,7 +45,7 @@ class AvoidPostingsController < ApplicationController
     authorize(@avoid_posting).destroy_with_current(:destroyer)
     notice("Avoid posting entry destroyed")
     respond_with(@avoid_posting) do |format|
-      format.html { redirect_to(artist_path(@avoid_posting.artist)) }
+      format.html { redirect_to(avoid_postings_path) }
     end
   end
 
@@ -93,12 +67,18 @@ class AvoidPostingsController < ApplicationController
 
   private
 
+  # the category has to be set before the tag name, and the tag before the artist attributes
+  def ordered_attributes
+    attributes = permitted_attributes(@avoid_posting || AvoidPosting)
+    attributes.slice(:category, :tag_name).merge(attributes.except(:category, :tag_name, :artist_attributes)).merge(attributes.slice(:artist_attributes))
+  end
+
   def load_avoid_posting
     id = params[:id]
     if id =~ /\A\d+\z/
       @avoid_posting = AvoidPosting.find(id)
     else
-      @avoid_posting = AvoidPosting.joins(:artist).find_by!("artists.name": id)
+      @avoid_posting = AvoidPosting.joins(:tag).find_by!("tags.name": id)
     end
   end
 end

@@ -2555,9 +2555,8 @@ class Post < ApplicationRecord
     typed_tags(TagCategory.artist).include?(uploader_name.downcase)
   end
 
-  def avoid_posting_artists
-    return AvoidPosting.none unless Feature.enabled?(:avoid_posting)
-    AvoidPosting.active.joins(:artist).where("artists.name": artist_tag_array)
+  def avoid_postings
+    AvoidPosting.enforced.where("tags.name": tag_array).order("tags.name": :asc)
   end
 
   def followed_tags(user)

@@ -291,7 +291,8 @@ CREATE TABLE public.admin_config (
     anonymous_restricted_search_terms character varying DEFAULT ''::character varying NOT NULL,
     anonymous_negated_tag_limit integer DEFAULT '-1'::integer NOT NULL,
     enable_oauth boolean DEFAULT false NOT NULL,
-    oauth_application_limit integer DEFAULT 5 NOT NULL
+    oauth_application_limit integer DEFAULT 5 NOT NULL,
+    avoid_posting_categories character varying DEFAULT 'artist character'::character varying NOT NULL
 );
 
 
@@ -596,7 +597,7 @@ CREATE TABLE public.avoid_postings (
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    artist_id bigint NOT NULL
+    tag_id bigint NOT NULL
 );
 
 
@@ -6271,17 +6272,17 @@ CREATE INDEX index_avoid_posting_versions_on_updater_id ON public.avoid_posting_
 
 
 --
--- Name: index_avoid_postings_on_artist_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_avoid_postings_on_artist_id ON public.avoid_postings USING btree (artist_id);
-
-
---
 -- Name: index_avoid_postings_on_creator_id; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX index_avoid_postings_on_creator_id ON public.avoid_postings USING btree (creator_id);
+
+
+--
+-- Name: index_avoid_postings_on_tag_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_avoid_postings_on_tag_id ON public.avoid_postings USING btree (tag_id);
 
 
 --
@@ -9249,6 +9250,14 @@ ALTER TABLE ONLY public.tag_versions
 
 
 --
+-- Name: avoid_postings fk_rails_2e9c8b7b29; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.avoid_postings
+    ADD CONSTRAINT fk_rails_2e9c8b7b29 FOREIGN KEY (tag_id) REFERENCES public.tags(id);
+
+
+--
 -- Name: wiki_page_versions fk_rails_2fc7c35d5a; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10073,14 +10082,6 @@ ALTER TABLE ONLY public.artist_versions
 
 
 --
--- Name: avoid_postings fk_rails_b2ebf2bc30; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.avoid_postings
-    ADD CONSTRAINT fk_rails_b2ebf2bc30 FOREIGN KEY (artist_id) REFERENCES public.artists(id);
-
-
---
 -- Name: domain_icon_media_assets fk_rails_b3f440bce8; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10551,6 +10552,8 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213013100'),
+('20261213013046'),
 ('20261212100819'),
 ('20261212060342'),
 ('20261211100319'),

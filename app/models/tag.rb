@@ -3,6 +3,7 @@
 class Tag < ApplicationRecord
   has_one(:wiki_page, foreign_key: "title", primary_key: "name")
   has_one(:artist, foreign_key: "name", primary_key: "name")
+  has_one(:avoid_posting)
   has_one(:antecedent_alias, -> { active }, class_name: "TagAlias", foreign_key: "antecedent_name", primary_key: "name")
   has_many(:consequent_aliases, -> { active }, class_name: "TagAlias", foreign_key: "consequent_name", primary_key: "name")
   has_many(:antecedent_implications, -> { active }, class_name: "TagImplication", foreign_key: "antecedent_name", primary_key: "name")
@@ -166,6 +167,11 @@ class Tag < ApplicationRecord
     def user_can_change_category?
       cat = TagCategory.get(category_id)
       return false unless cat
+      # checked against the old category, the entry sees the new one
+      if persisted? && avoid_posting&.is_active? && Feature.enabled?(:avoid_posting) && AvoidPosting.category_ids.include?(category_id_was) && !updater&.can_edit_avoid_posting_entries?
+        errors.add(:category_id, "cannot be changed while the tag is on the avoid posting list")
+        return false
+      end
       unless cat.can_use?(updater)
         errors.add(:category_id, "can only be used by #{User::Levels.id_to_name(cat.min_level).pluralize} and above")
         return false
@@ -448,6 +454,10 @@ class Tag < ApplicationRecord
 
   def empty?
     post_count <= 0
+  end
+
+  def is_dnp?
+    avoid_posting&.enforced? || false
   end
 
   def self.available_includes

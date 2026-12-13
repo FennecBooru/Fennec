@@ -312,7 +312,6 @@ class ArtistsControllerTest < ActionDispatch::IntegrationTest
         end
       end
 
-      # technical restriction
       should("not allow destroying even if the dnp is inactive") do
         @avoid_posting.update_columns(is_active: false)
         assert_no_difference("Artist.count") do
@@ -333,7 +332,15 @@ class ArtistsControllerTest < ActionDispatch::IntegrationTest
         assert_equal(name, @artist.name)
         assert_equal(other_names, @artist.other_names)
         assert_equal(name, @artist.wiki_page.reload.title)
-        assert_equal(name, @avoid_posting.reload.artist_name)
+        assert_equal(name, @avoid_posting.reload.tag_name)
+      end
+
+      should("move the entry when renamed") do
+        put_auth(artist_path(@artist), @owner_user, params: { artist: { name: "renamed_dnp_artist" } })
+
+        assert_equal("renamed_dnp_artist", @artist.reload.name)
+        assert_equal("renamed_dnp_artist", @avoid_posting.reload.tag_name)
+        assert_equal(@artist, @avoid_posting.artist)
       end
     end
 

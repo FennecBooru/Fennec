@@ -1,25 +1,24 @@
-<% if post.avoid_posting_artists.any? %>
+<% avoid_postings = post.avoid_postings.includes(:tag, :artist).to_a %>
+<% if avoid_postings.any? %>
   <div class="notice" id="avoid-posting-notice">
     <div class="avoid-posting">
       <h3>Avoid Posting</h3>
       <ul>
-        <% post.avoid_posting_artists.each do |dnp| %>
+        <% avoid_postings.each do |dnp| %>
           <li>
-          <% if dnp.pretty_details.blank? %>
-            <span class="artist"><%= link_to(dnp.artist_name, avoid_posting_path(dnp)) %></span>
+            <span class="artist">
+              <%= link_to(dnp.tag_name, avoid_posting_path(dnp), class: tag_class(dnp.tag)) %>
+              <% if dnp.artist? && Feature.enabled?(:uploader_verification) && dnp.linked_user_id.present? && dnp.linked_user_id == post.uploader_id %>
+                <%= svg_icon(:chexagon, class: "chexagon", title: "The uploader is linked to this artist.") %>
+              <% end %>
+            </span>
             <span class="separator">-</span>
-            <span class="details">Avoid posting.</span>
-          <% else %>
-              <span class="artist">
-              <%= link_to(dnp.artist_name, avoid_posting_path(dnp)) %>
-                <% if Feature.enabled?(:uploader_verification) && dnp.artist.try(:linked_user_id) == post.uploader_id %>
-                  <%= svg_icon(:chexagon, class: "chexagon", title: "The uploader is linked to this artist.") %>
-                <% end %>
-              </span>
-              <span class="separator">-</span>
+            <% if dnp.pretty_details.blank? %>
+              <span class="details">Avoid posting.</span>
+            <% else %>
               <span class="details"><%= format_text(dnp.pretty_details, inline: true) %></span>
-          <% end %>
-            </li>
+            <% end %>
+          </li>
         <% end %>
       </ul>
     </div>

@@ -1,9 +1,17 @@
 <%= custom_form_for(@avoid_posting) do |f| %>
-    <%= f.simple_fields_for(:artist) do |af| %>
-      <%= af.input(:name, label: "Artist name", autocomplete: "artist", hint: params[:action] == "new" ? "An artist will be created if one does not exist." : "The artist will be renamed.") %>
-      <%= af.input(:other_names_string, label: "Other names", hint: "Separate names with spaces, not commas. Use underscores for spaces inside names. Limit 25.", input_html: { size: "80" }) %>
-      <%= af.input(:linked_user_id, label: "Linked User ID") %>
+  <% if @avoid_posting.new_record? %>
+    <%= f.input(:tag_name, label: "Tag", autocomplete: "tag", hint: "Aliases are followed.") %>
+    <%= f.input(:category, label: "Category", collection: AvoidPosting.categories.map { |c| [c.display, c.name] }, include_blank: false, hint: "Only used if the tag doesn't exist yet, it will be created in this category.") %>
+  <% end %>
+  <% if @avoid_posting.new_record? || @avoid_posting.artist? %>
+    <%= f.simple_fields_for(:artist_attributes, @avoid_posting.artist || Artist.new(name: @avoid_posting.tag_name)) do |af| %>
+      <% if @avoid_posting.persisted? %>
+        <%= af.input(:name, label: "Artist name", autocomplete: "artist", hint: "The artist will be renamed.") %>
+      <% end %>
+      <%= af.input(:other_names_string, label: "Other names", hint: "#{'Artist tags only. ' if @avoid_posting.new_record?}Separate names with spaces, not commas. Use underscores for spaces inside names. Limit 25.", input_html: { size: "80" }) %>
+      <%= af.input(:linked_user_id, label: "Linked User ID", hint: ("Artist tags only. An artist will be created if one does not exist." if @avoid_posting.new_record?)) %>
     <% end %>
+  <% end %>
   <%= f.input(:details, label: "Details", as: :dtext, hint: "Details shown to all users. Conditions should be listed here.") %>
   <%= f.input(:staff_notes, label: "Staff Notes", as: :dtext, hint: "Notes shown only to staff members.") %>
   <%= f.button(:submit, "Submit") %>

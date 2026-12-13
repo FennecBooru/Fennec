@@ -75,8 +75,8 @@ class TagAliasTest < ActiveSupport::TestCase
         @owner = create(:owner_user)
         @ta = create(:tag_alias, status: "pending", creator: @user)
         @dnp = create(:avoid_posting, creator: @owner)
-        @ta2 = create(:tag_alias, antecedent_name: @dnp.artist_name, consequent_name: "ccc", status: "pending", creator: @user)
-        @ta3 = create(:tag_alias, antecedent_name: "ddd", consequent_name: @dnp.artist_name, status: "pending", creator: @user)
+        @ta2 = create(:tag_alias, antecedent_name: @dnp.tag_name, consequent_name: "ccc", status: "pending", creator: @user)
+        @ta3 = create(:tag_alias, antecedent_name: "ddd", consequent_name: @dnp.tag_name, status: "pending", creator: @user)
       end
 
       should("not allow creator") do

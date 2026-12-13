@@ -3,8 +3,8 @@
 class AvoidPostingVersion < ApplicationRecord
   belongs_to_user(:updater, ip: true)
   belongs_to(:avoid_posting)
-  has_one(:artist, through: :avoid_posting)
-  delegate(:artist_id, :artist_name, to: :avoid_posting)
+  has_one(:tag, through: :avoid_posting)
+  delegate(:tag_id, :tag_name, :category_id, to: :avoid_posting)
 
   def status
     if is_active?
@@ -22,12 +22,12 @@ class AvoidPostingVersion < ApplicationRecord
     def apply_order(params)
       order_with({
         avoid_posting_id: { avoid_posting_id: :desc },
-        artist_id:        -> { joins(:avoid_posting).order("avoid_postings.artist_id": :desc) },
-        artist_id_asc:    -> { joins(:avoid_posting).order("avoid_postings.artist_id": :asc) },
-        artist_id_desc:   -> { joins(:avoid_posting).order("avoid_postings.artist_id": :desc) },
-        artist_name:      -> { joins(:artist).order("artists.name": :asc) },
-        artist_name_asc:  -> { joins(:artist).order("artists.name": :asc) },
-        artist_name_desc: -> { joins(:artist).order("artists.name": :desc) },
+        tag_id:           -> { joins(:avoid_posting).order("avoid_postings.tag_id": :desc) },
+        tag_id_asc:       -> { joins(:avoid_posting).order("avoid_postings.tag_id": :asc) },
+        tag_id_desc:      -> { joins(:avoid_posting).order("avoid_postings.tag_id": :desc) },
+        tag_name:         -> { joins(:tag).order("tags.name": :asc) },
+        tag_name_asc:     -> { joins(:tag).order("tags.name": :asc) },
+        tag_name_desc:    -> { joins(:tag).order("tags.name": :desc) },
       }, params[:order])
     end
 
@@ -35,17 +35,18 @@ class AvoidPostingVersion < ApplicationRecord
       super
         .field(:is_active)
         .field(:avoid_posting_id)
-        .field(:artist_id, "avoid_postings.artist_id") { |q| q.joins(:avoid_posting) }
-        .field(:artist_name, "artists.name") { |q| q.joins(avoid_posting: :artist) }
+        .field(:tag_id, "avoid_postings.tag_id") { |q| q.joins(:avoid_posting) }
+        .field(:tag_name, "tags.name") { |q| q.joins(avoid_posting: :tag) }
+        .field(:category_id, "tags.category_id") { |q| q.joins(avoid_posting: :tag) }
         .association(:updater)
         .association(:avoid_posting)
-        .association(avoid_posting: :artist)
+        .association(avoid_posting: :tag)
     end
   end
 
   extend(SearchMethods)
 
   def self.available_includes
-    %i[artist updater avoid_posting]
+    %i[tag updater avoid_posting]
   end
 end
