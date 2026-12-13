@@ -1,12 +1,12 @@
 <%= form_search(path: avoid_postings_path, always_display: true) do |f| %>
-  <%= f.input(:any_name_matches, label: "Artist", hint: "Use * for wildcard", autocomplete: "artist") %>
-  <%= f.input(:any_other_name_matches, label: "Other Names", hide_unless_value: true) %>
+  <%= f.input(:tag_name, label: "Tag", hint: "Use * for wildcard", autocomplete: "tag") %>
+  <%= f.input(:category_id, label: "Category", collection: AvoidPosting.categories.map { |c| [c.display, c.id] }, include_blank: true) %>
   <%= f.input(:artist_name, label: "Artist Name", hide_unless_value: true) %>
-  <%= f.input(:artist_id, label: "Artist ID", hide_unless_value: true) %>
+  <%= f.input(:tag_id, label: "Tag ID", hide_unless_value: true) %>
   <%= f.input(:details, label: "Details") %>
   <%= f.user(:creator) %>
   <%= f.input(:ip_addr, label: "Creator IP Address") %>
   <%= f.input(:staff_notes) %>
   <%= f.input(:is_active, label: "Active?", collection: [%w[Yes true], %w[No false], %w[Any any]], include_blank: true) %>
-  <%= f.input(:order, collection: [["Artist Name", "artist_name"], %w[Created created_at], %w[Updated updated_at]], include_blank: true) %>
+  <%= f.input(:order, collection: [["Tag Name", "tag_name"], %w[Created created_at], %w[Updated updated_at]], include_blank: true) %>
 <% end %>

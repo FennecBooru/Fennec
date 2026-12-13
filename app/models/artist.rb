@@ -23,8 +23,10 @@ class Artist < ApplicationRecord
   validate(:user_not_limited)
   validates(:name, tag_name: true, uniqueness: true, if: :name_changed?)
   validates(:name, length: { maximum: 100 })
+  before_destroy(:validate_no_dnp, prepend: true)
   after_save(:create_version)
   after_save(:categorize_tag)
+  after_save(:move_avoid_posting, if: -> { saved_change_to_name? && !previously_new_record? })
   after_save(:update_wiki)
   after_save(:propagate_locked, if: :should_propagate_locked)
   after_save(:clear_url_string_changed)
@@ -35,8 +37,8 @@ class Artist < ApplicationRecord
   has_one(:wiki_page, foreign_key: "title", primary_key: "name")
   has_one(:tag_alias, foreign_key: "antecedent_name", primary_key: "name")
   has_one(:tag, foreign_key: "name", primary_key: "name")
-  has_one(:avoid_posting, -> { active })
-  has_one(:inactive_dnp, -> { deleted }, class_name: "AvoidPosting")
+  has_one(:avoid_posting, -> { active }, through: :tag)
+  has_one(:inactive_dnp, -> { deleted }, through: :tag, source: :avoid_posting)
   attribute(:notes, :string)
   delegate(:post_count, to: :tag)
 
@@ -470,7 +472,9 @@ class Artist < ApplicationRecord
     end
 
     def is_dnp?
-      Feature.enabled?(:avoid_posting) && avoid_posting.present?
+      # the name is assigned before the other attributes, so use the saved one to find the entry
+      entry = will_save_change_to_name? && persisted? ? AvoidPosting.active.joins(:tag).find_by("tags.name": name_in_database) : avoid_posting
+      entry&.enforced? || false
     end
 
     # entries still exist while the list is disabled
@@ -480,6 +484,22 @@ class Artist < ApplicationRecord
 
     def dnp_restricted?(user)
       is_dnp? && !user.can_edit_avoid_posting_entries?
+    end
+
+    def validate_no_dnp
+      return unless has_any_dnp?
+      errors.add(:base, "Artists with an avoid posting entry cannot be deleted")
+      throw(:abort)
+    end
+
+    # The entry follows the artist to its new tag, unless that tag already has one
+    def move_avoid_posting
+      old_tag = Tag.find_by(name: name_before_last_save)
+      entry = AvoidPosting.find_by(tag: old_tag) if old_tag
+      new_tag = Tag.find_by(name: name)
+      return if entry.nil? || new_tag.nil? || AvoidPosting.exists?(tag: new_tag)
+      entry.update_columns(tag_id: new_tag.id, updated_at: Time.current)
+      entry.invalidate_cache
     end
   end
 
@@ -493,8 +513,7 @@ class Artist < ApplicationRecord
   include(LockMethods)
   extend(SearchMethods)
 
-  # due to technical limitations (foreign keys), artists with any
-  # dnp entry (active or inactive) cannot be deleted
+  # artists with any dnp entry (active or inactive) cannot be deleted
   def deletable_by?(user)
     !has_any_dnp? && user.is_admin?
   end

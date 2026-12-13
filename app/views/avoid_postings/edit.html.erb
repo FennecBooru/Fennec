@@ -1,6 +1,6 @@
 <div class="c-avoid-postings">
   <div class="a-edit">
-    <h1>Edit Avoid Posting for <%= link_to(@avoid_posting.artist_name, avoid_posting_path(@avoid_posting), class: "tag-type-#{TagCategory.artist}") %></h1>
+    <h1>Edit Avoid Posting for <%= link_to(@avoid_posting.tag_name, avoid_posting_path(@avoid_posting), class: tag_class(@avoid_posting.tag)) %></h1>
 
     <%= error_messages_for(:avoid_posting) %>
     <%= render("form") %>
@@ -9,5 +9,5 @@
 
 <%= render("secondary_links") %>
 <% content_for(:page_title) do %>
-  Edit Avoid Posting for <%= @avoid_posting.artist_name %>
+  Edit Avoid Posting for <%= @avoid_posting.tag_name %>
 <% end %>

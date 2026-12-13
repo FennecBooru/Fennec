@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_100819) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_013100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -218,6 +218,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100819) do
     t.integer "anonymous_negated_tag_limit", default: -1, null: false
     t.boolean "enable_oauth", default: false, null: false
     t.integer "oauth_application_limit", default: 5, null: false
+    t.string "avoid_posting_categories", default: "artist character", null: false
   end
 
   create_table "api_keys", force: :cascade do |t|
@@ -362,9 +363,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100819) do
     t.boolean "is_active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "artist_id", null: false
-    t.index ["artist_id"], name: "index_avoid_postings_on_artist_id", unique: true
+    t.bigint "tag_id", null: false
     t.index ["creator_id"], name: "index_avoid_postings_on_creator_id"
+    t.index ["tag_id"], name: "index_avoid_postings_on_tag_id", unique: true
     t.index ["updater_id"], name: "index_avoid_postings_on_updater_id"
   end
 
@@ -2204,7 +2205,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100819) do
   add_foreign_key "audio_tracks", "users", column: "rejector_id"
   add_foreign_key "avoid_posting_versions", "avoid_postings"
   add_foreign_key "avoid_posting_versions", "users", column: "updater_id"
-  add_foreign_key "avoid_postings", "artists"
+  add_foreign_key "avoid_postings", "tags"
   add_foreign_key "avoid_postings", "users", column: "creator_id"
   add_foreign_key "avoid_postings", "users", column: "updater_id"
   add_foreign_key "bans", "users"

@@ -64,8 +64,8 @@ class TagImplicationTest < ActiveSupport::TestCase
         @owner = create(:owner_user)
         @ti = create(:tag_implication, status: "pending", creator: @user)
         @dnp = create(:avoid_posting, creator: @owner)
-        @ti2 = create(:tag_implication, antecedent_name: @dnp.artist_name, consequent_name: "ccc", status: "pending", creator: @user)
-        @ti3 = create(:tag_implication, antecedent_name: "ddd", consequent_name: @dnp.artist_name, status: "pending", creator: @user)
+        @ti2 = create(:tag_implication, antecedent_name: @dnp.tag_name, consequent_name: "ccc", status: "pending", creator: @user)
+        @ti3 = create(:tag_implication, antecedent_name: "ddd", consequent_name: @dnp.tag_name, status: "pending", creator: @user)
       end
 
       should("not allow creator") do

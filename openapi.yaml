@@ -527,7 +527,9 @@ components:
         - id
         - creator_id
         - updater_id
-        - artist_id
+        - tag_id
+        - tag_name
+        - category_id
         - details
         - is_active
         - created_at
@@ -539,8 +541,13 @@ components:
           type: number
         updater_id:
           type: number
-        artist_id:
+        tag_id:
           type: number
+        tag_name:
+          type: string
+        category_id:
+          type: number
+          description: The tag's category
         staff_notes:
           type: string
           description: Only visible to Janitor+
@@ -560,7 +567,8 @@ components:
         - id
         - updater_id
         - avoid_posting_id
-        - artist_id
+        - tag_id
+        - tag_name
         - details
         - is_active
         - updated_at
@@ -571,8 +579,10 @@ components:
           type: number
         avoid_posting_id:
           type: number
-        artist_id:
+        tag_id:
           type: number
+        tag_name:
+          type: string
         details:
           type: string
         staff_notes:
@@ -1782,7 +1792,7 @@ components:
           type: string
           description: |
             Valid for: `post_deletion_reason_update`
-        artist_name:
+        tag_name:
           type: string
           description: |
             Valid for: `avoid_posting_create`, `avoid_posting_delete`, `avoid_posting_destroy`, `avoid_posting_undelete`, `avoid_posting_update`
@@ -4514,24 +4524,24 @@ paths:
           in: query
           schema:
             type: string
-        - name: search[any_name_matches]
+        - name: search[tag_name]
           in: query
-          description: Any name matching.
+          description: The tag name of the avoid posting entry. Supports wildcards.
+          schema:
+            type: string
+        - name: search[tag_id]
+          in: query
+          description: The tag id for the avoid posting entry.
+          schema:
+            type: string
+        - name: search[category_id]
+          in: query
+          description: The category id of the avoid posting entry's tag.
           schema:
             type: string
         - name: search[artist_name]
           in: query
-          description: The artist name of the avoid posting entry.
-          schema:
-            type: string
-        - name: search[artist_id]
-          in: query
-          description: The artist id for the avoid posting entry.
-          schema:
-            type: string
-        - name: search[any_other_name_matches]
-          in: query
-          description: Any other name matching.
+          description: The artist name of the avoid posting entry, for artist tags.
           schema:
             type: string
         - name: search[details]
@@ -4570,16 +4580,23 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - artist_attributes
+              description: Either tag_name or artist_attributes.name is required.
               properties:
+                tag_name:
+                  type: string
+                  description: The tag to add. Aliases are followed. Its category must be one of the avoid posting categories in the admin config.
+                category:
+                  type: string
+                  description: The category name to create the tag in, if it doesn't exist yet. Defaults to artist when artist_attributes.name is used.
                 artist_attributes:
                   type: object
+                  description: Only used for artist tags. An artist is created if one doesn't exist.
                   properties:
                     id:
                       type: number
                     name:
                       type: string
+                      description: The artist name, used as the tag name if tag_name isn't given.
                     other_names_string:
                       type: string
                     other_names:
@@ -4605,16 +4622,16 @@ paths:
           $ref: "#/components/responses/AccessDenied"
         422:
           $ref: "#/components/responses/ExpectedError"
-  /avoid_postings/{idOrArtistName}.json:
+  /avoid_postings/{idOrTagName}.json:
     get:
       summary: Get Avoid Posting Entry
       tags:
         - Avoid Posting Entries
       parameters:
-        - name: idOrArtistName
+        - name: idOrTagName
           in: path
           required: true
-          description: The ID of the avoid posting entry, or the name of the artist.
+          description: The ID of the avoid posting entry, or the name of its tag.
           schema:
             type: string
       responses:
@@ -4634,10 +4651,10 @@ paths:
         - basicAuth: []
       description: Must be Owner+.
       parameters:
-        - name: idOrArtistName
+        - name: idOrTagName
           in: path
           required: true
-          description: The ID of the avoid posting entry, or the name of the artist.
+          description: The ID of the avoid posting entry, or the name of its tag.
           schema:
             type: string
       requestBody:
@@ -4648,9 +4665,11 @@ paths:
               properties:
                 artist_attributes:
                   type: object
+                  description: Only used for artist tags.
                   properties:
                     name:
                       type: string
+                      description: Renames the artist, the entry moves to the new tag.
                     other_names_string:
                       type: string
                     other_names:
@@ -4686,10 +4705,10 @@ paths:
         - basicAuth: []
       description: Must be Owner+.
       parameters:
-        - name: idOrArtistName
+        - name: idOrTagName
           in: path
           required: true
-          description: The ID of the avoid posting entry, or the name of the artist.
+          description: The ID of the avoid posting entry, or the name of its tag.
           schema:
             type: string
       responses:
@@ -4699,7 +4718,7 @@ paths:
           $ref: "#/components/responses/AccessDenied"
         404:
           $ref: "#/components/responses/NotFound"
-  /avoid_postings/{idOrArtistName}/delete.json:
+  /avoid_postings/{idOrTagName}/delete.json:
     put:
       summary: Delete Avoid Posting Entry
       tags:
@@ -4708,10 +4727,10 @@ paths:
         - basicAuth: []
       description: Must be Owner+.
       parameters:
-        - name: idOrArtistName
+        - name: idOrTagName
           in: path
           required: true
-          description: The ID of the avoid posting entry, or the name of the artist.
+          description: The ID of the avoid posting entry, or the name of its tag.
           schema:
             type: string
       responses:
@@ -4721,7 +4740,7 @@ paths:
           $ref: "#/components/responses/AccessDenied"
         404:
           $ref: "#/components/responses/NotFound"
-  /avoid_postings/{idOrArtistName}/undelete.json:
+  /avoid_postings/{idOrTagName}/undelete.json:
     put:
       summary: Undelete Avoid Posting Entry
       tags:
@@ -4730,10 +4749,10 @@ paths:
         - basicAuth: []
       description: Must be Owner+.
       parameters:
-        - name: idOrArtistName
+        - name: idOrTagName
           in: path
           required: true
-          description: The ID of the avoid posting entry, or the name of the artist.
+          description: The ID of the avoid posting entry, or the name of its tag.
           schema:
             type: string
       responses:
@@ -4776,24 +4795,19 @@ paths:
           description: The ID of the updater of the avoid posting entry.
           schema:
             type: string
-        - name: search[any_name_matches]
+        - name: search[tag_name]
           in: query
-          description: Any name matching.
+          description: The tag name of the avoid posting entry. Supports wildcards.
           schema:
             type: string
-        - name: search[artist_name]
+        - name: search[tag_id]
           in: query
-          description: The artist name of the avoid posting entry.
+          description: The tag id for the avoid posting entry.
           schema:
             type: string
-        - name: search[artist_id]
+        - name: search[category_id]
           in: query
-          description: The artist id for the avoid posting entry.
-          schema:
-            type: string
-        - name: search[any_other_name_matches]
-          in: query
-          description: Any other name matching.
+          description: The category id of the avoid posting entry's tag.
           schema:
             type: string
         - name: search[is_active]

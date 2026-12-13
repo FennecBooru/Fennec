@@ -22,7 +22,7 @@ class TagCategory < ApplicationRecord
     "artist"    => {
       "artist links"                      => :artist_pages,
       "pool artists"                      => %i[pools pool_artists],
-      "avoid posting"                     => :avoid_posting,
+      "avoid posting artist details"      => :avoid_posting,
       "the artist tag upload requirement" => nil,
       "artist renames"                    => nil,
       "uploader verification"             => :uploader_verification,
