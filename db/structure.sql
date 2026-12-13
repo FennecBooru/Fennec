@@ -227,7 +227,7 @@ CREATE TABLE public.admin_config (
     elasticsearch_query_timeout jsonb DEFAULT '{"0": 3000, "15": 6000, "19": 9000}'::jsonb NOT NULL,
     elasticsearch_request_timeout jsonb DEFAULT '{"0": 5, "15": 10, "19": 15}'::jsonb NOT NULL,
     request_cycle_timeout jsonb DEFAULT '{"0": 10000, "15": 20000, "19": 30000}'::jsonb NOT NULL,
-    enable_db_exports boolean DEFAULT false CONSTRAINT admin_config_db_exports_enabled_not_null NOT NULL,
+    enable_db_exports boolean DEFAULT false NOT NULL,
     blacklisted_preview_url character varying DEFAULT '/images/blacklisted-preview.png'::character varying NOT NULL,
     deleted_preview_url character varying DEFAULT '/images/deleted-preview.png'::character varying NOT NULL,
     download_preview_url character varying DEFAULT '/images/download-preview.png'::character varying NOT NULL,
@@ -4335,7 +4335,7 @@ ALTER SEQUENCE public.user_password_reset_nonces_id_seq OWNED BY public.user_pas
 
 CREATE TABLE public.user_sessions (
     id bigint NOT NULL,
-    created_ip inet CONSTRAINT user_sessions_ip_addr_not_null NOT NULL,
+    created_ip inet NOT NULL,
     user_agent character varying,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
@@ -10882,6 +10882,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213150315'),
 ('20261213150127'),
 ('20261213122415'),
 ('20261213120937'),
