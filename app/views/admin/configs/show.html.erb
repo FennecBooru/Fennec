@@ -1,7 +1,7 @@
 <%= form_for(@config, url: admin_config_path, method: :patch) do %>
   <table class="autofit striped">
-    <% AdminConfig::Fields.categories.each do |name| %>
-      <% fields = AdminConfig::Fields.fields.select { |f| f.category == name } %>
+    <% AdminConfig::Fields.all_categories.each do |name| %>
+      <% fields = AdminConfig::Fields.all_fields.select { |f| f.category == name } %>
       <% bypass = fields.any?(&:bypass?) %>
       <thead>
       <tr>

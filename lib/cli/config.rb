@@ -7,7 +7,7 @@ module CLI
     desc("list", "List every option and its value")
     option(:filter, desc: "Only options containing this")
     def list
-      columns = AdminConfig.columns.reject { |c| %w[id updated_at].include?(c.name) }
+      columns = AdminConfig.config_options
       columns = columns.select { |c| c.name.include?(options[:filter]) } if options[:filter]
       print_table(columns.map { |c| [c.name, AdminConfig.instance.public_send(c.name).inspect] })
     end
@@ -30,7 +30,7 @@ module CLI
 
     no_commands do
       def column!(name)
-        AdminConfig.columns.find { |c| c.name == name } || fail!("Unknown option #{name}, see config:list")
+        AdminConfig.config_options.find { |c| c.name == name } || fail!("Unknown option #{name}, see config:list")
       end
 
       def cast(column, value)

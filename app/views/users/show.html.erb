@@ -12,6 +12,7 @@
       </div>
     </div>
     <%= render("about", presenter: @presenter, user: @user) %>
+    <%= render_slot(:user_profile, user: @user) %>
   </div>
 </div>
 

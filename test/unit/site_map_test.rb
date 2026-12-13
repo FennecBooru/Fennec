@@ -37,6 +37,17 @@ class SiteMapTest < ActiveSupport::TestCase
       assert_includes(SiteMap.sections_for(user).find { |s| s[:title] == "Account" }[:links], { label: "Profile", path: "/users/#{user.id}" })
     end
 
+    should("add to existing sections") do
+      count = SiteMap.sections.size
+      tools = SiteMap.sections.find { |section| section.title == "Tools" }
+      SiteMap.section("Tools") { link("Test") { "/test" } }
+
+      assert_equal(count, SiteMap.sections.size)
+      assert_includes(labels_for(User.anonymous)["Tools"], "Test")
+    ensure
+      tools.links.reject! { |link| link.label == "Test" }
+    end
+
     should("drop empty sections") do
       section = SiteMap::Section.new("Empty", [SiteMap::Link.new("Hidden", proc { posts_path }, nil, :index?, ->(_) { false })])
       SiteMap.sections << section

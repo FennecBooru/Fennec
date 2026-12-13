@@ -13,6 +13,10 @@ class AdminConfigPolicy < ApplicationPolicy
     user.is_owner?
   end
 
+  def api_attributes
+    super - %i[plugin_settings] + AdminConfig.plugin_options.keys.map(&:to_sym)
+  end
+
   def permitted_attributes_for_update
     AdminConfig.settable_columns(user).map(&:name).map(&:to_sym)
   end

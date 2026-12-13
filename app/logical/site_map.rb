@@ -27,8 +27,10 @@ module SiteMap
     include(Rails.application.routes.url_helpers)
   end
 
+  # using the title of an existing section adds to it
   def self.section(title, &)
-    @sections << Section.new(title, [])
+    @current = @sections.find { |section| section.title == title }
+    @sections << @current = Section.new(title, []) if @current.nil?
     instance_eval(&)
   end
 
@@ -36,7 +38,7 @@ module SiteMap
   # feature: hides it while that feature isn't available to the user
   def self.link(label, policy: nil, action: :index?, visible: nil, feature: nil, &path)
     Feature.find(feature) if feature
-    @sections.last.links << Link.new(label, path, policy, action, visible, feature)
+    @current.links << Link.new(label, path, policy, action, visible, feature)
   end
 
   # [{ title:, links: [{ label:, path: }] }], without empty sections

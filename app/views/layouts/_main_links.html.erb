@@ -15,6 +15,7 @@
 <% if Feature.enabled?(:forums) %>
   <%= nav_link_to("Forum", forums_path, "class": (CurrentUser.user.is_forum_unread? ? "forum-updated" : nil), "data-form": CurrentUser.user.forum_unread_form) %>
 <% end %>
+<%= render_slot(:main_links) %>
 <%= nav_link_to_if(ModeratorDashboardPolicy.new(CurrentUser.user, nil).show?, "Dashboard", moderator_dashboard_path) %>
 <%= nav_link_to_if(CurrentUser.user.is_member? && Feature.enabled?(:discord), "Discord", discord_get_path) %>
 <%= nav_link_to("Help", help_pages_path) %>

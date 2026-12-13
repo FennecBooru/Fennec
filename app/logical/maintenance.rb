@@ -5,6 +5,19 @@ require_relative("document_store/model")
 module Maintenance
   module_function
 
+  mattr_accessor(:tasks, default: { daily: {}, hourly: {} })
+
+  # for plugins to run something with the built in tasks, like Maintenance.register(:daily, "stars") { Star.prune! }
+  def register(schedule, name, &block)
+    existing = tasks.fetch(schedule)
+    raise(ArgumentError, "Maintenance task already registered: #{name}") if existing.key?(name)
+    self.tasks = tasks.merge(schedule => existing.merge(name => block))
+  end
+
+  def run_registered(schedule)
+    tasks.fetch(schedule).each_value { |block| ignoring_exceptions(&block) }
+  end
+
   def daily
     ignoring_exceptions { PostPruner.new.prune! }
     ignoring_exceptions { ForumTopicStatus.process_all_subscriptions! } if Feature.enabled?(:forums) && Fennec.config.enable_email?
@@ -19,11 +32,13 @@ module Maintenance
     ignoring_exceptions { DiscordReport::ModeratorStats.new.run! }
     ignoring_exceptions { DiscordReport::AiburStats.new.run! }
     ignoring_exceptions { Recommender.train! }
+    run_registered(:daily)
   end
 
   def hourly
     ignoring_exceptions { Post.document_store.import_views } unless DocumentStore.sql_search?
     ignoring_exceptions { MediaAsset.prune_expired! }
+    run_registered(:hourly)
   end
 
   def ignoring_exceptions

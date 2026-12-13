@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class AdminConfig < ApplicationRecord
+  include(PluginOptions)
+
   self.table_name = "admin_config"
   validate(:validate_singleton_instance, on: :create)
   before_update(:log_update)
@@ -63,7 +65,7 @@ class AdminConfig < ApplicationRecord
   end
 
   def self.cast_env_value(column, raw)
-    case columns_hash[column.to_s]&.type
+    case (plugin_options[column.to_s] || columns_hash[column.to_s])&.type
     when :integer
       raw.to_i
     when :boolean
@@ -76,7 +78,7 @@ class AdminConfig < ApplicationRecord
   end
 
   def self.env_overridden_columns
-    column_names.select { |c| env_override?(c) }
+    config_options.map(&:name).select { |c| env_override?(c) }
   end
 
   def self.get_user(option, user)
@@ -146,8 +148,8 @@ class AdminConfig < ApplicationRecord
   end
 
   def self.settable_columns(_user)
-    excluded = %w[id updated_at] + disabled_config_options + env_overridden_columns + DISABLED_OPTIONS
-    columns.reject { |c| excluded.include?(c.name) }
+    excluded = disabled_config_options + env_overridden_columns + DISABLED_OPTIONS
+    config_options.reject { |c| excluded.include?(c.name) }
   end
 
   def self.disabled_config_options
@@ -197,15 +199,15 @@ class AdminConfig < ApplicationRecord
     super
   end
 
-  # AdminConfig.foo / AdminConfig.foo? for every column
+  # AdminConfig.foo / AdminConfig.foo? for every column and plugin option
   def self.method_missing(name, *args, &)
     column = name.to_s.delete_suffix("?")
-    return super unless args.empty? && column_names.include?(column)
+    return super unless args.empty? && option?(column)
     name.end_with?("?") ? !!get(column) : get(column)
   end
 
   def self.respond_to_missing?(name, include_private = false)
-    column_names.include?(name.to_s.delete_suffix("?")) || super
+    option?(name.to_s.delete_suffix("?")) || super
   end
 
   class << self

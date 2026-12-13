@@ -298,7 +298,8 @@ CREATE TABLE public.admin_config (
     enable_audio_tracks boolean DEFAULT true NOT NULL,
     enable_favorites boolean DEFAULT true NOT NULL,
     enable_user_dmails boolean DEFAULT true NOT NULL,
-    enable_tag_change_requests boolean DEFAULT true NOT NULL
+    enable_tag_change_requests boolean DEFAULT true NOT NULL,
+    plugin_settings jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 
@@ -10755,6 +10756,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213071214'),
 ('20261213065811'),
 ('20261213055917'),
 ('20261213055310'),
@@ -10986,6 +10988,7 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20220106081415');
 
 INSERT INTO "fixes" (id, "index") VALUES
+(253, NULL),
 (252, NULL),
 (250, NULL),
 (249, NULL),

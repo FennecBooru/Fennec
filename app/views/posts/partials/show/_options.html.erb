@@ -65,4 +65,5 @@
   <% if post.is_video? && policy(post).regenerate_audio_track? %>
     <li><%= tag.a("Regenerate default audio track", "href": "#", "id": "regenerate-audio-track-link", "data-pid": post.id) %></li>
 <% end %>
+  <%= render_slot(:post_options, post: post) %>
 </ul>

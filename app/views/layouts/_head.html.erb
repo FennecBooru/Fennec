@@ -85,4 +85,5 @@
 <%= raw(Fennec.config.custom_html_header_content) # rubocop:disable Rails/OutputSafety
 %>
 
+<%= render_slot(:head) %>
 <%= yield(:html_header) %>

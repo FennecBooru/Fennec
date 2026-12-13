@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Site features that can be turned off in the admin config, each backed by an enable_* column.
+# Site features that can be turned off in the admin config, each backed by an enable_* admin config option.
 # staff_access: features stay usable by staff while off, for ones other things are managed through.
 # The OWNED_KINDS are the parts of shared things that belong to the feature, which are left out while it's off.
 module Feature
@@ -15,6 +15,7 @@ module Feature
 
   def self.define(name, column: :"enable_#{name}", staff_access: false, **owned)
     owned.assert_valid_keys(*OWNED_KINDS)
+    raise(ArgumentError, "Feature already defined: #{name}") if @definitions.key?(name)
     @definitions[name] = Definition.new(name, column, staff_access, owned)
   end
 
