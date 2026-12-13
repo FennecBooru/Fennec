@@ -46,10 +46,12 @@
     <li><kbd class="key">shift</kbd>+<kbd class="key">r</kbd> Mark all as read</li>
   </ul>
 
-  <h1>Pools</h1>
-  <ul>
-    <li><kbd class="key">e</kbd> Edit pool</li>
-  </ul>
+  <% if Feature.enabled?(:pools) %>
+    <h1>Pools</h1>
+    <ul>
+      <li><kbd class="key">e</kbd> Edit pool</li>
+    </ul>
+  <% end %>
 
   <h1>Wiki</h1>
   <ul>

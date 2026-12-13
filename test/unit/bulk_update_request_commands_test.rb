@@ -394,6 +394,9 @@ class BulkUpdateRequestCommandsTest < ActiveSupport::TestCase
         assert_errors(@user, "nuke tag", "you cannot use this command")
         assert_errors(@admin, "nuke #{(1..41).to_a.join(' ')}", "query exceeds the maximum tag count")
         assert_errors(@admin, "nuke score:0", "query is not simple")
+        stub_admin_config(:enable_pools, false)
+
+        assert_errors(@admin, "nuke (pool:5)", "query is not simple")
       end
     end
 

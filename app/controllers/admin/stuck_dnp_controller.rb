@@ -18,6 +18,7 @@ module Admin
         return
       end
 
+      TagQuery.ensure_metatags_enabled!(query)
       dnp_tags = %w[avoid_posting conditional_dnp]
       post_ids = []
       Post.tag_match_system("#{query} ~avoid_posting ~conditional_dnp").limit(1000).each do |p|

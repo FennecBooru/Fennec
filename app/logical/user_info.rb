@@ -67,7 +67,7 @@ class UserInfo
   end
 
   def throttles
-    @throttles ||= User::LimitMethods.throttles.to_h { |throttle| [throttle.name, Throttle.new(user, throttle)] }
+    @throttles ||= User::LimitMethods.throttles.reject { |throttle| Feature.disabled(:throttles).include?(throttle.name) }.to_h { |throttle| [throttle.name, Throttle.new(user, throttle)] }
   end
 
   def api

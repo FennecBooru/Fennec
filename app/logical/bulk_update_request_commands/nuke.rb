@@ -17,7 +17,7 @@ module BulkUpdateRequestCommands
       rescue TagQuery::CountExceededError
         errors.add(:base, "query exceeds the maximum tag count")
       end
-      errors.add(:base, "query is not simple") if TagQuery.has_any_metatag?(query)
+      errors.add(:base, "query is not simple") if TagQuery.has_any_metatag?(query) || TagQuery.disabled_metatags_in(query).any?
     end
 
     def user_allowed

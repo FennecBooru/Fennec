@@ -251,6 +251,7 @@ class Ticket < ApplicationRecord
   end
 
   def can_create_for?(user)
+    return false if Feature.disabled(:models).include?(model_type)
     proc = MODELS[:create].fetch(model.class, nil) || MODELS[:create][:default]
     instance_exec(user, &proc)
   end

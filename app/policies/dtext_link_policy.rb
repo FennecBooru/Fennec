@@ -7,6 +7,7 @@ class DtextLinkPolicy < ApplicationPolicy
 
   def visible_for_search(relation)
     q = super
+    q = q.where.not(model_type: Feature.disabled(:models))
     q.wiki_page.or(q.forum_post.where.not(model_id: ForumPost.not_visible(user))).or(q.pool)
   end
 end

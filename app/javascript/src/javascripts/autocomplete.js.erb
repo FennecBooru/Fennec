@@ -69,7 +69,7 @@ Autocomplete.initialize_tag_autocomplete = function() {
         return;
       }
 
-      if (Autocomplete.CATEGORY_METATAGS.includes(metatag)) {
+      if (Autocomplete.CATEGORY_METATAGS.includes(metatag) || (Utility.meta("disabled-metatags") || "").split(" ").includes(metatag)) {
         resp([]);
         return;
       }

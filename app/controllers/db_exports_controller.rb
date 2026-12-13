@@ -5,7 +5,7 @@ class DbExportsController < ApplicationController
   requires_feature(:db_exports)
 
   def index
-    @exports = DbExport.order(:name, :date)
+    @exports = DbExport.where.not(name: Feature.disabled(:exports)).order(:name, :date)
     respond_with(@exports)
   end
 end

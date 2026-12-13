@@ -25,6 +25,7 @@
 <meta name="enable-js-navigation" content="<%= CurrentUser.user.enable_keyboard_navigation %>">
 <meta name="enable-autocomplete" content="<%= CurrentUser.user.enable_autocomplete %>">
 <meta name="enable-ratings" content="<%= Feature.enabled?(:ratings) %>">
+<meta name="disabled-metatags" content="<%= Feature.disabled(:metatags).join(" ") %>">
 <meta name="style-usernames" content="<%= CurrentUser.user.style_usernames? %>">
 <meta name="tag-categories" content="<%= TagCategory.as_frontend_json.to_json %>">
 <% if page?("static", "home") %>
