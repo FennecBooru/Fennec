@@ -255,6 +255,14 @@ class PostSetTest < ActiveSupport::TestCase
 
         should("add the posts") { assert_equal([@p1.id, @p2.id], @set.post_ids) }
 
+        should("keep the given order, and skip duplicate and nonexistent posts") do
+          p3 = create(:post)
+          p4 = create(:post)
+          @set.add([p4.id, @p1.id, 0, p3.id, p4.id])
+
+          assert_equal([@p1.id, @p2.id, p4.id, p3.id], @set.post_ids)
+        end
+
         should("synchronize the posts") do
           perform_enqueued_jobs(only: PostSetSyncJob)
 

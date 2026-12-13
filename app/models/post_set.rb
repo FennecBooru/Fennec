@@ -215,11 +215,9 @@ class PostSet < ApplicationRecord
     end
 
     def add(ids)
-      real_ids = Post.select(:id).where(id: ids)
-      real_ids.each do |post|
-        next if contains?(post.id)
-        self.post_ids = post_ids + [post.id]
-      end
+      # keeps the order the ids were given in
+      real_ids = ids & Post.where(id: ids).pluck(:id)
+      self.post_ids = post_ids + (real_ids - post_ids)
     end
 
     def add!(post, user)
