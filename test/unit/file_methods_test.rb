@@ -21,7 +21,7 @@ class FileMethodsTest < ActiveSupport::TestCase
     @anamorphic = file_fixture("test-anamorphic.webm").to_s
     @ai_generator = file_fixture("ai/generator.png").to_s
     @ai_tokens = file_fixture("ai/tokens.png").to_s
-    @obj = BasicObject.include(FileMethods)
+    @obj = Class.new.include(FileMethods)
   end
 
   def assert_metadata(type, file, field, expected)
