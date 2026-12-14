@@ -15,6 +15,23 @@ module Forums
       end
 
       context("show action") do
+        should("show spam to moderators") do
+          post = @forum_topic.original_post
+          get_auth(forum_topic_path(@forum_topic), @mod)
+
+          assert_select("#forum_post_#{post.id} .forum-post-mark-spam-link")
+          post.update_column(:is_spam, true)
+          [@mod, @admin].each do |user|
+            get_auth(forum_topic_path(@forum_topic), user)
+
+            assert_select("#forum_post_#{post.id} .spam")
+            assert_select("#forum_post_#{post.id} .forum-post-mark-not-spam-link")
+          end
+          get_auth(forum_topic_path(@forum_topic), @user)
+
+          assert_select(".forum-post-mark-spam-link, .forum-post-mark-not-spam-link", count: 0)
+        end
+
         should("render") do
           get(forum_topic_path(@forum_topic))
 

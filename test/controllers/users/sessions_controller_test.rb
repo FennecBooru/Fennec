@@ -25,6 +25,16 @@ module Users
           assert_not(response.parsed_body.first.key?("secret_digest"))
         end
 
+        should("be linked from the settings with a search the user can use") do
+          [@user, create(:admin_user)].each do |user|
+            get_auth(edit_users_path, user)
+            link = css_select("#security-settings-section a[href^='#{user_sessions_path}']").first["href"]
+            get(link)
+
+            assert_response(:success, link)
+          end
+        end
+
         should("render") do
           get_auth(user_sessions_path, @user)
 

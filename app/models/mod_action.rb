@@ -271,6 +271,10 @@ class ModAction < ApplicationRecord
     },
 
     ### Forum Category ###
+    forum_categories_reorder:                   {
+      text: ->(mod, _user) { "Changed the order of #{mod.total} forum categories." },
+      json: %i[total],
+    },
     forum_category_create:                      {
       text: ->(mod, _user) do
         text = "Created forum category ##{mod.subject_id}"

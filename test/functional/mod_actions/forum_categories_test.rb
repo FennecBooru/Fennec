@@ -15,6 +15,17 @@ module ModActions
         set_count!
       end
 
+      should("format forum_categories_reorder correctly") do
+        ForumCategory.log_reorder(2, @admin)
+
+        assert_matches(
+          actions: %w[forum_categories_reorder],
+          text:    "Changed the order of 2 forum categories.",
+          subject: nil,
+          total:   2,
+        )
+      end
+
       context("forum_category_create") do
         setup do
           @category = create(:forum_category, can_view: User::Levels::TRUSTED, creator: @admin)
