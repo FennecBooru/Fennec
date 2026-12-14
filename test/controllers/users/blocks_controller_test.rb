@@ -160,6 +160,13 @@ module Users
             assert_equal(@user2, @block.reload.target)
           end
 
+          should("not allow editing others blocks with their own url") do
+            put_auth(user_block_path(@user2, @block), @user2, params: { user_block: { suppress_mentions: true }, format: :json })
+
+            assert_response(:not_found)
+            assert_not(@user.is_suppressing_mentions_from?(@user2))
+          end
+
           should("not allow editing others blocks") do
             put_auth(user_block_path(@user, @block), @user2, params: { user_block: { hide_comments: true }, format: :json })
 
@@ -233,6 +240,13 @@ module Users
             assert_raises(ActiveRecord::RecordNotFound) do
               @block.reload
             end
+          end
+
+          should("not allow deleting others blocks with their own url") do
+            delete_auth(user_block_path(@user2, @block), @user2, params: { format: :json })
+
+            assert_response(:not_found)
+            assert(UserBlock.exists?(@block.id))
           end
 
           should("not allow deleting others blocks") do

@@ -20,7 +20,7 @@ module Users
 
     def edit
       authorize(@user, policy_class: UserBlockPolicy)
-      @block = UserBlock.find(params[:id])
+      @block = @user.blocks.find(params[:id])
     end
 
     def create
@@ -36,7 +36,7 @@ module Users
 
     def update
       authorize(@user, policy_class: UserBlockPolicy)
-      @block = UserBlock.find(params[:id])
+      @block = @user.blocks.find(params[:id])
       @block.update_with_current(:updater, permitted_attributes(@block))
       respond_with(@block, location: user_blocks_path(@user)) do |format|
         format.html do
@@ -48,7 +48,7 @@ module Users
 
     def destroy
       authorize(@user, policy_class: UserBlockPolicy)
-      @block = UserBlock.find(params[:id])
+      @block = @user.blocks.find(params[:id])
       @block.destroy_with_current(:destroyer)
       respond_with(@block) do |format|
         format.html do
