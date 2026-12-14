@@ -124,6 +124,7 @@ class CharactersControllerTest < ActionDispatch::IntegrationTest
           search(:any_name_or_url_matches, "https://google.com").records { [@character] }.include(%i[urls])
           search(:url_matches, "google.com").records { [@character] }.include(%i[urls])
           search(:is_owned, "true").records { [@character] }.include(%i[urls])
+          search(:cover_post_id).value { @character.tap { |c| c.update_column(:cover_post_id, create(:post).id) }.cover_post_id }.records { [@character] }.include(%i[urls])
           search(:has_tag, "true").records { [create(:character, name: create(:tag, post_count: 10).name)] }.include(%i[urls])
           search(:creator_id).value { @user.id }.records { [@character] }.include(%i[urls])
           search(:creator_name).value { @user.name }.records { [@character] }.include(%i[urls])

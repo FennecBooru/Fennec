@@ -29,7 +29,7 @@ class CharactersController < ApplicationController
     if params[:id] =~ /\A\d+\z/
       @character = Character.find(params[:id])
     else
-      @character = Character.named(name: params[:id])
+      @character = Character.named(params[:id])
       unless @character
         respond_to do |format|
           format.html do
@@ -106,7 +106,7 @@ class CharactersController < ApplicationController
     if params[:id] =~ /\A\d+\z/
       @character = Character.find(params[:id])
     else
-      @character = Character.named(name: params[:id])
+      @character = Character.named(params[:id])
       raise(ActiveRecord::RecordNotFound) if @character.blank?
     end
   end
