@@ -92,6 +92,15 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
           search(:poster_name).value { @uploader.name }.records { [@comment] }
           search.shared.records { [@comment] }
         end
+
+        should("only return comments on posts by the poster") do
+          create(:comment)
+          [{ poster_id: @uploader.id }, { poster_name: @uploader.name }].each do |search|
+            get(comments_path(format: :json), params: { search: search })
+
+            assert_equal([@comment.id], response.parsed_body.pluck("id"))
+          end
+        end
       end
     end
 

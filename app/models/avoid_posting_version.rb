@@ -35,6 +35,7 @@ class AvoidPostingVersion < ApplicationRecord
       super
         .field(:is_active)
         .field(:avoid_posting_id)
+        .field(:ip_addr, :updater_ip_addr)
         .field(:tag_id, "avoid_postings.tag_id") { |q| q.joins(:avoid_posting) }
         .field(:tag_name, "tags.name") { |q| q.joins(avoid_posting: :tag) }
         .field(:category_id, "tags.category_id") { |q| q.joins(avoid_posting: :tag) }
