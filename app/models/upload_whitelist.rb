@@ -31,7 +31,9 @@ class UploadWhitelist < ApplicationRecord
 
     def query_dsl
       super
+        .field(:allowed)
         .field(:pattern, ilike: true)
+        .field(:reason, ilike: true)
         .field(:note, ilike: true)
         .association(:creator)
         .association(:updater)
