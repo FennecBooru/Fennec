@@ -30,5 +30,16 @@ class UploadWhitelistsControllerTest < ActionDispatch::IntegrationTest
         assert(response.parsed_body["is_allowed"])
       end
     end
+
+    should("search by allowed and reason") do
+      UploadWhitelist.delete_all
+      allowed = create(:upload_whitelist, pattern: "https://a.example/*", allowed: true)
+      blocked = create(:upload_whitelist, pattern: "https://b.example/*", allowed: false, reason: "bad site")
+      { { allowed: true } => allowed, { allowed: false } => blocked, { reason: "bad*" } => blocked }.each do |search, whitelist|
+        get(upload_whitelists_path(format: :json), params: { search: search })
+
+        assert_equal([whitelist.id], response.parsed_body.pluck("id"))
+      end
+    end
   end
 end
