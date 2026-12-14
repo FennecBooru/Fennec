@@ -315,6 +315,7 @@ class Character < ApplicationRecord
     def query_dsl
       super
         .field(:name)
+        .field(:cover_post_id)
         .field(:ip_addr, :creator_ip_addr)
         .custom(:any_name_matches, ->(q, v) { q.any_name_matches(v) })
         .custom(:any_name_or_url_matches, ->(q, v) { q.any_name_or_url_matches(v) })
