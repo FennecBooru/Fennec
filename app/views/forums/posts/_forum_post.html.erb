@@ -87,28 +87,27 @@
               <strong>IP</strong>
               <span><%= link_to_ip(forum_post.creator_ip_addr) %></span>
             </li>
-            <% if forum_post.is_spam? %>
-              <% unless policy(forum_post).can_see_ip_addr? %>
-                <li>|</li>
-              <% end %>
-              <li class="spam">
-                <% if forum_post.spam_ticket.present? %>
-                  <% sign = '<i class="spam-forum-post fa-solid fa-triangle-exclamation" title="This forum post has been detected as potential spam."></i>'.html_safe %>
-                  <% if CurrentUser.user.is_moderator? %>
-                    <%= link_to(sign, ticket_path(forum_post.spam_ticket)) %>
-                  <% else %>
-                    <%= sign %>
-                  <% end %>
+          <% elsif forum_post.is_spam? || policy(forum_post).mark_spam? %>
+            <li>|</li>
+          <% end %>
+          <% if forum_post.is_spam? %>
+            <li class="spam">
+              <% if forum_post.spam_ticket.present? %>
+                <% sign = '<i class="spam-forum-post fa-solid fa-triangle-exclamation" title="This forum post has been detected as potential spam."></i>'.html_safe %>
+                <% if CurrentUser.user.is_moderator? %>
+                  <%= link_to(sign, ticket_path(forum_post.spam_ticket)) %>
                 <% else %>
-                  <i class="spam-forum-post fa-solid fa-triangle-exclamation" title="This forum post has been marked as spam."></i>
+                  <%= sign %>
                 <% end %>
-              </li>
-              <% if policy(forum_post).mark_not_spam? %>
-                <li><%= link_to("Mark Not Spam", "", class: "forum-post-mark-not-spam-link item-mark-not-spam", data: { "item-route": "forums/posts", "item-id": forum_post.id }) %></li>
+              <% else %>
+                <i class="spam-forum-post fa-solid fa-triangle-exclamation" title="This forum post has been marked as spam."></i>
               <% end %>
-            <% elsif policy(forum_post).mark_spam? %>
-              <li><%= link_to("Mark Spam", "", class: "forum-post-mark-spam-link item-mark-spam", data: { "item-route": "forums/posts", "item-id": forum_post.id }) %></li>
+            </li>
+            <% if policy(forum_post).mark_not_spam? %>
+              <li><%= link_to("Mark Not Spam", "", class: "forum-post-mark-not-spam-link item-mark-not-spam", data: { "item-route": "forums/posts", "item-id": forum_post.id }) %></li>
             <% end %>
+          <% elsif policy(forum_post).mark_spam? %>
+            <li><%= link_to("Mark Spam", "", class: "forum-post-mark-spam-link item-mark-spam", data: { "item-route": "forums/posts", "item-id": forum_post.id }) %></li>
           <% end %>
           <% if forum_post.has_voting? %>
             <%= render(partial: "forums/posts/votes/frame", locals: { forum_post: forum_post }) %>

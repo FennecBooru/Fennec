@@ -9,7 +9,7 @@
       <li><strong>Recipient</strong>: <%= link_to_user(@dmail.to) %></li>
       <li><strong>Date</strong>: <%= compact_time(@dmail.created_at) %></li>
       <% if policy(@dmail).can_see_ip_addr? %>
-        <li><strong>Sender IP</strong>: <%= link_to_ip(@dmail.creator_ip_addr) %></li>
+        <li><strong>Sender IP</strong>: <%= link_to_ip(@dmail.from_ip_addr) %></li>
       <% end %>
     </ul>
 

@@ -10,6 +10,17 @@ module Users
         @user2 = create(:user)
       end
 
+      context("edit action") do
+        should("render for a message") do
+          admin = create(:admin_user)
+          [@user1, admin].each do |user|
+            get_auth(edit_users_dmail_filter_path(dmail_id: create(:dmail, to: user, from: @user2).id), user)
+
+            assert_response(:success)
+          end
+        end
+      end
+
       context("update action") do
         setup do
           @dmail = create(:dmail, from: @user1)

@@ -155,6 +155,8 @@ class Post < ApplicationRecord
       FROM upload_media_assets, LATERAL jsonb_array_elements(variants_data) row;
     SQL
 
+    # these are null without any posts
+    results.transform_values! { |value| value || 0 }
     {
       total:    results["posts_size"] + results["variants_size"],
       average:  results["average_size"],
