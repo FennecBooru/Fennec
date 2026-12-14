@@ -78,8 +78,8 @@ class Comment < ApplicationRecord
         .field(:is_hidden)
         .field(:is_sticky)
         .field(:is_spam)
-        # Force a better query plan by ordering by created_at
-        # .user(:poster, "posts.uploader_id") { |q| q.joins(:post).reorder(created_at: :desc) }
+        .custom(:poster_id, ->(q, v) { q.where(post_id: Post.where(uploader_id: v.to_s.split(",").map(&:to_i)).select(:id)) })
+        .custom(:poster_name, ->(q, v) { q.where(post_id: Post.where(uploader_id: User.name_to_id(v)).select(:id)) })
         .custom(:post_tags_match, ->(q, v, user) { q.post_tags_match(v, user) })
         .custom(:post_note_updater_id, ->(q, v) { q.where(post_id: NoteVersion.select(:post_id).where(updater_id: v.to_s.split(",").map(&:to_i))) })
         .custom(:post_note_updater_name, ->(q, v) { q.where(post_id: NoteVersion.select(:post_id).user_name_matches(:updater, v)) })
