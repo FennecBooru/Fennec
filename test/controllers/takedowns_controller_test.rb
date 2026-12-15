@@ -67,15 +67,23 @@ class TakedownsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    should("allow creation") do
-      takedown_post = create(:post)
-      post(takedowns_path, params: { takedown: { email: "dummy@example.com", reason: "foo", post_ids: "#{takedown_post.id} #{takedown_post.id + 1}" }, format: :json })
-
-      assert_response(:redirect)
+    should("redirect to the takedown after creating it") do
+      post(takedowns_path, params: { takedown: { email: "dummy@example.com", reason: "foo", post_ids: create(:post).id.to_s } })
 
       takedown = Takedown.last
 
       assert_redirected_to(takedown_path(takedown, code: takedown.vericode))
+    end
+
+    should("allow creation") do
+      takedown_post = create(:post)
+      post(takedowns_path, params: { takedown: { email: "dummy@example.com", reason: "foo", post_ids: "#{takedown_post.id} #{takedown_post.id + 1}" }, format: :json })
+
+      assert_response(:created)
+
+      takedown = Takedown.last
+
+      assert_equal(takedown.id, response.parsed_body["id"])
       assert_equal(takedown_post.id.to_s, takedown.post_ids)
       assert_operator(takedown.vericode.length, :>, 8)
     end
