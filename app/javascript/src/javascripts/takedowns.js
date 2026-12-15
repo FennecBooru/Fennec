@@ -2,25 +2,6 @@ import Utility from "./utility.js";
 
 let Takedown = {};
 
-Takedown.destroy = function (id) {
-  Utility.notice("Deleting takedown #" + id + "...");
-
-  $.ajax({
-    url: "/takedown/destroy.json",
-    type: "POST",
-    dataType: "json",
-    headers: {accept: "text/javascript"},
-    data: {
-      "id": id,
-    },
-  }).done(function () {
-    Utility.notice("Takedown deleted");
-    $("#takedown-" + id).fadeOut("fast");
-  }).fail(function (data) {
-    Utility.error(data.responseText);
-  });
-};
-
 Takedown.add_posts_by_tags_preview = function (id) {
   const tags = $("#takedown-add-posts-tags").val();
   $.ajax({

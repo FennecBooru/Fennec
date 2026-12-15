@@ -41,5 +41,17 @@ class UploadWhitelistsControllerTest < ActionDispatch::IntegrationTest
         assert_equal([whitelist.id], response.parsed_body.pluck("id"))
       end
     end
+
+    should("update") do
+      whitelist = create(:upload_whitelist, pattern: "https://a.example/*")
+      put_auth(upload_whitelist_path(whitelist), create(:admin_user), params: { upload_whitelist: { note: "new" } })
+
+      assert_redirected_to(upload_whitelists_path)
+      assert_equal("new", whitelist.reload.note)
+      put_auth(upload_whitelist_path(whitelist, format: :json), create(:admin_user), params: { upload_whitelist: { note: "newer" } })
+
+      assert_response(:no_content)
+      assert_equal("newer", whitelist.reload.note)
+    end
   end
 end

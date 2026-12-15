@@ -30,10 +30,8 @@ class TakedownsController < ApplicationController
     @takedown = authorize(Takedown.new_with_current(:creator, permitted_attributes(Takedown)))
     @takedown.save
     flash[:notice] = @takedown.errors.any? ? @takedown.errors.full_messages.join(". ") : "Takedown created"
-    if @takedown.errors.any?
-      respond_with(@takedown)
-    else
-      redirect_to(takedown_path(id: @takedown.id, code: @takedown.vericode))
+    respond_with(@takedown) do |format|
+      format.html { redirect_to(takedown_path(id: @takedown.id, code: @takedown.vericode)) if @takedown.errors.none? }
     end
   end
 

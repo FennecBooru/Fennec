@@ -31,7 +31,9 @@ class UploadWhitelistsController < ApplicationController
     authorize(@whitelist)
     @whitelist.update_with_current(:updater, permitted_attributes(@whitelist))
     notice(@whitelist.valid? ? "Entry updated" : @whitelist.errors.full_messages.join("; "))
-    redirect_to(upload_whitelists_path)
+    respond_with(@whitelist) do |format|
+      format.html { redirect_to(upload_whitelists_path) }
+    end
   end
 
   def destroy
