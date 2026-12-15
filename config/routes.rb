@@ -227,7 +227,7 @@ Rails.application.routes.draw do
       put(:clear)
     end
   end
-  resources(:forums, only: %i[index show]) do
+  resources(:forums, only: %i[index]) do
     collection do
       get(:search)
       resources(:categories, controller: "forums/categories", as: "forum_categories", only: %i[index show new create edit update destroy]) do
