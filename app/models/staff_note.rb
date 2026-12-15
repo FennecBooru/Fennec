@@ -43,6 +43,8 @@ class StaffNote < ApplicationRecord
         .field(:is_deleted)
         .custom(:without_system_user, ->(q, v) { q.where.not(creator_id: User.system.id) if v&.truthy? })
         .association(:user)
+        .association(:creator)
+        .association(:updater)
     end
 
     def default_order

@@ -9,6 +9,19 @@ class StaffNotesControllerTest < ActionDispatch::IntegrationTest
       @user = create(:user)
     end
 
+    context("index action") do
+      should("search by creator and updater") do
+        other = create(:janitor_user)
+        note = StaffNote.create!(user: @user, creator: @mod, creator_ip_addr: "127.0.0.1", body: "first")
+        StaffNote.create!(user: @user, creator: other, creator_ip_addr: "127.0.0.1", body: "second")
+        [{ creator_id: @mod.id }, { creator_name: @mod.name }, { updater_id: @mod.id }, { updater_name: @mod.name }].each do |search|
+          get_auth(staff_notes_path(format: :json), @mod, params: { search: search })
+
+          assert_equal([note.id], response.parsed_body.pluck("id"), search.inspect)
+        end
+      end
+    end
+
     context("create action") do
       should("consume an idempotency token") do
         token = create(:idempotency_token, resource_type: "StaffNote", user: @mod)
