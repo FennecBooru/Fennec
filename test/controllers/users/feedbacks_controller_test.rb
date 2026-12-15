@@ -85,7 +85,7 @@ module Users
           asserts do
             search(:body_matches, "foo").records { [@user_feedback] }
             search(:category, "neutral").records { [@user_feedback] }
-            search(:deleted, "excluded").records { [@user_feedback] }.user { @mod }
+            search(:deleted, "excluded").records { [@user_feedback] }.user { @mod }.same_query
             search(:deleted, "only").records { [] }.user { @mod }
             search(:user_id).value { @user.id }.records { [@user_feedback] }
             search(:user_name).value { @user.name }.records { [@user_feedback] }

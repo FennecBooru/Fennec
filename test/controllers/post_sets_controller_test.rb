@@ -63,8 +63,8 @@ class PostSetsControllerTest < ActionDispatch::IntegrationTest
           search(:is_indexing, "true").records { [@search_set] }
           search(:creator_id).value { @creator.id }.records { [@search_set] }
           search(:creator_name).value { @creator.name }.records { [@search_set] }
-          search(:post_id).value { @searched_post.id }.records { [@search_set] }
-          search(:maintainer_id).value { @maintainer.id }.records { [@search_set] }
+          search(:post_id).value { @searched_post.id }.records { [@search_set] }.same_query
+          search(:maintainer_id).value { @maintainer.id }.records { [@search_set] }.same_query
           search.shared.records { [@search_set] }
         end
       end

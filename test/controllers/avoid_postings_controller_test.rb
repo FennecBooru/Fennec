@@ -38,7 +38,7 @@ class AvoidPostingsControllerTest < ActionDispatch::IntegrationTest
         end
 
         asserts do
-          search(:is_active, "true").records { [@avoid_posting] }
+          search(:is_active, "true").records { [@avoid_posting] }.same_query
           search(:tag_id).value { @avoid_posting.tag_id }.records { [@avoid_posting] }
           search(:tag_name, "foo").records { [@avoid_posting] }
           search(:category_id).value { TagCategory.artist }.records { [@avoid_posting] }

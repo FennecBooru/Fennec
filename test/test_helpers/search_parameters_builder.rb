@@ -20,6 +20,13 @@ module TestHelpers
       @path = -> { subject }
       @format = :json
       @shared = false
+      @check_query = true
+    end
+
+    # for values that are already the default, or params the controller handles
+    def same_query
+      @check_query = false
+      self
     end
 
     def param(value = nil, &block)
@@ -95,6 +102,7 @@ module TestHelpers
       method = @method
       path = @path
       format = @format
+      check_query = @check_query
       caller = [@caller&.second.then { "#{it.path}:#{it.lineno}:in 'block in asserts'" }, @caller&.first.to_s].compact
       klass.should("work for #{param}=#{@name || value}") do
         value = instance_exec(&value) if value.is_a?(Proc)
@@ -109,6 +117,7 @@ module TestHelpers
         # the request already ran can straddle a second boundary and sign a different timestamp
         # than the response did, even though both describe the same record - freeze time across
         # both so they sign identically.
+        assert_search_changes_query(records.first&.class, param, value, user) if check_query && !param.in?(%i[id created_at updated_at])
         freeze_time do
           send("#{method}_auth", path, user, params: { search: { param => value }, format: format })
           expected = records.map { |r| CurrentUser.scoped(user) { r.as_json(user: user, include: include) } } # rubocop:disable YiffSpace/CurrentOutsideOfRequests
