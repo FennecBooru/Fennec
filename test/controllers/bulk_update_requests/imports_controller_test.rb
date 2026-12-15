@@ -20,6 +20,14 @@ module BulkUpdateRequests
           assert_response(:success)
         end
 
+        should("search by the attributes of the creator") do
+          other = create(:bulk_update_request_import, creator: create(:owner_user))
+          get_auth(bulk_update_request_imports_path(format: :json), @owner, params: { search: { creator: { id: @owner.id } } })
+
+          assert_equal([@import.id], response.parsed_body.pluck("id"))
+          assert_not_includes(response.parsed_body.pluck("id"), other.id)
+        end
+
         should("filter by status") do
           @failed_import = create(:bulk_update_request_import, creator: @owner)
           @failed_import.update_columns(status: "failed", status_message: "boom")

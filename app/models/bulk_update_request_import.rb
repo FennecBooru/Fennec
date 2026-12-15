@@ -21,9 +21,9 @@ class BulkUpdateRequestImport < ApplicationRecord
         .field(:status)
         .field(:forum_topic_id)
         .field(:script_matches, :script)
-        .user(:creator)
+        .association(:creator)
         .field(:creator_ip_addr)
-        .user(:updater)
+        .association(:updater)
         .field(:updater_ip_addr)
     end
   end
