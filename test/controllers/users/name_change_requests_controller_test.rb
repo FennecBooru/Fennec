@@ -141,6 +141,14 @@ module Users
             end
           end
 
+          should("support searching by the attributes of users") do
+            create(:user_name_change_request, desired_name: "other")
+            request = create(:user_name_change_request, desired_name: "foo")
+            get_auth(user_name_change_requests_path(format: :json), @admin, params: { search: { user: { id: request.user_id } } })
+
+            assert_equal([request.id], response.parsed_body.pluck("id"))
+          end
+
           context("search parameters") do
             subject { user_name_change_requests_path }
             setup do
