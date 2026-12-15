@@ -73,7 +73,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
         setup do
           ApplicationRecord.connection.execute("TRUNCATE users CASCADE")
           @user = create(:user, email: "foo@example.com", name: "bar", last_ip_addr: "127.0.0.2", profile_about: "baz")
-          @admin = create(:admin_user, can_approve_posts: true, unrestricted_uploads: true, can_manage_aibur: true)
+          @admin = create(:admin_user, can_approve_posts: true, unrestricted_uploads: true, can_manage_aibur: true, can_upload_in_progress: true)
           @post = create(:post, uploader: @user)
           @user.update_columns(avatar_id: @post.id)
         end
@@ -90,6 +90,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
           search(:can_approve_posts, "true").records { [@admin] }.user { @user }.ignore(%w[updated_at last_logged_in_at])
           search(:unrestricted_uploads, "true").records { [@admin] }.user { @user }.ignore(%w[updated_at last_logged_in_at])
           search(:can_manage_aibur, "true").records { [@admin] }.user { @user }.ignore(%w[updated_at last_logged_in_at])
+          search(:can_upload_in_progress, "true").records { [@admin] }.user { @user }.ignore(%w[updated_at last_logged_in_at])
           search.shared.records { [@admin, @user] }.user { @user }.ignore(%w[updated_at last_logged_in_at])
         end
       end

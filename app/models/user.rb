@@ -1178,6 +1178,7 @@ class User < ApplicationRecord
         .custom(:can_approve_posts, ->(q, v) { bitprefs_query(q, v, :can_approve_posts) })
         .custom(:unrestricted_uploads, ->(q, v) { bitprefs_query(q, v, :unrestricted_uploads) })
         .custom(:can_manage_aibur, ->(q, v) { bitprefs_query(q, v, :can_manage_aibur) })
+        .custom(:can_upload_in_progress, ->(q, v) { bitprefs_query(q, v, :can_upload_in_progress) })
     end
 
     def bitprefs_query(q, value, pref)
