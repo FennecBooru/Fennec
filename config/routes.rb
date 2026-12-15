@@ -349,7 +349,7 @@ Rails.application.routes.draw do
     resource(:recommended, only: %i[show], controller: "posts/recommendations")
     resource(:similar, only: %i[show], controller: "posts/eris")
     resource(:votes, controller: "posts/votes", only: %i[create destroy])
-    resource(:flag, controller: "posts/flags", only: %i[destroy])
+    resource(:flag, controller: "posts/flags", only: %i[destroy], as: :unflag)
     collection do
       get(:random)
       get(:uploaders)

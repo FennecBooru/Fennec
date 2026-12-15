@@ -81,7 +81,7 @@ Disallow: /posts*?*post_set_id*
 Disallow: <%= post_recommended_path(post_id: "*") %>
 Disallow: <%= post_similar_path(post_id: "*") %>
 Disallow: <%= post_votes_path(post_id: "*") %>
-Disallow: <%= post_flag_path(post_id: "*") %>
+Disallow: <%= post_unflag_path(post_id: "*") %>
 Disallow: <%= move_favorites_post_path(id: "*") %>
 <% if Feature.enabled?(:comments) %>
 Disallow: <%= comments_post_path(id: "*") %>
