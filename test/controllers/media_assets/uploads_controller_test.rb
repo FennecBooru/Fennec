@@ -71,10 +71,18 @@ module MediaAssets
             search(:status, "active").records { [@media_asset] }.user { @janitor }
             search(:status_message_matches, "foo").records { [@media_asset] }.user { @janitor }
             search(:upload_id).value { @upload.id }.records { [@media_asset] }.user { @janitor }
-            search(:creator_id).value { @creator.id }.records { [@media_asset] }.user { @janitor }
-            search(:creator_name).value { @creator.name }.records { [@media_asset] }.user { @janitor }
-            search(:ip_addr, "127.0.0.2").records { [@media_asset] }.user { @admin }
+            search(:creator_id).value { @media_asset.creator_id }.records { [@media_asset] }.user { @janitor }
+            search(:creator_name).value { @media_asset.creator.name }.records { [@media_asset] }.user { @janitor }
+            search(:ip_addr).value { @media_asset.creator_ip_addr.to_s }.records { [@media_asset] }.user { @admin }
             search.shared.records { [@media_asset] }.user { @janitor }
+          end
+
+          should("only return matching assets") do
+            other = create(:upload_media_asset, creator: @creator, status: "failed")
+            get_auth(upload_media_assets_path(format: :json), @janitor, params: { search: { status: "active" } })
+
+            assert_equal([@media_asset.id], response.parsed_body.pluck("id"))
+            assert_not_includes(response.parsed_body.pluck("id"), other.id)
           end
         end
       end

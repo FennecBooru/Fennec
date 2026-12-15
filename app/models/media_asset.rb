@@ -395,7 +395,7 @@ class MediaAsset < ApplicationRecord
     end
   end
 
-  module SearchMethodsnas
+  module SearchMethods
     def query_dsl
       super
         .field(:checksum)

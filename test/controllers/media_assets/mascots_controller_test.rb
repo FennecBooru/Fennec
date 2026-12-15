@@ -67,9 +67,9 @@ module MediaAssets
             search(:status, "active").records { [@media_asset] }.user { @janitor }
             search(:status_message_matches, "foo").records { [@media_asset] }.user { @janitor }
             search(:mascot_id).value { @mascot.id }.records { [@media_asset] }.user { @janitor }
-            search(:creator_id).value { @creator.id }.records { [@media_asset] }.user { @janitor }
-            search(:creator_name).value { @creator.name }.records { [@media_asset] }.user { @janitor }
-            search(:ip_addr, "127.0.0.2").records { [@media_asset] }.user { @admin }
+            search(:creator_id).value { @media_asset.creator_id }.records { [@media_asset] }.user { @janitor }
+            search(:creator_name).value { @media_asset.creator.name }.records { [@media_asset] }.user { @janitor }
+            search(:ip_addr).value { @media_asset.creator_ip_addr.to_s }.records { [@media_asset] }.user { @admin }
             search.shared.records { [@media_asset] }.user { @janitor }
           end
         end
