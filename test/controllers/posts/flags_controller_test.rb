@@ -142,7 +142,7 @@ module Posts
 
           assert_response(:success)
 
-          delete_auth(post_flag_path(@post), @approver, params: { format: :json })
+          delete_auth(post_unflag_path(@post), @approver, params: { format: :json })
 
           assert_response(:success)
           assert_not(@post.reload.is_flagged?)
