@@ -25,6 +25,20 @@ COMMENT ON EXTENSION pg_trgm IS 'text similarity measurement and index searching
 
 
 --
+-- Name: comments_body_tsv_trigger(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.comments_body_tsv_trigger() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    NEW.body_tsv := to_tsvector('english'::regconfig, COALESCE(NEW.body, ''));
+    RETURN NEW;
+END;
+$$;
+
+
+--
 -- Name: posts_trigger_change_seq(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -995,7 +1009,8 @@ CREATE TABLE public.comments (
     warning_type integer,
     warning_user_id bigint,
     notified_mentions bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    is_spam boolean DEFAULT false NOT NULL
+    is_spam boolean DEFAULT false NOT NULL,
+    body_tsv tsvector
 );
 
 
@@ -6707,6 +6722,13 @@ CREATE INDEX index_comment_votes_on_user_id ON public.comment_votes USING btree 
 
 
 --
+-- Name: index_comments_on_body_tsv; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_comments_on_body_tsv ON public.comments USING gin (body_tsv) WITH (fastupdate=off);
+
+
+--
 -- Name: index_comments_on_creator_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -6731,7 +6753,7 @@ CREATE INDEX index_comments_on_creator_ip_addr ON public.comments USING btree (c
 -- Name: index_comments_on_lower_body_trgm; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX index_comments_on_lower_body_trgm ON public.comments USING gin (lower(body) public.gin_trgm_ops);
+CREATE INDEX index_comments_on_lower_body_trgm ON public.comments USING gin (lower(body) public.gin_trgm_ops) WITH (fastupdate=off);
 
 
 --
@@ -6746,13 +6768,6 @@ CREATE INDEX index_comments_on_post_id ON public.comments USING btree (post_id);
 --
 
 CREATE INDEX index_comments_on_post_id_and_is_hidden ON public.comments USING btree (post_id, is_hidden);
-
-
---
--- Name: index_comments_on_to_tsvector_english_body; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_comments_on_to_tsvector_english_body ON public.comments USING gin (to_tsvector('english'::regconfig, body));
 
 
 --
@@ -9109,6 +9124,13 @@ CREATE INDEX index_wiki_pages_on_updated_at ON public.wiki_pages USING btree (up
 
 
 --
+-- Name: comments comments_body_tsv_update; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER comments_body_tsv_update BEFORE INSERT OR UPDATE OF body ON public.comments FOR EACH ROW EXECUTE FUNCTION public.comments_body_tsv_trigger();
+
+
+--
 -- Name: posts posts_update_change_seq; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -10882,6 +10904,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261216183525'),
 ('20261213150315'),
 ('20261213150127'),
 ('20261213122415'),

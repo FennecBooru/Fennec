@@ -121,10 +121,25 @@ class CommentsController < ApplicationController
   end
 
   def index_by_comment
-    @comments = Comment.visible(CurrentUser.user)
-                       .html_includes(request, :post, :creator, :spam_ticket)
-                       .search_current(search_params(Comment))
-                       .paginate(params[:page], limit: params[:limit])
+    search = search_params(Comment)
+    # body searches only cover a fixed number of matches, so don't number pages past them. The page is checked first,
+    # since the search runs the full text query
+    if Comment.body_search_windowed?(search)
+      max_count = Comment::BODY_SEARCH_WINDOW
+      Comment.none.paginate(params[:page], limit: params[:limit], max_count: max_count)
+    end
+
+    begin
+      @comments = Comment.visible(CurrentUser.user)
+                         .html_includes(request, :post, :creator, :spam_ticket)
+                         .search_current(search)
+    rescue ActiveRecord::QueryCanceled
+      raise unless max_count
+      # expected for very broad body searches, so it's logged here instead of the exception log
+      Rails.logger.warn("Comment body search timed out: #{search[:body_matches].inspect}")
+      return render_expected_error(422, "Search too broad. Try a more specific search term.")
+    end
+    @comments = @comments.paginate(params[:page], limit: params[:limit], max_count: max_count)
     respond_with(@comments) do |format|
       format.html do
         @comment_votes = CommentVote.for_comments_and_user(@comments.select { |comment| comment.visible_to?(CurrentUser) }.map(&:id), CurrentUser.user.id)

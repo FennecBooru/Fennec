@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_150315) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_183525) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -550,8 +550,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_150315) do
     t.bigint "warning_user_id"
     t.bigint "notified_mentions", default: [], null: false, array: true
     t.boolean "is_spam", default: false, null: false
-    t.index "lower(body) gin_trgm_ops", name: "index_comments_on_lower_body_trgm", using: :gin
-    t.index "to_tsvector('english'::regconfig, body)", name: "index_comments_on_to_tsvector_english_body", using: :gin
+    t.tsvector "body_tsv"
+    t.index "lower(body) gin_trgm_ops) WITH (fastupdate=off", name: "index_comments_on_lower_body_trgm", using: :gin
+    t.index ["body_tsv"], name: "index_comments_on_body_tsv", using: :gin
     t.index ["creator_id", "post_id"], name: "index_comments_on_creator_id_and_post_id"
     t.index ["creator_id"], name: "index_comments_on_creator_id"
     t.index ["creator_ip_addr"], name: "index_comments_on_creator_ip_addr"
