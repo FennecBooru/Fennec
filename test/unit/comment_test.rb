@@ -177,6 +177,42 @@ class CommentTest < ActiveSupport::TestCase
         assert_equal(c1.id, matches.all[1].id)
       end
 
+      should("keep the stored tsvector up to date") do
+        comment = create(:comment, body: "aaa bbb")
+        comment.update!(body: "ccc")
+
+        assert_equal([], Comment.search_current({ body_matches: "aaa" }).map(&:id))
+        assert_equal([comment.id], Comment.search_current({ body_matches: "ccc" }).map(&:id))
+      end
+
+      should("fall back to a substring match for only stop words") do
+        c1 = create(:comment, body: "made it myself >_< 😀")
+        create(:comment, body: "nothing relevant here")
+
+        assert_equal([c1.id], Comment.search_current({ body_matches: "myself" }).map(&:id))
+        assert_equal([c1.id], Comment.search_current({ body_matches: "myself?!" }).map(&:id))
+      end
+
+      should("match nothing for only punctuation, emoji, or long stop word phrases") do
+        create(:comment, body: "made it myself >_< 😀 it was what we")
+
+        [">_<", "😀", "it was what we"].each do |query|
+          assert_equal([], Comment.search_current({ body_matches: query }).map(&:id), query)
+        end
+      end
+
+      should("only search the newest matches for the body") do
+        c1 = create(:comment, body: "aaa")
+        c2 = create(:comment, body: "aaa")
+        c3 = create(:comment, body: "aaa", creator: c1.creator)
+
+        stub_const(Comment, :BODY_SEARCH_WINDOW, 1) do
+          assert_equal([c3.id], Comment.search_current({ body_matches: "aaa" }).map(&:id))
+          assert_equal([c3.id], Comment.search_current({ body_matches: "aaa", creator_id: c1.creator_id.to_s }).map(&:id))
+          assert_equal([c2.id], Comment.search_current({ body_matches: "aaa", creator_name: c2.creator.name }).map(&:id))
+        end
+      end
+
       should("default to id_desc order when searched with no options specified") do
         comms = create_list(:comment, 3)
         matches = Comment.search_current({})

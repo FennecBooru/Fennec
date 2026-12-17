@@ -45,6 +45,20 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
         end
       end
 
+      should("not number pages past the body search window") do
+        get(comments_path(group_by: "comment", search: { body_matches: "aaa" }, limit: 100, page: (Comment::BODY_SEARCH_WINDOW / 100) + 1))
+
+        assert_response(:gone)
+      end
+
+      should("say a body search is too broad when it times out") do
+        Comment.stubs(:body_matches).raises(ActiveRecord::QueryCanceled)
+        get(comments_path(group_by: "comment", search: { body_matches: "aaa" }, format: :json))
+
+        assert_response(:unprocessable_content)
+        assert_equal("Search too broad. Try a more specific search term.", response.parsed_body["message"])
+      end
+
       context("access control (group_by=comment)") do
         asserts do
           access.gte(User::Levels::ANONYMOUS).json.get(comments_path(group_by: "comment"))

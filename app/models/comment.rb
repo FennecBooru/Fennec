@@ -2,6 +2,10 @@
 
 class Comment < ApplicationRecord
   RECENT_COUNT = 6
+  # body searches only look at this many of the newest matches
+  BODY_SEARCH_WINDOW = 1_000
+  # kept up to date by a trigger, and only used for searching
+  self.ignored_columns += %w[body_tsv]
 
   simple_versioning
   mentionable
@@ -60,6 +64,21 @@ class Comment < ApplicationRecord
       joins(:post).merge(Post.tag_match_sql(query, user))
     end
 
+    def body_search_windowed?(params)
+      params[:body_matches].present? && params[:body_matches].exclude?("*")
+    end
+
+    # finds the newest matching ids once, so the page and count queries don't repeat the full text search
+    def body_matches(value, params)
+      return text_attribute_matches(:body, value) unless body_search_windowed?(params)
+
+      matches = Comment.unscoped.where.tsquery({ body: value.strip.gsub(/\s+/, " ") }, vector: :body_tsv, fallback_index: false)
+      matches = matches.numeric_attribute_matches(:creator_id, params[:creator_id]) if params[:creator_id].present?
+      matches = matches.user_name_matches(:creator, params[:creator_name]) if params[:creator_name].present?
+      ids = matches.order(created_at: :desc).limit(BODY_SEARCH_WINDOW).pluck(:id)
+      ids.empty? ? none : where(id: ids)
+    end
+
     def apply_order(params)
       # Force a better query plan
       if params[:order].blank? && %i[body_matches creator_name creator_id].any? { |key| params[key].present? }
@@ -71,7 +90,7 @@ class Comment < ApplicationRecord
 
     def query_dsl
       super
-        .field(:body_matches, :body)
+        .custom(:body_matches, ->(q, v, _user, params) { q.body_matches(v, params) })
         .field(:post_id)
         .field(:ip_addr, :creator_ip_addr)
         .field(:updater_ip_addr)
