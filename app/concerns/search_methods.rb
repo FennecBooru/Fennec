@@ -154,7 +154,6 @@ module SearchMethods
         next if list.is_a?(Proc) || key.to_s.match?(/_(asc|desc)$/) || list.length != 1
         asc = orders.any? { |o| o[0] == :"#{key}_asc" }
         desc = orders.any? { |o| o[0] == :"#{key}_desc" }
-        Rails.logger.debug { "#{key},#{asc},#{desc}" }
         orders.push([:"#{key}_asc", [[list[0][0], list[0][1], :asc]]]) unless asc
         orders.push([:"#{key}_desc", [[list[0][0], list[0][1], :desc]]]) unless desc
       end
