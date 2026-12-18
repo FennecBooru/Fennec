@@ -63,7 +63,7 @@ jobs:
       # the last run's test times, which every test shard splits the files by. Shared from here so
       # they all get the same one, otherwise files could be run twice or not at all
       - name: Restore Test Runtime Log
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: tmp/test_runtime.log
           key: test-runtime-${{ github.run_id }}
@@ -193,7 +193,7 @@ jobs:
           [ -s tmp/test_runtime.log ] || rm tmp/test_runtime.log
 
       - name: Save Test Runtime Log
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         if: hashFiles('tmp/test_runtime.log') != ''
         with:
           path: tmp/test_runtime.log
