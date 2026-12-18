@@ -59,7 +59,7 @@ jobs:
 
       - name: Generate Docker labels
         id: metadata
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ steps.repo.outputs.name }}
           tags: |
@@ -130,7 +130,7 @@ jobs:
 
       - name: Generate Docker tags
         id: metadata
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ steps.repo.outputs.name }}
           tags: |
