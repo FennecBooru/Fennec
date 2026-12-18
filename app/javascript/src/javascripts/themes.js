@@ -32,6 +32,12 @@ Theme.initialize_selector = function () {
         Theme[one] = data;
       });
   }
+
+  $("#posts_video_autoplay")
+    .val(LStorage.Posts.VideoAutoPlay + "")
+    .on("change", (event) => {
+      LStorage.Posts.VideoAutoPlay = event.target.value === "true";
+    });
 };
 
 $(() => {

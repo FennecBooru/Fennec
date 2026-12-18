@@ -53,6 +53,14 @@
   </select>
   <div class="hint">Click a timestamp to switch all of them between relative and absolute times.</div>
 
+  <h3>Video</h3>
+  <label for="posts_video_autoplay">Auto Play</label>
+  <select id="posts_video_autoplay">
+    <option value="false">Disabled</option>
+    <option value="true">Enabled</option>
+  </select>
+  <div class="hint">Start playing videos when the post page loads, unless the post is blacklisted. Your browser may block this until you've interacted with the site.</div>
+
 </div>
 
 <% content_for(:page_title) do %>
