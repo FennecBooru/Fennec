@@ -90,6 +90,9 @@ LStorage.Posts = {
 
   /** @returns {boolean} True if notes should be hidden */
   HideNotes: ["hide_notes", false],
+
+  /** @returns {boolean} True if videos should start playing when the post page loads */
+  VideoAutoPlay: ["e6.posts.video_autoplay", false],
 };
 StorageUtils.bootstrapMany(LStorage.Posts);
 

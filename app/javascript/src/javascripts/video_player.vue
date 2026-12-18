@@ -97,6 +97,8 @@
 </template>
 
 <script>
+import LStorage from "./utility/storage";
+
 const VOLUME_KEY = "video_volume";
 const MUTED_KEY = "video_muted";
 const REPEAT_KEY = "video_repeat";
@@ -204,6 +206,13 @@ export default {
       audio.loop = true;
     }
     this.applyVolume();
+
+    // wait for the blacklist, which is applied when the page is ready
+    if (LStorage.Posts.VideoAutoPlay) {
+      setTimeout(() => {
+        if (!this.$el.closest(".blacklisted")) video.play().catch(() => {});
+      });
+    }
 
     document.addEventListener("fullscreenchange", this.onFullscreenChange);
     window.addEventListener("pointerup", this.stopSeek);
