@@ -66,6 +66,14 @@ LStorage.Theme = {
 StorageUtils.bootstrapMany(LStorage.Theme);
 
 
+// Site-wide options
+LStorage.Site = {
+  /** @returns {boolean} True if timestamps can be clicked to switch between relative and absolute times */
+  TimeSwitch: ["e6.timeswitch", false],
+};
+StorageUtils.bootstrapMany(LStorage.Site);
+
+
 // Values relevant to the posts pages
 LStorage.Posts = {
   /** @returns {string} Viewing mode on the search page */
