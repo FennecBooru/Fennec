@@ -41,7 +41,7 @@ class ForumPost < ApplicationRecord
   validate(:validate_creator_is_not_limited, on: :create)
   validate(:validate_not_aibur, if: :will_save_change_to_is_hidden?)
 
-  attr_accessor(:bypass_limits, :is_merging)
+  attr_accessor(:bypass_limits, :is_merging, :do_not_bump_topic)
 
   scope(:votable, -> { where(allow_voting: true) })
 
@@ -199,7 +199,9 @@ class ForumPost < ApplicationRecord
     if topic
       # need to do this to bypass the topic's original post from getting touched
       # reloading the topic in any way will cause undoing merges to fail due to force validating the original post
-      ForumTopic.where(id: topic.id).update_all(updated_at: created_at, last_post_created_at: created_at)
+      updates = { updated_at: created_at, last_post_created_at: created_at }
+      updates[:last_bumped_at] = created_at unless do_not_bump_topic.to_s.truthy?
+      ForumTopic.where(id: topic.id).update_all(updates)
       unless is_original_post?
         topic.response_count += 1
         ForumTopic.where(id: topic.id).update_all("response_count = response_count + 1")

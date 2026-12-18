@@ -96,6 +96,17 @@ module Forums
           assert_response(:success)
         end
 
+        should("link between bumped and active topics") do
+          get(forum_topics_path)
+
+          assert_select("a[href*='sticky_activity']", text: /all recently active/)
+
+          get(forum_topics_path, params: { search: { order: "sticky_activity" } })
+
+          assert_response(:success)
+          assert_select("a", text: /recently bumped/)
+        end
+
         should("not list stickied topics first for JSON responses") do
           get(forum_topics_path, params: { format: :json })
           forum_topics = response.parsed_body
@@ -197,6 +208,15 @@ module Forums
       end
 
       context("update action") do
+        should("not bump the topic with do_not_bump") do
+          @forum_topic.update_columns(last_bumped_at: 1.day.ago)
+          put_auth(forum_topic_path(@forum_topic), @user, params: { format: :json, forum_topic: { title: "new title", do_not_bump: "1" } })
+
+          assert_response(:success)
+          assert_equal("new title", @forum_topic.reload.title)
+          assert_operator(@forum_topic.last_bumped_at, :<, 1.hour.ago)
+        end
+
         should("should allow enabling allow_voting") do
           assert_difference("EditHistory.count", 2) do
             put_auth(forum_topic_path(@forum_topic), @user, params: { format: :json, forum_topic: { original_post_attributes: { id: @forum_topic.original_post.id, allow_voting: true } } })

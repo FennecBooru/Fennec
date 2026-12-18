@@ -280,6 +280,14 @@ module Forums
       end
 
       context("create action") do
+        should("not bump the topic with do_not_bump_topic") do
+          @forum_topic.update_columns(last_bumped_at: 1.day.ago)
+          post_auth(forum_posts_path, @user, params: { forum_post: { body: "xaxaxa", topic_id: @forum_topic.id, do_not_bump_topic: "1" }, format: :json })
+
+          assert_response(:success)
+          assert_operator(@forum_topic.reload.last_bumped_at, :<, 1.hour.ago)
+        end
+
         should("create a new forum post") do
           assert_difference("ForumPost.count", 1) do
             post_auth(forum_posts_path, @user, params: { forum_post: { body: "xaxaxa", topic_id: @forum_topic.id } })

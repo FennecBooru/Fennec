@@ -26,10 +26,13 @@ class ForumTopic < ApplicationRecord
   after_update(if: :saved_change_to_title?) do
     Cache.delete("topic_name:#{id}")
   end
+  before_save(if: -> { new_record? || (!do_not_bump.to_s.truthy? && title_changed?) }) do
+    self.last_bumped_at = Time.current
+  end
 
   attribute(:category_id, :integer, default: -> { AdminConfig.instance.default_forum_category })
 
-  attr_accessor(:is_merging, :target_topic_id)
+  attr_accessor(:is_merging, :target_topic_id, :do_not_bump)
 
   def validate_not_aibur
     return if updater.is_moderator? || !original_post&.is_aibur?
@@ -95,7 +98,7 @@ class ForumTopic < ApplicationRecord
     end
 
     def sticky_first
-      order(is_sticky: :desc, last_post_created_at: :desc)
+      order(is_sticky: :desc, last_bumped_at: :desc)
     end
 
     def default_order
@@ -104,7 +107,9 @@ class ForumTopic < ApplicationRecord
 
     def apply_order(params)
       order_with({
-        sticky:               { is_sticky: :desc },
+        sticky:               { is_sticky: :desc, last_bumped_at: :desc },
+        sticky_activity:      { is_sticky: :desc, last_post_created_at: :desc },
+        last_bumped_at:       { last_bumped_at: :desc },
         last_post_created_at: { last_post_created_at: :desc },
       }, params[:order], secondary: { last_post_created_at: :desc })
     end

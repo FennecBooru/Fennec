@@ -1666,7 +1666,8 @@ CREATE TABLE public.forum_topics (
     merge_target_id bigint,
     merged_at timestamp(6) without time zone,
     updater_ip_addr inet NOT NULL,
-    lock_reason text
+    lock_reason text,
+    last_bumped_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 
@@ -7086,10 +7087,24 @@ CREATE INDEX index_forum_topics_on_creator_id ON public.forum_topics USING btree
 
 
 --
+-- Name: index_forum_topics_on_is_sticky_and_last_bumped_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_forum_topics_on_is_sticky_and_last_bumped_at ON public.forum_topics USING btree (is_sticky, last_bumped_at);
+
+
+--
 -- Name: index_forum_topics_on_is_sticky_and_updated_at; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX index_forum_topics_on_is_sticky_and_updated_at ON public.forum_topics USING btree (is_sticky, updated_at);
+
+
+--
+-- Name: index_forum_topics_on_last_bumped_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_forum_topics_on_last_bumped_at ON public.forum_topics USING btree (last_bumped_at);
 
 
 --
@@ -10904,6 +10919,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261218123238'),
 ('20261216183525'),
 ('20261213150315'),
 ('20261213150127'),

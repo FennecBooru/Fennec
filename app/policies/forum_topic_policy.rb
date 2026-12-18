@@ -85,6 +85,10 @@ class ForumTopicPolicy < ApplicationPolicy
     attr
   end
 
+  def permitted_attributes_for_update
+    super + %i[do_not_bump]
+  end
+
   def permitted_attributes_for_merge
     %i[target_topic_id]
   end

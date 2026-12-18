@@ -29,6 +29,10 @@
       <%= f.input(:lock_reason, label: "Lock reason") %>
     <% end %>
 
+    <% if forum_topic.persisted? %>
+      <%= f.input(:do_not_bump, label: "Don't bump topic", as: :boolean, hint: "Changing the title won't move the topic to the top of the forum.") %>
+    <% end %>
+
     <%= f.button(:submit, "Submit") %>
   <% end %>
 </div>

@@ -199,6 +199,65 @@ class ForumTopicTest < ActiveSupport::TestCase
       end
     end
 
+    context("bumping") do
+      setup do
+        @topic.update_columns(last_bumped_at: 1.day.ago, last_post_created_at: 1.day.ago)
+      end
+
+      should("bump new topics") do
+        assert_in_delta(Time.current, create(:forum_topic).last_bumped_at, 5.seconds)
+      end
+
+      should("bump when replied to") do
+        create(:forum_post, topic: @topic)
+
+        assert_in_delta(Time.current, @topic.reload.last_bumped_at, 5.seconds)
+      end
+
+      should("not bump for replies with do_not_bump_topic") do
+        create(:forum_post, topic: @topic, do_not_bump_topic: true)
+        @topic.reload
+
+        assert_operator(@topic.last_bumped_at, :<, 1.hour.ago)
+        assert_in_delta(Time.current, @topic.last_post_created_at, 5.seconds)
+      end
+
+      should("bump when the title changes") do
+        @topic.update_with(@user, title: "yyy")
+
+        assert_in_delta(Time.current, @topic.reload.last_bumped_at, 5.seconds)
+      end
+
+      should("not bump when the title changes with do_not_bump") do
+        @topic.update_with(@user, title: "yyy", do_not_bump: true)
+
+        assert_operator(@topic.reload.last_bumped_at, :<, 1.hour.ago)
+      end
+
+      should("not bump for other changes") do
+        @topic.update_with(create(:moderator_user), is_locked: true)
+
+        assert_operator(@topic.reload.last_bumped_at, :<, 1.hour.ago)
+      end
+
+      should("not bump for forum updater replies or title changes") do
+        ForumUpdater.new(@topic, expected_title: "xxx").update("approved", "APPROVED")
+        @topic.reload
+
+        assert_equal("[APPROVED] xxx", @topic.title)
+        assert_operator(@topic.last_bumped_at, :<, 1.hour.ago)
+      end
+
+      should("order sticky by bump date") do
+        @other = create(:forum_topic)
+        @other.update_columns(last_bumped_at: 2.days.ago, last_post_created_at: 1.hour.ago)
+        ids = ForumTopic.where(id: [@topic.id, @other.id])
+
+        assert_equal([@topic.id, @other.id], ids.apply_order({ order: "sticky" }).ids)
+        assert_equal([@other.id, @topic.id], ids.apply_order({ order: "sticky_activity" }).ids)
+      end
+    end
+
     context("merge_into!") do
       should("merge the topic into the target topic") do
         @target = create(:forum_topic)

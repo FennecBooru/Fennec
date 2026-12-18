@@ -13,6 +13,14 @@
   <%= link_to(" »", forums_path) %>
 </p>
 
+<p>
+  <% if params.dig(:search, :order).in?(%w[sticky_activity last_post_created_at]) %>
+    <%= link_to("Show recently bumped topics »", forum_topics_path(search: search_params(ForumTopic).merge(order: "sticky"))) %>
+  <% else %>
+    <%= link_to("Show all recently active topics »", forum_topics_path(search: search_params(ForumTopic).merge(order: "sticky_activity"))) %>
+  <% end %>
+</p>
+
 <%= render(partial: "search") %>
 <%= render(partial: "listing", locals: { forum_topics: @forum_topics }) %>
 
