@@ -5,6 +5,6 @@
   <%= f.input(:is_locked, label: "Locked?", collection: [%w[Yes true], %w[No false]], include_blank: true) %>
   <%= f.input(:is_hidden, label: "Hidden?", collection: [%w[Yes true], %w[No false]], include_blank: true) %>
   <%= f.input(:category_id, label: "Category", collection: ForumCategory.visible(CurrentUser.user).reverse_mapping, include_blank: true) %>
-  <%= f.input(:order, collection: [%w[Sticky sticky], %w[Created created_at], %w[Activity last_post_created_at]]) %>
+  <%= f.input(:order, collection: [%w[Sticky sticky], ["Sticky, activity", "sticky_activity"], %w[Bumped last_bumped_at], %w[Activity last_post_created_at], %w[Created created_at]]) %>
 <% end %>
 

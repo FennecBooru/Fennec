@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_183525) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_123238) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -828,10 +828,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_183525) do
     t.datetime "merged_at"
     t.inet "updater_ip_addr", null: false
     t.text "lock_reason"
+    t.datetime "last_bumped_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.index "lower((title)::text) gin_trgm_ops", name: "index_forum_topics_on_lower_title_trgm", using: :gin
     t.index "to_tsvector('english'::regconfig, (title)::text)", name: "index_forum_topics_on_to_tsvector_english_title", using: :gin
     t.index ["creator_id"], name: "index_forum_topics_on_creator_id"
+    t.index ["is_sticky", "last_bumped_at"], name: "index_forum_topics_on_is_sticky_and_last_bumped_at"
     t.index ["is_sticky", "updated_at"], name: "index_forum_topics_on_is_sticky_and_updated_at"
+    t.index ["last_bumped_at"], name: "index_forum_topics_on_last_bumped_at"
     t.index ["merge_target_id"], name: "index_forum_topics_on_merge_target_id"
     t.index ["updated_at"], name: "index_forum_topics_on_updated_at"
   end

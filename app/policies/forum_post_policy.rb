@@ -54,7 +54,7 @@ class ForumPostPolicy < ApplicationPolicy
   end
 
   def permitted_attributes_for_create
-    super + %i[topic_id allow_voting]
+    super + %i[topic_id allow_voting do_not_bump_topic]
   end
 
   def permitted_attributes_for_update
