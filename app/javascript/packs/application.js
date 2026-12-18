@@ -63,6 +63,7 @@ export { default as PostVersions } from "../src/javascripts/post_versions.js";
 export { default as RecordBuilder } from "../src/javascripts/record_builder.js";
 export { default as CharacterAttributes } from "../src/javascripts/character_attributes.js";
 export { default as Replacer } from "../src/javascripts/replacer.js";
+export { default as TimeSwitch } from "../src/javascripts/time_switch.js";
 export { default as AudioTracker } from "../src/javascripts/audio_tracker.js";
 export { default as Rules } from "../src/javascripts/rules.js";
 export { default as SortableTable } from "../src/javascripts/sortable_table.js";
