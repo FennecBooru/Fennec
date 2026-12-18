@@ -124,7 +124,7 @@ GEM
       rexml
     crass (1.0.9)
     csv (3.3.7)
-    dalli (5.5.0)
+    dalli (5.5.1)
       logger
     date (3.6.0)
     debug (1.11.1)
