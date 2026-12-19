@@ -452,17 +452,19 @@ services:
     profiles:
       - tests
 
+  # these change files, so they run as the user the image was built for instead of root
   rubocop:
     image: fennec
+    user: fennec
     volumes:
       - .:/app
-      - rubocop_cache:/rubocop_cache
-    entrypoint: bundle exec rubocop --cache-root /rubocop_cache
+    entrypoint: bundle exec rubocop --cache-root /app/tmp/rubocop_cache
     profiles:
       - rubocop
 
   linter:
     image: fennec
+    user: fennec
     volumes:
       - .:/app
       - node_modules:/app/node_modules
@@ -476,7 +478,6 @@ volumes:
   db_data:
   redis_data:
   node_modules:
-  rubocop_cache:
   recommender_data:
   clickhouse_data:
 
