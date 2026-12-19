@@ -1,7 +1,7 @@
 # A personal archive, without OpenSearch, memcached, or the other services, and without the code.
-# Copy this file somewhere and run `docker compose up -d`. The first start makes the database and
-# compiles the assets, which takes a few minutes. Then open http://localhost:4100, which signs you
-# in as the owner.
+# Copy this file somewhere, make an import folder next to it with `mkdir import`, and run
+# `docker compose up -d`. The first start makes the database and compiles the assets, which takes a
+# few minutes. Then open http://localhost:4100, which signs you in as the owner.
 #
 # Set these in a .env file next to it, all are optional:
 #   ARCHIVE_PORT              4100
@@ -13,30 +13,32 @@
 #   FENNEC_IMAGE              ghcr.io/fennecbooru/fennec:latest
 name: fennec-archive
 
+x-environment: &environment
+  RAILS_ENV: production
+  RAILS_FORCE_SSL: "false"
+  RAILS_SERVE_STATIC_FILES: 1
+  FENNEC_DOMAIN: ${ARCHIVE_DOMAIN:-localhost:4100}
+  FENNEC_HOSTNAME: http://${ARCHIVE_DOMAIN:-localhost:4100}
+  FENNEC_CDN_DOMAIN: ${ARCHIVE_DOMAIN:-localhost:4100}
+  FENNEC_CDN_HOSTNAME: http://${ARCHIVE_DOMAIN:-localhost:4100}
+  FENNEC_DB_NAME: fennec
+  FENNEC_REDIS_URL: redis://redis/0
+  FENNEC_SQL_SEARCH: 1
+  FENNEC_PROTECT_FILES: "false"
+  FENNEC_ENABLE_EMAIL: "false"
+  FENNEC_DISABLE_THROTTLES: 1
+  FENNEC_LOCAL_ARCHIVE: 1
+  FENNEC_ARCHIVE_IMPORT_PATH: /import
+  FENNEC_ARCHIVE_IMPORT_E621_USER: ${ARCHIVE_E621_USER:-}
+  FENNEC_ARCHIVE_IMPORT_E621_API_KEY: ${ARCHIVE_E621_API_KEY:-}
+  FENNEC_ENABLED_PLUGINS: ${ARCHIVE_PLUGINS:-archive_import,local_archive,ratings,pools,post_sets,notes,wiki,artists,characters,autotagging}
+  VIPS_WARNING: "0"
+
 x-fennec: &fennec
   image: ${FENNEC_IMAGE:-ghcr.io/fennecbooru/fennec:latest}
   init: true
   restart: unless-stopped
-  environment:
-    RAILS_ENV: production
-    RAILS_FORCE_SSL: "false"
-    RAILS_SERVE_STATIC_FILES: 1
-    FENNEC_DOMAIN: ${ARCHIVE_DOMAIN:-localhost:4100}
-    FENNEC_HOSTNAME: http://${ARCHIVE_DOMAIN:-localhost:4100}
-    FENNEC_CDN_DOMAIN: ${ARCHIVE_DOMAIN:-localhost:4100}
-    FENNEC_CDN_HOSTNAME: http://${ARCHIVE_DOMAIN:-localhost:4100}
-    FENNEC_DB_NAME: fennec
-    FENNEC_REDIS_URL: redis://redis/0
-    FENNEC_SQL_SEARCH: 1
-    FENNEC_PROTECT_FILES: "false"
-    FENNEC_ENABLE_EMAIL: "false"
-    FENNEC_DISABLE_THROTTLES: 1
-    FENNEC_LOCAL_ARCHIVE: 1
-    FENNEC_ARCHIVE_IMPORT_PATH: /import
-    FENNEC_ARCHIVE_IMPORT_E621_USER: ${ARCHIVE_E621_USER:-}
-    FENNEC_ARCHIVE_IMPORT_E621_API_KEY: ${ARCHIVE_E621_API_KEY:-}
-    FENNEC_ENABLED_PLUGINS: ${ARCHIVE_PLUGINS:-archive_import,local_archive,ratings,pools,post_sets,notes,wiki,artists,characters,autotagging}
-    VIPS_WARNING: "0"
+  environment: *environment
   volumes:
     - config:/app/config.d
     - packs:/app/public/packs
@@ -60,7 +62,9 @@ services:
     <<: *fennec
     command: bundle exec pitchfork -c config/pitchfork.rb
     environment:
-      <<: *fennec-env
+      <<: *environment
+      PITCHFORK_LISTEN_ADDRESS: 0.0.0.0:9000
+      PITCHFORK_WORKER_COUNT: 2
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://127.0.0.1:9000/up || exit 1
       interval: 30s
@@ -75,6 +79,11 @@ services:
   jobs:
     <<: *fennec
     command: bundle exec good_job start
+    environment:
+      <<: *environment
+      GOOD_JOB_PROCESS: 1
+      GOOD_JOB_MAX_THREADS: 5
+      GOOD_JOB_QUEUES: low,variants,eris,followers,tags,default,high
     depends_on:
       setup:
         condition: service_completed_successfully

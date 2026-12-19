@@ -27,9 +27,8 @@ if bundle exec rails runner 'exit(ActiveRecord::Base.connection.table_exists?(:s
   bundle exec rails fixes:migrate_all
 else
   echo "Loading schema"
+  # this has every fixer as already run, the defaults they make are seeded instead
   bundle exec rails db:schema:load
-  # nothing to fix on an empty database
-  bundle exec rails fixes:load
   bundle exec rails db:migrate
   SEED_POST_COUNT=0 bundle exec rails db:seed
 fi
