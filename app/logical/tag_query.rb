@@ -247,6 +247,17 @@ class TagQuery
     quote_delimited + tagstr.split.uniq
   end
 
+  # me is the searching user, which is nil for anonymous users
+  def self.user_id(value, user)
+    return user.id if value.casecmp?("me")
+    User.name_or_id_to_id(value)
+  end
+
+  # if any metatag has me as its value, including inside groups
+  def self.has_me?(tags)
+    tags.to_s.match?(/(?:\A|[\s(])[-~]?\w+:"?me"?(?=[\s)]|\z)/i)
+  end
+
   def self.has_any_metatag?(tags, list: metatags)
     return false if tags.blank?
 
@@ -327,8 +338,7 @@ class TagQuery
       case metatag_name.downcase
       when "user", "-user", "~user"
         add_to_query(type, :uploader_ids) do
-          user_id = User.name_or_id_to_id(g2)
-          id_or_invalid(user_id)
+          id_or_invalid(TagQuery.user_id(g2, user))
         end
 
       when "user_id", "-user_id", "~user_id"
@@ -338,34 +348,29 @@ class TagQuery
 
       when "approver", "-approver", "~approver"
         add_to_query(type, :approver_ids, any_none_key: :approver, value: g2) do
-          user_id = User.name_or_id_to_id(g2)
-          id_or_invalid(user_id)
+          id_or_invalid(TagQuery.user_id(g2, user))
         end
 
       when "disapprover", "-disapprover", "~disapprover"
         if user.can_approve_posts?
           add_to_query(type, :disapprover_ids, any_none_key: :disapprover, value: g2) do
-            user_id = User.name_or_id_to_id(g2)
-            id_or_invalid(user_id)
+            id_or_invalid(TagQuery.user_id(g2, user))
           end
         end
 
       when "commenter", "-commenter", "~commenter", "comm", "-comm", "~comm"
         add_to_query(type, :commenter_ids, any_none_key: :commenter, value: g2) do
-          user_id = User.name_or_id_to_id(g2)
-          id_or_invalid(user_id)
+          id_or_invalid(TagQuery.user_id(g2, user))
         end
 
       when "noter", "-noter", "~noter"
         add_to_query(type, :noter_ids, any_none_key: :noter, value: g2) do
-          user_id = User.name_or_id_to_id(g2)
-          id_or_invalid(user_id)
+          id_or_invalid(TagQuery.user_id(g2, user))
         end
 
       when "noteupdater", "-noteupdater", "~noteupdater"
         add_to_query(type, :note_updater_ids) do
-          user_id = User.name_or_id_to_id(g2)
-          id_or_invalid(user_id)
+          id_or_invalid(TagQuery.user_id(g2, user))
         end
 
       when "pool", "-pool", "~pool"
@@ -388,9 +393,9 @@ class TagQuery
 
       when "fav", "-fav", "~fav", "favoritedby", "-favoritedby", "~favoritedby"
         add_to_query(type, :fav_ids) do
-          favuser = User.find_by_normalized_name_or_id(g2)
+          favuser = g2.casecmp?("me") ? user : User.find_by_normalized_name_or_id(g2)
 
-          next 0 unless favuser
+          next 0 if favuser.nil? || favuser.is_anonymous?
           raise(User::PrivacyModeError) if favuser.hide_favorites?(user)
 
           favuser.id
@@ -516,14 +521,13 @@ class TagQuery
       when "deletedby", "-deletedby", "~deletedby"
         q[:status] ||= "any"
         add_to_query(type, :deleter) do
-          user_id = User.name_or_id_to_id(g2)
-          id_or_invalid(user_id)
+          id_or_invalid(TagQuery.user_id(g2, user))
         end
 
       when "upvote", "-upvote", "~upvote", "votedup", "-votedup", "~votedup"
         add_to_query(type, :upvote) do
           if user.is_moderator?
-            user_id = User.name_or_id_to_id(g2)
+            user_id = TagQuery.user_id(g2, user)
           elsif user.is_member?
             user_id = user.id
           end
@@ -533,7 +537,7 @@ class TagQuery
       when "downvote", "-downvote", "~downvote", "voteddown", "-voteddown", "~voteddown"
         add_to_query(type, :downvote) do
           if user.is_moderator?
-            user_id = User.name_or_id_to_id(g2)
+            user_id = TagQuery.user_id(g2, user)
           elsif user.is_member?
             user_id = user.id
           end
@@ -543,7 +547,7 @@ class TagQuery
       when "voted", "-voted", "~voted"
         add_to_query(type, :voted) do
           if user.is_moderator?
-            user_id = User.name_or_id_to_id(g2)
+            user_id = TagQuery.user_id(g2, user)
           elsif user.is_member?
             user_id = user.id
           end

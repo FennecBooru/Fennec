@@ -161,6 +161,32 @@ class TagQueryTest < ActiveSupport::TestCase
     end
   end
 
+  context("me as a user") do
+    should("be the searching user") do
+      assert_equal([@user.id], TagQuery.new("user:me", @user)[:uploader_ids])
+      assert_equal([@user.id], TagQuery.new("-deletedby:Me", @user)[:deleter_must_not])
+      assert_equal([@user.id], TagQuery.new("fav:me", @user)[:fav_ids])
+      assert_equal([@user.id], TagQuery.new("noter:me", @user)[:noter_ids])
+    end
+
+    should("let moderators search their own votes") do
+      moderator = create(:moderator_user)
+
+      assert_equal([moderator.id], TagQuery.new("upvote:me", moderator)[:upvote])
+    end
+
+    should("not match anything for anonymous users") do
+      assert_equal([-1], TagQuery.new("user:me", User.anonymous)[:uploader_ids])
+      assert_equal([0], TagQuery.new("fav:me", User.anonymous)[:fav_ids])
+    end
+
+    should("be found in queries") do
+      assert(TagQuery.has_me?("aaa -user:me"))
+      assert(TagQuery.has_me?("aaa ( fav:\"ME\" )"))
+      assert_not(TagQuery.has_me?("aaa user:meow me"))
+    end
+  end
+
   context("wildcard tags") do
     should("skip tags with no posts") do
       create(:tag, name: "wolf_ears", post_count: 2)
