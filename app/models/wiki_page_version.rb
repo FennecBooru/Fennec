@@ -3,7 +3,6 @@
 class WikiPageVersion < ApplicationRecord
   belongs_to(:wiki_page)
   belongs_to_user(:updater, ip: true, counter_cache: "wiki_update_count")
-  delegate(:visible?, to: :wiki_page)
 
   module SearchMethods
     def query_dsl
