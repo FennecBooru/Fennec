@@ -25,9 +25,14 @@ FilterUtils.FilterTests = {
   // the user's own votes, the value is ignored like it is in searches for non-moderators
   votedup: (_token, post) => post.own_vote > 0,
   upvote: (_token, post) => post.own_vote > 0,
+  upvoted: (_token, post) => post.own_vote > 0,
+  voteup: (_token, post) => post.own_vote > 0,
   voteddown: (_token, post) => post.own_vote < 0,
   downvote: (_token, post) => post.own_vote < 0,
+  downvoted: (_token, post) => post.own_vote < 0,
+  votedown: (_token, post) => post.own_vote < 0,
   voted: (_token, post) => post.own_vote !== 0,
+  vote: (_token, post) => post.own_vote !== 0,
 
   uploader: (token, post) => {
     // Funky uploaderid: alternative

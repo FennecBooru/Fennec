@@ -35,7 +35,12 @@ module PostSearch
       "comm"      => "commenter",
       "flagger"   => "flaggedby",
       "votedup"   => "upvote",
+      "upvoted"   => "upvote",
+      "voteup"    => "upvote",
       "voteddown" => "downvote",
+      "downvoted" => "downvote",
+      "votedown"  => "downvote",
+      "vote"      => "voted",
     }.freeze
 
     MODE_PREFIXES = { "-" => "must_not", "~" => "should" }.freeze

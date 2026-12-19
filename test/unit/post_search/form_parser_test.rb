@@ -100,6 +100,7 @@ module PostSearch
         result = FormParser.parse("type:jpg")
 
         assert_equal({ filetype: "jpg" }, result.field_values)
+        assert_equal({ upvote: "a", downvote: "b", voted: "c" }, FormParser.parse("voteup:a downvoted:b vote:c").field_values)
       end
 
       should("accumulate a metatag given more than once into an array instead of overwriting it") do
