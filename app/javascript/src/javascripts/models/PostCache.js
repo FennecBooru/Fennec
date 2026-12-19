@@ -97,7 +97,7 @@ export default class PostCache {
 
       score: parseInt(data.score) || 0,
       fav_count: parseInt(data.fav_count) || 0,
-      is_favorited: data.is_favorited === "true",
+      is_favorited: data.is_favorited === true,
       own_vote: parseInt(data.own_vote) || 0,
 
       uploader: (data.uploader || "").toLowerCase(),
