@@ -194,11 +194,14 @@ module Tags
           asserts do
             search(:antecedent_name, "foo").records { [@tag_implication] }
             search(:consequent_name, "bar").records { [@tag_implication] }
+            search(:antecedent_name, "FOO").records { [@tag_implication] }
+            search(:consequent_name, "Bar").records { [@tag_implication] }
             # categories only exist once a test starts, so these are looked up lazily
             search(:antecedent_tag_category, -> { TagCategory.copyright }).name("copyright").records { [@tag_implication] }
             search(:consequent_tag_category, -> { TagCategory.artist }).name("artist").records { [@tag_implication] }
             search(:name_matches, "foo").records { [@tag_implication] }
             search(:name_matches, "bar").records { [@tag_implication] }
+            search(:name_matches, "B*").records { [@tag_implication] }
             search(:status, "active").records { [@tag_implication] }
             search(:creator_id).value { @creator.id }.records { [@tag_implication] }
             search(:creator_name).value { @creator.name }.records { [@tag_implication] }
