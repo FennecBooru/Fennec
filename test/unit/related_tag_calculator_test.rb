@@ -61,5 +61,20 @@ class RelatedTagCalculatorTest < ActiveSupport::TestCase
 
       assert_equal("aaa 3 bbb 3 ccc 2 ddd 1", RelatedTagCalculator.convert_hash_to_string(counts))
     end
+
+    context("caching samples") do
+      should("reuse them for each category") do
+        RelatedTagCalculator.expects(:calculate_from_sample_to_array).twice.returns([["bar", 3]])
+
+        2.times { assert_equal([["bar", 3]], RelatedTagCalculator.cached_sample_to_array("foo", "1")) }
+        RelatedTagCalculator.cached_sample_to_array("foo", "4")
+      end
+
+      should("not cache empty results") do
+        RelatedTagCalculator.expects(:calculate_from_sample_to_array).twice.returns([])
+
+        2.times { RelatedTagCalculator.cached_sample_to_array("foo", "1") }
+      end
+    end
   end
 end

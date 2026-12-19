@@ -7,6 +7,17 @@ class RelatedTagCalculator
     convert_hash_to_array(calculate_from_sample(tags, AdminConfig.instance.post_sample_size, category_constraint))
   end
 
+  # the sample is random anyway, so an hour old one is just as good. empty results aren't cached since timeouts are empty too
+  def self.cached_sample_to_array(tags, category_constraint)
+    key = "rtc:#{category_constraint.to_i}:#{tags}"
+    cached = Cache.fetch(key)
+    return cached if cached
+
+    result = calculate_from_sample_to_array(tags, category_constraint)
+    Cache.write(key, result, expires_in: 1.hour) if result.present?
+    result
+  end
+
   def self.calculate_from_posts_to_array(posts)
     convert_hash_to_array(calculate_from_posts(posts))
   end

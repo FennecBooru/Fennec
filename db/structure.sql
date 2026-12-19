@@ -313,7 +313,8 @@ CREATE TABLE public.admin_config (
     enable_favorites boolean DEFAULT true NOT NULL,
     enable_user_dmails boolean DEFAULT true NOT NULL,
     enable_tag_change_requests boolean DEFAULT true NOT NULL,
-    plugin_settings jsonb DEFAULT '{}'::jsonb NOT NULL
+    plugin_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
+    related_tag_limit jsonb DEFAULT '{"0": 300}'::jsonb NOT NULL
 );
 
 
@@ -10919,6 +10920,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261219202138'),
 ('20261218123238'),
 ('20261216183525'),
 ('20261213150315'),
