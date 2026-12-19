@@ -1124,6 +1124,34 @@ class PostTest < ActiveSupport::TestCase
 
             assert_equal("", @post.source)
           end
+
+          should("add a source with +source:") do
+            @post.update_with(@user, source: "foobar")
+            @post.update_with(@user, tag_string: "aaa +source:baz_quux +source:qux_corge +source:\"a b\"")
+
+            assert_equal("foobar\na b\nbaz_quux\nqux_corge", @post.source)
+          end
+
+          should("not add a blank line with +source: when there's no source") do
+            @post.update_with(@user, source: "")
+            @post.update_with(@user, tag_string: "aaa +source:https://example.com")
+
+            assert_equal("https://example.com", @post.source)
+          end
+
+          should("ignore +source:none") do
+            @post.update_with(@user, source: "foobar")
+            @post.update_with(@user, tag_string: "aaa +source:none")
+
+            assert_equal("foobar", @post.source)
+          end
+
+          should("add to the source set by source:") do
+            @post.update_with(@user, source: "foobar")
+            @post.update_with(@user, tag_string: "aaa +source:baz source:bar")
+
+            assert_equal("bar\nbaz", @post.source)
+          end
         end
 
         context("of") do
