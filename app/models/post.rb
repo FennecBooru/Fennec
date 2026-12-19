@@ -1119,23 +1119,24 @@ class Post < ApplicationRecord
     end
 
     def apply_casesensitive_metatags(tags)
-      casesensitive_metatags, tags = tags.partition { |x| x =~ /\A(?:source):/i }
-      # Reuse the following metatags after the post has been saved
-      casesensitive_metatags += tags.grep(/\A(?:newpool):/i) if Feature.enabled?(:pools)
-      unless casesensitive_metatags.empty?
-        case casesensitive_metatags[-1]
-        when /^source:none$/i
-          self.source = ""
+      if Feature.enabled?(:pools)
+        name = tags.grep(/\Anewpool:./i).last&.split(":", 2)&.last
+        Pool.create(creator: updater, name: name) if name && !Pool.exists?(name: name)
+      end
+      casesensitive_metatags, tags = tags.partition { |x| x =~ /\A\+?source:/i }
+      # +source adds one instead of replacing them, after any source: no matter where it is
+      added, replaced = casesensitive_metatags.partition { |x| x.start_with?("+") }
+      case replaced.last
+      when /^source:none$/i
+        self.source = ""
 
-        when /^source:"?([^"]*)"?$/i
-          self.source = $1
-
-        when /^newpool:(.+)$/i
-          pool = Pool.find_by(name: $1)
-          if pool.nil?
-            Pool.create(creator: updater, name: $1)
-          end
-        end
+      when /^source:"?([^"]*)"?$/i
+        self.source = $1
+      end
+      added.each do |metatag|
+        value = metatag.match(/^\+source:"?([^"]*)"?$/i)[1]
+        next if value.casecmp?("none")
+        self.source = source.blank? ? value : "#{source}\n#{value}"
       end
       tags
     end

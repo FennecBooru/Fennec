@@ -19,7 +19,7 @@ class TagQuery
   # A quoted metatag value, e.g. description:"a (b) c" - matched as one atomic unit (both here
   # and at the top of TagQuery.scan) so nothing inside the quotes, parens included, is ever
   # independently reconsidered as a group delimiter or split apart.
-  QUOTED_METATAG_REGEX = /[-~]?\w*?:".*?"/
+  QUOTED_METATAG_REGEX = /[-~+]?\w*?:".*?"/
 
   # Matches a single balanced (possibly nested) parenthesized group, prefix included - spacing
   # just inside the parens is optional, so both "(a b)" and "( a b )" (and "-"/"~" variants,
