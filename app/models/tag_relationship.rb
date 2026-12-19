@@ -149,7 +149,7 @@ class TagRelationship < ApplicationRecord
         .field(:updater_ip_addr)
         .custom(:antecedent_tag_category, ->(q, v) { q.join_antecedent.where("antecedent_tag.category_id": v.split(",").map(&:to_i).compact_blank.first(AdminConfig.instance.max_multi_count)) })
         .custom(:consequent_tag_category, ->(q, v) { q.join_consequent.where("consequent_tag.category_id": v.split(",").map(&:to_i).compact_blank.first(AdminConfig.instance.max_multi_count)) })
-        .custom(:name_matches, ->(q, v) { q.where.like(antecedent_name: v).or(q.where.like(consequent_name: v)) })
+        .custom(:name_matches, ->(q, v) { q.name_matches(v) })
         .custom(:status, ->(q, v) { q.status_matches(v) })
         .association(:updater)
         .association(:creator)
