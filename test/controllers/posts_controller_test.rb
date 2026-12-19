@@ -229,6 +229,53 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    context("count action") do
+      setup do
+        reset_post_index
+        [@post, *create_list(:post, 2, tag_string: "bbbb")].each { |post| post.document_store.update_index(refresh: "true") }
+      end
+
+      should("count the posts in a search") do
+        get(count_posts_path, params: { tags: "bbbb" })
+
+        assert_response(:success)
+        assert_equal({ "count" => 2, "capped" => false }, response.parsed_body)
+      end
+
+      should("count every post without a search") do
+        get(count_posts_path)
+
+        assert_equal(3, response.parsed_body["count"])
+      end
+
+      should("stop at the most posts that can be paged through") do
+        stub_admin_config(:max_numbered_pages, 1)
+        stub_admin_config(:max_per_page, 1)
+        get(count_posts_path)
+
+        assert_equal({ "count" => 2, "capped" => true }, response.parsed_body)
+      end
+
+      should("ignore a tags param that isn't a string") do
+        get(count_posts_path, params: { tags: { a: "b" } })
+
+        assert_equal(3, response.parsed_body["count"])
+      end
+
+      should("reject searches with too many tags") do
+        stub_admin_config(:anonymous_hard_tag_limit, 2)
+        get(count_posts_path, params: { tags: "a b c" })
+
+        assert_response(:unprocessable_content)
+      end
+
+      context("access control") do
+        asserts do
+          access.gte(User::Levels::ANONYMOUS).json.get(count_posts_path)
+        end
+      end
+    end
+
     context("show_seq action") do
       should("render") do
         posts = create_list(:post, 3)

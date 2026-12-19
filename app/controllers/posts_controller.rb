@@ -3,7 +3,7 @@
 class PostsController < ApplicationController
   requires_feature(:favorites, only: %i[favorites favorite unfavorite])
   respond_to(:html, :json)
-  before_action(:ensure_lockdown_disabled, except: %i[index show show_seq random uploaders search search_definitions])
+  before_action(:ensure_lockdown_disabled, except: %i[index count show show_seq random uploaders search search_definitions])
   # Combining if: with only: here would NOT AND them - only:/except: attach as their own
   # independent "unless" condition alongside if:, so `only: %i[search]` alone would skip CSRF
   # for every request to :search regardless of format. The action check has to live inside the
@@ -119,6 +119,13 @@ class PostsController < ApplicationController
     else
       head(:no_content)
     end
+  end
+
+  def count
+    authorize(Post, :index?)
+    search = Post.tag_match_current(params[:tags].to_s)
+    count = search.count_only(max_count: (AdminConfig.instance.max_numbered_pages * AdminConfig.instance.max_per_page) + 1)
+    render(json: { count: count, capped: search.count_capped? })
   end
 
   def random

@@ -352,6 +352,7 @@ Rails.application.routes.draw do
     resource(:flag, controller: "posts/flags", only: %i[destroy], as: :unflag)
     collection do
       get(:random)
+      get(:count, defaults: { format: :json })
       get(:uploaders)
       match(:search, via: %i[get post])
       get("search/definitions", to: "posts#search_definitions", as: :post_search_definitions, defaults: { format: :json })
