@@ -642,7 +642,8 @@ class TagQuery
 
   def pull_wildcard_tags(tag)
     limit = AdminConfig.get_user(:tag_query_limit, user)
-    matches = Tag.name_matches(tag).limit(limit == Float::INFINITY ? nil : limit).order(post_count: :desc).pluck(:name)
+    # empty alias antecedents would otherwise resolve to their consequent
+    matches = Tag.name_matches(tag).where.gt(post_count: 0).limit(limit == Float::INFINITY ? nil : limit).order(post_count: :desc).pluck(:name)
     matches = ["~~not_found~~"] if matches.empty?
     matches
   end
