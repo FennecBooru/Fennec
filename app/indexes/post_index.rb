@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module PostIndex
-  PostData = Struct.new(:id, :pool_ids, :post_set_ids, :commenter_ids, :comment_count, :noter_ids, :note_bodies, :fav_user_ids, :upvote_user_ids, :downvote_user_ids, :child_post_ids, :disapprover_ids, :disapproval_count, :deleter_id, :deletion_reason, :has_pending_replacements, :has_pending_audio, :audiocount, :has_verified_artist, :file_size, :image_width, :image_height, :duration, :framecount, :md5, :file_ext, keyword_init: true) do
+  PostData = Struct.new(:id, :pool_ids, :post_set_ids, :commenter_ids, :comment_count, :noter_ids, :note_bodies, :fav_user_ids, :upvote_user_ids, :downvote_user_ids, :child_post_ids, :disapprover_ids, :disapproval_count, :deleter_id, :deletion_reason, :deleted_at, :has_pending_replacements, :has_pending_audio, :audiocount, :has_verified_artist, :file_size, :image_width, :image_height, :duration, :framecount, :md5, :file_ext, keyword_init: true) do
     def initialize(**options)
       %i[pool_ids post_set_ids commenter_ids noter_ids note_bodies fav_user_ids upvote_user_ids downvote_user_ids child_post_ids disapprover_ids].each do |key|
         next unless options.key?(key)
@@ -12,6 +12,7 @@ module PostIndex
           options[key] = value
         end
       end
+      options[:deleted_at] = Post.type_for_attribute(:created_at).deserialize(options[:deleted_at]) if options.key?(:deleted_at)
       super
     end
 
@@ -45,6 +46,7 @@ module PostIndex
           commented_at:             { type: "date" },
           comment_bumped_at:        { type: "date" },
           noted_at:                 { type: "date" },
+          deleted_at:               { type: "date" },
           id:                       { type: "integer" },
           up_score:                 { type: "integer" },
           down_score:               { type: "integer" },
@@ -121,6 +123,7 @@ module PostIndex
         "commented_at"             => { type: :date, sql: "posts.last_commented_at" },
         "comment_bumped_at"        => { type: :date, sql: "posts.last_comment_bumped_at" },
         "noted_at"                 => { type: :date, sql: "posts.last_noted_at" },
+        "deleted_at"               => { type: :date, sql: "(#{format(deletion, 'post_deletions.created_at')})" },
         "id"                       => { type: :integer, sql: "posts.id" },
         "up_score"                 => { type: :integer, sql: "posts.up_score" },
         "down_score"               => { type: :integer, sql: "posts.down_score" },
@@ -219,6 +222,7 @@ module PostIndex
         disapproval_counts       = data.to_h { |d| [d.id, d.disapproval_count] }
         deleter_ids              = data.to_h { |d| [d.id, d.deleter_id] }
         deletion_reasons         = data.to_h { |d| [d.id, d.deletion_reason] }
+        deletion_dates           = data.to_h { |d| [d.id, d.deleted_at] }
         has_pending_replacements = data.to_h { |d| [d.id, d.has_pending_replacements] }
         has_pending_audio        = data.to_h { |d| [d.id, d.has_pending_audio] }
         audiocounts              = data.to_h { |d| [d.id, d.audiocount] }
@@ -249,6 +253,7 @@ module PostIndex
             deleter:                  deleter_ids[p.id],
             disapprovers:             disapprover_ids[p.id] || empty,
             del_reason:               deletion_reasons[p.id],
+            deleted_at:               deletion_dates[p.id],
             has_pending_replacements: has_pending_replacements[p.id] || false,
             has_pending_audio:        has_pending_audio[p.id] || false,
             audiocount:               audiocounts[p.id] || 0,
@@ -293,7 +298,7 @@ module PostIndex
                     "post_votes_agg.upvote_user_ids", "post_votes_agg.downvote_user_ids",
                     "child_posts_agg.child_post_ids",
                     "post_disapprovals_agg.disapprover_ids", "post_disapprovals_agg.disapproval_count",
-                    "active_deletion.deleter_id, active_deletion.deletion_reason",
+                    "active_deletion.deleter_id, active_deletion.deletion_reason, active_deletion.deleted_at",
                     "post_replacements_agg.has_pending_replacements",
                     "audio_tracks_agg.has_pending_audio",
                     "audio_tracks_agg.audiocount",
@@ -313,7 +318,7 @@ module PostIndex
             .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(post_votes.user_id) FILTER (WHERE post_votes.score > 0) as upvote_user_ids, ARRAY_AGG(post_votes.user_id) FILTER (WHERE post_votes.score < 0) AS downvote_user_ids FROM post_votes WHERE post_votes.post_id = posts.id) post_votes_agg ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(child_posts.id) AS child_post_ids FROM posts AS child_posts WHERE child_posts.parent_id = posts.id) child_posts_agg ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(post_disapprovals.user_id) AS disapprover_ids, COUNT(post_disapprovals.user_id) AS disapproval_count FROM post_disapprovals WHERE post_disapprovals.post_id = posts.id) post_disapprovals_agg ON TRUE")
-            .joins("LEFT JOIN LATERAL (SELECT post_deletions.deleter_id, LOWER(post_deletions.reason) AS deletion_reason FROM post_deletions WHERE post_deletions.post_id = posts.id AND post_deletions.is_undeleted = FALSE) active_deletion ON TRUE")
+            .joins("LEFT JOIN LATERAL (SELECT post_deletions.deleter_id, LOWER(post_deletions.reason) AS deletion_reason, post_deletions.created_at AS deleted_at FROM post_deletions WHERE post_deletions.post_id = posts.id AND post_deletions.is_undeleted = FALSE) active_deletion ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT EXISTS(SELECT 1 FROM post_replacements WHERE post_replacements.post_id = posts.id AND post_replacements.status = 'pending') as has_pending_replacements) post_replacements_agg ON TRUE")
             .joins("LEFT JOIN linked_artists ON linked_artists.linked_user_id = posts.uploader_id")
             .joins("LEFT JOIN LATERAL (SELECT EXISTS(SELECT 1 FROM unnest(string_to_array(posts.tag_string, ' ')) AS tag WHERE tag = ANY(linked_artists.artist_names)) AS has_verified_artist) verified_artist_agg ON TRUE")
@@ -366,6 +371,7 @@ module PostIndex
       commented_at:             last_commented_at,
       comment_bumped_at:        last_comment_bumped_at,
       noted_at:                 last_noted_at,
+      deleted_at:               options_or_get.call(:deleted_at, -> { current_deletion&.created_at }),
       id:                       id,
       up_score:                 up_score,
       down_score:               down_score,
