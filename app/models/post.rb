@@ -1634,7 +1634,7 @@ class Post < ApplicationRecord
       tags = TagQuery.normalize(tags)
 
       parts = %w[fc]
-      parts << user.id if TagQuery.has_any_metatag?(tags, list: TagQuery::UNIQUE_METATAGS)
+      parts << user.id if TagQuery.has_any_metatag?(tags, list: TagQuery::UNIQUE_METATAGS) || TagQuery.has_me?(tags)
       parts << "safe" if enable_safe_mode
       # the count is different while they're ignored
       ignored = TagQuery.disabled_metatags_in(tags)

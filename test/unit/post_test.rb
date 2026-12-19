@@ -2100,6 +2100,21 @@ class PostTest < ActiveSupport::TestCase
   end
 
   context("Searching:") do
+    should("return posts for user:me") do
+      post = create(:post, uploader: @user)
+      create(:post)
+
+      assert_tag_match([post], "user:me", @user)
+      assert_tag_match([], "user:me")
+    end
+
+    should("count user:me separately for each user") do
+      create(:post, uploader: @user)
+
+      assert_equal(1, Post.fast_count(@user, "user:me"))
+      assert_equal(0, Post.fast_count(create(:user), "user:me"))
+    end
+
     should("return posts for the age:<1minute tag") do
       post = create(:post)
 
