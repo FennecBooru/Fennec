@@ -22,6 +22,13 @@ FilterUtils.FilterTests = {
   favcount: (token, post) => FilterUtils.compare(post.fav_count, token),
   fav: (_token, post) => post.is_favorited,
 
+  // the user's own votes, the value is ignored like it is in searches for non-moderators
+  votedup: (_token, post) => post.own_vote > 0,
+  upvote: (_token, post) => post.own_vote > 0,
+  voteddown: (_token, post) => post.own_vote < 0,
+  downvote: (_token, post) => post.own_vote < 0,
+  voted: (_token, post) => post.own_vote !== 0,
+
   uploader: (token, post) => {
     // Funky uploaderid: alternative
     if (token.uploaderID !== undefined)

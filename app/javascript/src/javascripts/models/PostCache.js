@@ -52,6 +52,8 @@ export default class PostCache {
       score: parseInt(data.score) || 0,
       fav_count: parseInt(data.favCount) || 0,
       is_favorited: data.isFavorited === "true",
+      // locked votes are 0, same as no vote
+      own_vote: parseInt(data.ownVote) || 0,
 
       uploader: (data.uploader || "").toLowerCase(),
       uploader_id: parseInt(data.uploaderId) || -1,
@@ -96,6 +98,7 @@ export default class PostCache {
       score: parseInt(data.score) || 0,
       fav_count: parseInt(data.fav_count) || 0,
       is_favorited: data.is_favorited === "true",
+      own_vote: parseInt(data.own_vote) || 0,
 
       uploader: (data.uploader || "").toLowerCase(),
       uploader_id: parseInt(data.uploader_id) || -1,
