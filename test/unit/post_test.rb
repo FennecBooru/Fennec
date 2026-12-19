@@ -2108,6 +2108,16 @@ class PostTest < ActiveSupport::TestCase
       assert_tag_match([], "user:me")
     end
 
+    should("return posts for order:deleted") do
+      posts = create_list(:post, 3)
+      posts[0].delete!(@janitor, "first")
+      travel_to(1.hour.from_now) { posts[2].delete!(@janitor, "second") }
+
+      assert_tag_match([posts[2], posts[0], posts[1]], "order:deleted")
+      assert_tag_match([posts[0], posts[2], posts[1]], "order:deleted_asc")
+      assert_tag_match([posts[1]], "status:active order:deleted")
+    end
+
     should("count user:me separately for each user") do
       create(:post, uploader: @user)
 

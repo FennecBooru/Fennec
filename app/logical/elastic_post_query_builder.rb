@@ -339,6 +339,12 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     when "note_asc"
       order.push({ noted_at: { order: :asc, missing: :_first } })
 
+    when "deleted", "deleted_desc"
+      order.push({ deleted_at: { order: :desc, missing: :_last } }, { id: :desc })
+
+    when "deleted_asc"
+      order.push({ deleted_at: { order: :asc, missing: :_last } }, { id: :asc })
+
     when "mpixels", "mpixels_desc"
       order.push({ mpixels: :desc })
 

@@ -88,6 +88,7 @@ class TagQuery
     comment comment_asc
     comment_bumped comment_bumped_asc
     note note_asc
+    deleted deleted_desc deleted_asc
     mpixels mpixels_asc
     portrait landscape
     filesize filesize_asc
@@ -495,6 +496,7 @@ class TagQuery
 
       when "order"
         q[:order] = g2.downcase
+        q[:status] ||= "any" if q[:order].in?(%w[deleted deleted_desc deleted_asc])
 
       when "limit"
         # Do nothing. The controller takes care of it.
