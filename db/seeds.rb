@@ -123,6 +123,11 @@ else
     PostReplacementRejectionReasons.run!(user)
 
     unless Rails.env.test?
+      # older sites got these from fixers, which a new database has as already run
+      TagCategory.create_defaults!(creator_id: user.id)
+      SiteAsset.create_defaults!(user)
+      DomainIcon.create_defaults!(user)
+      UploaderSection.create_defaults!(creator_id: user.id)
       Seeds.run!(user)
     end
   end
