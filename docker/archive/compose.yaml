@@ -1,0 +1,123 @@
+# A personal archive, without OpenSearch, memcached, or the other services, and without the code.
+# Copy this file somewhere and run `docker compose up -d`. The first start makes the database and
+# compiles the assets, which takes a few minutes. Then open http://localhost:4100, which signs you
+# in as the owner.
+#
+# Set these in a .env file next to it, all are optional:
+#   ARCHIVE_PORT              4100
+#   ARCHIVE_BIND              127.0.0.1, set 0.0.0.0 for other devices on your network. Never forward the port to the internet
+#   ARCHIVE_DOMAIN            localhost:4100, the address you open it with
+#   ARCHIVE_IMPORT_FOLDER     ./import, folders to import go in here
+#   ARCHIVE_E621_USER and ARCHIVE_E621_API_KEY, without them e621 leaves out some posts
+#   ARCHIVE_PLUGINS           which plugins are loaded
+#   FENNEC_IMAGE              ghcr.io/fennecbooru/fennec:latest
+name: fennec-archive
+
+x-fennec: &fennec
+  image: ${FENNEC_IMAGE:-ghcr.io/fennecbooru/fennec:latest}
+  init: true
+  restart: unless-stopped
+  environment:
+    RAILS_ENV: production
+    RAILS_FORCE_SSL: "false"
+    RAILS_SERVE_STATIC_FILES: 1
+    FENNEC_DOMAIN: ${ARCHIVE_DOMAIN:-localhost:4100}
+    FENNEC_HOSTNAME: http://${ARCHIVE_DOMAIN:-localhost:4100}
+    FENNEC_CDN_DOMAIN: ${ARCHIVE_DOMAIN:-localhost:4100}
+    FENNEC_CDN_HOSTNAME: http://${ARCHIVE_DOMAIN:-localhost:4100}
+    FENNEC_DB_NAME: fennec
+    FENNEC_REDIS_URL: redis://redis/0
+    FENNEC_SQL_SEARCH: 1
+    FENNEC_PROTECT_FILES: "false"
+    FENNEC_ENABLE_EMAIL: "false"
+    FENNEC_DISABLE_THROTTLES: 1
+    FENNEC_LOCAL_ARCHIVE: 1
+    FENNEC_ARCHIVE_IMPORT_PATH: /import
+    FENNEC_ARCHIVE_IMPORT_E621_USER: ${ARCHIVE_E621_USER:-}
+    FENNEC_ARCHIVE_IMPORT_E621_API_KEY: ${ARCHIVE_E621_API_KEY:-}
+    FENNEC_ENABLED_PLUGINS: ${ARCHIVE_PLUGINS:-archive_import,local_archive,ratings,pools,post_sets,notes,wiki,artists,characters,autotagging}
+    VIPS_WARNING: "0"
+  volumes:
+    - config:/app/config.d
+    - packs:/app/public/packs
+    - posts:/app/public/data
+    - logs:/app/log
+    - ${ARCHIVE_IMPORT_FOLDER:-./import}:/import
+
+services:
+  # makes the secrets and database the first time, migrates after updates, and compiles the assets
+  setup:
+    <<: *fennec
+    command: docker/archive/setup.sh
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    <<: *fennec
+    command: bundle exec pitchfork -c config/pitchfork.rb
+    environment:
+      <<: *fennec-env
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:9000/up || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    ports:
+      - "${ARCHIVE_BIND:-127.0.0.1}:${ARCHIVE_PORT:-4100}:9000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  jobs:
+    <<: *fennec
+    command: bundle exec good_job start
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  # runs the hourly and daily maintenance, which also checks import subscriptions
+  cron:
+    <<: *fennec
+    command: sh -c "cp /app/docker/cron_tasks/daily/* /etc/periodic/daily/ && cp /app/docker/cron_tasks/hourly/* /etc/periodic/hourly/ && exec crond -f"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  postgres:
+    image: postgres:18.6-alpine3.24
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fennec
+      POSTGRES_DB: fennec
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U fennec -d fennec
+      interval: 20s
+      timeout: 2s
+      retries: 10
+
+  redis:
+    image: redis:8.0.1-alpine3.21
+    restart: unless-stopped
+    command: redis-server --save 10 1 --loglevel warning
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: redis-cli ping
+      interval: 15s
+      timeout: 2s
+      retries: 5
+
+volumes:
+  config:
+  packs:
+  posts:
+  logs:
+  db:
+  redis:
