@@ -163,6 +163,7 @@ class AdminConfig
       add_per_level_field(:followed_tag_limit, hint: "-1 for unlimited")
       add_per_level_field(:tag_type_edit_limit, hint: "-1 for unlimited")
       add_per_level_field(:tag_type_edit_implicit_limit)
+      add_per_level_field(:related_tag_limit, name: "Related Tag Limit Per Minute", hint: "Counted in tags looked up, a bulk lookup can be up to 25. -1 for unlimited", minimum: User::Levels::ANONYMOUS)
     end
 
     category("Size Limits") do
