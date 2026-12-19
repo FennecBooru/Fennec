@@ -19,7 +19,7 @@ class TagQueryTest < ActiveSupport::TestCase
   end
 
   should("parse a query") do
-    create(:tag, name: "acb")
+    create(:tag, name: "acb", post_count: 1)
 
     assert_equal(["abc"], TagQuery.new("md5:abc", @user)[:md5])
     assert_equal([[:between, 1, 2]], TagQuery.new("id:1..2", @user)[:post_id])
@@ -158,6 +158,31 @@ class TagQueryTest < ActiveSupport::TestCase
       assert_nothing_raised do
         TagQuery.new("user:bob fav:alice", User.anonymous)
       end
+    end
+  end
+
+  context("wildcard tags") do
+    should("skip tags with no posts") do
+      create(:tag, name: "wolf_ears", post_count: 2)
+      create(:tag, name: "wolf_tail", post_count: 0)
+
+      assert_equal(["wolf_ears"], TagQuery.new("wolf*", @user)[:tags][:should])
+    end
+
+    should("use ~~not_found~~ when every match is empty") do
+      create(:tag, name: "empty_tag_a", post_count: 0)
+
+      assert_equal(["~~not_found~~"], TagQuery.new("empty_tag_*", @user)[:tags][:should])
+    end
+
+    should("not resolve empty alias antecedents to their consequents") do
+      create(:tag, name: "christmas", post_count: 100)
+      create(:tag, name: "christmas_2024", post_count: 0)
+      create(:tag, name: "pride_2024", post_count: 5)
+      create(:tag_alias, antecedent_name: "christmas_2024", consequent_name: "christmas")
+
+      assert_equal(["pride_2024"], TagQuery.new("*_2024", @user)[:tags][:should])
+      assert_equal(["pride_2024"], TagQuery.new("-*_2024", @user)[:tags][:must_not])
     end
   end
 
