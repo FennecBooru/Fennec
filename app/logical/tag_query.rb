@@ -65,12 +65,13 @@ class TagQuery
   ].freeze
 
   UNIQUE_METATAGS = %w[
-    flaggedby flagger set fav favoritedby upvote votedup downvote voteddown voted disapprovals
+    flaggedby flagger set fav favoritedby upvote votedup upvoted voteup downvote voteddown downvoted votedown voted vote disapprovals
   ].freeze
 
   NEGATABLE_METATAGS = %w[
     id filetype type rating description parent user user_id approver disapprover flaggedby flagger flagreason flagnote flagged deletedby delreason
-    source status pool set fav favoritedby note locked upvote votedup downvote voteddown voted
+    source status pool set fav favoritedby note locked
+    upvote votedup upvoted voteup downvote voteddown downvoted votedown voted vote
     width height mpixels ratio filesize duration score favcount framecount views date age change tagcount
     commenter comm noter noteupdater disapprovals qtags
   ].freeze
@@ -543,7 +544,7 @@ class TagQuery
           id_or_invalid(TagQuery.user_id(g2, user))
         end
 
-      when "upvote", "-upvote", "~upvote", "votedup", "-votedup", "~votedup"
+      when "upvote", "-upvote", "~upvote", "votedup", "-votedup", "~votedup", "upvoted", "-upvoted", "~upvoted", "voteup", "-voteup", "~voteup"
         add_to_query(type, :upvote) do
           if user.is_moderator?
             user_id = TagQuery.user_id(g2, user)
@@ -553,7 +554,7 @@ class TagQuery
           id_or_invalid(user_id)
         end
 
-      when "downvote", "-downvote", "~downvote", "voteddown", "-voteddown", "~voteddown"
+      when "downvote", "-downvote", "~downvote", "voteddown", "-voteddown", "~voteddown", "downvoted", "-downvoted", "~downvoted", "votedown", "-votedown", "~votedown"
         add_to_query(type, :downvote) do
           if user.is_moderator?
             user_id = TagQuery.user_id(g2, user)
@@ -563,7 +564,7 @@ class TagQuery
           id_or_invalid(user_id)
         end
 
-      when "voted", "-voted", "~voted"
+      when "voted", "-voted", "~voted", "vote", "-vote", "~vote"
         add_to_query(type, :voted) do
           if user.is_moderator?
             user_id = TagQuery.user_id(g2, user)

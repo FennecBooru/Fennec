@@ -187,6 +187,21 @@ class TagQueryTest < ActiveSupport::TestCase
     end
   end
 
+  context("vote metatags") do
+    should("have aliases") do
+      moderator = create(:moderator_user)
+
+      %w[upvote votedup upvoted voteup].each { |name| assert_equal([@user.id], TagQuery.new("#{name}:#{@user.name}", moderator)[:upvote], name) }
+      %w[downvote voteddown downvoted votedown].each { |name| assert_equal([@user.id], TagQuery.new("#{name}:#{@user.name}", moderator)[:downvote], name) }
+      %w[voted vote].each { |name| assert_equal([@user.id], TagQuery.new("-#{name}:#{@user.name}", moderator)[:voted_must_not], name) }
+    end
+
+    should("be counted separately for each user") do
+      assert_includes(TagQuery::UNIQUE_METATAGS, "vote")
+      assert_includes(TagQuery::UNIQUE_METATAGS, "voteup")
+    end
+  end
+
   context("wildcard tags") do
     should("skip tags with no posts") do
       create(:tag, name: "wolf_ears", post_count: 2)
