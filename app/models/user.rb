@@ -1097,12 +1097,12 @@ class User < ApplicationRecord
         .field(:name_matches, :name, ilike: true, normalize: method(:normalize_name).to_proc)
         .field(:ip_addr, :last_ip_addr)
         .custom(:about_me, ->(q, v) { q.attribute_matches(:profile_about, v).or(q.attribute_matches(:profile_artinfo, v)) })
-        .custom(:min_level, ->(q, v) { q.where.gteq(level: v) })
-        .custom(:max_level, ->(q, v) { q.where.lteq(level: v) })
-        .custom(:can_approve_posts, ->(q, v) { preference_query(q, v, :can_approve_posts) })
-        .custom(:unrestricted_uploads, ->(q, v) { preference_query(q, v, :unrestricted_uploads) })
-        .custom(:can_manage_aibur, ->(q, v) { preference_query(q, v, :can_manage_aibur) })
-        .custom(:can_upload_in_progress, ->(q, v) { preference_query(q, v, :can_upload_in_progress) })
+        .custom(:min_level, ->(q, v) { q.where.gteq(level: v) }, type: :integer)
+        .custom(:max_level, ->(q, v) { q.where.lteq(level: v) }, type: :integer)
+        .custom(:can_approve_posts, ->(q, v) { preference_query(q, v, :can_approve_posts) }, type: :boolean)
+        .custom(:unrestricted_uploads, ->(q, v) { preference_query(q, v, :unrestricted_uploads) }, type: :boolean)
+        .custom(:can_manage_aibur, ->(q, v) { preference_query(q, v, :can_manage_aibur) }, type: :boolean)
+        .custom(:can_upload_in_progress, ->(q, v) { preference_query(q, v, :can_upload_in_progress) }, type: :boolean)
     end
 
     def preference_query(q, value, pref)
@@ -1257,6 +1257,22 @@ class User < ApplicationRecord
   include(MFAMethods)
   extend(SearchMethods)
   extend(ThrottleMethods)
+
+  openapi_schema do
+    own = "Only included for yourself."
+    field(:post_upload_count, :integer)
+    field(:level_string, :string)
+    field(:upload_limit, :integer)
+    field(:favorite_count, :integer, "Not included if they hide their favorites, unless it's you.", required: false)
+    UserPreference.names(:public).each { |name| field(name, :boolean) }
+    UserPreference.names(:private).each { |name| field(name, :boolean, own, required: false) }
+    %i[updated_at email last_logged_in_at recent_tags comment_threshold default_image_size favorite_tags blacklisted_tags time_zone per_page custom_style upload_notifications].each do |name|
+      column(User, name, own, required: false)
+    end
+    %i[api_regen_multiplier api_burst_limit remaining_api_limit statement_timeout favorite_limit tag_query_limit].each { |name| field(name, :integer, own, required: false) }
+    field(:followed_tags_list, [:string], own, required: false) if Feature.enabled?(:tag_following)
+    field(:has_mail, :boolean, own, required: false)
+  end
 
   def set_per_page
     if per_page.nil?

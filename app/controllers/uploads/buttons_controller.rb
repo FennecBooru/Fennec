@@ -7,6 +7,10 @@ module Uploads
     before_action(:load_section)
     before_action(:load_button, only: %i[edit update destroy])
 
+    openapi("List Uploader Section Buttons", "You must be Admin+.", login: true, tag: "Uploader") do
+      returns([UploaderButton])
+      errors(403, 404)
+    end
     def index
       # not paginated, reordering needs every button on the page
       @buttons = authorize(UploaderButton).html_includes(request, :updater).where(section: @section).order(:row, :position, :id)

@@ -56,8 +56,8 @@ class UserVote < ApplicationRecord
         .field(:"#{model_type}_id", multi: true)
         .field(:ip_addr, :user_ip_addr)
         .field(:score)
-        .custom(:timeframe, ->(q, v) { q.where.gteq(updated_at: v.to_i.days.ago) })
-        .custom(:duplicates_only, method(:duplicates_only_query).to_proc)
+        .custom(:timeframe, ->(q, v) { q.where.gteq(updated_at: v.to_i.days.ago) }, type: :integer)
+        .custom(:duplicates_only, method(:duplicates_only_query).to_proc, type: :boolean)
         .field(:"#{model_type}_creator_id", :"#{model.table_name}.#{model_creator_column}_id") { |q| q.joins(model_type) }
         .custom(:"#{model_type}_creator_name", method(:model_creator_name_query).to_proc)
         .association(:user)

@@ -8,6 +8,15 @@ module Admin
       authorize(:reowner)
     end
 
+    openapi("Move Posts To Another Uploader", "You must be Admin+. Up to 300 posts at a time.", tag: "Admin") do
+      body(key: :reowner) do
+        field(:old_owner, :string, "The name or ID of the user.", required: true)
+        field(:new_owner, :string, "The name or ID of the user.", required: true)
+        field(:search, :string, "Only move the posts in this search.")
+      end
+      returns(302, "Redirects back, even for JSON")
+      errors(403)
+    end
     def create
       authorize(:reowner)
       @reowner_params = permitted_attributes(:reowner)

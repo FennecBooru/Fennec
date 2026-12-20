@@ -8,6 +8,10 @@ module Forums
     before_action(:ensure_lockdown_disabled, except: %i[index show])
     skip_before_action(:api_check)
 
+    openapi("Search Forum Topics") do
+      search(ForumTopic)
+      returns([ForumTopic])
+    end
     def index
       params[:search] ||= {}
       params[:search][:order] ||= "sticky" if request.format.html?
@@ -25,6 +29,10 @@ module Forums
       end
     end
 
+    openapi("Get Forum Topic", "If the forum topic is hidden, you must be the creator or Moderator+ to see it.") do
+      returns(ForumTopic)
+      errors(403, 404)
+    end
     def show
       authorize(@forum_topic)
       if request.format.html?
@@ -49,18 +57,44 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Create Forum Topic") do
+      body(ForumTopic, required: %i[title category_id original_post_attributes]) do
+        field(:original_post_attributes, :object) do
+          field(:body, :string)
+          field(:allow_voting, :boolean, required: false)
+        end
+      end
+      returns(ForumTopic, status: 201)
+      errors(403, 422)
+    end
     def create
       @forum_topic = authorize(ForumTopic.new_with_current(:creator, permitted_attributes(ForumTopic)))
       with_idempotency_token(ForumTopic) { @forum_topic.save }
       respond_with(@forum_topic)
     end
 
+    openapi("Edit Forum Topic", "You must be the creator of the forum topic, or Admin+.") do
+      body(ForumTopic) do
+        field(:original_post_attributes, :object) do
+          field(:id, :integer, "The ID of the first post.")
+          field(:body, :string, required: false)
+          field(:allow_voting, :boolean, required: false)
+        end
+        field(:do_not_bump, :boolean, "Don't move the topic to the top of the forum when changing the title.", required: false)
+      end
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       authorize(@forum_topic)
       @forum_topic.update_with_current(:updater, permitted_attributes(@forum_topic))
       respond_with(@forum_topic)
     end
 
+    openapi("Delete Forum Topic", "You must be Admin+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       authorize(@forum_topic)
       @forum_topic.destroy_with_current(:destroyer)
@@ -68,6 +102,10 @@ module Forums
       respond_with(@forum_topic, location: forum_topics_path)
     end
 
+    openapi("Hide Forum Topic", "You must be the creator or Moderator+.") do
+      returns(204)
+      errors(403, 404, 422)
+    end
     def hide
       authorize(@forum_topic)
       @forum_topic.hide!(CurrentUser.user)
@@ -83,6 +121,10 @@ module Forums
       end
     end
 
+    openapi("Unhide Forum Topic", "You must be Moderator+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def unhide
       authorize(@forum_topic)
       @forum_topic.unhide!(CurrentUser.user)
@@ -90,6 +132,11 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Lock Forum Topic", "You must be Moderator+.") do
+      param(:lock_reason, :string)
+      returns(204)
+      errors(403, 404, 422)
+    end
     def lock
       authorize(@forum_topic)
       @forum_topic.update_with_current(:updater, is_locked: true, lock_reason: params[:lock_reason])
@@ -97,6 +144,10 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Unlock Forum Topic", "You must be Moderator+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def unlock
       authorize(@forum_topic)
       @forum_topic.update_with_current(:updater, is_locked: false, lock_reason: nil)
@@ -104,6 +155,10 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Sticky Forum Topic", "You must be Moderator+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def sticky
       authorize(@forum_topic)
       @forum_topic.update_with_current(:updater, is_sticky: true)
@@ -111,6 +166,10 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Unsticky Forum Topic", "You must be Moderator+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def unsticky
       authorize(@forum_topic)
       @forum_topic.update_with_current(:updater, is_sticky: false)
@@ -118,6 +177,10 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Mark Forum Topic As Read") do
+      returns(204)
+      errors(403, 404)
+    end
     def mark_as_read
       authorize(@forum_topic)
       @forum_topic.mark_as_read!(CurrentUser.user)
@@ -127,6 +190,10 @@ module Forums
       end
     end
 
+    openapi("Subscribe To Forum Topic") do
+      returns(204)
+      errors(403, 404)
+    end
     def subscribe
       authorize(@forum_topic)
       status = ForumTopicStatus.find_by(forum_topic_id: @forum_topic, user_id: CurrentUser.user.id)
@@ -138,6 +205,10 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Unsubscribe From Forum Topic") do
+      returns(204)
+      errors(403, 404)
+    end
     def unsubscribe
       authorize(@forum_topic)
       status = ForumTopicStatus.find_by(forum_topic_id: @forum_topic.id, user_id: CurrentUser.user.id, subscription: true)
@@ -145,6 +216,10 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Mute Forum Topic") do
+      returns(204)
+      errors(403, 404)
+    end
     def mute
       authorize(@forum_topic)
       status = ForumTopicStatus.find_by(forum_topic_id: @forum_topic.id, user_id: CurrentUser.user.id)
@@ -156,6 +231,10 @@ module Forums
       respond_with(@forum_topic)
     end
 
+    openapi("Unmute Forum Topic") do
+      returns(204)
+      errors(403, 404)
+    end
     def unmute
       authorize(@forum_topic)
       status = ForumTopicStatus.find_by(forum_topic_id: @forum_topic.id, user_id: CurrentUser.user.id, mute: true)

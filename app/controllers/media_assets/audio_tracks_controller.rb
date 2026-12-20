@@ -4,6 +4,15 @@ module MediaAssets
   class AudioTracksController < BaseController
     requires_feature(:audio_tracks)
 
+    openapi("Finish Audio Track Upload", "After every chunk has been sent.") do
+      returns(:object) do
+        field(:success, :boolean, enum: [true])
+        field(:location, :string)
+        field(:post_id, :integer)
+        field(:audio_track_id, :integer)
+      end
+      errors(403, 404, 422 => :MessageError)
+    end
     def finalize
       @asset = authorize(asset_class.find(params[:id]))
       @asset.finalize!

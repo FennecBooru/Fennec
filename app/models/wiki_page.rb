@@ -57,6 +57,10 @@ class WikiPage < ApplicationRecord
     .add(:unprotect, :updater, on: :save, if: -> { saved_change_to_protection_level? && protection_level.blank? }) { { wiki_page_title: title, protection_level: protection_level } }
     .add(:delete, :destroyer, on: :destroy) { { wiki_page_title: title } }
 
+  openapi_schema do
+    field(:category_id, :integer)
+  end
+
   module SearchMethods
     def titled(title)
       find_by(title: WikiPage.normalize_name(title))

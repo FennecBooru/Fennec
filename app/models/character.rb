@@ -337,6 +337,13 @@ class Character < ApplicationRecord
   include(LockMethods)
   extend(SearchMethods)
 
+  openapi_schema do
+    field(:custom_attributes, [:object]) do
+      field(:name, :string)
+      field(:value, :string)
+    end
+  end
+
   def deletable_by?(user)
     user.is_admin?
   end

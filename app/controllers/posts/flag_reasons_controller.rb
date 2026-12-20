@@ -5,6 +5,9 @@ module Posts
     before_action(:load_reason, only: %i[edit update destroy])
     respond_to(:html, :json)
 
+    openapi("List Post Flag Reasons") do
+      returns([PostFlagReason])
+    end
     def index
       @reasons = authorize(PostFlagReason).html_includes(request, :updater)
                                           .order(order: :asc)
@@ -19,6 +22,11 @@ module Posts
       authorize(@reason)
     end
 
+    openapi("Create Post Flag Reason", "You must be Admin+.") do
+      body(PostFlagReason, required: %i[name reason text])
+      returns(PostFlagReason, status: 201)
+      errors(403, 422)
+    end
     def create
       @reason = authorize(PostFlagReason.new_with_current(:creator, permitted_attributes(PostFlagReason)))
       @reason.save
@@ -28,6 +36,11 @@ module Posts
       end
     end
 
+    openapi("Edit Post Flag Reason", "You must be Admin+.") do
+      body(PostFlagReason)
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       authorize(@reason)
       @reason.update_with_current(:updater, permitted_attributes(@reason))
@@ -37,6 +50,10 @@ module Posts
       end
     end
 
+    openapi("Delete Post Flag Reason", "You must be Admin+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       authorize(@reason)
       @reason.destroy_with_current(:destroyer)
@@ -46,6 +63,14 @@ module Posts
       end
     end
 
+    openapi("Reorder Post Flag Reasons", "You must be Admin+. Every reason has to be included once.") do
+      body([:object]) do
+        field(:id, :integer)
+        field(:order, :integer)
+      end
+      returns(204)
+      errors(400, 403)
+    end
     def reorder
       authorize(PostFlagReason)
       order = Array(params[:_json]).sort_by { |data| data[:order].to_i }.map { |data| data[:id].to_i }

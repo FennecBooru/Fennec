@@ -117,7 +117,7 @@ gem("yiffspace-core", "~> 0.2.3")
 gem("yiffspace-ext", "~> 0.0.3")
 gem("yiffspace-fixers", "~> 0.0.5")
 gem("yiffspace-include", "~> 0.0.1")
-gem("yiffspace-search", "~> 0.0.1")
+gem("yiffspace-search", "~> 0.0.2")
 gem("yiffspace-tables", "~> 0.0.2")
 gem("yiffspace-user", "~> 0.0.2")
 

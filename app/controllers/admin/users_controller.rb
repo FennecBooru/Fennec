@@ -2,8 +2,15 @@
 
 module Admin
   class UsersController < ApplicationController
+    openapi_skip(:password_reset)
+
     respond_to(:html, :json)
 
+    openapi("List Possible Alts", "You must be Admin+. Users with the same IP address as someone else, 250 at a time.", login: true, tag: "Admin Users") do
+      param(:page, :integer)
+      returns([[:any]], "Pairs of a user ID and the IDs of their possible alts")
+      errors(403)
+    end
     def alt_list
       authorize(%i[admin user])
       offset = params[:page].to_i
@@ -28,6 +35,20 @@ module Admin
       @user = User.find(params[:id])
     end
 
+    openapi("Edit User", "You must be Admin+.", tag: "Admin Users") do
+      body(key: :user) do
+        field(:name, :string)
+        field(:profile_about, :string)
+        field(:profile_artinfo, :string)
+        field(:base_upload_limit, :integer)
+        field(:email, :string, "Owner+ only.")
+        field(:title, :string, "Owner+ only.")
+        field(:level, :integer, "Only Owner+ can change the level of admins.")
+        UserPreference.all.select(&:editable_by).each { |preference| field(preference.name, :boolean, preference.description) }
+      end
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       @user = authorize([:admin, User.find(params[:id])])
       raise(User::PrivilegeError) unless @user.can_admin_edit?(CurrentUser.user)
@@ -41,6 +62,11 @@ module Admin
       @user = authorize([:admin, User.find(params[:id])])
     end
 
+    openapi("Edit User Blacklist", "You must be Admin+.", tag: "Admin Users") do
+      body(key: :user) { field(:blacklisted_tags, :string, required: true) }
+      returns(spec.ref(:schemas, :User))
+      errors(403, 404, 422)
+    end
     def update_blacklist
       @user = authorize([:admin, User.find(params[:id])])
       @user.is_admin_edit = true

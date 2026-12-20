@@ -6,6 +6,10 @@ class UploadWhitelistsController < ApplicationController
   requires_feature(:upload_whitelist, except: %i[is_allowed])
   before_action(:load_whitelist, only: %i[edit update destroy])
 
+  openapi("Search Upload Whitelists") do
+    search(UploadWhitelist)
+    returns([UploadWhitelist])
+  end
   def index
     @whitelists = authorize(UploadWhitelist).search_current(search_params(UploadWhitelist))
                                             .paginate(params[:page], limit: params[:limit])
@@ -21,12 +25,22 @@ class UploadWhitelistsController < ApplicationController
     respond_with(@whitelist)
   end
 
+  openapi("Create Upload Whitelist", "You must be Admin+.") do
+    body(UploadWhitelist, required: %i[pattern])
+    returns(UploadWhitelist, status: 201)
+    errors(403, 422)
+  end
   def create
     @whitelist = authorize(UploadWhitelist.new_with_current(:creator, permitted_attributes(UploadWhitelist)))
     @whitelist.save
     respond_with(@whitelist, location: upload_whitelists_path)
   end
 
+  openapi("Edit Upload Whitelist", "You must be Admin+.") do
+    body(UploadWhitelist)
+    returns(204)
+    errors(403, 404, 422)
+  end
   def update
     authorize(@whitelist)
     @whitelist.update_with_current(:updater, permitted_attributes(@whitelist))
@@ -36,12 +50,25 @@ class UploadWhitelistsController < ApplicationController
     end
   end
 
+  openapi("Delete Upload Whitelist", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     authorize(@whitelist)
     @whitelist.destroy_with_current(:destroyer)
     respond_with(@whitelist)
   end
 
+  openapi("Check Upload Whitelist", "Works even when the whitelist is turned off.") do
+    param(:url, :string, required: true)
+    returns(:object) do
+      field(:url, :string)
+      field(:domain, :string)
+      field(:is_allowed, :boolean)
+      field(:reason, :string, nullable: true)
+    end
+  end
   def is_allowed
     authorize(UploadWhitelist)
     begin

@@ -31,7 +31,7 @@ class PostDeletion < ApplicationRecord
         .field(:undeleted_at)
         .field(:ip_addr, :deleter_ip_addr)
         .custom(:is_undeleted, ->(q, v) { v == "any" ? q : q.where(is_undeleted: v.to_s.truthy?) })
-        .custom(:uploader_id, ->(q, v) { q.where(post_id: Post.where(uploader_id: v.to_s.split(",").map(&:to_i)).select(:id)) })
+        .custom(:uploader_id, ->(q, v) { q.where(post_id: Post.where(uploader_id: v.to_s.split(",").map(&:to_i)).select(:id)) }, type: :integer, multi: true)
         .custom(:uploader_name, ->(q, v) { q.where(post_id: Post.where(uploader_id: User.name_to_id(v)).select(:id)) })
         .custom(:post_tags_match, ->(q, v, user) { q.post_tags_match(v, user) })
         .association(:deleter)

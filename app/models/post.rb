@@ -2527,6 +2527,87 @@ class Post < ApplicationRecord
   extend(CountMethods)
   extend(SearchMethods)
 
+  # see serializable_hash
+  openapi_schema(replace: true, except: -> { Feature.disabled(:post_attributes) }) do
+    url = "Not included if you can't see the post."
+    field(:id, :integer)
+    field(:created_at, :datetime)
+    field(:updated_at, :datetime)
+    field(:file, :object) do
+      field(:width, :integer)
+      field(:height, :integer)
+      field(:ext, :string)
+      field(:size, :integer)
+      field(:md5, :string)
+      field(:url, :string, url, nullable: true)
+    end
+    field(:variants, [:object]) do
+      field(:type, :string, enum: [*Fennec.config.image.variants.keys, *Fennec.config.video.variants.keys].map(&:to_s))
+      field(:ext, :string)
+      field(:md5, :string)
+      field(:size, :integer)
+      field(:video, :boolean)
+      field(:width, :integer)
+      field(:height, :integer)
+      field(:url, :string, url, nullable: true)
+    end
+    field(:audio_tracks, [:object]) do
+      field(:id, :integer)
+      field(:label, :string)
+      field(:is_default, :boolean)
+      field(:duration, :number, nullable: true)
+      field(:url, :string)
+    end
+    field(:score, :object) do
+      field(:up, :integer)
+      field(:down, :integer)
+      field(:total, :integer)
+    end
+    field(:views, :object) do
+      field(:daily, :integer)
+      field(:total, :integer)
+    end
+    field(:tags, :object, "The tags in each category.") do
+      TagCategory.categories.each { |category| field(category.name, [:string]) }
+    end
+    field(:character_groups, [:object]) do
+      field(:characters, [:string])
+      field(:tags, [:string])
+    end
+    field(:ungrouped_tags, [:string])
+    field(:locked_tags, [:string])
+    column(Post, :change_seq)
+    disabled = Feature.disabled(:post_attributes)
+    field(:flags, :object) do
+      %i[pending flagged note_locked status_locked rating_locked deleted unlisted in_progress takedown].excluding(disabled).each { |name| field(name, :boolean) }
+    end
+    field(:rating, :string, enum: %w[s q e])
+    field(:fav_count, :integer)
+    field(:sources, [:string])
+    field(:pools, [:integer])
+    field(:relationships, :object) do
+      field(:parent_id, :integer, nullable: true)
+      field(:has_children, :boolean)
+      field(:has_active_children, :boolean)
+      field(:children, [:integer])
+    end
+    field(:approver_id, :integer, nullable: true)
+    field(:approver_name, :string, nullable: true)
+    column(Post, :uploader_id)
+    field(:uploader_name, :string)
+    column(Post, :description)
+    field(:comment_count, :integer)
+    field(:is_favorited, :boolean)
+    field(:own_vote, :integer, "0 is locked.", enum: [-1, 0, 1], nullable: true)
+    field(:has_notes, :boolean)
+    field(:duration, :number, nullable: true)
+    field(:framecount, :integer, nullable: true)
+    column(Post, :thumbnail_frame)
+    column(Post, :qtags)
+    column(Post, :upload_url)
+    column(Post, :min_edit_level)
+  end
+
   def safeblocked?(user)
     unsafe_rating = rating != "s" && Feature.enabled?(:ratings)
     return true if AdminConfig.instance.safe_mode? && unsafe_rating

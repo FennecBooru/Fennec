@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class AudioTrack < ApplicationRecord
+  openapi_schema do
+    field(:file_url, :string, nullable: true)
+    field(:media_asset_id, :integer)
+  end
   has_media_asset(:audio_track_media_asset)
 
   belongs_to(:post)

@@ -30,6 +30,10 @@ class PostFlag < ApplicationRecord
 
   attr_accessor(:parent_id, :reason_name)
 
+  openapi_schema do
+    field(:creator_id, :integer, "Only included if you created it, or you're Janitor+.", required: false)
+  end
+
   module SearchMethods
     def post_tags_match(query, user)
       where(post_id: Post.tag_match_sql(query, user))
@@ -43,7 +47,7 @@ class PostFlag < ApplicationRecord
         .field(:post_id)
         .field(:ip_addr, :creator_ip_addr)
         .custom(:post_tags_match, ->(q, v, user) { q.post_tags_match(v, user) })
-        .custom(:creator_id, method(:creator_id_query).to_proc)
+        .custom(:creator_id, method(:creator_id_query).to_proc, type: :integer, multi: true)
         .custom(:creator_name, method(:creator_name_query).to_proc)
         # TODO: We need access control/blocks for associations
         # .association(:creator)

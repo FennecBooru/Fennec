@@ -7,6 +7,10 @@ module Tags
     wrap_parameters(:tag_alias)
     before_action(:ensure_lockdown_disabled)
 
+    openapi("Search Tag Aliases") do
+      search(TagAlias)
+      returns([TagAlias])
+    end
     def index
       @tag_aliases = authorize(TagAlias).html_includes(request, :antecedent_tag, :consequent_tag, :creator, :approver)
                                         .search_current(search_params(TagAlias))
@@ -14,6 +18,10 @@ module Tags
       respond_with(@tag_aliases)
     end
 
+    openapi("Get Tag Alias") do
+      returns(TagAlias)
+      errors(404)
+    end
     def show
       @tag_alias = authorize(TagAlias.find(params[:id]))
       respond_with(@tag_alias)
@@ -27,6 +35,11 @@ module Tags
       @tag_alias = authorize(TagAlias.find(params[:id]))
     end
 
+    openapi("Create Tag Alias") do
+      body(TagAlias, required: %i[antecedent_name consequent_name reason]) { field(:skip_forum, :boolean, "Don't create a forum topic.") }
+      returns(TagAlias, status: 201)
+      errors(403, 422)
+    end
     def create
       @tag_alias_request = authorize(TagAliasRequest.new(**permitted_attributes(TagAlias).to_h.symbolize_keys, user: CurrentUser.user), policy_class: TagAliasPolicy)
       with_idempotency_token(TagAlias) { @tag_alias_request.create.tag_relationship&.persisted? }
@@ -42,6 +55,11 @@ module Tags
       end
     end
 
+    openapi("Edit Tag Alias", "You must be the creator, or be able to manage tag change requests. Only pending ones can be changed.") do
+      body(TagAlias)
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       @tag_alias = authorize(TagAlias.find(params[:id]))
 
@@ -52,12 +70,20 @@ module Tags
       respond_with(@tag_alias)
     end
 
+    openapi("Reject Tag Alias", "You must be the creator, or be able to manage tag change requests.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       @tag_alias = authorize(TagAlias.find(params[:id]))
       @tag_alias.reject!(CurrentUser.user)
       respond_with(@tag_alias, location: tag_aliases_path)
     end
 
+    openapi("Approve Tag Alias", "You must be able to manage tag change requests.") do
+      returns(204)
+      errors(403, 404)
+    end
     def approve
       @tag_alias = authorize(TagAlias.find(params[:id]))
       @tag_alias.approve!(CurrentUser.user)

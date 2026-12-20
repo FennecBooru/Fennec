@@ -6,6 +6,10 @@ module Users
     before_action(:load_private_message_filter)
     respond_to(:html, :json)
 
+    openapi("Get Private Message Filter", login: true, tag: "Private Message Filter") do
+      returns(PrivateMessageFilter)
+      errors(403)
+    end
     def show
       authorize(@private_message_filter)
       respond_with(@private_message_filter) do |format|
@@ -17,6 +21,11 @@ module Users
       authorize(@private_message, policy_class: PrivateMessageFilterPolicy)
     end
 
+    openapi("Edit Private Message Filter", tag: "Private Message Filter") do
+      body(PrivateMessageFilter)
+      returns(204)
+      errors(403, 422)
+    end
     def update
       authorize(@private_message, policy_class: PrivateMessageFilterPolicy)
       @private_message_filter.update(permitted_attributes(@private_message_filter))

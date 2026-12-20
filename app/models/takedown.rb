@@ -26,6 +26,12 @@ class Takedown < ApplicationRecord
     self.vericode ||= Takedown.create_vericode
   end
 
+  openapi_schema do
+    field(:source, :string, "Not included if it's hidden, unless you're Janitor+.", nullable: true, required: false)
+    field(:reason, :string, "Not included if it's hidden, unless you're Janitor+.", nullable: true, required: false)
+    field(:notes, :string, "Not included if it's hidden, unless you're Janitor+.", nullable: true, required: false)
+  end
+
   def strip_fields
     self.email = email&.strip
     self.source = source&.strip
@@ -216,7 +222,7 @@ class Takedown < ApplicationRecord
         .field(:status)
         .field(:ip_addr, :creator_ip_addr)
         .field(:updater_ip_addr)
-        .custom(:post_id, ->(q, v) { q.where.regex(post_ids: "(^| )#{v.to_i}($| )") })
+        .custom(:post_id, ->(q, v) { q.where.regex(post_ids: "(^| , type: :integer)#{v.to_i}($| )") })
         .association(:creator)
         .association(:updater)
         .association(:approver)

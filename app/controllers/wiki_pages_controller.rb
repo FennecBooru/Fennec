@@ -4,6 +4,10 @@ class WikiPagesController < ApplicationController
   requires_feature(:wiki)
   respond_to(:html, :json, :js)
 
+  openapi("Search Wiki Pages") do
+    search(WikiPage)
+    returns([WikiPage])
+  end
   def index
     authorize(WikiPage)
     if params[:title].present?
@@ -20,6 +24,11 @@ class WikiPagesController < ApplicationController
     respond_with(@wiki_pages)
   end
 
+  openapi("Get Wiki Page") do
+    path(:id, %i[integer string], "The ID or title of the wiki page.")
+    returns(WikiPage)
+    errors(404)
+  end
   def show
     if params[:id] =~ /\A\d+\z/
       @wiki_page = authorize(WikiPage.find(params[:id]))
@@ -62,12 +71,28 @@ class WikiPagesController < ApplicationController
     authorize(WikiPage)
   end
 
+  openapi("Create Wiki Page") do
+    body(WikiPage, required: %i[title body]) do
+      field(:edit_reason, :string)
+      field(:featured_posts_string, :string, "Space separated list of post IDs. Mutually exclusive with featured_posts.")
+    end
+    returns(WikiPage, status: 201)
+    errors(403, 422)
+  end
   def create
     @wiki_page = authorize(WikiPage.new_with_current(:creator, permitted_attributes(WikiPage)))
     @wiki_page.save
     respond_with(@wiki_page)
   end
 
+  openapi("Edit Wiki Page", "If the wiki page is protected, you must be at least its protection level.") do
+    body(WikiPage) do
+      field(:edit_reason, :string)
+      field(:featured_posts_string, :string, "Space separated list of post IDs. Mutually exclusive with featured_posts.")
+    end
+    returns(204)
+    errors(403, 404, 422)
+  end
   def update
     @wiki_page = authorize(WikiPage.find(params[:id]))
     @wiki_page.update_with_current(:updater, permitted_attributes(@wiki_page))
@@ -75,6 +100,10 @@ class WikiPagesController < ApplicationController
     respond_with(@wiki_page)
   end
 
+  openapi("Delete Wiki Page", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     @wiki_page = authorize(WikiPage.find(params[:id]))
     @wiki_page.destroy_with_current(:destroyer)
@@ -82,6 +111,11 @@ class WikiPagesController < ApplicationController
     respond_with(@wiki_page)
   end
 
+  openapi("Revert Wiki Page", "If the wiki page is protected, you must be at least its protection level.") do
+    param(:version_id, :integer, "The version ID to revert to.", required: true)
+    returns(204)
+    errors(403, 404, 422)
+  end
   def revert
     @wiki_page = authorize(WikiPage.find(params[:id]))
     @version = @wiki_page.versions.find(params[:version_id])

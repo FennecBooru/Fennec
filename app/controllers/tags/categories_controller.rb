@@ -2,11 +2,17 @@
 
 module Tags
   class CategoriesController < ApplicationController
+    openapi_skip(:styles)
+
     respond_to(:html, :json)
     respond_to(:css, only: %i[styles])
     skip_before_action(:api_check, only: %i[styles])
     before_action(:load_tag_category, only: %i[edit update destroy transfer_tags])
 
+    openapi("Search Tag Categories") do
+      search(TagCategory) { field(:deleted, :string, "Defaults to excluded.", enum: %w[excluded included only]) }
+      returns([TagCategory])
+    end
     def index
       # not paginated, reordering needs every category on the page
       @tag_categories = authorize(TagCategory).html_includes(request, :updater).search_current(search_params(TagCategory))
@@ -21,12 +27,30 @@ module Tags
       authorize(@tag_category)
     end
 
+    openapi("Create Tag Category", "You must be Admin+.") do
+      body(TagCategory, required: %i[name]) do
+        field(:aliases_string, :string, "Other names for the category, separated by spaces.")
+        field(:suffixes_string, :string, "Separate multiple with spaces.")
+        field(:format_exclusion_string, :string, "Tags to leave out of the format, separated by spaces.")
+      end
+      returns(TagCategory, status: 201)
+      errors(403, 422)
+    end
     def create
       @tag_category = authorize(TagCategory.new_with_current(:creator, permitted_attributes(TagCategory)))
       @tag_category.save
       respond_with(@tag_category, location: tag_categories_path)
     end
 
+    openapi("Edit Tag Category", "You must be Admin+.") do
+      body(TagCategory) do
+        field(:aliases_string, :string, "Other names for the category, separated by spaces.")
+        field(:suffixes_string, :string, "Separate multiple with spaces.")
+        field(:format_exclusion_string, :string, "Tags to leave out of the format, separated by spaces.")
+      end
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       authorize(@tag_category)
       @tag_category.update_with_current(:updater, permitted_attributes(@tag_category))
@@ -37,6 +61,10 @@ module Tags
       respond_with(@tag_category, location: tag_categories_path)
     end
 
+    openapi("Delete Tag Category", "You must be Admin+. It can't have any tags.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       authorize(@tag_category)
       @tag_category.remove(CurrentUser.user)
@@ -44,6 +72,11 @@ module Tags
     end
 
     # Moves every tag in the category into another, so it can be deleted
+    openapi("Move Tag Category Tags", "You must be Admin+. Moves every tag into another category, so it can be deleted.", verb: :post) do
+      body(TagCategory) { field(:new_category_id, :integer, required: true) }
+      returns(204)
+      errors(400, 403, 404)
+    end
     def transfer_tags
       authorize(@tag_category)
       return respond_with(@tag_category) if request.get?
@@ -59,6 +92,14 @@ module Tags
     end
 
     # Sets every category's position, from a list of { id, position } covering all of them, only their order matters
+    openapi("Reorder Tag Categories", "You must be Admin+. Every category has to be included once.") do
+      body([:object]) do
+        field(:id, :integer)
+        field(:position, :integer)
+      end
+      returns(204)
+      errors(400, 403)
+    end
     def reorder
       authorize(TagCategory)
       order = Array(params[:_json]).sort_by { |data| data[:position].to_i }.map { |data| data[:id].to_i }

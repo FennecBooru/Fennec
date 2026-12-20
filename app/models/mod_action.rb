@@ -864,13 +864,13 @@ class ModAction < ApplicationRecord
   end
 
   def json_keys
-    formatter = formatters[action.to_sym]&.[](:json)
+    formatter = formatters[action&.to_sym]&.[](:json)
     return CurrentUser.user.is_admin? ? values.keys : [] unless formatter
     formatter.is_a?(Proc) ? formatter.call(self, user) : formatter
   end
 
   def format_json
-    keys = formatters[action.to_sym]&.[](:json)
+    keys = formatters[action&.to_sym]&.[](:json)
     return CurrentUser.user.is_admin? ? values : {} if keys.nil?
     keys = keys.call(self, user) if keys.is_a?(Proc)
     keys.index_with(&method(:send))
@@ -892,6 +892,8 @@ class ModAction < ApplicationRecord
   def self.known_actions
     formatters.keys
   end
+
+  openapi_schema { log_values(ModAction.formatters) }
 
   module SearchMethods
     def query_dsl

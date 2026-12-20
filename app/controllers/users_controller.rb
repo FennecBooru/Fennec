@@ -4,7 +4,12 @@ class UsersController < ApplicationController
   respond_to(:html, :json)
   skip_before_action(:api_check)
   before_action(:logged_in_only, only: %i[edit upload_limit update])
+  openapi_skip(:settings)
 
+  openapi("Search Users") do
+    search(User)
+    returns([User])
+  end
   def index
     if params[:name].present?
       @user = User.find_by_current_or_former_name!(User.normalize_name(params[:name]))
@@ -16,6 +21,11 @@ class UsersController < ApplicationController
     end
   end
 
+  openapi("Get User") do
+    path(:id, %i[integer string], "The ID or name of the user.")
+    returns(User)
+    errors(404)
+  end
   def show
     @user = User.find(User.name_or_id_to_id_forced(params[:id]))
     @presenter = UserPresenter.new(@user, view: view_context)
@@ -57,6 +67,10 @@ class UsersController < ApplicationController
     @pending_count = pieces.pending
   end
 
+  openapi("Get Current User", "Includes the fields that are only for yourself.", login: true) do
+    returns(User)
+    errors(403)
+  end
   def me
     @user = authorize(CurrentUser.user)
     respond_with(@user)
@@ -95,6 +109,19 @@ class UsersController < ApplicationController
     respond_with(@user)
   end
 
+  openapi("Edit Current User", "You must have verified your email.") do
+    body(User) do
+      UserPreference.all.select(&:settable).each { |preference| field(preference.name, :boolean, preference.description) }
+      field(:enable_hover_zoom_form, :string, "How hover zoom is turned on, from the settings form.")
+      field(:forum_unread_form, :string, "How unread forum topics are shown, `bubble`, `italic`, or anything else for neither.")
+      field(:password, :string)
+      field(:old_password, :string, "Needed to change the password or email.")
+      field(:password_confirmation, :string)
+      field(:private_message_filter_attributes, :object) { field(:words, :string) }
+    end
+    returns(User, status: 201)
+    errors(403, 422)
+  end
   def update
     @user = User.find(CurrentUser.user.id)
     @user.validate_email_format = true
@@ -120,6 +147,10 @@ class UsersController < ApplicationController
     expires_in(10.years)
   end
 
+  openapi("Unban User", "You must be Moderator+.") do
+    returns(204)
+    errors(403, 404, 422 => :MessageError)
+  end
   def unban
     @user = authorize(User.find(params[:id]))
     return render_expected_error(422, "User is not banned") unless @user.is_banned?
@@ -128,6 +159,26 @@ class UsersController < ApplicationController
     respond_with(@user)
   end
 
+  openapi("Get User Limits", "You must be the user or Moderator+.", login: true) do
+    returns(:object) do
+      field(:api, :object) do
+        field(:limit, :integer)
+        field(:remaining, :integer)
+      end
+      field(:throttles, [:object]) do
+        field(:throttle, :object) do
+          field(:name, :string)
+          field(:newbie_duration, :integer, nullable: true)
+          field(:level, :any)
+        end
+        field(:bypass, :boolean)
+        field(:newbie, :boolean)
+        field(:level, :boolean)
+        field(:limit, :integer, "Not included if any of the others apply.", nullable: true)
+      end
+    end
+    errors(403, 404)
+  end
   def info
     @user = authorize(User.find(params[:id]))
     @info = UserInfo.new(@user)

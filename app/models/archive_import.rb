@@ -6,6 +6,12 @@ class ArchiveImport < ApplicationRecord
   belongs_to(:subscription, class_name: "ArchiveImportSubscription", optional: true)
   enum(:status, %i[pending processing completed failed].index_with(&:to_s))
 
+  openapi_schema do
+    field(:counts, :object, "How many items have each status.") do
+      ArchiveImport.statuses.each_key { |status| field(status, :integer, required: false) }
+    end
+  end
+
   validates(:kind, inclusion: { in: ->(_) { ArchiveImports.sources.keys } })
   validate(:validate_source, on: :create)
 

@@ -13,6 +13,18 @@ class DtextPreviewsController < ApplicationController
   # logged in posts all count against the api limit, which is what throttles this
   before_action(:logged_in_only)
 
+  openapi("Preview DText", tag: "DText") do
+    body do
+      field(:body, :string, required: true)
+      field(:inline, :boolean)
+      field(:disable_mentions, :boolean)
+      field(:allow_color, :boolean)
+      field(:qtags, :boolean)
+      field(:max_thumbs, :integer)
+    end
+    returns(spec.ref(:schemas, :DTextResponse))
+    errors(403, 413)
+  end
   def create
     body = params[:body]
     body = "" unless body.is_a?(String)

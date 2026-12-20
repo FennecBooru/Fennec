@@ -549,7 +549,7 @@ GEM
       yiffspace-core (>= 0.2.0)
       zeitwerk (>= 2.6)
     yiffspace-include (0.0.1)
-    yiffspace-search (0.0.1)
+    yiffspace-search (0.0.2)
       activerecord (>= 7.1)
       yiffspace-core (>= 0.2.0)
       yiffspace-ext (>= 0.0.1)
@@ -666,7 +666,7 @@ DEPENDENCIES
   yiffspace-ext (~> 0.0.3)
   yiffspace-fixers (~> 0.0.5)
   yiffspace-include (~> 0.0.1)
-  yiffspace-search (~> 0.0.1)
+  yiffspace-search (~> 0.0.2)
   yiffspace-tables (~> 0.0.2)
   yiffspace-user (~> 0.0.2)
 

@@ -46,6 +46,13 @@ class Comment < ApplicationRecord
   scope(:not_deleted, -> { where(is_hidden: false) })
   scope(:stickied, -> { where(is_sticky: true) })
 
+  openapi_schema do
+    field(:mentions, [:object]) do
+      field(:id, :integer)
+      field(:name, :string)
+    end
+  end
+
   module SearchMethods
     def recent
       reorder(id: :desc).limit(RECENT_COUNT)
@@ -97,10 +104,10 @@ class Comment < ApplicationRecord
         .field(:is_hidden)
         .field(:is_sticky)
         .field(:is_spam)
-        .custom(:poster_id, ->(q, v) { q.where(post_id: Post.where(uploader_id: v.to_s.split(",").map(&:to_i)).select(:id)) })
+        .custom(:poster_id, ->(q, v) { q.where(post_id: Post.where(uploader_id: v.to_s.split(",").map(&:to_i)).select(:id)) }, type: :integer, multi: true)
         .custom(:poster_name, ->(q, v) { q.where(post_id: Post.where(uploader_id: User.name_to_id(v)).select(:id)) })
         .custom(:post_tags_match, ->(q, v, user) { q.post_tags_match(v, user) })
-        .custom(:post_note_updater_id, ->(q, v) { q.where(post_id: NoteVersion.select(:post_id).where(updater_id: v.to_s.split(",").map(&:to_i))) })
+        .custom(:post_note_updater_id, ->(q, v) { q.where(post_id: NoteVersion.select(:post_id).where(updater_id: v.to_s.split(",").map(&:to_i))) }, type: :integer, multi: true)
         .custom(:post_note_updater_name, ->(q, v) { q.where(post_id: NoteVersion.select(:post_id).user_name_matches(:updater, v)) })
         .association(:creator)
         .association(:updater)

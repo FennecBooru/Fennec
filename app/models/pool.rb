@@ -94,6 +94,10 @@ class Pool < ApplicationRecord
 
   extend(SearchMethods)
 
+  openapi_schema do
+    field(:post_count, :integer)
+  end
+
   def user_not_create_limited
     allowed = creator.can_pool_with_reason
     if allowed != true

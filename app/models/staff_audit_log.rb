@@ -213,14 +213,16 @@ class StaffAuditLog < ApplicationRecord
   end
 
   def json_keys
-    FORMATTERS[action.to_sym]&.[](:json) || (CurrentUser.user.is_admin? ? values.keys : [])
+    FORMATTERS[action&.to_sym]&.[](:json) || (CurrentUser.user.is_admin? ? values.keys : [])
   end
 
   def format_json
-    FORMATTERS[action.to_sym]&.[](:json)&.index_with { |k| send(k) } || (CurrentUser.user.is_admin? ? values : {})
+    FORMATTERS[action&.to_sym]&.[](:json)&.index_with { |k| send(k) } || (CurrentUser.user.is_admin? ? values : {})
   end
   KNOWN_ACTIONS = FORMATTERS.keys.freeze
   # rubocop:enable YiffSpace/CurrentOutsideOfRequests
+
+  openapi_schema { log_values(FORMATTERS) }
 
   module SearchMethods
     def query_dsl

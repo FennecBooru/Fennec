@@ -5,6 +5,11 @@ module Users
     before_action(:requires_reauthentication, only: %i[new create])
     respond_to(:html, :json)
 
+    openapi("Search User Name Change Requests", "You must be Moderator+.", login: true) do
+      search(UserNameChangeRequest)
+      returns([UserNameChangeRequest])
+      errors(403)
+    end
     def index
       @change_requests = authorize(UserNameChangeRequest).html_includes(request, :user, :approver)
                                                          .search_current(search_params(UserNameChangeRequest))
@@ -12,6 +17,10 @@ module Users
       respond_with(@change_requests)
     end
 
+    openapi("Get User Name Change Request", "You must be the user or Janitor+.", login: true) do
+      returns(UserNameChangeRequest)
+      errors(403, 404)
+    end
     def show
       @change_request = authorize(UserNameChangeRequest.find(params[:id]))
       respond_with(@change_request)

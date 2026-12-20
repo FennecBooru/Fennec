@@ -41,7 +41,7 @@ class StaffNote < ApplicationRecord
       super
         .field(:body_matches, :body)
         .field(:is_deleted)
-        .custom(:without_system_user, ->(q, v) { q.where.not(creator_id: User.system.id) if v&.truthy? })
+        .custom(:without_system_user, ->(q, v) { q.where.not(creator_id: User.system.id) if v&.truthy? }, type: :boolean)
         .association(:user)
         .association(:creator)
         .association(:updater)

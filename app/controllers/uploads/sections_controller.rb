@@ -6,6 +6,10 @@ module Uploads
     before_action(:block_apikey_authentication, except: %i[index])
     before_action(:load_section, only: %i[edit update destroy])
 
+    openapi("List Uploader Sections", "You must be Admin+.", login: true, tag: "Uploader") do
+      returns([UploaderSection])
+      errors(403)
+    end
     def index
       # not paginated, reordering needs every section on the page
       @sections = authorize(UploaderSection).html_includes(request, :updater, :buttons).order(:position)

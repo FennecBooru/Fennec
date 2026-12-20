@@ -3,6 +3,16 @@
 require("tmpdir")
 
 class Upload < ApplicationRecord
+  openapi_schema do
+    field(:md5, :string, nullable: true)
+    field(:file_ext, :string, nullable: true)
+    field(:file_size, :integer, nullable: true)
+    field(:image_width, :integer, nullable: true)
+    field(:image_height, :integer, nullable: true)
+    field(:media_asset_id, :integer)
+    field(:status, :string)
+    field(:status_message, :string, nullable: true)
+  end
   class Error < StandardError; end
   has_media_asset(:upload_media_asset)
 

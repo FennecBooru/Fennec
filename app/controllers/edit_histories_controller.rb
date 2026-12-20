@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class EditHistoriesController < ApplicationController
+  openapi_skip(:index, :show)
+
   respond_to(:html)
 
   def index

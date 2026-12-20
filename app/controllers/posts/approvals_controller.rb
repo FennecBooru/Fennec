@@ -6,6 +6,10 @@ module Posts
     requires_feature(:post_approvals, only: %i[index])
     respond_to(:html, :json)
 
+    openapi("Search Post Approvals") do
+      search(PostApproval)
+      returns([PostApproval])
+    end
     def index
       @post_approvals = authorize(PostApproval).html_includes(request, :post, :user)
                                                .search_current(search_params(PostApproval))
@@ -13,6 +17,11 @@ module Posts
       respond_with(@post_approvals)
     end
 
+    openapi("Approve Post", "You must be able to approve posts.") do
+      body { field(:post_id, :integer, required: true) }
+      returns(204)
+      errors(400, 403, 404)
+    end
     def create
       @post = authorize(Post.find(params[:post_id]), policy_class: PostApprovalPolicy)
       if @post.is_approvable?(CurrentUser.user)
@@ -29,6 +38,11 @@ module Posts
       end
     end
 
+    openapi("Unapprove Post", "You must be able to approve posts.") do
+      path(:id, :integer, "The ID of the post.")
+      returns(204)
+      errors(400, 403, 404)
+    end
     def destroy
       @post = authorize(Post.find(params[:id]), policy_class: PostApprovalPolicy)
       if @post.is_unapprovable?(CurrentUser.user)

@@ -22,7 +22,7 @@ class OauthApplication < ApplicationRecord
       super
         .field(:name_matches, :name)
         .custom(:owner_name, ->(q, v) { q.where(owner_type: "User", owner_id: User.name_to_id(v)) })
-        .custom(:owner_id, ->(q, v) { q.where(owner_type: "User", owner_id: v) })
+        .custom(:owner_id, ->(q, v) { q.where(owner_type: "User", owner_id: v) }, type: :integer)
     end
   end
 

@@ -59,6 +59,13 @@ class ForumPost < ApplicationRecord
     end
   end
 
+  openapi_schema do
+    field(:mentions, [:object]) do
+      field(:id, :integer)
+      field(:name, :string)
+    end
+  end
+
   module SearchMethods
     def not_visible(user)
       where.not(id: visible(user))

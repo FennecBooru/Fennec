@@ -5,6 +5,15 @@ module Tags
     respond_to(:html, only: %i[show])
     respond_to(:json)
 
+    openapi("List Related Tags", login: true, tag: "Related Tags") do
+      param("search[query]", :string, "A tag, or use `*` as a wildcard.", required: true)
+      param("search[category_id]", :integer, "Only include tags in this category.")
+      returns([:object]) do
+        field(:name, :string)
+        field(:category_id, :integer)
+      end
+      errors(403)
+    end
     def show
       @related_tags = authorize(RelatedTagQuery.new(query: params[:search][:query], category_id: params[:search][:category_id]))
       throttle!(1)
@@ -12,6 +21,19 @@ module Tags
       respond_with(@related_tags)
     end
 
+    openapi("List Related Tags Of Multiple Tags", verb: :post, tag: "Related Tags") do
+      body do
+        field(:query, :string, "Up to 25 tags, separated by spaces.", required: true)
+        field(:category_id, :integer, "Only include tags in this category.")
+      end
+      related = OpenApi::Fields.new(spec) do
+        field(:name, :string)
+        field(:count, :integer)
+        field(:category_id, :integer)
+      end
+      returns(:object, "The related tags, by the name of the tag", additionalProperties: { type: "array", items: related.to_h })
+      errors(403)
+    end
     def bulk
       @related_tags = authorize(BulkRelatedTagQuery.new(query: params[:query], category_id: params[:category_id]))
       throttle!(@related_tags.query.size)

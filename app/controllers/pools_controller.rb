@@ -1,10 +1,16 @@
 # frozen_string_literal: true
 
 class PoolsController < ApplicationController
+  openapi_skip(:gallery)
+
   requires_feature(:pools)
   before_action(:ensure_lockdown_disabled, except: %i[index show gallery])
   respond_to(:html, :json)
 
+  openapi("Search Pools") do
+    search(Pool)
+    returns([Pool])
+  end
   def index
     @pools = authorize(Pool).search_current(search_params(Pool))
                             .paginate(params[:page], limit: params[:limit])
@@ -16,6 +22,10 @@ class PoolsController < ApplicationController
     end
   end
 
+  openapi("Get Pool") do
+    returns(Pool)
+    errors(404)
+  end
   def show
     @pool = authorize(Pool.find(params[:id]))
     respond_with(@pool) do |format|
@@ -41,6 +51,13 @@ class PoolsController < ApplicationController
                             .paginate_posts(params[:page], limit: params[:limit], user: CurrentUser.user)
   end
 
+  openapi("Create Pool") do
+    body(Pool, required: %i[name]) do
+      field(:post_ids_string, :string, "Space separated list of post IDs. Mutually exclusive with post_ids.")
+    end
+    returns(Pool, status: 201)
+    errors(403, 422)
+  end
   def create
     @pool = authorize(Pool.new_with_current(:creator, permitted_attributes(Pool)))
     @pool.save
@@ -48,6 +65,13 @@ class PoolsController < ApplicationController
     respond_with(@pool)
   end
 
+  openapi("Edit Pool") do
+    body(Pool) do
+      field(:post_ids_string, :string, "Space separated list of post IDs. Mutually exclusive with post_ids.")
+    end
+    returns(204)
+    errors(403, 404, 422)
+  end
   def update
     @pool = authorize(Pool.find(params[:id]))
     @pool.update_with_current(:updater, permitted_attributes(@pool))
@@ -55,6 +79,10 @@ class PoolsController < ApplicationController
     respond_with(@pool)
   end
 
+  openapi("Delete Pool", "You must be Janitor+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     @pool = authorize(Pool.find(params[:id]))
     @pool.destroy_with_current(:destroyer)
@@ -62,6 +90,11 @@ class PoolsController < ApplicationController
     respond_with(@pool)
   end
 
+  openapi("Revert Pool") do
+    param(:version_id, :integer, "The version ID to revert to.", required: true)
+    returns(204)
+    errors(403, 404, 422)
+  end
   def revert
     @pool = authorize(Pool.find(params[:id]))
     @version = @pool.versions.find(params[:version_id])
@@ -70,6 +103,10 @@ class PoolsController < ApplicationController
     respond_with(@pool, &:js)
   end
 
+  openapi("Clear Pool Indexing Notice", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def clear_indexing
     @pool = authorize(Pool.find(params[:id]))
     @pool.update_column(:is_indexing, false)

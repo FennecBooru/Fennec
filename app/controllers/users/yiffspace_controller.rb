@@ -5,6 +5,8 @@ module Users
   # /auth) into this app's own login session (session[:user_id], via SessionCreator) and into
   # LinkedAccount rows.
   class YiffspaceController < ApplicationController
+    openapi_skip(:callback)
+
     include(YiffSpace::Auth::Helper::Scoped)
 
     PROVIDER = "yiffspace"

@@ -4,6 +4,10 @@ module Posts
   class DeletionsController < ApplicationController
     respond_to(:html, :json)
 
+    openapi("Search Post Deletions", "Only includes posts that are still deleted, unless `id`, `post_id`, `is_undeleted`, or `undeleted_at` are used.") do
+      search(PostDeletion) { field(:is_undeleted, :string, enum: %w[true false any]) }
+      returns([PostDeletion])
+    end
     def index
       @search_params = search_params(PostDeletion)
       deletions = authorize(PostDeletion).html_includes(request, :deleter, :undeleter, post: %i[uploader deletions])
@@ -14,6 +18,10 @@ module Posts
       respond_with(@post_deletions)
     end
 
+    openapi("Get Post Deletion") do
+      returns(PostDeletion)
+      errors(404)
+    end
     def show
       @post_deletion = authorize(PostDeletion.find(params[:id]))
       respond_with(@post_deletion) do |format|

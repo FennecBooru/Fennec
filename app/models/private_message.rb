@@ -50,6 +50,12 @@ class PrivateMessage < ApplicationRecord
     alias_method(:received_by_id, :received_by)
   end
 
+  openapi_schema do
+    field(:is_deleted, :boolean, "Only included if you sent or received it.", required: false)
+    field(:is_deleted_by_sender, :boolean, "Only included if you didn't send or receive it.", required: false)
+    field(:is_deleted_by_recipient, :boolean, "Only included if you didn't send or receive it.", required: false)
+  end
+
   module FactoryMethods
     extend(ActiveSupport::Concern)
 
@@ -102,7 +108,7 @@ class PrivateMessage < ApplicationRecord
         .field(:is_read)
         .field(:is_spam)
         .field(:ip_addr, :from_ip_addr)
-        .custom(:read, ->(q, v) { q.if(v, q.read).else(q.unread) })
+        .custom(:read, ->(q, v) { q.if(v, q.read).else(q.unread) }, type: :boolean)
         .association(:to)
         .association(:from)
     end

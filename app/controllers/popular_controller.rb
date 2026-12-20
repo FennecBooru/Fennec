@@ -7,6 +7,13 @@ class PopularController < ApplicationController
   def index
   end
 
+  openapi("List Most Upvoted Posts", tag: "Popular") do
+    param(:date, :date, "Defaults to today.")
+    param(:scale, :string, "The time around the date to include.", enum: %w[day week month], default: "day")
+    param(:limit, :integer, minimum: 1, maximum: 100, default: 100)
+    returns([spec.ref(:schemas, :Post)])
+    errors(422 => :MessageError)
+  end
   def uploads
     @date, @scale, @min_date, @max_date = parse_date(params)
     @post_set = PostSets::Popular::Uploads.new(@date, @scale, @min_date, @max_date, limit: limit, current_user: CurrentUser.user)
@@ -16,6 +23,12 @@ class PopularController < ApplicationController
     render_expected_error(422, e)
   end
 
+  openapi("List Most Viewed Posts", tag: "Popular") do
+    param(:date, :date, "Defaults to today.")
+    param(:limit, :integer, minimum: 1, maximum: 100, default: 100)
+    returns([spec.ref(:schemas, :Post)])
+    errors(422 => :MessageError)
+  end
   def views
     @date, @scale, @min_date, @max_date = parse_date(params, scales: %w[day])
     @post_set = PostSets::Popular::Views.new(@date, limit: limit, current_user: CurrentUser.user)
@@ -26,6 +39,10 @@ class PopularController < ApplicationController
     render_expected_error(422, e)
   end
 
+  openapi("List Most Viewed Posts Of All Time", tag: "Popular") do
+    param(:limit, :integer, minimum: 1, maximum: 100, default: 100)
+    returns([spec.ref(:schemas, :Post)])
+  end
   def top_views
     @post_set = PostSets::Popular::TopViews.new(limit: limit, current_user: CurrentUser.user)
     @ranking = @post_set.ranking.to_h { |r| [r["post"], r["count"]] }
@@ -34,6 +51,15 @@ class PopularController < ApplicationController
     respond_with(@posts)
   end
 
+  openapi("List Most Used Searches", tag: "Popular") do
+    param(:date, :date, "Defaults to today.")
+    param(:limit, :integer, minimum: 1, maximum: 100, default: 100)
+    returns([:object]) do
+      field(:tag, :string)
+      field(:count, :integer)
+    end
+    errors(422 => :MessageError)
+  end
   def searches
     @date, @scale, @min_date, @max_date = parse_date(params, scales: %w[day])
     @ranking = Reports.get_post_searches_rank(@date).first(limit)
@@ -44,6 +70,13 @@ class PopularController < ApplicationController
     render_expected_error(422, e)
   end
 
+  openapi("List Most Used Searches Of All Time", tag: "Popular") do
+    param(:limit, :integer, minimum: 1, maximum: 100, default: 100)
+    returns([:object]) do
+      field(:tag, :string)
+      field(:count, :integer)
+    end
+  end
   def top_searches
     @ranking = Reports.get_top_post_searches.first(limit)
     @tags = Tag.find_by_name_list(@ranking.map(&:first))
@@ -51,6 +84,15 @@ class PopularController < ApplicationController
     respond_with(@ranking, &format_json(@ranking))
   end
 
+  openapi("List Most Used Searches Without Results", tag: "Popular") do
+    param(:date, :date, "Defaults to today.")
+    param(:limit, :integer, minimum: 1, maximum: 100, default: 100)
+    returns([:object]) do
+      field(:tag, :string)
+      field(:count, :integer)
+    end
+    errors(422 => :MessageError)
+  end
   def missed_searches
     @date, @scale, @min_date, @max_date = parse_date(params, scales: %w[day])
     @ranking = Reports.get_missed_searches_rank(@date).first(limit)
@@ -60,12 +102,23 @@ class PopularController < ApplicationController
     render_expected_error(422, e)
   end
 
+  openapi("List Most Used Searches Without Results Of All Time", tag: "Popular") do
+    param(:limit, :integer, minimum: 1, maximum: 100, default: 100)
+    returns([:object]) do
+      field(:tag, :string)
+      field(:count, :integer)
+    end
+  end
   def top_missed_searches
     @ranking = Reports.get_top_missed_searches.first(limit)
     @stats = Reports.get_stats
     respond_with(@ranking, &format_json(@ranking))
   end
 
+  openapi("List Most Followed Tags", tag: "Popular") do
+    paginated
+    returns([Tag])
+  end
   def followed_tags
     @tags = Tag.order(follower_count: :desc, name: :asc).where.gt(follower_count: 0).paginate(params[:page], limit: limit)
     respond_with(@tags)

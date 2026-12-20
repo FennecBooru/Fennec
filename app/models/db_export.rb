@@ -4,6 +4,10 @@
 # than MAX_AGE are pruned by DbExportJob after each run, except the 1st-of-the-month row for a
 # given table, which is kept indefinitely as a permanent monthly snapshot.
 class DbExport < ApplicationRecord
+  openapi_schema do
+    field(:file_name, :string)
+    field(:url, :string)
+  end
   MAX_AGE = 4.days
 
   validates(:name, presence: true)

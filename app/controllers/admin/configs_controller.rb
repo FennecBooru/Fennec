@@ -3,11 +3,20 @@
 module Admin
   class ConfigsController < ApplicationController
     respond_to(:html, :json)
+    openapi("Get Admin Config", "You must be Admin+.", login: true, tag: "Admin") do
+      returns(:object, "The settings, by name", additionalProperties: {})
+      errors(403)
+    end
     def show
       @config = authorize(AdminConfig.uncached)
       respond_with(@config)
     end
 
+    openapi("Edit Admin Config", "You must be Admin+. Send the settings to change in `config`.", tag: "Admin") do
+      body(key: :config)
+      returns(204)
+      errors(403, 422)
+    end
     def update
       @config = authorize(AdminConfig.uncached)
       input = params[:config].permit!
@@ -31,6 +40,10 @@ module Admin
       end
     end
 
+    openapi("Clear Admin Config Cache", "You must be Admin+.", tag: "Admin") do
+      returns(204)
+      errors(403)
+    end
     def clear_cache
       authorize(AdminConfig).delete_cache
       notice("Config cache cleared")

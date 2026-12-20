@@ -3,6 +3,11 @@
 class NotificationsController < ApplicationController
   respond_to(:html, :json)
 
+  openapi("Search Notifications", login: true) do
+    search(Notification)
+    returns([Notification])
+    errors(403)
+  end
   def index
     @notifications = authorize(Notification).for_user(CurrentUser.user)
                                             .search_current(search_params(Notification))
@@ -14,6 +19,10 @@ class NotificationsController < ApplicationController
     respond_with(@notifications)
   end
 
+  openapi("Get Notification", login: true) do
+    returns(Notification)
+    errors(403, 404)
+  end
   def show
     @notification = authorize(Notification.find(params[:id]))
     respond_with(@notification) do |format|
@@ -24,6 +33,10 @@ class NotificationsController < ApplicationController
     end
   end
 
+  openapi("Delete Notification") do
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     @notification = authorize(Notification.find(params[:id]))
     @notification.destroy_with_current(:destroyer)
@@ -33,6 +46,10 @@ class NotificationsController < ApplicationController
     end
   end
 
+  openapi("Mark Notification As Read") do
+    returns(204)
+    errors(403, 404)
+  end
   def mark_as_read
     @notification = authorize(Notification.find(params[:id]))
     @notification.mark_as_read!(CurrentUser.user)
@@ -42,6 +59,10 @@ class NotificationsController < ApplicationController
     end
   end
 
+  openapi("Mark All Notifications As Read") do
+    returns(204)
+    errors(403)
+  end
   def mark_all_as_read
     authorize(Notification).unread.for_user(CurrentUser.user).update(is_read: true, updater: CurrentUser.user)
     CurrentUser.user.update!(unread_notification_count: 0, unread_private_message_count: 0)

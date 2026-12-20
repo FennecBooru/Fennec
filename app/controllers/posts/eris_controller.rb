@@ -8,6 +8,22 @@ module Posts
     before_action(:validate_enabled)
     skip_before_action(:api_check, if: -> { CurrentUser.user.is_owner? })
 
+    openapi("Search Similar Posts", "Finds posts that look like an image. Use one of file, url, post_id, or hash.", path: "/posts/eris", verb: :post, tag: "Eris") do
+      body(multipart: true, key: :search) do
+        field(:file, :file)
+        field(:url, :string)
+        field(:post_id, :integer)
+        field(:hash, :string)
+        field(:score_cutoff, :number)
+      end
+      returns([:object]) do
+        field(:hash, :string)
+        field(:post_id, :integer)
+        field(:score, :number)
+        field(:post, Post)
+      end
+      errors(400, 403, 422 => :MessageError, 429 => :MessageError, 503 => :MessageError)
+    end
     def show
       authorize(:eris)
       # Allow legacy ?post_id=123 parameters

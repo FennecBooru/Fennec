@@ -6,6 +6,11 @@ class AvoidPostingVersion < ApplicationRecord
   has_one(:tag, through: :avoid_posting)
   delegate(:tag_id, :tag_name, :category_id, to: :avoid_posting)
 
+  openapi_schema do
+    field(:tag_id, :integer)
+    field(:tag_name, :string)
+  end
+
   def status
     if is_active?
       "Active"

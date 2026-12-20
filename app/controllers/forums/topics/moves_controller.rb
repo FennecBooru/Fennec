@@ -3,6 +3,8 @@
 module Forums
   module Topics
     class MovesController < ApplicationController
+      openapi_skip(:show)
+
       requires_feature(:forums)
       respond_to(:html, :json)
 
@@ -14,6 +16,11 @@ module Forums
         respond_with(@forum_topic)
       end
 
+      openapi("Move Forum Topic", "You must be Moderator+.", tag: "Forum Topics") do
+        body(ForumTopic, action: :move, required: %i[category_id])
+        returns(ForumTopic, status: 201)
+        errors(403, 404)
+      end
       def create
         @forum_topic = authorize(ForumTopic.find(params[:id]), :move?)
         @category = ForumCategory.find_by(id: permitted_attributes(ForumTopic, :move)[:category_id])

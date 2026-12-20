@@ -4,11 +4,19 @@ class HelpController < ApplicationController
   respond_to(:html, :json)
   helper(WikiPagesHelper)
 
+  openapi("List Help Pages") do
+    returns([HelpPage])
+  end
   def index
     @help_pages = authorize(HelpPage).help_index
     respond_with(@help_pages)
   end
 
+  openapi("Get Help Page") do
+    path(:id, %i[integer string], "The ID or name of the help page.")
+    returns(HelpPage)
+    errors(404)
+  end
   def show
     if params[:id] =~ /\A\d+\Z/
       @help = HelpPage.find(params[:id])
@@ -39,6 +47,14 @@ class HelpController < ApplicationController
     respond_with(@help)
   end
 
+  openapi("Create Help Page", "You must be Admin+.") do
+    body(HelpPage, required: %i[name]) do
+      field(:wiki_page_title, :string, "Can be used instead of wiki_page_id.")
+      field(:related, :string, "The names of related help pages, separated by commas.")
+    end
+    returns(HelpPage, status: 201)
+    errors(403, 422)
+  end
   def create
     @help = authorize(HelpPage.new_with_current(:creator, permitted_attributes(HelpPage)))
     @help.save
@@ -46,6 +62,14 @@ class HelpController < ApplicationController
     respond_with(@help)
   end
 
+  openapi("Edit Help Page", "You must be Admin+.") do
+    body(HelpPage) do
+      field(:wiki_page_title, :string, "Can be used instead of wiki_page_id.")
+      field(:related, :string, "The names of related help pages, separated by commas.")
+    end
+    returns(204)
+    errors(403, 404, 422)
+  end
   def update
     @help = authorize(HelpPage.find(params[:id]))
     @help.update_with_current(:updater, permitted_attributes(@help))
@@ -53,6 +77,10 @@ class HelpController < ApplicationController
     respond_with(@help)
   end
 
+  openapi("Delete Help Page", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     @help = authorize(HelpPage.find(params[:id]))
     @help.destroy_with_current(:destroyer)

@@ -6,6 +6,11 @@ module Tickets
     respond_to(:html, :json)
     before_action(:block_apikey_authentication, except: %i[index])
 
+    openapi("List Ticket Messages", login: true) do
+      paginated
+      returns([TicketMessage])
+      errors(403, 404)
+    end
     def index
       @ticket = Ticket.find(params[:ticket_id])
       authorize(@ticket, policy_class: TicketMessagePolicy)

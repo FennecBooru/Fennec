@@ -5,6 +5,11 @@ module Users
     before_action(:load_user)
     respond_to(:html, :json)
 
+    openapi("List User Blocks", "You must be the user or Admin+.", login: true) do
+      paginated
+      returns([UserBlock])
+      errors(403, 404)
+    end
     def index
       authorize(@user, policy_class: UserBlockPolicy)
       @blocks = UserBlock.html_includes(request, :target)
@@ -23,6 +28,11 @@ module Users
       @block = @user.blocks.find(params[:id])
     end
 
+    openapi("Create User Block", "You must be the user. Either `target_id` or `target_name` is required.") do
+      body(UserBlock) { field(:target_name, :string) }
+      returns(UserBlock, status: 201)
+      errors(403, 404, 422)
+    end
     def create
       authorize(@user, policy_class: UserBlockPolicy)
       @block = @user.blocks.create_with_current(:user, permitted_attributes(UserBlock))
@@ -34,6 +44,11 @@ module Users
       end
     end
 
+    openapi("Edit User Block", "You must be the user.") do
+      body(UserBlock)
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       authorize(@user, policy_class: UserBlockPolicy)
       @block = @user.blocks.find(params[:id])
@@ -46,6 +61,10 @@ module Users
       end
     end
 
+    openapi("Delete User Block", "You must be the user.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       authorize(@user, policy_class: UserBlockPolicy)
       @block = @user.blocks.find(params[:id])

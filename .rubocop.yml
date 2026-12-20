@@ -54,6 +54,7 @@ Metrics/BlockLength:
     - create_table
     - factory
     - FactoryBot.define
+    - openapi_schema
     - should
     - should_eventually
     - scoped

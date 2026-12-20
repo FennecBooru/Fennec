@@ -4,6 +4,10 @@ class ForumsController < ApplicationController
   requires_feature(:forums)
   respond_to(:html, :json)
 
+  openapi("List Forums") do
+    paginated
+    returns([ForumCategory])
+  end
   def index
     @forum_categories = authorize(ForumCategory).html_includes(request, last_post: :creator)
                                                 .visible(CurrentUser.user)

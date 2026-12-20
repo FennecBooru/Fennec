@@ -13,10 +13,10 @@ Rails.application.configure do
       policy.script_src(:self, :unsafe_inline, :unsafe_eval, "https:")
       policy.connect_src(:self, "https://plausible.furry.computer", "ws://localhost:#{ENV.fetch('EXPOSED_WEBPACKER_PORT', 4003)}")
     else
-      policy.script_src(:self, "https://challenges.cloudflare.com", "https://cdnjs.cloudflare.com", "https://plausible.furry.computer")
+      policy.script_src(:self, "https://challenges.cloudflare.com", "https://plausible.furry.computer")
       policy.connect_src(:self, "https://plausible.furry.computer")
     end
-    policy.style_src(:self, :unsafe_inline, "https://cdnjs.cloudflare.com")
+    policy.style_src(:self, :unsafe_inline)
     policy.object_src(:self, Fennec.config.cdn_domain)
     policy.media_src(:self, Fennec.config.cdn_domain)
     policy.frame_ancestors(:self)

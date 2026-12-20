@@ -8,6 +8,10 @@ module Rules
     respond_to(:js, only: %i[reorder])
     before_action(:block_apikey_authentication, except: %i[index])
 
+    openapi("List Rule Categories") do
+      paginated
+      returns([RuleCategory])
+    end
     def index
       @categories = authorize(RuleCategory).order(:order).paginate(params[:page], limit: params[:limit])
       respond_with(@categories)

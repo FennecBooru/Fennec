@@ -2,6 +2,8 @@
 
 module WikiPages
   class MergesController < ApplicationController
+    openapi_skip(:show)
+
     requires_feature(:wiki)
     respond_to(:html, :json)
 
@@ -14,6 +16,14 @@ module WikiPages
       respond_with(@wiki_page)
     end
 
+    openapi("Merge Wiki Page", "You must be Admin+. Either the ID or title of the target is required.", tag: "Wiki Pages") do
+      body(WikiPage, action: :merge) do
+        field(:target_wiki_page_id, :integer)
+        field(:target_wiki_page_title, :string)
+      end
+      returns(WikiPage, "The page it was merged into", status: 201)
+      errors(403, 404, 422 => :MessageError)
+    end
     def create
       @wiki_page = authorize(WikiPage.find(params[:id]), :merge?)
       attr = permitted_attributes(WikiPage, :merge)

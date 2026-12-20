@@ -6,6 +6,10 @@ module Forums
     before_action(:load_forum_category, only: %i[show edit update destroy move_all_topics mark_as_read])
     respond_to(:html, :json)
 
+    openapi("List Forum Categories") do
+      paginated
+      returns([ForumCategory])
+    end
     def index
       @forum_categories = authorize(ForumCategory).visible(CurrentUser.user)
                                                   .ordered_categories
@@ -13,6 +17,10 @@ module Forums
       respond_with(@forum_categories)
     end
 
+    openapi("Get Forum Category") do
+      returns(ForumCategory)
+      errors(403, 404)
+    end
     def show
       authorize(@forum_category)
       respond_with(@forum_category) do |format|
@@ -28,6 +36,14 @@ module Forums
       authorize(@forum_category)
     end
 
+    openapi("Create Forum Category", "You must be Admin+.") do
+      body(ForumCategory, required: %i[name]) do
+        field(:can_view, :integer, "The lowest user level that can see it.")
+        field(:can_create, :integer, "The lowest user level that can create topics in it.")
+      end
+      returns(ForumCategory, status: 201)
+      errors(403, 422)
+    end
     def create
       @forum_category = authorize(ForumCategory.new_with_current(:creator, permitted_attributes(ForumCategory)))
       @forum_category.save
@@ -37,6 +53,14 @@ module Forums
       end
     end
 
+    openapi("Edit Forum Category", "You must be Admin+.") do
+      body(ForumCategory) do
+        field(:can_view, :integer, "The lowest user level that can see it.")
+        field(:can_create, :integer, "The lowest user level that can create topics in it.")
+      end
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       authorize(@forum_category).update_with_current(:updater, permitted_attributes(ForumCategory))
 
@@ -44,12 +68,24 @@ module Forums
       respond_with(@forum_category, location: forum_categories_path)
     end
 
+    openapi("Delete Forum Category", "You must be Admin+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       authorize(@forum_category).destroy_with_current(:destroyer)
       notice(@forum_category.errors.any? ? @forum_category.errors.full_messages.join("; ") : "Forum category deleted")
       respond_with(@forum_category, location: forum_categories_path)
     end
 
+    openapi("Reorder Forum Categories", "You must be Admin+. Every category has to be included once.") do
+      body([:object]) do
+        field(:id, :integer)
+        field(:order, :integer)
+      end
+      returns(204)
+      errors(400, 403)
+    end
     def reorder
       authorize(ForumCategory)
       new_orders = params[:_json].reject { |o| o[:id].nil? }
@@ -87,6 +123,11 @@ module Forums
       render_expected_error(400, "Category not found")
     end
 
+    openapi("Move All Forum Category Topics", "You must be Admin+.", verb: :post) do
+      body(ForumCategory, required: %i[new_category_id]) { field(:new_category_id, :integer) }
+      returns(204)
+      errors(400, 403, 404)
+    end
     def move_all_topics
       authorize(ForumCategory)
       unless @forum_category.can_move_topics?
@@ -103,6 +144,10 @@ module Forums
       end
     end
 
+    openapi("Mark Forum Category As Read") do
+      returns(204)
+      errors(403, 404)
+    end
     def mark_as_read
       authorize(ForumCategory)
       @forum_category.mark_as_read!(CurrentUser.user)
@@ -112,6 +157,10 @@ module Forums
       end
     end
 
+    openapi("Mark All Forum Categories As Read") do
+      returns(204)
+      errors(403)
+    end
     def mark_all_as_read
       authorize(ForumCategory)
       ForumCategory.mark_all_as_read!(CurrentUser.user)

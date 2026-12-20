@@ -11,6 +11,11 @@ module Forums
       before_action(:validate_no_vote_on_own_post, only: %i[create])
       before_action(:ensure_lockdown_disabled)
 
+      openapi("Search Forum Post Votes", "If you are not Moderator+, you can only see your own votes.", login: true) do
+        search(ForumPostVote, limit: false)
+        returns([ForumPostVote])
+        errors(403)
+      end
       def index
         @forum_post_votes = authorize(ForumPostVote).html_includes(request, :user, forum_post: %i[creator])
                                                     .search_current(search_params(ForumPostVote))
@@ -18,6 +23,11 @@ module Forums
         respond_with(@forum_post_votes)
       end
 
+      openapi("Create Forum Post Vote") do
+        param(:score, :integer, required: true, enum: [-1, 0, 1])
+        returns(ForumPostVote)
+        errors(400, 403, 404)
+      end
       def create
         authorize(@forum_post, policy_class: ForumPostVotePolicy)
         raise(User::PrivilegeError, "You are not allowed to vote on tag change requests.") if @forum_post.is_aibur? && CurrentUser.user.no_aibur_voting?
@@ -29,6 +39,10 @@ module Forums
         end
       end
 
+      openapi("Delete Forum Post Vote") do
+        returns(204)
+        errors(400, 403, 404)
+      end
       def destroy
         authorize(@forum_post, policy_class: ForumPostVotePolicy)
         raise(User::PrivilegeError, "You cannot unvote on completed tag change requests.") if @forum_post.is_aibur? && !@forum_post.tag_change_request.is_pending?
@@ -41,6 +55,11 @@ module Forums
         render_expected_error(422, e)
       end
 
+      openapi("Delete Forum Post Votes", "You must be Admin+.") do
+        param(:ids, :string, "The IDs of the forum post votes, separated by commas.", required: true)
+        returns(204)
+        errors(403)
+      end
       def delete
         authorize(ForumPostVote)
         ids = params[:ids].split(",")

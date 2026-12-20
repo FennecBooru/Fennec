@@ -1,6 +1,15 @@
 # frozen_string_literal: true
 
 class PostReplacement < ApplicationRecord
+  openapi_schema do
+    field(:md5, :string, nullable: true)
+    field(:file_ext, :string, nullable: true)
+    field(:file_size, :integer, nullable: true)
+    field(:image_width, :integer, nullable: true)
+    field(:image_height, :integer, nullable: true)
+    field(:media_asset_id, :integer)
+    field(:file_url, :string, nullable: true)
+  end
   class ProcessingError < StandardError; end
   # Raised instead of silently backing up from bare metadata - approving/transferring onto a post
   # whose file is already gone is destructive enough (no real backup possible) that it needs an

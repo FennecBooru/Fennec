@@ -5,6 +5,10 @@ module WikiPages
     requires_feature(:wiki)
     respond_to(:html, :json)
 
+    openapi("Search Wiki Page Versions") do
+      search(WikiPageVersion)
+      returns([WikiPageVersion])
+    end
     def index
       @wiki_page_versions = authorize(WikiPageVersion).html_includes(request, :updater)
                                                       .search_current(search_params(WikiPageVersion))
@@ -12,6 +16,10 @@ module WikiPages
       respond_with(@wiki_page_versions)
     end
 
+    openapi("Get Wiki Page Version") do
+      returns(WikiPageVersion)
+      errors(404)
+    end
     def show
       @wiki_page_version = authorize(WikiPageVersion.find(params[:id]))
       respond_with(@wiki_page_version)

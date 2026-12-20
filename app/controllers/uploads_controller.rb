@@ -8,6 +8,10 @@ class UploadsController < ApplicationController
     p.media_src(:self, :data, :blob, "*")
   end
 
+  openapi("Search Uploads") do
+    search(Upload)
+    returns([Upload])
+  end
   def index
     # TODO: this route has many performance issues and needs to be revised
     @uploads = authorize(Upload).html_includes(request, :post, :uploader, :upload_media_asset)
@@ -16,6 +20,10 @@ class UploadsController < ApplicationController
     respond_with(@uploads)
   end
 
+  openapi("Get Upload") do
+    returns(Upload)
+    errors(403, 404)
+  end
   def show
     @upload = authorize(Upload.find(params[:id]))
     respond_with(@upload) do |format|
@@ -35,6 +43,36 @@ class UploadsController < ApplicationController
     respond_with(@upload)
   end
 
+  openapi("Create Upload", "Either file, direct_url, or the checksum of a file to send in chunks is required.") do
+    body(Upload, multipart: true) do
+      field(:file, :file)
+      field(:checksum, :string, "The MD5 of the file, for sending it in chunks.")
+      field(:upload_media_asset_attributes, :object) { field(:checksum, :string, "The MD5 of the file, for sending it in chunks.") }
+      field(:as_in_progress, :boolean)
+      field(:locked_tags, :string)
+      field(:locked_rating, :boolean)
+      field(:ungrouped_tag_string, :string, "The tags that aren't in a character group.")
+      field(:character_groups_attributes, :string)
+    end
+    returns(:object, "When the upload was done") do
+      field(:success, :boolean, enum: [true])
+      field(:location, :string)
+      field(:post_id, :integer)
+    end
+    returns(:object, "When the file is sent in chunks, see media assets", status: 202) do
+      field(:success, :boolean, enum: [true])
+      field(:id, :integer)
+      field(:media_asset_id, :integer)
+    end
+    returns(:object, "When it failed, or the file is a duplicate", status: 412) do
+      field(:success, :boolean, enum: [false])
+      field(:reason, :string, enum: %w[invalid duplicate])
+      field(:message, :string, required: false)
+      field(:location, :string, "The duplicate post.", required: false)
+      field(:post_id, :integer, "The duplicate post.", required: false)
+    end
+    errors(403)
+  end
   def create
     @upload = authorize(Upload.new_with_current(:uploader, permitted_attributes(Upload)))
     @upload.save
@@ -46,6 +84,13 @@ class UploadsController < ApplicationController
     respond_after_upload
   end
 
+  openapi("Get Upload Settings", "What the uploader needs for you.", login: true) do
+    param(:post_id, :integer, "For replacing this post.")
+    returns(:object) do
+      field(:user_id, :integer)
+      UploadSettings::ATTRIBUTES.each { |name| field(name, :any) }
+    end
+  end
   def settings
     authorize(Upload)
     @post = Post.find(params[:post_id]) if params[:post_id].present?

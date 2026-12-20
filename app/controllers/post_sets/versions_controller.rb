@@ -5,6 +5,10 @@ module PostSets
     requires_feature(:post_sets)
     respond_to(:html, :json)
 
+    openapi("Search Post Set Versions") do
+      search(PostSetVersion)
+      returns([PostSetVersion])
+    end
     def index
       if (post_set_id = params.dig(:search, :post_set_id)).present?
         @post_set = PostSet.find_by(id: post_set_id)
@@ -20,6 +24,10 @@ module PostSets
       @post_set_version = authorize(PostSetVersion.find(params[:id]))
     end
 
+    openapi("Undo Post Set Version") do
+      returns(204)
+      errors(403, 404, 422 => :MessageError)
+    end
     def undo
       @post_set_version = authorize(PostSetVersion.find(params[:id]))
       @post_set_version.undo!(CurrentUser.user)

@@ -2,6 +2,8 @@
 
 module Moderator
   class UserApprovalsController < ApplicationController
+    openapi_skip(:index)
+
     respond_to(:html, :json)
 
     def index
@@ -10,6 +12,10 @@ module Moderator
                                                .paginate(params[:page], limit: params[:limit])
     end
 
+    openapi("Approve User", "You must be Moderator+.", tag: "User Approvals") do
+      returns(204)
+      errors(403, 404)
+    end
     def approve
       @user_approval = authorize(UserApproval.find(params[:id]))
 
@@ -24,6 +30,10 @@ module Moderator
       end
     end
 
+    openapi("Reject User", "You must be Moderator+.", tag: "User Approvals") do
+      returns(204)
+      errors(403, 404)
+    end
     def reject
       @user_approval = authorize(UserApproval.find(params[:id]))
       @user_approval.reject!(CurrentUser.user)

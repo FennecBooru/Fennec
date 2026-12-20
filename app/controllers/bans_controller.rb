@@ -4,6 +4,13 @@ class BansController < ApplicationController
   respond_to(:html, :json)
   before_action(:block_apikey_authentication, except: %i[index show])
 
+  openapi("Search Bans") do
+    search(Ban) do
+      field(:expired, :boolean, "Only shows bans that haven't expired by default.")
+      field(:include_deleted, :boolean)
+    end
+    returns([Ban])
+  end
   def index
     @bans = authorize(Ban).html_includes(request, :user, :creator)
                           .search_current(search_params(Ban))
@@ -11,6 +18,10 @@ class BansController < ApplicationController
     respond_with(@bans)
   end
 
+  openapi("Get Ban") do
+    returns(Ban)
+    errors(404)
+  end
   def show
     @ban = authorize(Ban.find(params[:id]))
     respond_with(@ban)

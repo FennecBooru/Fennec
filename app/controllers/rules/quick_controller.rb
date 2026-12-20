@@ -6,6 +6,10 @@ module Rules
     respond_to(:html, :json)
     before_action(:block_apikey_authentication, except: %i[index])
 
+    openapi("List Quick Rules", tag: "Quick Rules") do
+      paginated
+      returns([QuickRule])
+    end
     def index
       @quick = authorize(QuickRule).order(:order).paginate(params[:page], limit: params[:limit])
       respond_with(@quick)

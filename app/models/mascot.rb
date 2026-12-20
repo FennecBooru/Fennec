@@ -27,6 +27,15 @@ class Mascot < ApplicationRecord
     errors.add(:file, "is a duplicate of existing mascot(s): #{duplicates.includes(:mascot).map { |d| d.mascot.present? ? "mascot ##{d.mascot.id}" : "mascot media asset ##{d.id}" }.join(', ')}")
   end
 
+  openapi_schema do
+    field(:file_url, :string)
+    field(:md5, :string)
+    field(:file_ext, :string)
+    field(:file_size, :integer)
+    field(:image_width, :integer)
+    field(:image_height, :integer)
+  end
+
   def update_file
     return if file.blank?
     file = self.file

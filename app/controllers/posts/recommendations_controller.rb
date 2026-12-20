@@ -5,6 +5,19 @@ module Posts
     respond_to(:json, :html)
     before_action(:validate_enabled)
 
+    openapi("Get Post Recommendations", "Either for a post or for a user, which are based on their favorites.", path: "/posts/recommendations") do
+      param(:limit, :integer, minimum: 1, maximum: 50, default: 50)
+      param("search[post_id]", :integer)
+      param("search[user_id]", :integer)
+      param("search[user_name]", :string)
+      param("search[post_tags_match]", :string)
+      param("search[max_recommendations]", :integer, "How many to look through, before they're filtered.")
+      returns([:object]) do
+        field(:score, :number)
+        field(:post, spec.ref(:schemas, :Post))
+      end
+      errors(403, 404)
+    end
     def show
       authorize(:recommender)
       limit = params.fetch(:limit, 50).to_i.clamp(1, 50)

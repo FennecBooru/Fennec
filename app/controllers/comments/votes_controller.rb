@@ -8,6 +8,11 @@ module Comments
     skip_before_action(:api_check)
     before_action(:ensure_lockdown_disabled)
 
+    openapi("Search Comment Votes", "If you are not Moderator+, you can only see your own votes.", login: true) do
+      search(CommentVote, limit: false)
+      returns([CommentVote])
+      errors(403)
+    end
     def index
       @comment_votes = authorize(CommentVote).html_includes(request, :user, comment: %i[creator post])
                                              .search_current(search_params(CommentVote))
@@ -15,6 +20,16 @@ module Comments
       respond_with(@comment_votes)
     end
 
+    openapi("Create Comment Vote", "Voting the same way again removes the vote, unless `no_unvote` is set.") do
+      param(:score, :integer, required: true, enum: [-1, 1])
+      param(:no_unvote, :boolean)
+      returns(:object) do
+        field(:score, :integer)
+        field(:our_score, :integer)
+        field(:is_locked, :boolean)
+      end
+      errors(403, 404, 422 => :MessageError)
+    end
     def create
       authorize(CommentVote)
       @comment = Comment.find(params[:comment_id])
@@ -28,6 +43,10 @@ module Comments
       render_expected_error(422, e)
     end
 
+    openapi("Delete Comment Vote") do
+      returns(204)
+      errors(403, 404, 422 => :MessageError)
+    end
     def destroy
       authorize(CommentVote)
       @comment = Comment.find(params[:comment_id])
@@ -36,6 +55,11 @@ module Comments
       render_expected_error(422, e)
     end
 
+    openapi("Lock Comment Votes", "You must be Moderator+.") do
+      param(:ids, :string, "The IDs of the comment votes, separated by commas.", required: true)
+      returns(204)
+      errors(403)
+    end
     def lock
       authorize(CommentVote)
       ids = params[:ids].split(",")
@@ -45,6 +69,11 @@ module Comments
       end
     end
 
+    openapi("Delete Comment Votes", "You must be Admin+.") do
+      param(:ids, :string, "The IDs of the comment votes, separated by commas.", required: true)
+      returns(204)
+      errors(403)
+    end
     def delete
       authorize(CommentVote)
       ids = params[:ids].split(",")

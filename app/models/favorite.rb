@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Favorite < ApplicationRecord
+  openapi_schema { field(:post, spec.ref(:schemas, :Post)) }
   class Error < StandardError; end
 
   belongs_to(:post)

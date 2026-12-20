@@ -5,6 +5,9 @@ module SearchMethods
 
   class InvalidIpAddr < StandardError; end
 
+  # an order that makes order_with return the ones there are instead
+  LIST_ORDERS = :_list
+
   module ClassMethods
     include(AttributeMatchers)
 
@@ -160,6 +163,7 @@ module SearchMethods
       orders.sort! { |a, b| a.first.to_s <=> b.first.to_s }
       orders = order_array_to_hash(orders)
 
+      throw(LIST_ORDERS, orders.keys) if value == LIST_ORDERS
       return default_order unless orders.key?(value)
 
       v = orders[value]
@@ -217,6 +221,14 @@ module SearchMethods
 
     def basic_order(value, **)
       order_with([], value, **)
+    end
+
+    # what search[order] can be, empty if the model doesn't use order_with
+    def available_orders
+      catch(LIST_ORDERS) do
+        apply_order({ order: LIST_ORDERS })
+        []
+      end
     end
 
     def arel_case(column)

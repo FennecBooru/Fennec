@@ -7,6 +7,10 @@ module Tags
     wrap_parameters(:tag_implication)
     before_action(:ensure_lockdown_disabled)
 
+    openapi("Search Tag Implications") do
+      search(TagImplication)
+      returns([TagImplication])
+    end
     def index
       @tag_implications = authorize(TagImplication).html_includes(request, :antecedent_tag, :consequent_tag, :approver, :creator)
                                                    .search_current(search_params(TagImplication))
@@ -14,6 +18,10 @@ module Tags
       respond_with(@tag_implications)
     end
 
+    openapi("Get Tag Implication") do
+      returns(TagImplication)
+      errors(404)
+    end
     def show
       @tag_implication = authorize(TagImplication.find(params[:id]))
       respond_with(@tag_implication)
@@ -27,6 +35,11 @@ module Tags
       @tag_implication = authorize(TagImplication.find(params[:id]))
     end
 
+    openapi("Create Tag Implication") do
+      body(TagImplication, required: %i[antecedent_name consequent_name reason]) { field(:skip_forum, :boolean, "Don't create a forum topic.") }
+      returns(TagImplication, status: 201)
+      errors(403, 422)
+    end
     def create
       @tag_implication_request = authorize(TagImplicationRequest.new(**permitted_attributes(TagImplication).to_h.symbolize_keys, user: CurrentUser.user), policy_class: TagImplicationPolicy)
       with_idempotency_token(TagImplication) { @tag_implication_request.create.tag_relationship&.persisted? }
@@ -42,6 +55,11 @@ module Tags
       end
     end
 
+    openapi("Edit Tag Implication", "You must be the creator, or be able to manage tag change requests. Only pending ones can be changed.") do
+      body(TagImplication)
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       @tag_implication = authorize(TagImplication.find(params[:id]))
 
@@ -52,6 +70,10 @@ module Tags
       respond_with(@tag_implication)
     end
 
+    openapi("Reject Tag Implication", "You must be the creator, or be able to manage tag change requests.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       @tag_implication = authorize(TagImplication.find(params[:id]))
       @tag_implication.reject!(CurrentUser.user)
@@ -63,6 +85,10 @@ module Tags
       end
     end
 
+    openapi("Approve Tag Implication", "You must be able to manage tag change requests.") do
+      returns(204)
+      errors(403, 404)
+    end
     def approve
       @tag_implication = authorize(TagImplication.find(params[:id]))
       @tag_implication.approve!(CurrentUser.user)

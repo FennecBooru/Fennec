@@ -11,6 +11,10 @@ module Posts
       p.media_src(:self, :data, :blob, "*")
     end
 
+    openapi("Search Audio Tracks") do
+      search(AudioTrack)
+      returns([AudioTrack])
+    end
     def index
       params[:search][:post_id] = params.delete(:post_id) if params.key?(:post_id)
       @audio_tracks = authorize(AudioTrack).html_includes(request, :post, :creator)
@@ -25,6 +29,29 @@ module Posts
       respond_with(@audio_track)
     end
 
+    openapi("Create Audio Track", "Either file, direct_url, or the checksum of a file to send in chunks is required.") do
+      param(:post_id, :integer, required: true)
+      body(AudioTrack, multipart: true) do
+        field(:file, :file)
+        field(:direct_url, :string)
+      end
+      returns(:object, "When it was done") do
+        field(:success, :boolean, enum: [true])
+        field(:location, :string)
+        field(:id, :integer)
+      end
+      returns(:object, "When the file is sent in chunks, see media assets", status: 202) do
+        field(:success, :boolean, enum: [true])
+        field(:id, :integer)
+        field(:media_asset_id, :integer)
+      end
+      returns(:object, "When it failed", status: 412) do
+        field(:success, :boolean, enum: [false])
+        field(:reason, :string, enum: %w[invalid], required: false)
+        field(:message, :string)
+      end
+      errors(403, 404)
+    end
     def create
       @post = Post.find(params[:post_id])
       @audio_track = authorize(@post.audio_tracks.new_with_current(:creator, permitted_attributes(AudioTrack)))
@@ -44,24 +71,54 @@ module Posts
       end
     end
 
+    openapi("Approve Audio Track", "You must be able to approve posts.") do
+      param(:set_default, :boolean)
+      returns(:object) do
+        field(:success, :boolean)
+        field(:id, :integer, required: false)
+        field(:message, :string, required: false)
+      end
+      errors(403, 404)
+    end
     def approve
       @audio_track = authorize(AudioTrack.find(params[:id]))
       @audio_track.approve!(CurrentUser.user, set_default: params[:set_default])
       redirect_with_errors
     end
 
+    openapi("Reject Audio Track", "You must be able to approve posts.") do
+      param(:reason, :string)
+      returns(:object) do
+        field(:success, :boolean)
+        field(:id, :integer, required: false)
+        field(:message, :string, required: false)
+      end
+      errors(403, 404)
+    end
     def reject
       @audio_track = authorize(AudioTrack.find(params[:id]))
       @audio_track.reject!(CurrentUser.user, params.dig(:audio_track, :reason).presence || params[:reason].presence || "")
       redirect_with_errors
     end
 
+    openapi("Make Audio Track The Default", "You must be able to approve posts.") do
+      returns(:object) do
+        field(:success, :boolean)
+        field(:id, :integer, required: false)
+        field(:message, :string, required: false)
+      end
+      errors(403, 404)
+    end
     def set_default
       @audio_track = authorize(AudioTrack.find(params[:id]))
       @audio_track.set_default!(CurrentUser.user)
       redirect_with_errors
     end
 
+    openapi("Delete Audio Track", "You must be Admin+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       @audio_track = authorize(AudioTrack.find(params[:id]))
       @audio_track.destroy_with_current(:destroyer)

@@ -5,6 +5,11 @@ module Tags
   class AutocompleteController < ApplicationController
     respond_to(:json)
 
+    openapi("Autocomplete Tags", tag: "Tags") do
+      param("search[name_matches]", :string, "3 to 100 characters.", required: true)
+      returns([:any])
+      errors(400)
+    end
     def show
       authorize(Tag, :autocomplete?)
       results = TagAutocomplete.search(params.dig(:search, :name_matches))

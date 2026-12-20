@@ -61,6 +61,13 @@ class StaffFile < ApplicationRecord
   extend(SearchMethods)
   include(FileMethods)
 
+  openapi_schema do
+    field(:file_url, :string)
+    field(:md5, :string)
+    field(:file_ext, :string)
+    field(:file_size, :integer)
+  end
+
   def apionly_file_url
     file_url(user: CurrentUser.user)
   end

@@ -2,6 +2,8 @@
 
 module PostSets
   class MaintainersController < ApplicationController
+    openapi_skip(:index, :create, :destroy, :approve, :block, :deny)
+
     requires_feature(:post_sets)
     respond_to(:html)
     respond_to(:js, except: %i[index])

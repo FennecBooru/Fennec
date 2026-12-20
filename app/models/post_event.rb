@@ -96,8 +96,8 @@ class PostEvent < ApplicationRecord
     def query_dsl
       super
         .field(:post_id)
-        .custom(:action, method(:action_query).to_proc)
-        .custom(:creator_id, method(:creator_id_query).to_proc)
+        .custom(:action, method(:action_query).to_proc, multi: true)
+        .custom(:creator_id, method(:creator_id_query).to_proc, type: :integer, multi: true)
         .custom(:creator_name, method(:creator_name_query).to_proc)
         .field(:ip_addr, :creator_ip_addr)
         # TODO: We need access control/blocks for associations
@@ -141,6 +141,11 @@ class PostEvent < ApplicationRecord
 
   include(ApiMethods)
   extend(SearchMethods)
+
+  openapi_schema do
+    log_values(FORMATTERS)
+    field(:creator_id, :integer, "Hidden from some users for some actions.", nullable: true)
+  end
 
   # rubocop:disable YiffSpace/CurrentOutsideOfRequests
   BLANK = { text: ->(_log) { "" }, json: [] }.freeze
@@ -260,7 +265,7 @@ class PostEvent < ApplicationRecord
   end
 
   def json_keys
-    formatter = FORMATTERS[action.to_sym]&.[](:json)
+    formatter = FORMATTERS[action&.to_sym]&.[](:json)
     return CurrentUser.user.is_admin? ? values.keys : [] unless formatter
     formatter.is_a?(Proc) ? formatter.call(self) : formatter
   end

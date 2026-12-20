@@ -4,6 +4,10 @@ module BulkUpdateRequests
   class VersionsController < ApplicationController
     respond_to(:html, :json)
 
+    openapi("Search Bulk Update Request Versions") do
+      search(BulkUpdateRequestVersion)
+      returns([BulkUpdateRequestVersion])
+    end
     def index
       if (bulk_update_request_id = params.dig(:search, :bulk_update_request_id)).present?
         @bulk_update_request = BulkUpdateRequest.find_by(id: bulk_update_request_id)
@@ -19,6 +23,10 @@ module BulkUpdateRequests
       @bulk_update_request_version = authorize(BulkUpdateRequestVersion.find(params[:id]))
     end
 
+    openapi("Undo Bulk Update Request Version") do
+      returns(204)
+      errors(403, 404, 422 => :MessageError)
+    end
     def undo
       @bulk_update_request_version = authorize(BulkUpdateRequestVersion.find(params[:id]))
       @bulk_update_request_version.undo!(CurrentUser.user)

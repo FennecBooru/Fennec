@@ -38,6 +38,10 @@ class Ban < ApplicationRecord
     active.unexpired.for_user(user).exists?
   end
 
+  openapi_schema do
+    field(:expired, :boolean)
+  end
+
   module SearchMethods
     def search(params, user, visible: true)
       q = super.if(params[:expired], -> { expired }).else(-> { unexpired })

@@ -90,6 +90,16 @@ class StaticController < ApplicationController
     expires_in(1.day, public: true)
   end
 
+  openapi("Get Route", "Finds the controller and action of a URL.", tag: "Routes") do
+    param(:url, :string, required: true)
+    param(:method, :string, enum: %w[GET POST PUT PATCH DELETE], default: "GET")
+    returns(:object, "Also includes the params in the URL, like the ID") do
+      field(:controller, :string)
+      field(:action, :string)
+      field(:api, :string, "The name of the API key permission.")
+    end
+    errors(400)
+  end
   def recognize_route
     method = params[:method]&.upcase || "GET"
     route = Rails.application.routes.recognize_path(params[:url], method: method)

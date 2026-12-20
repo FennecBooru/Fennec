@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Ticket < ApplicationRecord
+  openapi_schema { field(:creator_id, :integer, "Only included for whoever can see who reported it, like its creator or Moderator+.", required: false) }
   belongs_to_user(:creator, ip: true, clones: :updater, counter_cache: "ticket_count")
   belongs_to_user(:claimant, optional: true)
   belongs_to_user(:handler, ip: true, optional: true)
@@ -133,7 +134,7 @@ class Ticket < ApplicationRecord
         .field(:ip_addr, :creator_ip_addr)
         .field(:handler_ip_addr)
         .custom(:status, method(:status_query).to_proc)
-        .custom(:creator_id, method(:creator_id_query).to_proc)
+        .custom(:creator_id, method(:creator_id_query).to_proc, type: :integer)
         .custom(:creator_name, method(:creator_name_query).to_proc)
         # TODO: We need access control/blocks for associations
         .association(:creator)

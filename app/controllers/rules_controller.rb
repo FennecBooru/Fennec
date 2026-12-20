@@ -7,6 +7,13 @@ class RulesController < ApplicationController
   respond_to(:html, :json)
   respond_to(:js, only: %i[reorder])
 
+  openapi("List Rules") do
+    returns(:object) do
+      field(:rules, [Rule])
+      field(:categories, [RuleCategory])
+      field(:body, Fennec::Plugin.installed?("wiki") ? WikiPage : :null)
+    end
+  end
   def index
     @wiki = view_context.safe_wiki(AdminConfig.instance.rules_body_wiki_page)
     respond_to do |format|

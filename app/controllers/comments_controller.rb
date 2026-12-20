@@ -6,6 +6,11 @@ class CommentsController < ApplicationController
   before_action(:ensure_lockdown_disabled, except: %i[index search show for_post])
   skip_before_action(:api_check)
 
+  openapi("Search Comments", "Body searches only look at the newest #{Comment::BODY_SEARCH_WINDOW} matches.") do
+    search(Comment)
+    returns([Comment])
+    errors(422)
+  end
   def index
     authorize(Comment)
     if params[:group_by] == "comment" || (request.format.json? && params[:group_by] != "post")
@@ -19,6 +24,10 @@ class CommentsController < ApplicationController
     authorize(Comment)
   end
 
+  openapi("Get Post Comments", "The comments of a post, as HTML.") do
+    returns(spec.ref(:schemas, :DTextResponse))
+    errors(403, 404)
+  end
   def for_post
     @post = authorize(Post.find(params[:id]), policy_class: CommentPolicy)
     @comments = @post.comments
@@ -31,6 +40,10 @@ class CommentsController < ApplicationController
     end
   end
 
+  openapi("Get Comment", "If the comment is hidden, you must be the creator or Moderator+ to see it.") do
+    returns(Comment)
+    errors(403, 404)
+  end
   def show
     @comment = authorize(Comment.find(params[:id]))
     @comment_votes = CommentVote.for_comments_and_user([@comment.id], CurrentUser.user.id)
@@ -47,6 +60,11 @@ class CommentsController < ApplicationController
     respond_with(@comment)
   end
 
+  openapi("Create Comment") do
+    body(Comment, required: %i[body post_id])
+    returns(Comment, status: 201)
+    errors(403, 422)
+  end
   def create
     @comment = authorize(Comment.new_with_current(:creator, permitted_attributes(Comment)))
     with_idempotency_token(Comment) { @comment.save }
@@ -58,30 +76,52 @@ class CommentsController < ApplicationController
     end
   end
 
+  openapi("Edit Comment", "You must be the creator of the comment, or Admin+. Marked comments can't be edited.") do
+    body(Comment)
+    returns(204)
+    errors(403, 404, 422)
+  end
   def update
     @comment = authorize(Comment.find(params[:id]))
     @comment.update_with_current(:updater, permitted_attributes(@comment))
     respond_with(@comment, location: post_path(@comment.post_id))
   end
 
+  openapi("Delete Comment", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     @comment = authorize(Comment.find(params[:id]))
     @comment.destroy_with_current(:destroyer)
     respond_with(@comment)
   end
 
+  openapi("Hide Comment", "You must be the creator or Moderator+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def hide
     @comment = authorize(Comment.find(params[:id]))
     @comment.hide!(CurrentUser.user)
     respond_with(@comment)
   end
 
+  openapi("Unhide Comment", "You must be Moderator+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def unhide
     @comment = authorize(Comment.find(params[:id]))
     @comment.unhide!(CurrentUser.user)
     respond_with(@comment)
   end
 
+  openapi("Mark Comment", "You must be Moderator+.") do
+    body { field(:record_type, :string, enum: %w[unmark ban record warning], required: true) }
+    returns(spec.ref(:schemas, :DTextResponse))
+    errors(403, 404)
+  end
   def warning
     @comment = authorize(Comment.find(params[:id]))
     if params[:record_type] == "unmark"
@@ -92,12 +132,20 @@ class CommentsController < ApplicationController
     respond_with_html_after_update
   end
 
+  openapi("Mark Comment As Spam", "You must be Moderator+.") do
+    returns(spec.ref(:schemas, :DTextResponse))
+    errors(403, 404)
+  end
   def mark_spam
     @comment = authorize(Comment.find(params[:id]))
     @comment.mark_spam!(CurrentUser.user)
     respond_with_html_after_update
   end
 
+  openapi("Mark Comment As Not Spam", "You must be Moderator+.") do
+    returns(spec.ref(:schemas, :DTextResponse))
+    errors(403, 404)
+  end
   def mark_not_spam
     @comment = authorize(Comment.find(params[:id]))
     @comment.mark_not_spam!(CurrentUser.user)

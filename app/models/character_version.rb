@@ -7,6 +7,13 @@ class CharacterVersion < ApplicationRecord
   belongs_to(:character)
   belongs_to_user(:owner_user, optional: true)
 
+  openapi_schema do
+    field(:custom_attributes, [:object]) do
+      field(:name, :string)
+      field(:value, :string)
+    end
+  end
+
   module SearchMethods
     def apply_order(params)
       order_with(%i[character_id name], params[:order])

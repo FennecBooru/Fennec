@@ -4,6 +4,15 @@ module MediaAssets
   class StatusesController < ApplicationController
     respond_to(:html, :json)
 
+    openapi("Get Post File Status", "You must be Admin+. How many post files are missing, from the last check.", login: true, tag: "Media Assets") do
+      param(:refresh, :boolean, "Clears the last check.")
+      returns(:object) do
+        field(:missing, :any)
+        field(:backup_missing, :any)
+        field(:errors, :any)
+      end
+      errors(403)
+    end
     def show
       authorize(MediaAsset, :show_statuses?)
       PostFilesStatus.clear_cache if params[:refresh].to_s.truthy?
@@ -15,6 +24,10 @@ module MediaAssets
       respond_with(PostFilesStatus)
     end
 
+    openapi("Check Post Files", "You must be Admin+. Checks every post for missing files, in the background.", tag: "Media Assets") do
+      returns(204)
+      errors(403)
+    end
     def update
       authorize(MediaAsset, :queue_statuses?)
       PostFilesStatus.queue

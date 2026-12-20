@@ -9,6 +9,26 @@ module ApiMethods
       []
     end
 
+    # the types of api attributes that aren't columns, plugins can add theirs to core models too
+    # replace: is for models that build what the api returns themselves, the blocks are then all there is.
+    # except: gives fields to leave out, like the ones of features that are turned off
+    def openapi_schema(replace: false, except: nil, &block)
+      @openapi_schema_options = { replace: replace, except: except } if replace || except
+      openapi_schemas << block if block
+    end
+
+    def openapi_schema_options
+      ancestors.each do |owner|
+        options = owner.instance_variable_get(:@openapi_schema_options) if owner.is_a?(Class)
+        return options if options
+      end
+      {}
+    end
+
+    def openapi_schemas
+      @openapi_schemas ||= []
+    end
+
     def multiple_includes
       reflections.select { |_, v| v.macro == :has_many }.keys.map(&:to_sym)
     end
@@ -26,6 +46,10 @@ module ApiMethods
 
   def self.policy_for(user, object)
     Pundit.policy(user, object) || ApplicationPolicy.new(user, object)
+  end
+
+  def self.api_name(attribute)
+    attribute.to_s.delete("?").delete_prefix("apionly_")
   end
 
   def process_api_attributes(options, underscore: false)
@@ -69,7 +93,7 @@ module ApiMethods
     options[:only] += [SecureRandom.hex(6)]
 
     hash = super
-    hash.transform_keys! { |key| key.delete("?").delete_prefix("apionly_") }
+    hash.transform_keys! { |key| ApiMethods.api_name(key) }
     deep_reject_hash(hash) { |_, v| v == :not_visible }
   end
 

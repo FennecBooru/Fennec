@@ -5,6 +5,10 @@ class ArtistsController < ApplicationController
   before_action(:load_artist, only: %i[edit update destroy revert])
   respond_to(:html, :json)
 
+  openapi("Search Artists") do
+    search(Artist)
+    returns([Artist]) { field(:urls, [ArtistUrl]) }
+  end
   def index
     if params[:name].present?
       @artist = Artist.find_by(name: Artist.normalize_name(params[:id]))
@@ -25,6 +29,14 @@ class ArtistsController < ApplicationController
     end
   end
 
+  openapi("Get Artist") do
+    path(:id, %i[integer string], "The ID or name of the artist.")
+    returns(Artist) do
+      field(:urls, [ArtistUrl])
+      field(:domains, [[:any]], "The most common domains in the sources of their posts, as pairs of the domain and how many there are.")
+    end
+    errors(404)
+  end
   def show
     if params[:id] =~ /\A\d+\z/
       @artist = Artist.find(params[:id])
@@ -57,6 +69,19 @@ class ArtistsController < ApplicationController
     respond_with(@artist)
   end
 
+  openapi("Create Artist", <<~TEXT) do
+    `other_names` & `urls` are silently truncated to 25 entries.
+    `notes` is silently truncated to the wiki page limit.
+    Individual `other_names` are silently truncated to 100 characters.
+  TEXT
+    body(Artist, required: %i[name]) do
+      field(:other_names_string, :string, "Space separated list of other names. Mutually exclusive with other_names.")
+      field(:url_string, :string, "The URLs, one per line.")
+      field(:notes, :string)
+    end
+    returns(Artist, status: 201)
+    errors(403, 422)
+  end
   def create
     pparams = permitted_attributes(Artist)
     url_string = pparams.delete(:url_string)
@@ -67,12 +92,32 @@ class ArtistsController < ApplicationController
     respond_with(@artist)
   end
 
+  openapi("Edit Artist", <<~TEXT) do
+    If an artist is locked, you must be Janitor+ to edit them.
+    `other_names` & `urls` are silently truncated to 25 entries.
+    `notes` is silently truncated to the wiki page limit.
+    Individual `other_names` are silently truncated to 100 characters.
+  TEXT
+    path(:id, %i[integer string], "The ID or name of the artist.")
+    body(Artist) do
+      field(:other_names_string, :string, "Space separated list of other names. Mutually exclusive with other_names.")
+      field(:url_string, :string, "The URLs, one per line.")
+      field(:notes, :string)
+    end
+    returns(204)
+    errors(403, 404, 422)
+  end
   def update
     authorize(@artist).update_with_current(:updater, permitted_attributes(@artist))
     notice(@artist.valid? ? "Artist updated" : @artist.errors.full_messages.join("; "))
     respond_with(@artist)
   end
 
+  openapi("Delete Artist", "You must be Admin+.") do
+    path(:id, %i[integer string], "The ID or name of the artist.")
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     authorize(@artist).destroy_with_current(:destroyer)
     respond_with(@artist) do |format|
@@ -82,6 +127,12 @@ class ArtistsController < ApplicationController
     end
   end
 
+  openapi("Revert Artist", "If an artist is locked, you must be Janitor+ to revert them.") do
+    path(:id, %i[integer string], "The ID or name of the artist.")
+    param(:version_id, :integer, "The version ID to revert to.", required: true)
+    returns(204)
+    errors(403, 404, 422)
+  end
   def revert
     authorize(@artist)
     @version = @artist.versions.find(params[:version_id])

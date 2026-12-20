@@ -5,6 +5,11 @@ class TicketsController < ApplicationController
   respond_to(:html, :json)
   before_action(:block_apikey_authentication, only: %i[create])
 
+  openapi("Search Tickets", "You only see your own, unless you're Moderator+.", login: true) do
+    search(Ticket)
+    returns([Ticket])
+    errors(403)
+  end
   def index
     @tickets = authorize(Ticket).html_includes(request, :creator, :accused, :claimant, :model)
                                 .search_current(search_params(Ticket))
@@ -12,6 +17,10 @@ class TicketsController < ApplicationController
     respond_with(@tickets)
   end
 
+  openapi("Get Ticket", login: true) do
+    returns(Ticket)
+    errors(403, 404)
+  end
   def show
     @ticket = authorize(Ticket.find(params[:id]))
     @ticket_messages = @ticket.ticket_messages.includes(:creator)
@@ -44,6 +53,17 @@ class TicketsController < ApplicationController
     end
   end
 
+  openapi("Edit Ticket", "You must be Moderator+. Claims the ticket, and redirects if someone else has claimed it, unless `force_claim` is set.") do
+    param(:force_claim, :boolean)
+    body(Ticket) do
+      field(:message, :string, "A reply to the creator.")
+      field(:record_type, :integer, "Marks the reported content with a warning, record, or ban.")
+      field(:send_update_private_message, :boolean, "Lets the creator know even without a message.")
+    end
+    returns(204)
+    returns(302, "When someone else has claimed it")
+    errors(403, 404, 422)
+  end
   def update
     @ticket = authorize(Ticket.find(params[:id]))
     @ticket_messages = @ticket.ticket_messages.includes(:creator)
@@ -81,6 +101,10 @@ class TicketsController < ApplicationController
     respond_with(@ticket)
   end
 
+  openapi("Claim Ticket", "You must be Moderator+.") do
+    returns(302, "Redirects to the ticket, even for JSON")
+    errors(403, 404)
+  end
   def claim
     @ticket = authorize(Ticket.find(params[:id]))
 
@@ -93,6 +117,10 @@ class TicketsController < ApplicationController
     redirect_to(ticket_path(@ticket))
   end
 
+  openapi("Unclaim Ticket", "You must be Moderator+.") do
+    returns(302, "Redirects to the ticket, even for JSON")
+    errors(403, 404)
+  end
   def unclaim
     @ticket = authorize(Ticket.find(params[:id]))
 

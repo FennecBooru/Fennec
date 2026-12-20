@@ -2,6 +2,8 @@
 
 module Posts
   class ReplacementsController < ApplicationController
+    openapi_skip(:reject_with_reason)
+
     requires_feature(:post_replacements)
     before_action(:ensure_replacements_enabled, only: %i[new create])
     respond_to(:html, :json)
@@ -11,6 +13,10 @@ module Posts
       p.media_src(:self, :data, :blob, "*")
     end
 
+    openapi("Search Post Replacements") do
+      search(PostReplacement)
+      returns([PostReplacement])
+    end
     def index
       params[:search][:post_id] = params.delete(:post_id) if params.key?(:post_id)
       @post_replacements = authorize(PostReplacement).html_includes(request, :post, :creator)
@@ -29,6 +35,31 @@ module Posts
       respond_with(@post_replacement)
     end
 
+    openapi("Create Post Replacement", "Either file, direct_url, or the checksum of a file to send in chunks is required.") do
+      param(:post_id, :integer, required: true)
+      body(PostReplacement, multipart: true) do
+        field(:file, :file)
+        field(:direct_url, :string)
+        field(:checksum, :string, "The MD5 of the file, for sending it in chunks.")
+        field(:as_pending, :boolean, "Doesn't approve it right away, even if you can.")
+      end
+      returns(:object, "When the upload was done") do
+        field(:success, :boolean, enum: [true])
+        field(:location, :string)
+        field(:id, :integer)
+      end
+      returns(:object, "When the file is sent in chunks, see media assets", status: 202) do
+        field(:success, :boolean, enum: [true])
+        field(:id, :integer)
+        field(:media_asset_id, :integer)
+      end
+      returns(:object, "When it failed, or the file is a duplicate", status: 412) do
+        field(:success, :boolean, enum: [false])
+        field(:reason, :string, enum: %w[invalid], required: false)
+        field(:message, :string, required: false)
+      end
+      errors(403, 404)
+    end
     def create
       @post = Post.find(params[:post_id])
       @post_replacement = authorize(@post.replacements.new_with_current(:creator, permitted_attributes(PostReplacement)))
@@ -55,6 +86,12 @@ module Posts
       end
     end
 
+    openapi("Approve Post Replacement", "You must be able to approve posts.") do
+      param(:penalize_current_uploader, :boolean)
+      param(:force_missing_backup, :boolean)
+      returns(204)
+      errors(400, 403, 404)
+    end
     def approve
       @post_replacement = authorize(PostReplacement.find(params[:id]))
       @post_replacement.approve!(CurrentUser.user, penalize_current_uploader: params[:penalize_current_uploader], force_missing_backup: params[:force_missing_backup])
@@ -70,6 +107,10 @@ module Posts
       end
     end
 
+    openapi("Toggle Post Replacement Penalty", "You must be able to approve posts.") do
+      returns(204)
+      errors(403, 404)
+    end
     def toggle_penalize
       @post_replacement = authorize(PostReplacement.find(params[:id]))
       @post_replacement.toggle_penalize!(CurrentUser.user)
@@ -80,6 +121,11 @@ module Posts
       end
     end
 
+    openapi("Reject Post Replacement", "You must be able to approve posts.") do
+      param(:reason, :string)
+      returns(204)
+      errors(403, 404)
+    end
     def reject
       @post_replacement = authorize(PostReplacement.find(params[:id]))
       if params[:commit] != "Cancel"
@@ -97,6 +143,12 @@ module Posts
       respond_with(@post_replacement)
     end
 
+    openapi("Transfer Post Replacement", "Moves it to another post.") do
+      param(:new_post_id, :integer, required: true)
+      param(:force_missing_backup, :boolean)
+      returns(204)
+      errors(403, 404, 412 => :MessageError)
+    end
     def transfer
       @post_replacement = authorize(PostReplacement.find(params[:id]))
       @post_replacement.transfer(Post.find(params[:new_post_id]), CurrentUser.user, force_missing_backup: params[:force_missing_backup])
@@ -116,6 +168,10 @@ module Posts
       end
     end
 
+    openapi("Delete Post Replacement", "You must be Admin+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       @post_replacement = authorize(PostReplacement.find(params[:id]))
       @post_replacement.destroy_with_current(:destroyer)
@@ -126,6 +182,10 @@ module Posts
       end
     end
 
+    openapi("Promote Post Replacement", "Turns it into a new post.") do
+      returns(Post, status: 201)
+      errors(403, 404, 422)
+    end
     def promote
       @post_replacement = authorize(PostReplacement.find(params[:id]))
       @upload = @post_replacement.promote!(CurrentUser.user)

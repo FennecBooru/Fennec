@@ -125,6 +125,35 @@ Run `bin/rails "plugins:uninstall[stars]"` before deleting the folder to drop it
 
 Tickets, mod actions, and other records about the plugin's content are kept, and are shown as if the content was deleted.
 
+## API documentation
+
+Actions are added to the documentation at `/api` by putting an `openapi` block before them:
+
+```ruby
+openapi("Search Stars") do
+  search(Star)
+  returns([Star])
+end
+def index
+
+openapi("Create Star") do
+  body(Star, required: %i[post_id])
+  returns(Star, status: 201)
+  errors(403, 422)
+end
+def create
+```
+
+Paths are from the routes, search params from the model's `query_dsl`, and the rest from its policy and columns. Anything else needs a type, which goes in the block of `search` or `body` with `field(:name, :string)`, or in the model for attributes returned by the API:
+
+```ruby
+openapi_schema do
+  field(:post_count, :integer)
+end
+```
+
+Use `Post.openapi_schema { ... }` in `register` for attributes added to core models. Modules with actions need `extend(OpenApi::Documentable)`. See `OpenApi::Operation` for everything the blocks can use.
+
 ## Tests
 
 `docker compose run --rm tests plugins/stars/test`

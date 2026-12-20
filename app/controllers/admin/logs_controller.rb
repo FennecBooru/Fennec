@@ -2,6 +2,8 @@
 
 module Admin
   class LogsController < ApplicationController
+    openapi_skip(:application_logs, :request_logs, :performance_logs)
+
     before_action(:ensure_application_logs_enabled, only: %i[application_logs application_status])
     before_action(:ensure_request_logs_enabled, only: %i[request_logs request_status])
     before_action(:ensure_performance_logs_enabled, only: %i[performance_logs performance_status])
@@ -11,6 +13,14 @@ module Admin
       render(:show)
     end
 
+    openapi("Get Application Log Count", "You must be Admin+. Turned on in the config of the server.", login: true, tag: "Admin Logs") do
+      param(:count, :integer, "The count you had before.")
+      returns(:object) do
+        field(:total_count, :integer)
+        field(:new_lines, :integer, "How many there are since the count given.")
+      end
+      errors(403)
+    end
     def application_status
       render_status(Admin::ApplicationLog.new)
     end
@@ -20,6 +30,14 @@ module Admin
       render(:show)
     end
 
+    openapi("Get Request Log Count", "You must be Admin+. Turned on in the config of the server.", login: true, tag: "Admin Logs") do
+      param(:count, :integer, "The count you had before.")
+      returns(:object) do
+        field(:total_count, :integer)
+        field(:new_lines, :integer, "How many there are since the count given.")
+      end
+      errors(403)
+    end
     def request_status
       render_status(Admin::RequestLog.new)
     end
@@ -29,6 +47,14 @@ module Admin
       render(:show)
     end
 
+    openapi("Get Performance Log Count", "You must be Admin+. Turned on in the config of the server.", login: true, tag: "Admin Logs") do
+      param(:count, :integer, "The count you had before.")
+      returns(:object) do
+        field(:total_count, :integer)
+        field(:new_lines, :integer, "How many there are since the count given.")
+      end
+      errors(403)
+    end
     def performance_status
       render_status(Admin::PerformanceLog.new)
     end

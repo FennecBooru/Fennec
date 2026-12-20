@@ -8,6 +8,11 @@ module Admin
       authorize(:stuck_dnp)
     end
 
+    openapi("Remove Stuck Avoid Posting Tags", "You must be Admin+. Removes avoid_posting and conditional_dnp from up to 1,000 posts in a search.", tag: "Admin") do
+      body(key: :stuck_dnp) { field(:query, :string, required: true) }
+      returns(302, "Redirects back, even for JSON")
+      errors(403)
+    end
     def create
       authorize(:stuck_dnp)
       query = permitted_attributes(:stuck_dnp)[:query]

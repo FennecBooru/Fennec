@@ -6,6 +6,10 @@ module Users
       authorize(:count_fixes)
     end
 
+    openapi("Fix User Counts", "Recounts your posts, favorites, and the like.", tag: "Users") do
+      returns(202)
+      errors(403)
+    end
     def create
       authorize(:count_fixes)
       CurrentUser.user.refresh_counts

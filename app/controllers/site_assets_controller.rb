@@ -1,15 +1,28 @@
 # frozen_string_literal: true
 
 class SiteAssetsController < ApplicationController
+  openapi_skip(:file)
+
   respond_to(:html, :json)
   skip_before_action(:check_valid_username, only: %i[file])
 
+  openapi("List Site Assets", "You must be Owner+.", login: true) do
+    returns([SiteAsset])
+    errors(403)
+  end
   def index
     authorize(SiteAsset)
     @site_assets = SiteAsset.includes(:site_media_asset, :creator, :updater).index_by(&:name)
     respond_with(@site_assets.values)
   end
 
+  openapi("Upload Site Asset", "You must be Owner+. Replaces the file of the slot.") do
+    path(:name, :string, enum: SiteAsset::SLOTS.keys)
+    body(SiteAsset, multipart: true, required: %i[file]) { field(:file, :file) }
+    returns(SiteAsset, status: 201)
+    returns(204, "When it replaced a file")
+    errors(403, 404, 422)
+  end
   def update
     raise(ActiveRecord::RecordNotFound) unless SiteAsset::SLOTS.key?(params[:name])
     @site_asset = SiteAsset.find_or_initialize_by(name: params[:name])
@@ -26,6 +39,11 @@ class SiteAssetsController < ApplicationController
     end
   end
 
+  openapi("Delete Site Asset", "You must be Owner+. Goes back to the default file.") do
+    path(:name, :string, enum: SiteAsset::SLOTS.keys)
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     @site_asset = authorize(SiteAsset.find_by!(name: params[:name]))
     @site_asset.destroy_with_current(:destroyer)

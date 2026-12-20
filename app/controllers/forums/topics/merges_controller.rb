@@ -3,6 +3,8 @@
 module Forums
   module Topics
     class MergesController < ApplicationController
+      openapi_skip(:show, :undo)
+
       requires_feature(:forums)
       respond_to(:html, :json)
 
@@ -16,6 +18,11 @@ module Forums
         respond_with(@forum_topic)
       end
 
+      openapi("Merge Forum Topic", "You must be Moderator+.", tag: "Forum Topics") do
+        body(ForumTopic, action: :merge, required: %i[target_topic_id]) { field(:target_topic_id, :integer) }
+        returns(ForumTopic, "The topic it was merged into", status: 201)
+        errors(403, 404, 422 => :MessageError)
+      end
       def create
         @forum_topic = authorize(ForumTopic.find(params[:id]), :merge?)
         check_merge
@@ -31,6 +38,10 @@ module Forums
         respond_with(@forum_topic)
       end
 
+      openapi("Unmerge Forum Topic", "You must be Moderator+.", tag: "Forum Topics") do
+        returns(204)
+        errors(403, 404, 422 => :MessageError)
+      end
       def destroy
         @forum_topic = authorize(ForumTopic.find(params[:id]), :unmerge?)
         check_unmerge

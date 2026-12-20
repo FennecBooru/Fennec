@@ -4,6 +4,11 @@ class StaffNotesController < ApplicationController
   before_action(:load_staff_note, only: %i[update destroy])
   respond_to(:html, :json)
 
+  openapi("Search Staff Notes", "You must be Janitor+.", login: true) do
+    search(StaffNote) { field(:include_deleted, :boolean) }
+    returns([StaffNote])
+    errors(403)
+  end
   def index
     @user = User.find_by(id: params[:user_id])
     sparams = search_params(StaffNote)
@@ -20,6 +25,11 @@ class StaffNotesController < ApplicationController
     respond_with(@note)
   end
 
+  openapi("Create Staff Note", "You must be Janitor+.") do
+    body(StaffNote, required: %i[body])
+    returns(StaffNote, status: 201)
+    errors(403, 404, 422)
+  end
   def create
     @user = User.find(params[:user_id])
     @staff_note = authorize(StaffNote.new_with_current(:creator, permitted_attributes(StaffNote).merge({ user_id: @user.id })))
@@ -32,16 +42,29 @@ class StaffNotesController < ApplicationController
     end
   end
 
+  openapi("Edit Staff Note", "You must be the creator, or Owner+.") do
+    body(StaffNote)
+    returns(302, "Redirects back, even for JSON")
+    errors(403, 404)
+  end
   def update
     authorize(@staff_note).update_with_current(:updater, permitted_attributes(@staff_note))
     redirect_back_or_to(staff_notes_path)
   end
 
+  openapi("Delete Staff Note", "You must be the creator, or Owner+.") do
+    returns(302, "Redirects back, even for JSON")
+    errors(403, 404)
+  end
   def destroy
     authorize(@staff_note).update_with_current(:updater, is_deleted: true)
     redirect_back_or_to(staff_notes_path)
   end
 
+  openapi("Undelete Staff Note", "You must be the creator, or Owner+.") do
+    returns(302, "Redirects back, even for JSON")
+    errors(403, 404)
+  end
   def undelete
     @staff_note = authorize(StaffNote.find(params[:staff_note_id]))
     @staff_note.update_with_current(:updater, is_deleted: false)

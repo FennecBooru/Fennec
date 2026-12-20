@@ -5,6 +5,10 @@ module Posts
     before_action(:load_reason, only: %i[edit update destroy])
     respond_to(:html, :json)
 
+    openapi("List Post Deletion Reasons", "You must be able to approve posts.", login: true) do
+      returns([PostDeletionReason])
+      errors(403)
+    end
     def index
       @reasons = authorize(PostDeletionReason).html_includes(request, :creator)
                                               .order(order: :asc)
@@ -19,6 +23,15 @@ module Posts
       authorize(PostDeletionReason)
     end
 
+    openapi("Create Post Deletion Reason", "You must be able to approve posts, and be Admin+.") do
+      body(PostDeletionReason, required: %i[reason]) do
+        field(:reason, :string, "Can have %PARENT_ID% and %OTHER_ID% as placeholders.")
+        field(:title, :string, "The title in the quick mod menu. Needs a prompt.")
+        field(:prompt, :string, "The text of the confirmation in the quick mod menu. Needs a title.")
+      end
+      returns(PostDeletionReason, status: 201)
+      errors(403, 422)
+    end
     def create
       @reason = authorize(PostDeletionReason.new_with_current(:creator, permitted_attributes(PostDeletionReason)))
       @reason.save
@@ -28,6 +41,15 @@ module Posts
       end
     end
 
+    openapi("Edit Post Deletion Reason", "You must be able to approve posts, and be Admin+.") do
+      body(PostDeletionReason) do
+        field(:reason, :string, "Can have %PARENT_ID% and %OTHER_ID% as placeholders.")
+        field(:title, :string, "The title in the quick mod menu. Needs a prompt.")
+        field(:prompt, :string, "The text of the confirmation in the quick mod menu. Needs a title.")
+      end
+      returns(204)
+      errors(403, 404, 422)
+    end
     def update
       authorize(@reason)
       @reason.update_with_current(:updater, permitted_attributes(@reason))
@@ -37,6 +59,10 @@ module Posts
       end
     end
 
+    openapi("Delete Post Deletion Reason", "You must be able to approve posts, and be Admin+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       authorize(@reason)
       @reason.destroy_with_current(:destroyer)
@@ -46,6 +72,14 @@ module Posts
       end
     end
 
+    openapi("Reorder Post Deletion Reasons", "You must be able to approve posts, and be Admin+. Every reason has to be included once.") do
+      body([:object]) do
+        field(:id, :integer)
+        field(:order, :integer)
+      end
+      returns(204)
+      errors(400, 403)
+    end
     def reorder
       authorize(PostDeletionReason)
       new_orders = Array(params[:_json]).reject { |o| o[:id].nil? }

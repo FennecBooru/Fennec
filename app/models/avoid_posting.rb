@@ -12,6 +12,11 @@ class AvoidPosting < ApplicationRecord
   # the category for a tag that doesn't exist yet
   attr_accessor(:category)
 
+  openapi_schema do
+    field(:tag_name, :string)
+    field(:category_id, :integer)
+  end
+
   validates(:tag_id, uniqueness: { message: "already has an avoid posting entry" }, unless: -> { tag&.new_record? })
   validates(:details, length: { maximum: 1024 })
   validates(:staff_notes, length: { maximum: 4096 })

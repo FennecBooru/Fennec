@@ -5,6 +5,11 @@ module StaffWikis
     respond_to(:html, :json)
     before_action(:load_staff_wiki)
 
+    openapi("Add Staff Wiki Page Reference", "You must be Janitor+. Links the page to a user, artist, or other page.") do
+      body(StaffWikiRef, required: %i[related_type related_id])
+      returns(StaffWikiRef, status: 201)
+      errors(403, 404, 422)
+    end
     def create
       @reference = authorize(@staff_wiki.references.new(permitted_attributes(StaffWikiRef)))
       @reference.save
@@ -12,6 +17,11 @@ module StaffWikis
       respond_with(@reference, location: staff_wiki_path(@staff_wiki))
     end
 
+    openapi("Bulk Add Staff Wiki Page References", "You must be Janitor+.") do
+      param(:urls, :string, "Links to users, artists, or staff wiki pages, separated by spaces or new lines.", required: true)
+      returns(302, "Redirects to the page, even for JSON")
+      errors(403, 404)
+    end
     def bulk_create
       authorize(StaffWikiRef)
       result = StaffWikiRefParser.parse(params[:urls])
@@ -24,6 +34,10 @@ module StaffWikis
       redirect_to(staff_wiki_path(@staff_wiki), notice: messages.join("; "))
     end
 
+    openapi("Remove Staff Wiki Page Reference", "You must be Janitor+.") do
+      returns(204)
+      errors(403, 404)
+    end
     def destroy
       @reference = authorize(@staff_wiki.references.find(params[:id]))
       @reference.destroy

@@ -10,6 +10,12 @@ class FavoritesController < ApplicationController
   before_action(:throttle_favorites, only: %i[create destroy])
   skip_before_action(:api_check)
 
+  openapi("List Favorites", "If the user has privacy mode enabled, you must be them or Moderator+.", login: true) do
+    param(:user_id, :integer, "Defaults to you.")
+    paginated
+    returns([Favorite])
+    errors(403, 404)
+  end
   def index
     if params[:tags]
       authorize(Favorite)
@@ -31,6 +37,12 @@ class FavoritesController < ApplicationController
     end
   end
 
+  openapi("Create Favorite") do
+    param(:post_id, :integer, required: true)
+    param(:upvote, :boolean, "Also upvotes the post.")
+    returns(Favorite, status: 201)
+    errors(403, 404, 422 => :MessageError)
+  end
   def create
     @post = authorize(Post.find(params[:post_id]), policy_class: FavoritePolicy)
     fav = FavoriteManager.add!(user: CurrentUser.user, post: @post)
@@ -45,6 +57,11 @@ class FavoritesController < ApplicationController
     render_expected_error(422, e.message)
   end
 
+  openapi("Delete Favorite") do
+    path(:id, :integer, "The ID of the post.")
+    returns(204)
+    errors(403, 404, 422 => :MessageError)
+  end
   def destroy
     @post = authorize(Post.find(params[:id]), policy_class: FavoritePolicy)
     FavoriteManager.remove!(user: CurrentUser.user, post: @post)
@@ -55,6 +72,10 @@ class FavoritesController < ApplicationController
     render_expected_error(422, e.message)
   end
 
+  openapi("Clear Favorites", "Deletes all of your favorites. This can only be used once per week.", verb: :put) do
+    returns(204)
+    errors(403, 429)
+  end
   def clear
     authorize(Favorite)
     return if request.get? # will render the confirmation page

@@ -37,6 +37,13 @@ pidfile(ENV["PIDFILE"]) if ENV["PIDFILE"]
 
 require_relative("../app/logical/metrics")
 
+# so the API documentation doesn't have to be built on the first visit, see OpenApi::Page
+on_booted do
+  OpenApi::Page.build!
+rescue StandardError => e
+  Rails.logger.error("The API documentation couldn't be built: #{e.message}")
+end
+
 # Skips loading the exporter entirely when nothing is going to scrape it (i.e. the metrics
 # sidecar containers aren't running either) - see app/logical/metrics.rb for the enablement rules.
 if Metrics.enabled?

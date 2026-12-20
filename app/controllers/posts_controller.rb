@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class PostsController < ApplicationController
+  openapi_skip(:delete, :frame, :uploaders)
+
   requires_feature(:favorites, only: %i[favorites favorite unfavorite])
   respond_to(:html, :json)
   before_action(:ensure_lockdown_disabled, except: %i[index count show show_seq random uploaders search search_definitions])
@@ -10,6 +12,13 @@ class PostsController < ApplicationController
   # if: proc itself instead.
   skip_forgery_protection(if: -> { action_name == "search" && request.post? && request.format.json? })
 
+  openapi("Search Posts") do
+    param(:tags, :string, "A search, like on the site.")
+    param(:md5, :string, "Finds the post with this MD5. Returns a list with one post.")
+    paginated
+    returns([Post])
+    errors(404, 410, 422 => :MessageError)
+  end
   def index
     if params[:md5].present?
       @post = authorize(Post.joins(:media_asset).find_by!("upload_media_assets.md5": params[:md5]))
@@ -32,6 +41,10 @@ class PostsController < ApplicationController
     end
   end
 
+  openapi("Build Post Search", "Turns the values of the advanced search form into a search.", verb: :post) do
+    body { field(:search, :object, "The values of the form, see search definitions.") }
+    returns(:object) { field(:tags, :string) }
+  end
   def search
     authorize(Post)
 
@@ -51,11 +64,21 @@ class PostsController < ApplicationController
   end
 
   # The PostSearch::Fields DSL itself, for API/script consumers building their own search UI.
+  openapi("List Post Search Definitions", "The fields of the advanced search form.") do
+    returns(:object) do
+      field(:categories, [:any])
+      field(:fields, [:any])
+    end
+  end
   def search_definitions
     authorize(Post, :search?)
     render(json: { categories: PostSearch::Fields.categories, fields: PostSearch::Fields.fields.map(&:to_h) })
   end
 
+  openapi("Get Post") do
+    returns(Post)
+    errors(403, 404)
+  end
   def show
     @post = authorize(Post.find(params[:id]))
 
@@ -70,6 +93,12 @@ class PostsController < ApplicationController
     respond_with(@post)
   end
 
+  openapi("Get Next Or Previous Post", "The post after or before this one in a search.") do
+    param(:seq, :string, enum: %w[next prev], default: "next")
+    param(:tags, :string, "The search.")
+    returns(Post)
+    errors(404)
+  end
   def show_seq
     authorize(Post)
     @post = PostSearchContext.new(params, CurrentUser.user).post
@@ -85,6 +114,29 @@ class PostsController < ApplicationController
     end
   end
 
+  openapi("Edit Post") do
+    body(Post) do
+      field(:tag_string, :string, "Replaces all tags.")
+      field(:old_tag_string, :string, "The tags before your edits, used to merge them with edits made at the same time.")
+      field(:tag_string_diff, :string, "Tags to add, or remove with a minus. Used instead of tag_string.")
+      field(:source, :string, "Replaces all sources, one per line.")
+      field(:old_source, :string, "The sources before your edits, used to merge them with edits made at the same time.")
+      field(:source_diff, :string, "Sources to add, or remove with a minus. Used instead of source.")
+      field(:old_parent_id, :integer)
+      field(:old_description, :string)
+      field(:edit_reason, :string)
+      field(:old_rating, :string)
+      field(:ungrouped_tag_string, :string, "The tags that aren't in a character group.")
+      field(:character_groups_attributes, [:object]) do
+        field(:characters, [:string])
+        field(:tags, [:string])
+      end
+      field(:hide_from_anonymous, :boolean)
+      field(:hide_from_search_engines, :boolean)
+    end
+    returns(Post)
+    errors(403, 404, 422 => :MessageError)
+  end
   def update
     @post = authorize(Post.find(params[:id]))
     ensure_can_edit(@post)
@@ -96,6 +148,11 @@ class PostsController < ApplicationController
     respond_with_post_after_update(@post)
   end
 
+  openapi("Revert Post") do
+    param(:version_id, :integer, "The version ID to revert to.", required: true)
+    returns(204)
+    errors(403, 404, 422)
+  end
   def revert
     @post = authorize(Post.find(params[:id]))
     ensure_can_edit(@post)
@@ -106,6 +163,15 @@ class PostsController < ApplicationController
     respond_with(@post, &:js)
   end
 
+  openapi("Copy Notes To Post") do
+    param(:other_post_id, :integer, "The ID of the post to copy the notes to.", required: true)
+    returns(204)
+    returns(:object, "Error", status: 400) do
+      field(:success, :boolean, enum: [false])
+      field(:reason, :string)
+    end
+    errors(403, 404)
+  end
   def copy_notes
     @post = authorize(Post.find(params[:id]))
     ensure_can_edit(@post)
@@ -121,6 +187,13 @@ class PostsController < ApplicationController
     end
   end
 
+  openapi("Count Posts") do
+    param(:tags, :string, "The search to count.")
+    returns(:object) do
+      field(:count, :integer)
+      field(:capped, :boolean, "If there were too many to count exactly.")
+    end
+  end
   def count
     authorize(Post, :index?)
     search = Post.tag_match_current(params[:tags].to_s)
@@ -128,6 +201,11 @@ class PostsController < ApplicationController
     render(json: { count: count, capped: search.count_capped? })
   end
 
+  openapi("Get Random Post") do
+    param(:tags, :string, "Only include posts in this search.")
+    returns(Post)
+    errors(404)
+  end
   def random
     authorize(Post)
     tags = params[:tags] || ""
@@ -138,6 +216,14 @@ class PostsController < ApplicationController
     end
   end
 
+  openapi("Mark Post As Translated") do
+    body(Post) do
+      field(:translation_check, :boolean, "Adds or removes the translation_check tag.")
+      field(:partially_translated, :boolean, "Adds or removes the partially_translated tag.")
+    end
+    returns(Post)
+    errors(403, 404, 422 => :MessageError)
+  end
   def mark_as_translated
     @post = authorize(Post.find(params[:id]))
     ensure_can_edit(@post)
@@ -145,6 +231,10 @@ class PostsController < ApplicationController
     respond_with_post_after_update(@post)
   end
 
+  openapi("Update Post In Eris", "Updates the post in the similar image search.", path: "/posts/{id}/update_eris") do
+    returns(Post)
+    errors(403, 404)
+  end
   def update_eris
     @post = authorize(Post.find(params[:id]))
     @post.update_eris_async
@@ -156,6 +246,14 @@ class PostsController < ApplicationController
     @reason = @post.suggested_deletion_reason
   end
 
+  openapi("Delete Post", "You must be able to approve posts.") do
+    param(:reason, :string, "Needed if the post isn't flagged.")
+    param(:move_favorites, :boolean, "Moves the favorites to the parent.")
+    param(:copy_sources, :boolean, "Copies the sources to the parent.")
+    param(:copy_tags, :boolean, "Copies the tags to the parent.")
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     @post = authorize(Post.find(params[:id]))
     if params[:commit] != "Cancel"
@@ -172,6 +270,10 @@ class PostsController < ApplicationController
     end
   end
 
+  openapi("Undelete Post", "You must be able to approve posts.") do
+    returns(204)
+    errors(403, 404)
+  end
   def undelete
     @post = authorize(Post.find(params[:id]))
     appeal = @post.is_appealed?
@@ -183,18 +285,31 @@ class PostsController < ApplicationController
     respond_with(@post)
   end
 
+  openapi("Finish In Progress Post") do
+    returns(204)
+    errors(403, 404)
+  end
   def finish_in_progress
     @post = authorize(Post.find(params[:id]))
     @post.finish_in_progress!(CurrentUser.user)
     respond_with(@post)
   end
 
+  openapi("Expunge Post", "You must be able to approve posts, and be Admin+. This deletes the files and can't be undone.") do
+    param(:reason, :string)
+    returns(204)
+    errors(403, 404)
+  end
   def expunge
     @post = authorize(Post.find(params[:id]))
     @post.expunge!(CurrentUser.user, reason: params[:reason])
     respond_with(@post)
   end
 
+  openapi("Regenerate Post Thumbnails", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def regenerate_thumbnails
     @post = authorize(Post.find(params[:id]))
     raise(User::PrivilegeError, "Cannot regenerate variants on deleted images") if @post.is_deleted?
@@ -202,6 +317,10 @@ class PostsController < ApplicationController
     respond_with(@post)
   end
 
+  openapi("Regenerate Post Videos", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def regenerate_videos
     @post = authorize(Post.find(params[:id]))
     raise(User::PrivilegeError, "Cannot regenerate variants on deleted images") if @post.is_deleted?
@@ -209,6 +328,10 @@ class PostsController < ApplicationController
     respond_with(@post)
   end
 
+  openapi("Regenerate Post Audio Track", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def regenerate_audio_track
     @post = authorize(Post.find(params[:id]))
     raise(User::PrivilegeError, "Cannot regenerate audio on deleted posts") if @post.is_deleted?
@@ -250,6 +373,12 @@ class PostsController < ApplicationController
     @users = User.where(id: @counts.keys)
   end
 
+  openapi("Add Post To Pool") do
+    param(:pool_id, :integer, "The ID of the pool to add the post to. Mutually exclusive with pool_name.")
+    param(:pool_name, :string, "The name of the pool to add the post to. Mutually exclusive with pool_id.")
+    returns(Pool, status: 201)
+    errors(403, 404, 422)
+  end
   def add_to_pool
     @post = authorize(Post.find(params[:id]))
     if params[:pool_id].present?
@@ -266,6 +395,12 @@ class PostsController < ApplicationController
     respond_with(@pool, location: post_path(@post))
   end
 
+  openapi("Remove Post From Pool") do
+    param(:pool_id, :integer, "The ID of the pool to remove the post from. Mutually exclusive with pool_name.")
+    param(:pool_name, :string, "The name of the pool to remove the post from. Mutually exclusive with pool_id.")
+    returns(Pool, status: 201)
+    errors(403, 404, 422)
+  end
   def remove_from_pool
     @post = authorize(Post.find(params[:id]))
     if params[:pool_id].present?
@@ -307,6 +442,10 @@ class PostsController < ApplicationController
     File.delete(path)
   end
 
+  openapi("Check Post For AI", "You must be able to approve posts. The result is shown on the page it redirects to.") do
+    returns(302, "Redirects back, even for JSON")
+    errors(403, 404)
+  end
   def ai_check
     @post = authorize(Post.find(params[:id]))
     @post.ai_check! => { score:, reason: }
@@ -318,6 +457,11 @@ class PostsController < ApplicationController
     redirect_back_or_to(post_path(@post))
   end
 
+  openapi("Favorite Post") do
+    param(:upvote, :boolean, "Also upvotes the post.")
+    returns(Favorite, status: 201)
+    errors(403, 404, 422 => :MessageError)
+  end
   def favorite
     @post = authorize(Post.find(params[:id]))
     fav = FavoriteManager.add!(user: CurrentUser.user, post: @post)
@@ -333,6 +477,10 @@ class PostsController < ApplicationController
     render_expected_error(422, e.message, format: :json)
   end
 
+  openapi("Unfavorite Post") do
+    returns(Post, status: 201)
+    errors(403, 404, 422 => :MessageError)
+  end
   def unfavorite
     @post = authorize(Post.find(params[:id]))
     FavoriteManager.remove!(user: CurrentUser.user, post: @post)

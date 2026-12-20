@@ -1,10 +1,19 @@
 # frozen_string_literal: true
 
 class PostSetsController < ApplicationController
+  openapi_skip(:maintainers, :post_list)
+
   requires_feature(:post_sets)
   before_action(:ensure_lockdown_disabled, except: %i[index show])
   respond_to(:html, :json)
 
+  openapi("Search Post Sets") do
+    search(PostSet) do
+      field(:post_id, :integer)
+      field(:maintainer_id, :integer, "Ignored if post_id is used.")
+    end
+    returns([PostSet])
+  end
   def index
     authorize(PostSet)
     sp = search_params(PostSet)
@@ -22,6 +31,10 @@ class PostSetsController < ApplicationController
     respond_with(@post_sets)
   end
 
+  openapi("Get Post Set") do
+    returns(PostSet)
+    errors(403, 404)
+  end
   def show
     @post_set = authorize(PostSet.find(params[:id]))
 
@@ -37,6 +50,11 @@ class PostSetsController < ApplicationController
     respond_with(@post_set)
   end
 
+  openapi("Create Post Set") do
+    body(PostSet, required: %i[name shortname])
+    returns(PostSet, status: 201)
+    errors(403, 422)
+  end
   def create
     @post_set = authorize(PostSet.new_with_current(:creator, permitted_attributes(PostSet)))
     @post_set.save
@@ -44,6 +62,11 @@ class PostSetsController < ApplicationController
     respond_with(@post_set)
   end
 
+  openapi("Edit Post Set") do
+    body(PostSet)
+    returns(204)
+    errors(403, 404, 422)
+  end
   def update
     @post_set = authorize(PostSet.find(params[:id]))
     @post_set.update_with_current(:updater, permitted_attributes(@post_set))
@@ -59,6 +82,11 @@ class PostSetsController < ApplicationController
     @post_set = authorize(PostSet.find(params[:id]))
   end
 
+  openapi("Update Post Set Posts") do
+    body { field(:post_ids_string, :string, "Space separated list of post IDs, replaces the current ones.", required: true) }
+    returns(PostSet)
+    errors(403, 404, 422)
+  end
   def update_posts
     @post_set = authorize(PostSet.find(params[:id]))
     @post_set.update_with_current(:updater, update_posts_params)
@@ -68,12 +96,23 @@ class PostSetsController < ApplicationController
     end
   end
 
+  openapi("Delete Post Set") do
+    returns(204)
+    errors(403, 404)
+  end
   def destroy
     @post_set = authorize(PostSet.find(params[:id]))
     @post_set.destroy_with_current(:destroyer)
     respond_with(@post_set)
   end
 
+  openapi("List Post Sets For Select", "The sets you can add posts to, as pairs of the name and ID.", login: true) do
+    returns(:object) do
+      field(:Owned, [[:any]])
+      field(:Maintained, [[:any]])
+    end
+    errors(403)
+  end
   def for_select
     owned = authorize(PostSet).owned_by(CurrentUser.user).order(:name)
     maintained = PostSet.active_maintainer(CurrentUser.user).order(:name)
@@ -86,6 +125,11 @@ class PostSetsController < ApplicationController
     render(json: @for_select)
   end
 
+  openapi("Add Posts To Post Set") do
+    body { field(:post_ids, [:integer], required: true) }
+    returns(PostSet)
+    errors(403, 404, 422)
+  end
   def add_posts
     @post_set = authorize(PostSet.find(params[:id]))
     @post_set.add(add_remove_posts_params.map(&:to_i))
@@ -93,6 +137,11 @@ class PostSetsController < ApplicationController
     respond_with(@post_set, status: 200)
   end
 
+  openapi("Remove Posts From Post Set") do
+    body { field(:post_ids, [:integer], required: true) }
+    returns(PostSet)
+    errors(403, 404, 422)
+  end
   def remove_posts
     @post_set = authorize(PostSet.find(params[:id]))
     @post_set.remove(add_remove_posts_params.map(&:to_i))
@@ -100,6 +149,10 @@ class PostSetsController < ApplicationController
     respond_with(@post_set, status: 200)
   end
 
+  openapi("Clear Post Set Indexing Notice", "You must be Admin+.") do
+    returns(204)
+    errors(403, 404)
+  end
   def clear_indexing
     @post_set = authorize(PostSet.find(params[:id]))
     @post_set.update_column(:is_indexing, false)
@@ -109,6 +162,11 @@ class PostSetsController < ApplicationController
     end
   end
 
+  openapi("Revert Post Set") do
+    param(:version_id, :integer, "The version ID to revert to.", required: true)
+    returns(204)
+    errors(403, 404, 422)
+  end
   def revert
     @post_set = authorize(PostSet.find(params[:id]))
     @version = @post_set.versions.find(params[:version_id])

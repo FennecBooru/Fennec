@@ -6,6 +6,11 @@ module Posts
     before_action(:ensure_lockdown_disabled)
     skip_before_action(:api_check)
 
+    openapi("Search Post Votes", "If you are not Moderator+, you can only see your own votes.", login: true) do
+      search(PostVote, limit: false)
+      returns([PostVote])
+      errors(403)
+    end
     def index
       @post_votes = authorize(PostVote).html_includes(request, :user)
                                        .search_current(search_params(PostVote))
@@ -13,6 +18,18 @@ module Posts
       respond_with(@post_votes)
     end
 
+    openapi("Create Post Vote", "Voting the same way again removes the vote, unless `no_unvote` is set.") do
+      param(:score, :integer, required: true, enum: [-1, 1])
+      param(:no_unvote, :boolean)
+      returns(:object) do
+        field(:score, :integer)
+        field(:up, :integer)
+        field(:down, :integer)
+        field(:our_score, :integer)
+        field(:is_locked, :boolean)
+      end
+      errors(403, 404, 422 => :MessageError)
+    end
     def create
       authorize(PostVote)
       @post = Post.find(params[:post_id])
@@ -28,6 +45,10 @@ module Posts
       render_expected_error(422, e)
     end
 
+    openapi("Delete Post Vote") do
+      returns(204)
+      errors(403, 404, 422 => :MessageError)
+    end
     def destroy
       authorize(PostVote)
       @post = Post.find(params[:post_id])
@@ -36,6 +57,11 @@ module Posts
       render_expected_error(422, e)
     end
 
+    openapi("Lock Post Votes", "You must be Moderator+.") do
+      param(:ids, :string, "The IDs of the post votes, separated by commas.", required: true)
+      returns(204)
+      errors(403)
+    end
     def lock
       authorize(PostVote)
       ids = params[:ids].split(",")
@@ -45,6 +71,11 @@ module Posts
       end
     end
 
+    openapi("Delete Post Votes", "You must be Admin+.") do
+      param(:ids, :string, "The IDs of the post votes, separated by commas.", required: true)
+      returns(204)
+      errors(403)
+    end
     def delete
       authorize(PostVote)
       ids = params[:ids].split(",")

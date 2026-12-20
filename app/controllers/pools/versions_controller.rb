@@ -5,6 +5,10 @@ module Pools
     requires_feature(:pools)
     respond_to(:html, :json)
 
+    openapi("Search Pool Versions") do
+      search(PoolVersion)
+      returns([PoolVersion])
+    end
     def index
       if (pool_id = params.dig(:search, :pool_id)).present?
         @pool = Pool.find_by(id: pool_id)
@@ -20,6 +24,10 @@ module Pools
       @pool_version = authorize(PoolVersion.find(params[:id]))
     end
 
+    openapi("Undo Pool Version") do
+      returns(204)
+      errors(403, 404, 422 => :MessageError)
+    end
     def undo
       @pool_version = authorize(PoolVersion.find(params[:id]))
       @pool_version.undo!(CurrentUser.user)

@@ -102,8 +102,8 @@ document_store_client.cat.indices(index: "*_test-p*", format: "json").each do |r
   document_store_client.indices.delete(index: row["index"]) unless IsolatedDatabase.pid_alive?(index_pid)
 end
 
-# Same reaping for storage directories left behind the same way.
-Rails.root.glob("tmp/test-storage2-p*").each do |dir|
+# Same reaping for storage and API documentation directories left behind the same way.
+Rails.root.glob("tmp/{test-storage2,openapi-test}-p*").each do |dir|
   dir_pid = File.basename(dir)[/-p(\d+)/, 1]&.to_i
   next unless dir_pid
   FileUtils.rm_rf(dir) unless IsolatedDatabase.pid_alive?(dir_pid)
@@ -121,6 +121,7 @@ PostVersion.document_store.create_index!(delete_existing: true)
 # processes (below) run test methods directly rather than going through Minitest.run, so this never
 # fires in them; parallelize_teardown is their equivalent.
 Minitest.after_run do
+  FileUtils.rm_rf(OpenApi::Page.directory)
   Post.document_store.delete_index!
   PostVersion.document_store.delete_index!
   Cache.redis.keys("*").each { |key| Cache.redis.del(key) }
@@ -223,6 +224,7 @@ class ActiveSupport::TestCase # rubocop:disable Style/ClassAndModuleChildren
   end
 
   parallelize_teardown do |_worker|
+    FileUtils.rm_rf(OpenApi::Page.directory)
     [Post, PostVersion].each { |klass| klass.document_store.delete_index! }
     Cache.redis.keys("*").each { |key| Cache.redis.del(key) }
   end
@@ -275,6 +277,7 @@ class ActionDispatch::IntegrationTest # rubocop:disable Style/ClassAndModuleChil
   include(TestHelpers::Common)
   include(TestHelpers::AssertMethods)
   include(TestHelpers::AuthMethods)
+  include(TestHelpers::OpenApiMethods)
 
   def self.better_let(name, &)
     name = name.to_s

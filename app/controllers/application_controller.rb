@@ -3,6 +3,8 @@
 require("timeout")
 
 class ApplicationController < ActionController::Base
+  extend(OpenApi::Documentable)
+
   class APIThrottled < StandardError; end
   class FeatureUnavailable < StandardError; end
   class RequestTimeoutError < StandardError; end

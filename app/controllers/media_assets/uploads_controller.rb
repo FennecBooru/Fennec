@@ -2,6 +2,21 @@
 
 module MediaAssets
   class UploadsController < BaseController
+    openapi("Finish Upload", "After every chunk has been sent.") do
+      returns(:object, "When the post was created") do
+        field(:success, :boolean, enum: [true])
+        field(:location, :string)
+        field(:post_id, :integer)
+        field(:upload_id, :integer)
+      end
+      returns(:object, "When the file is a duplicate", status: 412) do
+        field(:success, :boolean, enum: [false])
+        field(:reason, :string, enum: %w[duplicate])
+        field(:location, :string)
+        field(:post_id, :integer)
+      end
+      errors(403, 404, 422 => :MessageError)
+    end
     def finalize
       @asset = authorize(asset_class.find(params[:id]))
       @asset.finalize!

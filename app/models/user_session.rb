@@ -24,7 +24,7 @@ class UserSession < ApplicationRecord
       super
         .field(:user_agent)
         .field(:revoked_reason)
-        .custom(:ip_addr, ->(q, v) { q.where.inet_contains_or_equals(created_ip: v).or(q.where.inet_contains_or_equals(last_ip: v)) })
+        .custom(:ip_addr, ->(q, v) { q.where.inet_contains_or_equals(created_ip: v).or(q.where.inet_contains_or_equals(last_ip: v)) }, type: :inet)
         .custom(:is_active, ->(q, v) { v.to_s.truthy? ? q.active : q.where.not(id: q.active) })
         .association(:user)
     end
