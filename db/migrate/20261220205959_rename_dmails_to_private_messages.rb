@@ -31,6 +31,7 @@ class RenameDmailsToPrivateMessages < ActiveRecord::Migration[8.1]
     rename_values("dmail", "private_message", "Dmail", "PrivateMessage")
     PREFERENCES.each { |from, to| rename_preference(from, to) }
     rename_constraints("dmail", "private_message")
+    rename_foreign_keys(TABLES.values)
   end
 
   def down
@@ -39,6 +40,7 @@ class RenameDmailsToPrivateMessages < ActiveRecord::Migration[8.1]
     rename_values("private_message", "dmail", "PrivateMessage", "Dmail")
     INDEXES.each { |index| rename_index(:private_messages, "index_private_messages_on_#{index}", "index_dmails_on_#{index}") }
     TABLES.each { |from, to| rename_table(to, from) }
+    rename_foreign_keys(TABLES.keys)
     rename_column(:users, :unread_private_message_count, :unread_dmail_count)
     remove_column(:admin_config, :private_message_plural_name)
     remove_column(:admin_config, :private_message_name)
@@ -51,6 +53,16 @@ class RenameDmailsToPrivateMessages < ActiveRecord::Migration[8.1]
   def rename_constraints(from, to)
     select_rows("SELECT conrelid::regclass::text, conname FROM pg_constraint WHERE contype = 'n' AND conname LIKE '%#{from}%' AND conrelid::regclass::text IN ('admin_config', 'users', 'private_messages', 'private_message_filters')").each do |table, name|
       execute("ALTER TABLE #{table} RENAME CONSTRAINT #{name} TO #{name.gsub(from, to)}")
+    end
+  end
+
+  # foreign key names come from their table, and are also kept when it's renamed
+  def rename_foreign_keys(tables)
+    tables.each do |table|
+      foreign_keys(table).each do |key|
+        name = connection.send(:foreign_key_name, table, column: key.column)
+        execute("ALTER TABLE #{table} RENAME CONSTRAINT #{key.name} TO #{name}") if key.name != name
+      end
     end
   end
 

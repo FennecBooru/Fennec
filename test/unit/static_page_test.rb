@@ -82,10 +82,10 @@ class StaticPageTest < ActionDispatch::IntegrationTest
     get("/static/nonexistent")
 
     assert_response(:not_found)
-    get("/static/theme")
+    get("/static/keyboard_shortcuts")
 
     assert_response(:success)
-    assert_select("body.a-theme #a-theme")
+    assert_select("body.a-keyboard-shortcuts #a-keyboard-shortcuts")
     assert_select("body[class*='p-']", count: 0)
   end
 

@@ -10108,11 +10108,11 @@ ALTER TABLE ONLY public.bulk_update_requests
 
 
 --
--- Name: private_messages fk_rails_22dbb958ad; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: private_messages fk_rails_2714980aa9; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.private_messages
-    ADD CONSTRAINT fk_rails_22dbb958ad FOREIGN KEY (from_id) REFERENCES public.users(id);
+    ADD CONSTRAINT fk_rails_2714980aa9 FOREIGN KEY (respond_to_id) REFERENCES public.users(id);
 
 
 --
@@ -10284,14 +10284,6 @@ ALTER TABLE ONLY public.ticket_messages
 
 
 --
--- Name: private_messages fk_rails_3a06762382; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.private_messages
-    ADD CONSTRAINT fk_rails_3a06762382 FOREIGN KEY (parent_id) REFERENCES public.private_messages(id);
-
-
---
 -- Name: post_replacements fk_rails_3ddcb25767; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10372,14 +10364,6 @@ ALTER TABLE ONLY public.forum_topics
 
 
 --
--- Name: private_messages fk_rails_46910c4d2c; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.private_messages
-    ADD CONSTRAINT fk_rails_46910c4d2c FOREIGN KEY (to_id) REFERENCES public.users(id);
-
-
---
 -- Name: forum_post_votes fk_rails_46ac054a95; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10393,6 +10377,14 @@ ALTER TABLE ONLY public.forum_post_votes
 
 ALTER TABLE ONLY public.post_appeals
     ADD CONSTRAINT fk_rails_47c5198d12 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
+-- Name: private_messages fk_rails_48b3f6290b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.private_messages
+    ADD CONSTRAINT fk_rails_48b3f6290b FOREIGN KEY (parent_id) REFERENCES public.private_messages(id);
 
 
 --
@@ -10652,14 +10644,6 @@ ALTER TABLE ONLY public.mascots
 
 
 --
--- Name: private_messages fk_rails_64867f7932; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.private_messages
-    ADD CONSTRAINT fk_rails_64867f7932 FOREIGN KEY (respond_to_id) REFERENCES public.users(id);
-
-
---
 -- Name: staff_file_media_assets fk_rails_64fbaec366; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10692,19 +10676,19 @@ ALTER TABLE ONLY public.user_name_change_requests
 
 
 --
+-- Name: private_message_filters fk_rails_68af0bbc38; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.private_message_filters
+    ADD CONSTRAINT fk_rails_68af0bbc38 FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: post_flags fk_rails_68fe8072b5; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.post_flags
     ADD CONSTRAINT fk_rails_68fe8072b5 FOREIGN KEY (creator_id) REFERENCES public.users(id);
-
-
---
--- Name: private_message_filters fk_rails_6a7e17c8ba; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.private_message_filters
-    ADD CONSTRAINT fk_rails_6a7e17c8ba FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -10865,6 +10849,14 @@ ALTER TABLE ONLY public.passkeys
 
 ALTER TABLE ONLY public.tag_aliases
     ADD CONSTRAINT fk_rails_90fd158a45 FOREIGN KEY (forum_topic_id) REFERENCES public.forum_topics(id) ON DELETE SET NULL;
+
+
+--
+-- Name: private_messages fk_rails_9218b649bb; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.private_messages
+    ADD CONSTRAINT fk_rails_9218b649bb FOREIGN KEY (to_id) REFERENCES public.users(id);
 
 
 --
@@ -11545,6 +11537,14 @@ ALTER TABLE ONLY public.tag_aliases
 
 ALTER TABLE ONLY public.comments
     ADD CONSTRAINT fk_rails_e60a6a2a4f FOREIGN KEY (warning_user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: private_messages fk_rails_e69b259016; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.private_messages
+    ADD CONSTRAINT fk_rails_e69b259016 FOREIGN KEY (from_id) REFERENCES public.users(id);
 
 
 --
