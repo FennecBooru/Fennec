@@ -349,6 +349,20 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
           assert_equal(post.find_variant(:original, "mp4").file_url(user: User.anonymous), video["variants"]["mp4"]["url"])
         end
 
+        should("leave out variants that aren't generated yet") do
+          post = create(:webm_post)
+          asset = post.media_asset.reload
+          asset.update_columns(variants_data: asset.variants_data.reject { |v| v["video"] })
+          UploadMediaAsset.any_instance.expects(:open_file).never
+          get(post_path(post, format: :json))
+
+          assert_response(:success)
+          variants = response.parsed_body["variants"]
+
+          assert_predicate(variants, :any?)
+          assert(variants.none? { |v| v["video"] })
+        end
+
         should("list tags without categories with compat by default") do
           get(post_path(@post, format: :json), params: { compat: "e621" })
 
