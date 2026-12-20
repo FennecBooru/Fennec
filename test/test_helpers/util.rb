@@ -59,9 +59,16 @@ module TestHelpers
       Post.any_instance.stubs(:skip_index_update).returns(false)
       PostVersion.any_instance.stubs(:skip_index_update).returns(false)
 
-      # This seems slightly faster than deleting and recreating the index
-      Post.document_store.delete_by_query(query: "*", body: {})
-      Post.document_store.refresh_index!
+      # This seems slightly faster than deleting and recreating the index. Updates from earlier tests
+      # can still be landing, so conflicts are retried instead of failing or leaving documents behind
+      [Post, PostVersion].each do |model|
+        store = model.document_store
+        3.times do
+          store.refresh_index!
+          store.client.delete_by_query(index: store.index_name, q: "*", body: {}, conflicts: "proceed", refresh: true)
+          break if store.client.count(index: store.index_name)["count"] == 0
+        end
+      end
     end
 
     def mock_request(remote_ip: "127.0.0.1", host: "localhost", user_agent: "Firefox", session_id: "1234", parameters: {})
