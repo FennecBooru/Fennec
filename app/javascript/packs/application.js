@@ -5,7 +5,10 @@ function importAll (r) {
   r.keys().forEach(r);
 }
 
-export { default as $ } from "jquery";
+import $ from "jquery";
+// inline view scripts use the global, jquery 4 no longer sets it
+window.$ = window.jQuery = $;
+export { $ };
 
 import Rails from "@rails/ujs";
 Rails.start();
