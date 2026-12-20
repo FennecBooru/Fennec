@@ -2109,11 +2109,12 @@ class Post < ApplicationRecord
     end
 
     def variants(user)
-      results = []
-      media_asset.variants_images_first.without(media_asset.original).each do |variant|
-        results << variant.cached_hash.merge(url: visible?(user) ? variant.file_url(user: user) : nil)
+      # only generated variants, cached_hash reads the whole original file for the rest
+      generated = media_asset.variants_data.to_set { |v| [v["type"], v["ext"]] }
+      media_asset.variants_images_first.without(media_asset.original).filter_map do |variant|
+        next unless generated.include?([variant.type.to_s, variant.ext])
+        variant.cached_hash.merge(url: visible?(user) ? variant.file_url(user: user) : nil)
       end
-      results
     end
 
     def audio_tracks_for_api(user)
