@@ -148,13 +148,13 @@ GEM
     drb (2.2.3)
     dry-initializer (3.2.0)
     dtext_rb (1.15.11)
-    elastic-transport (8.6.0)
+    elastic-transport (8.6.2)
       faraday (< 3)
       multi_json
-    elasticsearch (9.5.0)
+    elasticsearch (9.6.0)
       elastic-transport (~> 8.3)
-      elasticsearch-api (= 9.5.0)
-    elasticsearch-api (9.5.0)
+      elasticsearch-api (= 9.6.0)
+    elasticsearch-api (9.6.0)
       base64
       multi_json
     erb (6.0.7)
@@ -591,7 +591,7 @@ DEPENDENCIES
   dotenv
   draper
   dtext_rb
-  elasticsearch (~> 9.5.0)
+  elasticsearch (~> 9.6.0)
   factory_bot_rails
   faker
   faraday
