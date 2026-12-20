@@ -1,0 +1,19 @@
+# nothing outside the containers needs these in CI, and a host port that's already taken on the
+# runner would stop the services from starting
+services:
+  clickhouse:
+    ports: !reset []
+  discordbot:
+    ports: !reset []
+  elasticsearch:
+    ports: !reset []
+  fennec:
+    ports: !reset []
+  nginx:
+    ports: !reset []
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  reports:
+    ports: !reset []

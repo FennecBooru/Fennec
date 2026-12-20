@@ -20,5 +20,7 @@ runs:
       run: |
         docker load --input /tmp/${{ inputs.name }}.tar
     - name: Set docker run command
-      run: echo "DOCKER_RUN=docker compose run -e CI=true" >> "$GITHUB_ENV"
+      run: |
+        echo "DOCKER_RUN=docker compose run -e CI=true" >> "$GITHUB_ENV"
+        echo "COMPOSE_FILE=docker-compose.yml:.github/docker-compose.ci.yml" >> "$GITHUB_ENV"
       shell: bash
