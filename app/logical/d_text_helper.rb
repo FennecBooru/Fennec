@@ -117,6 +117,11 @@ module DTextHelper
         end
       end
     end
+
+    # shows "message #1" as whatever they're called
+    fragment.css("a.dtext-message-id-link").each do |node|
+      node.content = node.content.sub("message", PrivateMessages.singular)
+    end
     fragment.to_s
   end
 

@@ -49,7 +49,7 @@ module UserPreference
   define(:enable_safe_mode, settable: true)
   define(:disable_responsive_mode, settable: true)
   define(:no_flagging, private: false, editable_by: :is_admin?, description: "flagging ban", keep_on_deletion: true)
-  define(:disable_user_dmails, settable: true, public: true)
+  define(:disable_private_messages, settable: true, public: true)
   define(:enable_compact_uploader)
   define(:no_replacements, private: false, editable_by: :is_admin?, description: "replacements ban", keep_on_deletion: true)
   define(:move_related_thumbnails, settable: true)
@@ -70,6 +70,6 @@ module UserPreference
   define(:age_verified, private: false, editable_by: :is_owner?)
   define(:can_upload_in_progress, public: true, editable_by: :is_admin?, description: "upload in-progress posts", revoke_on_ban: true)
   define(:disable_character_tag_grouping, settable: true)
-  define(:allow_dmail_api, editable_by: :is_admin?, description: "dmail creation api access", revoke_on_ban: true)
+  define(:allow_private_message_api, editable_by: :is_admin?, description: "private message creation api access", revoke_on_ban: true)
   define(:can_manage_oauth_applications, editable_by: :is_admin?, description: "oauth application management", revoke_on_ban: true)
 end

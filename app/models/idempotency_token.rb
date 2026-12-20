@@ -2,7 +2,7 @@
 
 class IdempotencyToken < ApplicationRecord
   class Error < StandardError; end
-  RESOURCE_TYPES = %w[Ban BulkUpdateRequest Comment Dmail ForumPost ForumTopic NewsUpdate PostFlag StaffNote TagAlias TagImplication Ticket TicketMessage UserFeedback].freeze
+  RESOURCE_TYPES = %w[Ban BulkUpdateRequest Comment PrivateMessage ForumPost ForumTopic NewsUpdate PostFlag StaffNote TagAlias TagImplication Ticket TicketMessage UserFeedback].freeze
   belongs_to_user(:user)
   before_validation(:set_expiry, if: -> { expires_at.nil? })
   validates(:resource_type, inclusion: { in: RESOURCE_TYPES })

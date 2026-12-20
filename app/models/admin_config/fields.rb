@@ -10,6 +10,11 @@ class AdminConfig
         def usable?(user)
           AdminConfig.usable?(user, attribute)
         end
+
+        # can be lambdas, for ones that change
+        def name
+          super.respond_to?(:call) ? super.call : super
+        end
       end
     end
 
@@ -53,7 +58,7 @@ class AdminConfig
       def create_struct(name, *attrs)
         name = name.to_s.camelcase.to_sym
         return AdminConfig::Fields::Structs.const_get(name) if AdminConfig::Fields::Structs.const_defined?(name)
-        AdminConfig::Fields::Structs.const_set(name, Struct.new(:type, :category, :attribute, :name, :bypass?, :hint, :disabled?, :input_options, *attrs.map(&:to_sym)).include(AdminConfig::Fields::Structs::Common))
+        AdminConfig::Fields::Structs.const_set(name, Struct.new(:type, :category, :attribute, :name, :bypass?, :hint, :disabled?, :input_options, *attrs.map(&:to_sym)).prepend(AdminConfig::Fields::Structs::Common))
       end
 
       def add_select_field(attribute, options, category: nil, name: attribute.to_s.titleize, hint: nil, disabled: false, input_options: {}, **extra)
@@ -125,10 +130,10 @@ class AdminConfig
       add_number_field(:post_vote_limit, name: "Hourly Post Vote Limit")
       add_number_field(:forum_vote_limit, name: "Hourly Forum Vote Limit")
       add_number_field(:post_set_create_limit, name: "Hourly Post Set Creation Limit")
-      add_number_field(:dmail_minute_limit, name: "Per-Minute DMail Limit")
-      add_number_field(:dmail_hour_limit, name: "Hourly DMail Limit")
-      add_number_field(:dmail_day_limit, name: "Daily DMail Limit")
-      add_number_field(:dmail_restricted_day_limit, name: "Restricted Daily DMail Limit Limit")
+      add_number_field(:private_message_minute_limit, name: -> { "Per-Minute #{PrivateMessages.singular} Limit" })
+      add_number_field(:private_message_hour_limit, name: -> { "Hourly #{PrivateMessages.singular} Limit" })
+      add_number_field(:private_message_day_limit, name: -> { "Daily #{PrivateMessages.singular} Limit" })
+      add_number_field(:private_message_restricted_day_limit, name: -> { "Restricted Daily #{PrivateMessages.singular} Limit" })
       add_number_field(:tag_suggestion_limit, name: "Hourly Alias/Implication Suggestion Limit")
       add_number_field(:artist_edit_limit, name: "Hourly Artist Edit Limit")
       add_number_field(:character_edit_limit, name: "Hourly Character Edit Limit")
@@ -170,7 +175,7 @@ class AdminConfig
       add_number_field(:max_numbered_pages)
       add_number_field(:max_per_page)
       add_number_field(:comment_max_size)
-      add_number_field(:dmail_max_size, name: "DMail Max Size")
+      add_number_field(:private_message_max_size, name: -> { "#{PrivateMessages.singular} Max Size" })
       add_number_field(:forum_post_max_size)
       add_number_field(:forum_category_description_max_size)
       add_number_field(:note_max_size)
@@ -213,6 +218,8 @@ class AdminConfig
       add_text_field(:app_description, large: true, input_options: { size: "60x2" })
       add_text_field(:system_user_name)
       add_text_field(:anonymous_user_name)
+      add_text_field(:private_message_name, hint: "What a message between users is called on the site")
+      add_text_field(:private_message_plural_name, hint: "The same, for more than one of them")
       add_number_field(:alias_category_change_cutoff)
       add_number_field(:records_per_page)
       add_text_field(:safeblocked_tags, large: true, hint: "separate by a comma and space", input_options: { size: "30x1" })
@@ -307,7 +314,7 @@ class AdminConfig
       add_boolean_field(:enable_pool_artists, hint: "Show the artists of each pool's posts on the pool list, and allow searching pools by artist. Has no effect if pools are disabled")
       add_boolean_field(:enable_forums, hint: "Enable the forums. When disabled, alias, implication, and bulk update requests never create or update forum topics")
       add_boolean_field(:enable_discord, hint: "Show the Discord links and page. Unlike the Discord lockdown, this also hides it from staff")
-      add_boolean_field(:enable_user_dmails, name: "Enable DMails Between Members", hint: "Let members message each other. When disabled, existing messages can still be read, messages to and from staff still work, and so do automated ones")
+      add_boolean_field(:enable_user_private_messages, name: -> { "Enable #{PrivateMessages.plural} Between Members" }, hint: "Let members message each other. When disabled, existing messages can still be read, messages to and from staff still work, and so do automated ones")
       add_boolean_field(:enable_tag_change_requests, hint: "Let members request aliases, implications, and bulk updates. When disabled, only staff can make new ones, and existing requests can still be handled")
       add_boolean_field(:enable_user_feedback, name: "Enable Records", hint: "Enable user records (feedback). Disabling it keeps existing records, but hides them, and bans stop creating one")
       add_boolean_field(:enable_rules, hint: "Enable the rules page, rule categories, and quick rules. Disabling it also removes the record builder from bans and feedback")

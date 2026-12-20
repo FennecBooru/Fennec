@@ -112,13 +112,13 @@ CREATE TABLE public.admin_config (
     comment_vote_limit_bypass integer DEFAULT 15 NOT NULL,
     post_vote_limit integer DEFAULT 1000 NOT NULL,
     post_vote_limit_bypass integer DEFAULT 15 NOT NULL,
-    dmail_minute_limit integer DEFAULT 2 NOT NULL,
-    dmail_minute_limit_bypass integer DEFAULT 20 NOT NULL,
-    dmail_hour_limit integer DEFAULT 30 NOT NULL,
-    dmail_hour_limit_bypass integer DEFAULT 20 NOT NULL,
-    dmail_day_limit integer DEFAULT 60 NOT NULL,
-    dmail_day_limit_bypass integer DEFAULT 20 NOT NULL,
-    dmail_restricted_day_limit integer DEFAULT 5 NOT NULL,
+    private_message_minute_limit integer DEFAULT 2 NOT NULL,
+    private_message_minute_limit_bypass integer DEFAULT 20 NOT NULL,
+    private_message_hour_limit integer DEFAULT 30 NOT NULL,
+    private_message_hour_limit_bypass integer DEFAULT 20 NOT NULL,
+    private_message_day_limit integer DEFAULT 60 NOT NULL,
+    private_message_day_limit_bypass integer DEFAULT 20 NOT NULL,
+    private_message_restricted_day_limit integer DEFAULT 5 NOT NULL,
     tag_suggestion_limit integer DEFAULT 15 NOT NULL,
     tag_suggestion_limit_bypass integer DEFAULT 15 NOT NULL,
     forum_vote_limit integer DEFAULT 25 NOT NULL,
@@ -154,7 +154,7 @@ CREATE TABLE public.admin_config (
     max_numbered_pages integer DEFAULT 1000 NOT NULL,
     max_per_page integer DEFAULT 500 NOT NULL,
     comment_max_size integer DEFAULT 10000 NOT NULL,
-    dmail_max_size integer DEFAULT 50000 NOT NULL,
+    private_message_max_size integer DEFAULT 50000 NOT NULL,
     forum_post_max_size integer DEFAULT 50000 NOT NULL,
     forum_category_description_max_size integer DEFAULT 250 NOT NULL,
     note_max_size integer DEFAULT 1000 NOT NULL,
@@ -311,12 +311,14 @@ CREATE TABLE public.admin_config (
     enable_post_replacements boolean DEFAULT true NOT NULL,
     enable_audio_tracks boolean DEFAULT true NOT NULL,
     enable_favorites boolean DEFAULT true NOT NULL,
-    enable_user_dmails boolean DEFAULT true NOT NULL,
+    enable_user_private_messages boolean DEFAULT true NOT NULL,
     enable_tag_change_requests boolean DEFAULT true NOT NULL,
     plugin_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     related_tag_limit jsonb DEFAULT '{"0": 300}'::jsonb NOT NULL,
     wiki_page_max_featured_posts integer DEFAULT 6 NOT NULL,
-    max_staff_file_sizes jsonb DEFAULT '{"7z": 100, "csv": 100, "gif": 100, "jpg": 100, "log": 100, "mp4": 100, "png": 100, "txt": 100, "zip": 100, "json": 100, "webm": 100, "webp": 100}'::jsonb NOT NULL
+    max_staff_file_sizes jsonb DEFAULT '{"7z": 100, "csv": 100, "gif": 100, "jpg": 100, "log": 100, "mp4": 100, "png": 100, "txt": 100, "zip": 100, "json": 100, "webm": 100, "webp": 100}'::jsonb NOT NULL,
+    private_message_name character varying DEFAULT 'DMail'::character varying NOT NULL,
+    private_message_plural_name character varying DEFAULT 'DMails'::character varying NOT NULL
 );
 
 
@@ -1260,81 +1262,6 @@ CREATE SEQUENCE public.destroyed_posts_id_seq
 --
 
 ALTER SEQUENCE public.destroyed_posts_id_seq OWNED BY public.destroyed_posts.id;
-
-
---
--- Name: dmail_filters; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.dmail_filters (
-    id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    words text NOT NULL,
-    created_at timestamp without time zone NOT NULL,
-    updated_at timestamp without time zone NOT NULL
-);
-
-
---
--- Name: dmail_filters_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.dmail_filters_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: dmail_filters_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.dmail_filters_id_seq OWNED BY public.dmail_filters.id;
-
-
---
--- Name: dmails; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.dmails (
-    id bigint NOT NULL,
-    from_id bigint NOT NULL,
-    to_id bigint NOT NULL,
-    title text NOT NULL,
-    body text NOT NULL,
-    is_read boolean DEFAULT false NOT NULL,
-    created_at timestamp without time zone NOT NULL,
-    updated_at timestamp without time zone NOT NULL,
-    from_ip_addr inet NOT NULL,
-    key character varying DEFAULT ''::character varying NOT NULL,
-    respond_to_id bigint,
-    is_spam boolean DEFAULT false NOT NULL,
-    is_deleted_by_sender boolean DEFAULT false NOT NULL,
-    is_deleted_by_recipient boolean DEFAULT false NOT NULL,
-    parent_id bigint,
-    reference_data jsonb DEFAULT '{}'::jsonb NOT NULL
-);
-
-
---
--- Name: dmails_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.dmails_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: dmails_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.dmails_id_seq OWNED BY public.dmails.id;
 
 
 --
@@ -3401,6 +3328,81 @@ ALTER SEQUENCE public.posts_id_seq OWNED BY public.posts.id;
 
 
 --
+-- Name: private_message_filters; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.private_message_filters (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    words text NOT NULL,
+    created_at timestamp without time zone NOT NULL,
+    updated_at timestamp without time zone NOT NULL
+);
+
+
+--
+-- Name: private_message_filters_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.private_message_filters_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: private_message_filters_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.private_message_filters_id_seq OWNED BY public.private_message_filters.id;
+
+
+--
+-- Name: private_messages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.private_messages (
+    id bigint NOT NULL,
+    from_id bigint NOT NULL,
+    to_id bigint NOT NULL,
+    title text NOT NULL,
+    body text NOT NULL,
+    is_read boolean DEFAULT false NOT NULL,
+    created_at timestamp without time zone NOT NULL,
+    updated_at timestamp without time zone NOT NULL,
+    from_ip_addr inet NOT NULL,
+    key character varying DEFAULT ''::character varying NOT NULL,
+    respond_to_id bigint,
+    is_spam boolean DEFAULT false NOT NULL,
+    is_deleted_by_sender boolean DEFAULT false NOT NULL,
+    is_deleted_by_recipient boolean DEFAULT false NOT NULL,
+    parent_id bigint,
+    reference_data jsonb DEFAULT '{}'::jsonb NOT NULL
+);
+
+
+--
+-- Name: private_messages_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.private_messages_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: private_messages_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.private_messages_id_seq OWNED BY public.private_messages.id;
+
+
+--
 -- Name: quick_rules; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4793,7 +4795,7 @@ CREATE TABLE public.users (
     per_page integer DEFAULT 100 NOT NULL,
     custom_style text DEFAULT ''::text NOT NULL,
     last_ip_addr inet,
-    unread_dmail_count integer DEFAULT 0 NOT NULL,
+    unread_private_message_count integer DEFAULT 0 NOT NULL,
     profile_about text DEFAULT ''::text NOT NULL,
     profile_artinfo text DEFAULT ''::text NOT NULL,
     avatar_id bigint,
@@ -5097,20 +5099,6 @@ ALTER TABLE ONLY public.db_exports ALTER COLUMN id SET DEFAULT nextval('public.d
 --
 
 ALTER TABLE ONLY public.destroyed_posts ALTER COLUMN id SET DEFAULT nextval('public.destroyed_posts_id_seq'::regclass);
-
-
---
--- Name: dmail_filters id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.dmail_filters ALTER COLUMN id SET DEFAULT nextval('public.dmail_filters_id_seq'::regclass);
-
-
---
--- Name: dmails id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.dmails ALTER COLUMN id SET DEFAULT nextval('public.dmails_id_seq'::regclass);
 
 
 --
@@ -5461,6 +5449,20 @@ ALTER TABLE ONLY public.posts ALTER COLUMN id SET DEFAULT nextval('public.posts_
 --
 
 ALTER TABLE ONLY public.posts ALTER COLUMN change_seq SET DEFAULT nextval('public.posts_change_seq_seq'::regclass);
+
+
+--
+-- Name: private_message_filters id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.private_message_filters ALTER COLUMN id SET DEFAULT nextval('public.private_message_filters_id_seq'::regclass);
+
+
+--
+-- Name: private_messages id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.private_messages ALTER COLUMN id SET DEFAULT nextval('public.private_messages_id_seq'::regclass);
 
 
 --
@@ -5931,22 +5933,6 @@ ALTER TABLE ONLY public.destroyed_posts
 
 
 --
--- Name: dmail_filters dmail_filters_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.dmail_filters
-    ADD CONSTRAINT dmail_filters_pkey PRIMARY KEY (id);
-
-
---
--- Name: dmails dmails_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.dmails
-    ADD CONSTRAINT dmails_pkey PRIMARY KEY (id);
-
-
---
 -- Name: domain_icon_media_assets domain_icon_media_assets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -6378,6 +6364,22 @@ ALTER TABLE ONLY public.post_votes
 
 ALTER TABLE ONLY public.posts
     ADD CONSTRAINT posts_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: private_message_filters private_message_filters_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.private_message_filters
+    ADD CONSTRAINT private_message_filters_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: private_messages private_messages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.private_messages
+    ADD CONSTRAINT private_messages_pkey PRIMARY KEY (id);
 
 
 --
@@ -7336,55 +7338,6 @@ CREATE INDEX index_db_exports_on_date ON public.db_exports USING btree (date);
 --
 
 CREATE UNIQUE INDEX index_db_exports_on_name_and_date ON public.db_exports USING btree (name, date);
-
-
---
--- Name: index_dmail_filters_on_user_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE UNIQUE INDEX index_dmail_filters_on_user_id ON public.dmail_filters USING btree (user_id);
-
-
---
--- Name: index_dmails_on_from_ip_addr; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_dmails_on_from_ip_addr ON public.dmails USING btree (from_ip_addr);
-
-
---
--- Name: index_dmails_on_is_read; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_dmails_on_is_read ON public.dmails USING btree (is_read);
-
-
---
--- Name: index_dmails_on_lower_body_trgm; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_dmails_on_lower_body_trgm ON public.dmails USING gin (lower(body) public.gin_trgm_ops);
-
-
---
--- Name: index_dmails_on_parent_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_dmails_on_parent_id ON public.dmails USING btree (parent_id);
-
-
---
--- Name: index_dmails_on_respond_to_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_dmails_on_respond_to_id ON public.dmails USING btree (respond_to_id);
-
-
---
--- Name: index_dmails_on_to_tsvector_english_body; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_dmails_on_to_tsvector_english_body ON public.dmails USING gin (to_tsvector('english'::regconfig, body));
 
 
 --
@@ -8817,6 +8770,55 @@ CREATE INDEX index_posts_on_uploader_ip_addr ON public.posts USING btree (upload
 
 
 --
+-- Name: index_private_message_filters_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_private_message_filters_on_user_id ON public.private_message_filters USING btree (user_id);
+
+
+--
+-- Name: index_private_messages_on_from_ip_addr; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_private_messages_on_from_ip_addr ON public.private_messages USING btree (from_ip_addr);
+
+
+--
+-- Name: index_private_messages_on_is_read; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_private_messages_on_is_read ON public.private_messages USING btree (is_read);
+
+
+--
+-- Name: index_private_messages_on_lower_body_trgm; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_private_messages_on_lower_body_trgm ON public.private_messages USING gin (lower(body) public.gin_trgm_ops);
+
+
+--
+-- Name: index_private_messages_on_parent_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_private_messages_on_parent_id ON public.private_messages USING btree (parent_id);
+
+
+--
+-- Name: index_private_messages_on_respond_to_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_private_messages_on_respond_to_id ON public.private_messages USING btree (respond_to_id);
+
+
+--
+-- Name: index_private_messages_on_to_tsvector_english_body; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_private_messages_on_to_tsvector_english_body ON public.private_messages USING gin (to_tsvector('english'::regconfig, body));
+
+
+--
 -- Name: index_quick_rules_on_creator_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10106,10 +10108,10 @@ ALTER TABLE ONLY public.bulk_update_requests
 
 
 --
--- Name: dmails fk_rails_22dbb958ad; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: private_messages fk_rails_22dbb958ad; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.dmails
+ALTER TABLE ONLY public.private_messages
     ADD CONSTRAINT fk_rails_22dbb958ad FOREIGN KEY (from_id) REFERENCES public.users(id);
 
 
@@ -10282,11 +10284,11 @@ ALTER TABLE ONLY public.ticket_messages
 
 
 --
--- Name: dmails fk_rails_3a06762382; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: private_messages fk_rails_3a06762382; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.dmails
-    ADD CONSTRAINT fk_rails_3a06762382 FOREIGN KEY (parent_id) REFERENCES public.dmails(id);
+ALTER TABLE ONLY public.private_messages
+    ADD CONSTRAINT fk_rails_3a06762382 FOREIGN KEY (parent_id) REFERENCES public.private_messages(id);
 
 
 --
@@ -10370,10 +10372,10 @@ ALTER TABLE ONLY public.forum_topics
 
 
 --
--- Name: dmails fk_rails_46910c4d2c; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: private_messages fk_rails_46910c4d2c; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.dmails
+ALTER TABLE ONLY public.private_messages
     ADD CONSTRAINT fk_rails_46910c4d2c FOREIGN KEY (to_id) REFERENCES public.users(id);
 
 
@@ -10650,10 +10652,10 @@ ALTER TABLE ONLY public.mascots
 
 
 --
--- Name: dmails fk_rails_64867f7932; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: private_messages fk_rails_64867f7932; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.dmails
+ALTER TABLE ONLY public.private_messages
     ADD CONSTRAINT fk_rails_64867f7932 FOREIGN KEY (respond_to_id) REFERENCES public.users(id);
 
 
@@ -10698,10 +10700,10 @@ ALTER TABLE ONLY public.post_flags
 
 
 --
--- Name: dmail_filters fk_rails_6a7e17c8ba; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: private_message_filters fk_rails_6a7e17c8ba; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.dmail_filters
+ALTER TABLE ONLY public.private_message_filters
     ADD CONSTRAINT fk_rails_6a7e17c8ba FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
@@ -11656,6 +11658,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261220205959'),
 ('20261220204226'),
 ('20261219221845'),
 ('20261219213924'),

@@ -1,0 +1,14 @@
+<% content_for(:secondary_links) do %>
+  <li><%= render("quick_search") %></li>
+  <% if CurrentUser.user.is_owner? %>
+    <%= subnav_link_to("Index", private_messages_path) %>
+  <% end %>
+  <%= subnav_link_to("All", all_private_messages_path) %>
+  <%= subnav_link_to("Received", received_private_messages_path) %>
+  <%= subnav_link_to("Sent", sent_private_messages_path) %>
+  <li>|</li>
+  <%= subnav_link_to_if(policy(PrivateMessage).create?, "New", new_private_message_path) %>
+  <%= subnav_link_to_if(policy(PrivateMessage).mark_all_as_read?, "Mark all as read", mark_all_as_read_private_messages_path, method: :put, data: { item: "private_messages" }) %></li>
+  <li>|</li>
+  <%= subnav_link_to("Help", help_page_path(id: "private_messages")) %>
+<% end %>

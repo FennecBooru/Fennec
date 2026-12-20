@@ -7,7 +7,7 @@ class Notification < ApplicationRecord
   enum(:category, {
     default:             0,
     new_post:            1,
-    dmail:               2,
+    private_message:     2,
     mention:             3,
     feedback_create:     10,
     feedback_update:     11,
@@ -24,7 +24,7 @@ class Notification < ApplicationRecord
     replacement_reject:  41,
     replacement_promote: 42,
   })
-  store_accessor(:data, %i[post_id tag_name dmail_id dmail_title mention_id mention_type topic_id topic_title record_id record_type post_appeal_id post_replacement_id])
+  store_accessor(:data, %i[post_id tag_name private_message_id private_message_title mention_id mention_type topic_id topic_title record_id record_type post_appeal_id post_replacement_id])
   store_accessor(:data, %i[user_id], prefix: true)
   after_commit(:update_unread_count)
 
@@ -39,8 +39,8 @@ class Notification < ApplicationRecord
     case category
     when "new_post"
       "New post in tag [[#{tag_name}]]: post ##{post_id}"
-    when "dmail"
-      "@#{User.id_to_name(data_user_id)} sent you a dmail titled \"#{dmail_title}\""
+    when "private_message"
+      "@#{User.id_to_name(data_user_id)} sent you a #{PrivateMessages.singular} titled \"#{private_message_title}\""
     when "mention"
       base = "@#{User.id_to_name(data_user_id)} mentioned you in #{mention_type.humanize} ##{mention_id}"
       case mention_type
@@ -72,8 +72,8 @@ class Notification < ApplicationRecord
     case category
     when "new_post", "post_delete", "post_undelete", "post_approve", "post_unapprove"
       h.post_path(post_id, n: id)
-    when "dmail"
-      h.dmail_path(dmail_id, n: id)
+    when "private_message"
+      h.private_message_path(private_message_id, n: id)
     when "mention"
       case mention_type
       when "Comment"
@@ -100,8 +100,8 @@ class Notification < ApplicationRecord
     update(is_read: true, updater: user)
     update_unread_count
 
-    if dmail_id.present?
-      Dmail.find_by(id: dmail_id, is_read: false).try(:mark_as_read!, user)
+    if private_message_id.present?
+      PrivateMessage.find_by(id: private_message_id, is_read: false).try(:mark_as_read!, user)
     end
   end
 

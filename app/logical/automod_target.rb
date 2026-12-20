@@ -33,7 +33,7 @@ class AutomodTarget
 
   define("comments", feature: :comments, text: ->(comment) { comment.body })
   define("forum_posts", feature: :forums, text: ->(forum_post) { forum_post.body })
-  define("dmails", label: "DMails", hint: "Title and body.", text: ->(dmail) { "#{dmail.title}\n#{dmail.body}" })
+  define("private_messages", label: -> { PrivateMessages.plural }, hint: "Title and body.", text: ->(private_message) { "#{private_message.title}\n#{private_message.body}" })
   define("usernames", hint: "On signup and name changes.", text: ->(user) { user.name })
   define("profile_text", hint: "About and art info.", text: ->(user) { [user.profile_about, user.profile_artinfo].compact_blank.join("\n") })
 end

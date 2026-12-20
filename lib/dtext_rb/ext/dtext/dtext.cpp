@@ -57,10 +57,10 @@ static const int dtext_error = 0;
 
 static const int dtext_en_basic_inline = 1691;
 static const int dtext_en_inline = 1694;
-static const int dtext_en_inline_code = 1955;
-static const int dtext_en_code = 1957;
-static const int dtext_en_nodtext = 1961;
-static const int dtext_en_table = 1965;
+static const int dtext_en_inline_code = 1960;
+static const int dtext_en_code = 1962;
+static const int dtext_en_nodtext = 1966;
+static const int dtext_en_table = 1970;
 static const int dtext_en_main = 1664;
 
 
@@ -546,15 +546,15 @@ void StateMachine::append_paged_link(const char * title, const std::string_view 
   append(")</a>");
 }
 
-void StateMachine::append_dmail_key_link(const std::string_view dmail_id, const std::string_view dmail_key) {
-  append("<a class=\"dtext-link dtext-id-link dtext-dmail-id-link\" href=\"");
-  append_relative_url("/dmails/");
-  append(dmail_id);
+void StateMachine::append_message_key_link(const std::string_view message_id, const std::string_view message_key) {
+  append("<a class=\"dtext-link dtext-id-link dtext-message-id-link\" href=\"");
+  append_relative_url("/messages/");
+  append(message_id);
   append("?key=");
-  append_uri_escaped(dmail_key);
+  append_uri_escaped(message_key);
   append("\">");
-  append("dmail #");
-  append(dmail_id);
+  append("message #");
+  append(message_id);
   append("</a>");
 }
 
@@ -1813,6 +1813,11 @@ _again:
 		case 1797: goto st1797;
 		case 1798: goto st1798;
 		case 1799: goto st1799;
+		case 1800: goto st1800;
+		case 1801: goto st1801;
+		case 1802: goto st1802;
+		case 1803: goto st1803;
+		case 1804: goto st1804;
 		case 765: goto st765;
 		case 766: goto st766;
 		case 767: goto st767;
@@ -1822,33 +1827,33 @@ _again:
 		case 771: goto st771;
 		case 772: goto st772;
 		case 773: goto st773;
-		case 1800: goto st1800;
-		case 1801: goto st1801;
-		case 1802: goto st1802;
-		case 1803: goto st1803;
-		case 1804: goto st1804;
-		case 774: goto st774;
-		case 775: goto st775;
 		case 1805: goto st1805;
 		case 1806: goto st1806;
 		case 1807: goto st1807;
 		case 1808: goto st1808;
 		case 1809: goto st1809;
+		case 774: goto st774;
+		case 775: goto st775;
 		case 1810: goto st1810;
 		case 1811: goto st1811;
-		case 776: goto st776;
-		case 777: goto st777;
 		case 1812: goto st1812;
 		case 1813: goto st1813;
 		case 1814: goto st1814;
 		case 1815: goto st1815;
-		case 778: goto st778;
-		case 779: goto st779;
 		case 1816: goto st1816;
+		case 776: goto st776;
+		case 777: goto st777;
 		case 1817: goto st1817;
 		case 1818: goto st1818;
 		case 1819: goto st1819;
 		case 1820: goto st1820;
+		case 778: goto st778;
+		case 779: goto st779;
+		case 1821: goto st1821;
+		case 1822: goto st1822;
+		case 1823: goto st1823;
+		case 1824: goto st1824;
+		case 1825: goto st1825;
 		case 780: goto st780;
 		case 781: goto st781;
 		case 782: goto st782;
@@ -1856,7 +1861,7 @@ _again:
 		case 784: goto st784;
 		case 785: goto st785;
 		case 786: goto st786;
-		case 1821: goto st1821;
+		case 1826: goto st1826;
 		case 787: goto st787;
 		case 788: goto st788;
 		case 789: goto st789;
@@ -1865,44 +1870,44 @@ _again:
 		case 792: goto st792;
 		case 793: goto st793;
 		case 794: goto st794;
-		case 1822: goto st1822;
-		case 1823: goto st1823;
-		case 1824: goto st1824;
-		case 1825: goto st1825;
-		case 1826: goto st1826;
 		case 1827: goto st1827;
 		case 1828: goto st1828;
 		case 1829: goto st1829;
-		case 795: goto st795;
-		case 796: goto st796;
 		case 1830: goto st1830;
 		case 1831: goto st1831;
 		case 1832: goto st1832;
 		case 1833: goto st1833;
 		case 1834: goto st1834;
+		case 795: goto st795;
+		case 796: goto st796;
 		case 1835: goto st1835;
-		case 797: goto st797;
-		case 798: goto st798;
 		case 1836: goto st1836;
 		case 1837: goto st1837;
 		case 1838: goto st1838;
 		case 1839: goto st1839;
 		case 1840: goto st1840;
+		case 797: goto st797;
+		case 798: goto st798;
 		case 1841: goto st1841;
 		case 1842: goto st1842;
 		case 1843: goto st1843;
 		case 1844: goto st1844;
-		case 799: goto st799;
-		case 800: goto st800;
 		case 1845: goto st1845;
 		case 1846: goto st1846;
 		case 1847: goto st1847;
 		case 1848: goto st1848;
 		case 1849: goto st1849;
+		case 799: goto st799;
+		case 800: goto st800;
+		case 1850: goto st1850;
+		case 1851: goto st1851;
+		case 1852: goto st1852;
+		case 1853: goto st1853;
+		case 1854: goto st1854;
 		case 801: goto st801;
 		case 802: goto st802;
 		case 803: goto st803;
-		case 1850: goto st1850;
+		case 1855: goto st1855;
 		case 804: goto st804;
 		case 805: goto st805;
 		case 806: goto st806;
@@ -1912,18 +1917,13 @@ _again:
 		case 810: goto st810;
 		case 811: goto st811;
 		case 812: goto st812;
-		case 1851: goto st1851;
+		case 1856: goto st1856;
 		case 813: goto st813;
 		case 814: goto st814;
 		case 815: goto st815;
 		case 816: goto st816;
 		case 817: goto st817;
 		case 818: goto st818;
-		case 1852: goto st1852;
-		case 1853: goto st1853;
-		case 1854: goto st1854;
-		case 1855: goto st1855;
-		case 1856: goto st1856;
 		case 1857: goto st1857;
 		case 1858: goto st1858;
 		case 1859: goto st1859;
@@ -1932,6 +1932,11 @@ _again:
 		case 1862: goto st1862;
 		case 1863: goto st1863;
 		case 1864: goto st1864;
+		case 1865: goto st1865;
+		case 1866: goto st1866;
+		case 1867: goto st1867;
+		case 1868: goto st1868;
+		case 1869: goto st1869;
 		case 819: goto st819;
 		case 820: goto st820;
 		case 821: goto st821;
@@ -1957,10 +1962,10 @@ _again:
 		case 841: goto st841;
 		case 842: goto st842;
 		case 843: goto st843;
-		case 1865: goto st1865;
+		case 1870: goto st1870;
 		case 844: goto st844;
 		case 845: goto st845;
-		case 1866: goto st1866;
+		case 1871: goto st1871;
 		case 846: goto st846;
 		case 847: goto st847;
 		case 848: goto st848;
@@ -2031,9 +2036,9 @@ _again:
 		case 913: goto st913;
 		case 914: goto st914;
 		case 915: goto st915;
-		case 1867: goto st1867;
+		case 1872: goto st1872;
 		case 916: goto st916;
-		case 1868: goto st1868;
+		case 1873: goto st1873;
 		case 917: goto st917;
 		case 918: goto st918;
 		case 919: goto st919;
@@ -2051,7 +2056,7 @@ _again:
 		case 931: goto st931;
 		case 932: goto st932;
 		case 933: goto st933;
-		case 1869: goto st1869;
+		case 1874: goto st1874;
 		case 934: goto st934;
 		case 935: goto st935;
 		case 936: goto st936;
@@ -2089,10 +2094,10 @@ _again:
 		case 968: goto st968;
 		case 969: goto st969;
 		case 970: goto st970;
-		case 1870: goto st1870;
+		case 1875: goto st1875;
 		case 971: goto st971;
 		case 972: goto st972;
-		case 1871: goto st1871;
+		case 1876: goto st1876;
 		case 973: goto st973;
 		case 974: goto st974;
 		case 975: goto st975;
@@ -2110,7 +2115,7 @@ _again:
 		case 987: goto st987;
 		case 988: goto st988;
 		case 989: goto st989;
-		case 1872: goto st1872;
+		case 1877: goto st1877;
 		case 990: goto st990;
 		case 991: goto st991;
 		case 992: goto st992;
@@ -2170,7 +2175,7 @@ _again:
 		case 1046: goto st1046;
 		case 1047: goto st1047;
 		case 1048: goto st1048;
-		case 1873: goto st1873;
+		case 1878: goto st1878;
 		case 1049: goto st1049;
 		case 1050: goto st1050;
 		case 1051: goto st1051;
@@ -2191,7 +2196,7 @@ _again:
 		case 1066: goto st1066;
 		case 1067: goto st1067;
 		case 1068: goto st1068;
-		case 1874: goto st1874;
+		case 1879: goto st1879;
 		case 1069: goto st1069;
 		case 1070: goto st1070;
 		case 1071: goto st1071;
@@ -2215,7 +2220,7 @@ _again:
 		case 1089: goto st1089;
 		case 1090: goto st1090;
 		case 1091: goto st1091;
-		case 1875: goto st1875;
+		case 1880: goto st1880;
 		case 1092: goto st1092;
 		case 1093: goto st1093;
 		case 1094: goto st1094;
@@ -2243,7 +2248,7 @@ _again:
 		case 1116: goto st1116;
 		case 1117: goto st1117;
 		case 1118: goto st1118;
-		case 1876: goto st1876;
+		case 1881: goto st1881;
 		case 1119: goto st1119;
 		case 1120: goto st1120;
 		case 1121: goto st1121;
@@ -2334,11 +2339,6 @@ _again:
 		case 1206: goto st1206;
 		case 1207: goto st1207;
 		case 1208: goto st1208;
-		case 1877: goto st1877;
-		case 1878: goto st1878;
-		case 1879: goto st1879;
-		case 1880: goto st1880;
-		case 1881: goto st1881;
 		case 1882: goto st1882;
 		case 1883: goto st1883;
 		case 1884: goto st1884;
@@ -2352,9 +2352,14 @@ _again:
 		case 1892: goto st1892;
 		case 1893: goto st1893;
 		case 1894: goto st1894;
+		case 1895: goto st1895;
+		case 1896: goto st1896;
+		case 1897: goto st1897;
+		case 1898: goto st1898;
+		case 1899: goto st1899;
 		case 1209: goto st1209;
 		case 1210: goto st1210;
-		case 1895: goto st1895;
+		case 1900: goto st1900;
 		case 1211: goto st1211;
 		case 1212: goto st1212;
 		case 1213: goto st1213;
@@ -2364,20 +2369,15 @@ _again:
 		case 1217: goto st1217;
 		case 1218: goto st1218;
 		case 1219: goto st1219;
-		case 1896: goto st1896;
-		case 1897: goto st1897;
-		case 1898: goto st1898;
-		case 1899: goto st1899;
-		case 1900: goto st1900;
 		case 1901: goto st1901;
 		case 1902: goto st1902;
-		case 1220: goto st1220;
-		case 1221: goto st1221;
 		case 1903: goto st1903;
 		case 1904: goto st1904;
 		case 1905: goto st1905;
 		case 1906: goto st1906;
 		case 1907: goto st1907;
+		case 1220: goto st1220;
+		case 1221: goto st1221;
 		case 1908: goto st1908;
 		case 1909: goto st1909;
 		case 1910: goto st1910;
@@ -2385,21 +2385,26 @@ _again:
 		case 1912: goto st1912;
 		case 1913: goto st1913;
 		case 1914: goto st1914;
-		case 1222: goto st1222;
-		case 1223: goto st1223;
 		case 1915: goto st1915;
 		case 1916: goto st1916;
 		case 1917: goto st1917;
 		case 1918: goto st1918;
 		case 1919: goto st1919;
-		case 1224: goto st1224;
-		case 1225: goto st1225;
+		case 1222: goto st1222;
+		case 1223: goto st1223;
 		case 1920: goto st1920;
 		case 1921: goto st1921;
 		case 1922: goto st1922;
+		case 1923: goto st1923;
+		case 1924: goto st1924;
+		case 1224: goto st1224;
+		case 1225: goto st1225;
+		case 1925: goto st1925;
+		case 1926: goto st1926;
+		case 1927: goto st1927;
 		case 1226: goto st1226;
 		case 1227: goto st1227;
-		case 1923: goto st1923;
+		case 1928: goto st1928;
 		case 1228: goto st1228;
 		case 1229: goto st1229;
 		case 1230: goto st1230;
@@ -2409,39 +2414,39 @@ _again:
 		case 1234: goto st1234;
 		case 1235: goto st1235;
 		case 1236: goto st1236;
-		case 1924: goto st1924;
-		case 1237: goto st1237;
-		case 1925: goto st1925;
-		case 1926: goto st1926;
-		case 1927: goto st1927;
-		case 1928: goto st1928;
 		case 1929: goto st1929;
+		case 1237: goto st1237;
 		case 1930: goto st1930;
 		case 1931: goto st1931;
-		case 1238: goto st1238;
-		case 1239: goto st1239;
 		case 1932: goto st1932;
 		case 1933: goto st1933;
 		case 1934: goto st1934;
 		case 1935: goto st1935;
 		case 1936: goto st1936;
+		case 1238: goto st1238;
+		case 1239: goto st1239;
 		case 1937: goto st1937;
-		case 1240: goto st1240;
-		case 1241: goto st1241;
 		case 1938: goto st1938;
 		case 1939: goto st1939;
 		case 1940: goto st1940;
 		case 1941: goto st1941;
 		case 1942: goto st1942;
-		case 1242: goto st1242;
-		case 1243: goto st1243;
+		case 1240: goto st1240;
+		case 1241: goto st1241;
 		case 1943: goto st1943;
 		case 1944: goto st1944;
+		case 1945: goto st1945;
+		case 1946: goto st1946;
+		case 1947: goto st1947;
+		case 1242: goto st1242;
+		case 1243: goto st1243;
+		case 1948: goto st1948;
+		case 1949: goto st1949;
 		case 1244: goto st1244;
 		case 1245: goto st1245;
 		case 1246: goto st1246;
 		case 1247: goto st1247;
-		case 1945: goto st1945;
+		case 1950: goto st1950;
 		case 1248: goto st1248;
 		case 1249: goto st1249;
 		case 1250: goto st1250;
@@ -2452,7 +2457,7 @@ _again:
 		case 1255: goto st1255;
 		case 1256: goto st1256;
 		case 1257: goto st1257;
-		case 1946: goto st1946;
+		case 1951: goto st1951;
 		case 1258: goto st1258;
 		case 1259: goto st1259;
 		case 1260: goto st1260;
@@ -2473,12 +2478,12 @@ _again:
 		case 1275: goto st1275;
 		case 1276: goto st1276;
 		case 1277: goto st1277;
-		case 1947: goto st1947;
+		case 1952: goto st1952;
 		case 1278: goto st1278;
 		case 1279: goto st1279;
 		case 1280: goto st1280;
 		case 1281: goto st1281;
-		case 1948: goto st1948;
+		case 1953: goto st1953;
 		case 1282: goto st1282;
 		case 1283: goto st1283;
 		case 1284: goto st1284;
@@ -2489,7 +2494,7 @@ _again:
 		case 1289: goto st1289;
 		case 1290: goto st1290;
 		case 1291: goto st1291;
-		case 1949: goto st1949;
+		case 1954: goto st1954;
 		case 1292: goto st1292;
 		case 1293: goto st1293;
 		case 1294: goto st1294;
@@ -2509,7 +2514,7 @@ _again:
 		case 1308: goto st1308;
 		case 1309: goto st1309;
 		case 1310: goto st1310;
-		case 1950: goto st1950;
+		case 1955: goto st1955;
 		case 1311: goto st1311;
 		case 1312: goto st1312;
 		case 1313: goto st1313;
@@ -2561,7 +2566,7 @@ _again:
 		case 1359: goto st1359;
 		case 1360: goto st1360;
 		case 1361: goto st1361;
-		case 1951: goto st1951;
+		case 1956: goto st1956;
 		case 1362: goto st1362;
 		case 1363: goto st1363;
 		case 1364: goto st1364;
@@ -2606,17 +2611,17 @@ _again:
 		case 1403: goto st1403;
 		case 1404: goto st1404;
 		case 1405: goto st1405;
-		case 1952: goto st1952;
+		case 1957: goto st1957;
 		case 1406: goto st1406;
 		case 1407: goto st1407;
-		case 1953: goto st1953;
+		case 1958: goto st1958;
 		case 1408: goto st1408;
 		case 1409: goto st1409;
-		case 1954: goto st1954;
-		case 1955: goto st1955;
-		case 1956: goto st1956;
-		case 1957: goto st1957;
-		case 1958: goto st1958;
+		case 1959: goto st1959;
+		case 1960: goto st1960;
+		case 1961: goto st1961;
+		case 1962: goto st1962;
+		case 1963: goto st1963;
 		case 1410: goto st1410;
 		case 1411: goto st1411;
 		case 1412: goto st1412;
@@ -2629,10 +2634,10 @@ _again:
 		case 1419: goto st1419;
 		case 1420: goto st1420;
 		case 1421: goto st1421;
-		case 1959: goto st1959;
-		case 1960: goto st1960;
-		case 1961: goto st1961;
-		case 1962: goto st1962;
+		case 1964: goto st1964;
+		case 1965: goto st1965;
+		case 1966: goto st1966;
+		case 1967: goto st1967;
 		case 1422: goto st1422;
 		case 1423: goto st1423;
 		case 1424: goto st1424;
@@ -2651,10 +2656,10 @@ _again:
 		case 1437: goto st1437;
 		case 1438: goto st1438;
 		case 1439: goto st1439;
-		case 1963: goto st1963;
-		case 1964: goto st1964;
-		case 1965: goto st1965;
-		case 1966: goto st1966;
+		case 1968: goto st1968;
+		case 1969: goto st1969;
+		case 1970: goto st1970;
+		case 1971: goto st1971;
 		case 1440: goto st1440;
 		case 1441: goto st1441;
 		case 1442: goto st1442;
@@ -2767,7 +2772,7 @@ _again:
 		case 1549: goto st1549;
 		case 1550: goto st1550;
 		case 1551: goto st1551;
-		case 1967: goto st1967;
+		case 1972: goto st1972;
 		case 1552: goto st1552;
 		case 1553: goto st1553;
 		case 1554: goto st1554;
@@ -2968,7 +2973,7 @@ tr79:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1965;}}
+{( (stack.data()))[( top)++] = 1664;goto st1970;}}
   }}
 	goto st1664;
 tr115:
@@ -2987,7 +2992,7 @@ tr115:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1957;}}
+{( (stack.data()))[( top)++] = 1664;goto st1962;}}
   }}
 	goto st1664;
 tr116:
@@ -3006,7 +3011,7 @@ tr116:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1957;}}
+{( (stack.data()))[( top)++] = 1664;goto st1962;}}
   }}
 	goto st1664;
 tr118:
@@ -3025,7 +3030,7 @@ tr118:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1957;}}
+{( (stack.data()))[( top)++] = 1664;goto st1962;}}
   }}
 	goto st1664;
 tr119:
@@ -3044,7 +3049,7 @@ tr119:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1957;}}
+{( (stack.data()))[( top)++] = 1664;goto st1962;}}
   }}
 	goto st1664;
 tr129:
@@ -3064,7 +3069,7 @@ tr129:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1961;}}
+{( (stack.data()))[( top)++] = 1664;goto st1966;}}
   }}
 	goto st1664;
 tr130:
@@ -3084,7 +3089,7 @@ tr130:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1961;}}
+{( (stack.data()))[( top)++] = 1664;goto st1966;}}
   }}
 	goto st1664;
 tr133:
@@ -3246,7 +3251,7 @@ tr2108:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1957;}}
+{( (stack.data()))[( top)++] = 1664;goto st1962;}}
   }}
 	goto st1664;
 tr2109:
@@ -3265,7 +3270,7 @@ tr2109:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1957;}}
+{( (stack.data()))[( top)++] = 1664;goto st1962;}}
   }}
 	goto st1664;
 tr2110:
@@ -3285,7 +3290,7 @@ tr2110:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1664;goto st1961;}}
+{( (stack.data()))[( top)++] = 1664;goto st1966;}}
   }}
 	goto st1664;
 tr2111:
@@ -3329,7 +3334,7 @@ st1664:
 case 1664:
 #line 1 "NONE"
 	{( ts) = ( p);}
-#line 3289 "ext/dtext/dtext.cpp"
+#line 3294 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 60 ) {
 		if ( 91 <= (*( p)) && (*( p)) <= 91 ) {
@@ -3388,7 +3393,7 @@ st1665:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1665;
 case 1665:
-#line 3341 "ext/dtext/dtext.cpp"
+#line 3346 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1;
 		case 9: goto st1;
@@ -3417,7 +3422,7 @@ st1666:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1666;
 case 1666:
-#line 3367 "ext/dtext/dtext.cpp"
+#line 3372 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 60 ) {
 		if ( 91 <= (*( p)) && (*( p)) <= 91 ) {
@@ -3492,7 +3497,7 @@ st1667:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1667;
 case 1667:
-#line 3433 "ext/dtext/dtext.cpp"
+#line 3438 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 60 ) {
 		if ( 91 <= (*( p)) && (*( p)) <= 91 ) {
@@ -4595,7 +4600,7 @@ st1672:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1672;
 case 1672:
-#line 4483 "ext/dtext/dtext.cpp"
+#line 4488 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 60 ) {
 		if ( 91 <= (*( p)) && (*( p)) <= 91 ) {
@@ -4630,7 +4635,7 @@ st1673:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1673;
 case 1673:
-#line 4513 "ext/dtext/dtext.cpp"
+#line 4518 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr89;
 		case 32: goto tr89;
@@ -4645,7 +4650,7 @@ st77:
 	if ( ++( p) == ( pe) )
 		goto _test_eof77;
 case 77:
-#line 4526 "ext/dtext/dtext.cpp"
+#line 4531 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr88;
@@ -4662,7 +4667,7 @@ st1674:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1674;
 case 1674:
-#line 4541 "ext/dtext/dtext.cpp"
+#line 4546 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr2098;
 		case 10: goto tr2098;
@@ -4677,7 +4682,7 @@ st1675:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1675;
 case 1675:
-#line 4554 "ext/dtext/dtext.cpp"
+#line 4559 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr2098;
 		case 9: goto tr88;
@@ -4707,7 +4712,7 @@ st1676:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1676;
 case 1676:
-#line 4582 "ext/dtext/dtext.cpp"
+#line 4587 "ext/dtext/dtext.cpp"
 	if ( 49 <= (*( p)) && (*( p)) <= 54 )
 		goto tr2100;
 	goto tr2093;
@@ -4719,7 +4724,7 @@ st79:
 	if ( ++( p) == ( pe) )
 		goto _test_eof79;
 case 79:
-#line 4592 "ext/dtext/dtext.cpp"
+#line 4597 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 35: goto tr91;
 		case 46: goto tr92;
@@ -4733,7 +4738,7 @@ st80:
 	if ( ++( p) == ( pe) )
 		goto _test_eof80;
 case 80:
-#line 4604 "ext/dtext/dtext.cpp"
+#line 4609 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 33: goto tr93;
 		case 35: goto tr93;
@@ -4758,7 +4763,7 @@ st81:
 	if ( ++( p) == ( pe) )
 		goto _test_eof81;
 case 81:
-#line 4627 "ext/dtext/dtext.cpp"
+#line 4632 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 33: goto st81;
 		case 35: goto st81;
@@ -4791,7 +4796,7 @@ st1677:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1677;
 case 1677:
-#line 4655 "ext/dtext/dtext.cpp"
+#line 4660 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1677;
 		case 32: goto st1677;
@@ -4807,7 +4812,7 @@ st1678:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1678;
 case 1678:
-#line 4668 "ext/dtext/dtext.cpp"
+#line 4673 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st6;
 		case 66: goto st82;
@@ -4996,7 +5001,7 @@ st98:
 	if ( ++( p) == ( pe) )
 		goto _test_eof98;
 case 98:
-#line 4855 "ext/dtext/dtext.cpp"
+#line 4860 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 62 )
 		goto tr114;
 	if ( (*( p)) < 65 ) {
@@ -5018,7 +5023,7 @@ st1680:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1680;
 case 1680:
-#line 4874 "ext/dtext/dtext.cpp"
+#line 4879 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr116;
 		case 9: goto st99;
@@ -5045,7 +5050,7 @@ st1681:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1681;
 case 1681:
-#line 4899 "ext/dtext/dtext.cpp"
+#line 4904 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr119;
 		case 9: goto st100;
@@ -5135,7 +5140,7 @@ st1682:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1682;
 case 1682:
-#line 4987 "ext/dtext/dtext.cpp"
+#line 4992 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr130;
 		case 9: goto st108;
@@ -5246,7 +5251,7 @@ st118:
 	if ( ++( p) == ( pe) )
 		goto _test_eof118;
 case 118:
-#line 5096 "ext/dtext/dtext.cpp"
+#line 5101 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr146;
@@ -5265,7 +5270,7 @@ st119:
 	if ( ++( p) == ( pe) )
 		goto _test_eof119;
 case 119:
-#line 5113 "ext/dtext/dtext.cpp"
+#line 5118 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 10: goto tr3;
@@ -5287,7 +5292,7 @@ st1683:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1683;
 case 1683:
-#line 5131 "ext/dtext/dtext.cpp"
+#line 5136 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 32 )
 		goto st1683;
 	if ( 9 <= (*( p)) && (*( p)) <= 13 )
@@ -5301,7 +5306,7 @@ st120:
 	if ( ++( p) == ( pe) )
 		goto _test_eof120;
 case 120:
-#line 5143 "ext/dtext/dtext.cpp"
+#line 5148 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr147;
@@ -5402,7 +5407,7 @@ st130:
 	if ( ++( p) == ( pe) )
 		goto _test_eof130;
 case 130:
-#line 5242 "ext/dtext/dtext.cpp"
+#line 5247 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr163;
@@ -5421,7 +5426,7 @@ st131:
 	if ( ++( p) == ( pe) )
 		goto _test_eof131;
 case 131:
-#line 5259 "ext/dtext/dtext.cpp"
+#line 5264 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 10: goto tr3;
@@ -5443,7 +5448,7 @@ st1684:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1684;
 case 1684:
-#line 5277 "ext/dtext/dtext.cpp"
+#line 5282 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 32 )
 		goto st1684;
 	if ( 9 <= (*( p)) && (*( p)) <= 13 )
@@ -5457,7 +5462,7 @@ st132:
 	if ( ++( p) == ( pe) )
 		goto _test_eof132;
 case 132:
-#line 5289 "ext/dtext/dtext.cpp"
+#line 5294 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr164;
@@ -5566,7 +5571,7 @@ st1688:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1688;
 case 1688:
-#line 5395 "ext/dtext/dtext.cpp"
+#line 5400 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st30;
 		case 67: goto st140;
@@ -5656,7 +5661,7 @@ st146:
 	if ( ++( p) == ( pe) )
 		goto _test_eof146;
 case 146:
-#line 5483 "ext/dtext/dtext.cpp"
+#line 5488 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 93 )
 		goto tr114;
 	if ( (*( p)) < 65 ) {
@@ -5866,7 +5871,7 @@ st168:
 	if ( ++( p) == ( pe) )
 		goto _test_eof168;
 case 168:
-#line 5691 "ext/dtext/dtext.cpp"
+#line 5696 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr205;
@@ -5885,7 +5890,7 @@ st169:
 	if ( ++( p) == ( pe) )
 		goto _test_eof169;
 case 169:
-#line 5708 "ext/dtext/dtext.cpp"
+#line 5713 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 10: goto tr3;
@@ -5901,7 +5906,7 @@ st170:
 	if ( ++( p) == ( pe) )
 		goto _test_eof170;
 case 170:
-#line 5722 "ext/dtext/dtext.cpp"
+#line 5727 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr206;
@@ -6002,7 +6007,7 @@ st180:
 	if ( ++( p) == ( pe) )
 		goto _test_eof180;
 case 180:
-#line 5821 "ext/dtext/dtext.cpp"
+#line 5826 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr219;
@@ -6021,7 +6026,7 @@ st181:
 	if ( ++( p) == ( pe) )
 		goto _test_eof181;
 case 181:
-#line 5838 "ext/dtext/dtext.cpp"
+#line 5843 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 10: goto tr3;
@@ -6037,7 +6042,7 @@ st182:
 	if ( ++( p) == ( pe) )
 		goto _test_eof182;
 case 182:
-#line 5852 "ext/dtext/dtext.cpp"
+#line 5857 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr3;
 		case 9: goto tr220;
@@ -6119,7 +6124,7 @@ st1689:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1689;
 case 1689:
-#line 5931 "ext/dtext/dtext.cpp"
+#line 5936 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 47 <= (*( p)) && (*( p)) <= 47 ) {
 		_widec = (short)(6784 + ((*( p)) - -128));
@@ -6156,7 +6161,7 @@ st1690:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1690;
 case 1690:
-#line 5964 "ext/dtext/dtext.cpp"
+#line 5969 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 47 <= (*( p)) && (*( p)) <= 47 ) {
 		_widec = (short)(6784 + ((*( p)) - -128));
@@ -6253,7 +6258,7 @@ st1691:
 case 1691:
 #line 1 "NONE"
 	{( ts) = ( p);}
-#line 6041 "ext/dtext/dtext.cpp"
+#line 6046 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr2123;
 		case 60: goto tr2124;
@@ -6268,7 +6273,7 @@ st1692:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1692;
 case 1692:
-#line 6054 "ext/dtext/dtext.cpp"
+#line 6059 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st190;
 		case 66: goto st203;
@@ -6514,7 +6519,7 @@ st1693:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1693;
 case 1693:
-#line 6298 "ext/dtext/dtext.cpp"
+#line 6303 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st215;
 		case 66: goto st223;
@@ -6767,7 +6772,7 @@ tr272:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1957;}}
+{( (stack.data()))[( top)++] = 1694;goto st1962;}}
   }
 	break;
 	case 90:
@@ -7042,7 +7047,7 @@ tr625:
 	goto st1694;
 tr847:
 #line 370 "ext/dtext/dtext.cpp.rl"
-	{{( p) = ((( te)))-1;}{ append_id_link("dmail", "dmail", "/dmails/", { a1, a2 }); }}
+	{{( p) = ((( te)))-1;}{ append_id_link("message", "message", "/messages/", { a1, a2 }); }}
 	goto st1694;
 tr879:
 #line 366 "ext/dtext/dtext.cpp.rl"
@@ -7126,7 +7131,7 @@ tr1112:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1957;}}
+{( (stack.data()))[( top)++] = 1694;goto st1962;}}
   }}
 	goto st1694;
 tr1113:
@@ -7145,7 +7150,7 @@ tr1113:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1957;}}
+{( (stack.data()))[( top)++] = 1694;goto st1962;}}
   }}
 	goto st1694;
 tr1115:
@@ -7164,7 +7169,7 @@ tr1115:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1957;}}
+{( (stack.data()))[( top)++] = 1694;goto st1962;}}
   }}
 	goto st1694;
 tr1116:
@@ -7183,7 +7188,7 @@ tr1116:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1957;}}
+{( (stack.data()))[( top)++] = 1694;goto st1962;}}
   }}
 	goto st1694;
 tr1187:
@@ -7206,7 +7211,7 @@ tr1196:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1961;}}
+{( (stack.data()))[( top)++] = 1694;goto st1966;}}
   }}
 	goto st1694;
 tr1197:
@@ -7225,7 +7230,7 @@ tr1197:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1961;}}
+{( (stack.data()))[( top)++] = 1694;goto st1966;}}
   }}
 	goto st1694;
 tr1200:
@@ -7355,7 +7360,7 @@ tr2161:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1955;}}
+{( (stack.data()))[( top)++] = 1694;goto st1960;}}
   }}
 	goto st1694;
 tr2175:
@@ -7592,13 +7597,13 @@ tr2275:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 370 "ext/dtext/dtext.cpp.rl"
-	{( te) = ( p);( p)--;{ append_id_link("dmail", "dmail", "/dmails/", { a1, a2 }); }}
+	{( te) = ( p);( p)--;{ append_id_link("message", "message", "/messages/", { a1, a2 }); }}
 	goto st1694;
 tr2278:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
 #line 371 "ext/dtext/dtext.cpp.rl"
-	{( te) = ( p);( p)--;{ append_dmail_key_link({ a1, a2 }, { b1, b2 }); }}
+	{( te) = ( p);( p)--;{ append_message_key_link({ a1, a2 }, { b1, b2 }); }}
 	goto st1694;
 tr2282:
 #line 74 "ext/dtext/dtext.cpp.rl"
@@ -7642,37 +7647,37 @@ tr2313:
     append_bare_unnamed_url({ ts, te });
   }}
 	goto st1694;
-tr2317:
+tr2322:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 382 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("mod action", "mod-action", "/mod_actions/", { a1, a2 }); }}
 	goto st1694;
-tr2323:
+tr2328:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 364 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("note", "note", "/notes/", { a1, a2 }); }}
 	goto st1694;
-tr2331:
+tr2336:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 383 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("record", "user-feedback", "/users/feedbacks/", { a1, a2 }); }}
 	goto st1694;
-tr2336:
+tr2341:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 386 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("set", "set", "/post_sets/", { a1, a2 }); }}
 	goto st1694;
-tr2346:
+tr2351:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 388 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("takedown", "takedown", "/takedowns/", { a1, a2 }); }}
 	goto st1694;
-tr2355:
+tr2360:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 342 "ext/dtext/dtext.cpp.rl"
@@ -7694,31 +7699,31 @@ tr2355:
     }
   }}
 	goto st1694;
-tr2362:
+tr2367:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 387 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("ticket", "ticket", "/tickets/", { a1, a2 }); }}
 	goto st1694;
-tr2371:
+tr2376:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 373 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("user", "user", "/users/", { a1, a2 }); }}
 	goto st1694;
-tr2379:
+tr2384:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 384 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("wiki", "wiki-page", "/wiki/", { a1, a2 }); }}
 	goto st1694;
-tr2381:
+tr2386:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 385 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("wiki changes", "wiki-page-changes-for", "/wiki/versions?search[wiki_page_id]=", { a1, a2 }); }}
 	goto st1694;
-tr2406:
+tr2411:
 #line 543 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     append_inline_code({ a1, a2 });
@@ -7734,10 +7739,10 @@ tr2406:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1957;}}
+{( (stack.data()))[( top)++] = 1694;goto st1962;}}
   }}
 	goto st1694;
-tr2407:
+tr2412:
 #line 538 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     append_inline_code();
@@ -7753,16 +7758,16 @@ tr2407:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1957;}}
+{( (stack.data()))[( top)++] = 1694;goto st1962;}}
   }}
 	goto st1694;
-tr2408:
+tr2413:
 #line 433 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     append_named_url({ g1, g2 }, { f1, f2 });
   }}
 	goto st1694;
-tr2409:
+tr2414:
 #line 582 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     dstack_open_element(INLINE_NODTEXT, "");
@@ -7778,88 +7783,88 @@ tr2409:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1694;goto st1961;}}
+{( (stack.data()))[( top)++] = 1694;goto st1966;}}
   }}
 	goto st1694;
-tr2410:
+tr2415:
 #line 333 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     append("`");
   }}
 	goto st1694;
-tr2428:
+tr2433:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 376 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("character", "character", "/characters/", { a1, a2 }); }}
 	goto st1694;
-tr2430:
+tr2435:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 377 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("character changes", "character-changes-for", "/characters/versions?search[character_id]=", { a1, a2 }); }}
 	goto st1694;
-tr2438:
+tr2443:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 369 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("comment", "comment", "/comments/", { a1, a2 }); }}
 	goto st1694;
-tr2451:
+tr2456:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 381 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("implication", "tag-implication", "/tags/implications/", { a1, a2 }); }}
 	goto st1694;
-tr2458:
+tr2463:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 372 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("pool", "pool", "/pools/", { a1, a2 }); }}
 	goto st1694;
-tr2462:
+tr2467:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 360 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("post", "post", "/posts/", { a1, a2 }); }}
 	goto st1694;
-tr2464:
+tr2469:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 361 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("post changes", "post-changes-for", "/posts/versions?search[post_id]=", { a1, a2 }); }}
 	goto st1694;
-tr2467:
+tr2472:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
 #line 362 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_post_changes_version_link({ a1, a2 }, { b1, b2 }); }}
 	goto st1694;
-tr2475:
+tr2480:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 394 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("commit", "github-commit", (options.github_url + "/commit/").c_str(), { a1, a2 }); }}
 	goto st1694;
-tr2482:
+tr2487:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 392 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("issue", "github", (options.github_url + "/issues/").c_str(), { a1, a2 }); }}
 	goto st1694;
-tr2488:
+tr2493:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 #line 393 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{ append_id_link("pull", "github-pull", (options.github_url + "/pull/").c_str(), { a1, a2 }); }}
 	goto st1694;
-tr2498:
+tr2503:
 #line 445 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     append_mention({ a1, a2 + 1 });
   }}
 	goto st1694;
-tr2506:
+tr2511:
 #line 449 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     append_qtag({ a1, a2 + 1 });
@@ -7873,7 +7878,7 @@ st1694:
 case 1694:
 #line 1 "NONE"
 	{( ts) = ( p);}
-#line 7456 "ext/dtext/dtext.cpp"
+#line 7461 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 73 ) {
 		if ( (*( p)) < 60 ) {
@@ -7967,7 +7972,7 @@ case 1694:
 		case 85: goto tr2157;
 		case 87: goto tr2158;
 		case 91: goto tr2159;
-		case 92: goto st1877;
+		case 92: goto st1882;
 		case 96: goto tr2161;
 		case 97: goto tr2147;
 		case 98: goto tr2148;
@@ -8075,7 +8080,7 @@ st1696:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1696;
 case 1696:
-#line 7643 "ext/dtext/dtext.cpp"
+#line 7648 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < -32 ) {
 		if ( -62 <= (*( p)) && (*( p)) <= -33 )
 			goto st230;
@@ -8116,7 +8121,7 @@ st1697:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1697;
 case 1697:
-#line 7681 "ext/dtext/dtext.cpp"
+#line 7686 "ext/dtext/dtext.cpp"
 	if ( (*( p)) <= -65 )
 		goto st230;
 	goto tr2175;
@@ -8130,7 +8135,7 @@ st1698:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1698;
 case 1698:
-#line 7692 "ext/dtext/dtext.cpp"
+#line 7697 "ext/dtext/dtext.cpp"
 	if ( (*( p)) <= -65 )
 		goto st231;
 	goto tr2175;
@@ -8150,7 +8155,7 @@ st1699:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1699;
 case 1699:
-#line 7707 "ext/dtext/dtext.cpp"
+#line 7712 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr277;
 		case 9: goto st233;
@@ -8179,7 +8184,7 @@ st1700:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1700;
 case 1700:
-#line 7733 "ext/dtext/dtext.cpp"
+#line 7738 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st233;
 		case 9: goto st234;
@@ -8208,7 +8213,7 @@ st1701:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1701;
 case 1701:
-#line 7759 "ext/dtext/dtext.cpp"
+#line 7764 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr277;
 		case 9: goto st235;
@@ -8242,7 +8247,7 @@ st236:
 	if ( ++( p) == ( pe) )
 		goto _test_eof236;
 case 236:
-#line 7791 "ext/dtext/dtext.cpp"
+#line 7796 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st237;
 		case 66: goto st263;
@@ -8740,7 +8745,7 @@ st285:
 	if ( ++( p) == ( pe) )
 		goto _test_eof285;
 case 285:
-#line 8284 "ext/dtext/dtext.cpp"
+#line 8289 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st286;
 		case 72: goto st297;
@@ -8997,7 +9002,7 @@ st1705:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1705;
 case 1705:
-#line 8537 "ext/dtext/dtext.cpp"
+#line 8542 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr277;
 		case 9: goto st233;
@@ -9115,7 +9120,7 @@ st324:
 	if ( ++( p) == ( pe) )
 		goto _test_eof324;
 case 324:
-#line 8653 "ext/dtext/dtext.cpp"
+#line 8658 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr378;
 		case 32: goto tr378;
@@ -9130,7 +9135,7 @@ st325:
 	if ( ++( p) == ( pe) )
 		goto _test_eof325;
 case 325:
-#line 8666 "ext/dtext/dtext.cpp"
+#line 8671 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr281;
 		case 9: goto tr381;
@@ -9147,7 +9152,7 @@ st1706:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1706;
 case 1706:
-#line 8681 "ext/dtext/dtext.cpp"
+#line 8686 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr2190;
 		case 10: goto tr2190;
@@ -9162,7 +9167,7 @@ st1707:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1707;
 case 1707:
-#line 8694 "ext/dtext/dtext.cpp"
+#line 8699 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr2190;
 		case 9: goto tr381;
@@ -9179,7 +9184,7 @@ st326:
 	if ( ++( p) == ( pe) )
 		goto _test_eof326;
 case 326:
-#line 8709 "ext/dtext/dtext.cpp"
+#line 8714 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st327;
 		case 66: goto st263;
@@ -9361,7 +9366,7 @@ st342:
 	if ( ++( p) == ( pe) )
 		goto _test_eof342;
 case 342:
-#line 8889 "ext/dtext/dtext.cpp"
+#line 8894 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 62 )
 		goto tr404;
 	if ( (*( p)) < 65 ) {
@@ -9510,7 +9515,7 @@ st357:
 	if ( ++( p) == ( pe) )
 		goto _test_eof357;
 case 357:
-#line 9036 "ext/dtext/dtext.cpp"
+#line 9041 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr281;
 		case 9: goto tr421;
@@ -9529,7 +9534,7 @@ st358:
 	if ( ++( p) == ( pe) )
 		goto _test_eof358;
 case 358:
-#line 9053 "ext/dtext/dtext.cpp"
+#line 9058 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr281;
 		case 10: goto tr281;
@@ -9545,7 +9550,7 @@ st359:
 	if ( ++( p) == ( pe) )
 		goto _test_eof359;
 case 359:
-#line 9067 "ext/dtext/dtext.cpp"
+#line 9072 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr281;
 		case 9: goto tr422;
@@ -9689,7 +9694,7 @@ st374:
 	if ( ++( p) == ( pe) )
 		goto _test_eof374;
 case 374:
-#line 9209 "ext/dtext/dtext.cpp"
+#line 9214 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 35: goto tr437;
 		case 46: goto tr438;
@@ -9703,7 +9708,7 @@ st375:
 	if ( ++( p) == ( pe) )
 		goto _test_eof375;
 case 375:
-#line 9221 "ext/dtext/dtext.cpp"
+#line 9226 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 33: goto tr439;
 		case 35: goto tr439;
@@ -9728,7 +9733,7 @@ st376:
 	if ( ++( p) == ( pe) )
 		goto _test_eof376;
 case 376:
-#line 9244 "ext/dtext/dtext.cpp"
+#line 9249 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 33: goto st376;
 		case 35: goto st376;
@@ -9761,7 +9766,7 @@ st1708:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1708;
 case 1708:
-#line 9272 "ext/dtext/dtext.cpp"
+#line 9277 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1708;
 		case 32: goto st1708;
@@ -9775,7 +9780,7 @@ st377:
 	if ( ++( p) == ( pe) )
 		goto _test_eof377;
 case 377:
-#line 9284 "ext/dtext/dtext.cpp"
+#line 9289 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st378;
 		case 67: goto st387;
@@ -9953,7 +9958,7 @@ st393:
 	if ( ++( p) == ( pe) )
 		goto _test_eof393;
 case 393:
-#line 9460 "ext/dtext/dtext.cpp"
+#line 9465 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 93 )
 		goto tr404;
 	if ( (*( p)) < 65 ) {
@@ -10102,7 +10107,7 @@ st408:
 	if ( ++( p) == ( pe) )
 		goto _test_eof408;
 case 408:
-#line 9607 "ext/dtext/dtext.cpp"
+#line 9612 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr281;
 		case 9: goto tr478;
@@ -10121,7 +10126,7 @@ st409:
 	if ( ++( p) == ( pe) )
 		goto _test_eof409;
 case 409:
-#line 9624 "ext/dtext/dtext.cpp"
+#line 9629 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr281;
 		case 10: goto tr281;
@@ -10137,7 +10142,7 @@ st410:
 	if ( ++( p) == ( pe) )
 		goto _test_eof410;
 case 410:
-#line 9638 "ext/dtext/dtext.cpp"
+#line 9643 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr281;
 		case 9: goto tr479;
@@ -10276,7 +10281,7 @@ st1709:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1709;
 case 1709:
-#line 9774 "ext/dtext/dtext.cpp"
+#line 9779 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 34 )
 		goto tr2175;
 	goto tr2193;
@@ -10288,7 +10293,7 @@ st424:
 	if ( ++( p) == ( pe) )
 		goto _test_eof424;
 case 424:
-#line 9784 "ext/dtext/dtext.cpp"
+#line 9789 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 34 )
 		goto tr493;
 	goto st424;
@@ -10300,7 +10305,7 @@ st425:
 	if ( ++( p) == ( pe) )
 		goto _test_eof425;
 case 425:
-#line 9794 "ext/dtext/dtext.cpp"
+#line 9799 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 58 )
 		goto st426;
 	goto tr279;
@@ -10334,7 +10339,7 @@ st1710:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1710;
 case 1710:
-#line 9822 "ext/dtext/dtext.cpp"
+#line 9827 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case -30: goto st429;
 		case -29: goto st431;
@@ -10537,7 +10542,7 @@ st1711:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1711;
 case 1711:
-#line 10017 "ext/dtext/dtext.cpp"
+#line 10022 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case -30: goto st440;
 		case -29: goto st442;
@@ -10774,7 +10779,7 @@ st1712:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1712;
 case 1712:
-#line 10250 "ext/dtext/dtext.cpp"
+#line 10255 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case -30: goto st452;
 		case -29: goto st454;
@@ -10911,7 +10916,7 @@ st460:
 	if ( ++( p) == ( pe) )
 		goto _test_eof460;
 case 460:
-#line 10385 "ext/dtext/dtext.cpp"
+#line 10390 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto st461;
 		case 116: goto st461;
@@ -11081,7 +11086,7 @@ st1713:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1713;
 case 1713:
-#line 10551 "ext/dtext/dtext.cpp"
+#line 10556 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case -30: goto st474;
 		case -29: goto st477;
@@ -11260,7 +11265,7 @@ st1714:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1714;
 case 1714:
-#line 10726 "ext/dtext/dtext.cpp"
+#line 10731 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 35: goto tr500;
 		case 47: goto tr512;
@@ -11295,7 +11300,7 @@ st486:
 	if ( ++( p) == ( pe) )
 		goto _test_eof486;
 case 486:
-#line 10759 "ext/dtext/dtext.cpp"
+#line 10764 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -11312,7 +11317,7 @@ st487:
 	if ( ++( p) == ( pe) )
 		goto _test_eof487;
 case 487:
-#line 10774 "ext/dtext/dtext.cpp"
+#line 10779 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto st488;
 		case 116: goto st488;
@@ -11386,7 +11391,7 @@ st1715:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1715;
 case 1715:
-#line 10846 "ext/dtext/dtext.cpp"
+#line 10851 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 35: goto st495;
 		case 65: goto st498;
@@ -11826,7 +11831,7 @@ st1716:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1716;
 case 1716:
-#line 11280 "ext/dtext/dtext.cpp"
+#line 11285 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 91: goto tr2204;
 		case 123: goto tr2205;
@@ -11848,7 +11853,7 @@ st542:
 	if ( ++( p) == ( pe) )
 		goto _test_eof542;
 case 542:
-#line 11300 "ext/dtext/dtext.cpp"
+#line 11305 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 91 )
 		goto st543;
 	goto tr275;
@@ -11878,7 +11883,7 @@ st544:
 	if ( ++( p) == ( pe) )
 		goto _test_eof544;
 case 544:
-#line 11328 "ext/dtext/dtext.cpp"
+#line 11333 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr637;
 		case 32: goto tr637;
@@ -11897,7 +11902,7 @@ st545:
 	if ( ++( p) == ( pe) )
 		goto _test_eof545;
 case 545:
-#line 11345 "ext/dtext/dtext.cpp"
+#line 11350 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st545;
 		case 32: goto st545;
@@ -11916,7 +11921,7 @@ st546:
 	if ( ++( p) == ( pe) )
 		goto _test_eof546;
 case 546:
-#line 11362 "ext/dtext/dtext.cpp"
+#line 11367 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st546;
 		case 93: goto tr272;
@@ -11933,7 +11938,7 @@ st547:
 	if ( ++( p) == ( pe) )
 		goto _test_eof547;
 case 547:
-#line 11377 "ext/dtext/dtext.cpp"
+#line 11382 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr637;
 		case 32: goto tr637;
@@ -11961,7 +11966,7 @@ st548:
 	if ( ++( p) == ( pe) )
 		goto _test_eof548;
 case 548:
-#line 11403 "ext/dtext/dtext.cpp"
+#line 11408 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr647;
 		case 32: goto tr648;
@@ -11987,7 +11992,7 @@ st549:
 	if ( ++( p) == ( pe) )
 		goto _test_eof549;
 case 549:
-#line 11427 "ext/dtext/dtext.cpp"
+#line 11432 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st549;
 		case 32: goto st549;
@@ -12007,7 +12012,7 @@ st550:
 	if ( ++( p) == ( pe) )
 		goto _test_eof550;
 case 550:
-#line 11444 "ext/dtext/dtext.cpp"
+#line 11449 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 93 )
 		goto st1717;
 	goto tr272;
@@ -12032,7 +12037,7 @@ st1718:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1718;
 case 1718:
-#line 11467 "ext/dtext/dtext.cpp"
+#line 11472 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto st1718;
@@ -12060,7 +12065,7 @@ st551:
 	if ( ++( p) == ( pe) )
 		goto _test_eof551;
 case 551:
-#line 11490 "ext/dtext/dtext.cpp"
+#line 11495 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr656;
 		case 32: goto tr656;
@@ -12078,7 +12083,7 @@ st552:
 	if ( ++( p) == ( pe) )
 		goto _test_eof552;
 case 552:
-#line 11506 "ext/dtext/dtext.cpp"
+#line 11511 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr659;
 		case 32: goto tr659;
@@ -12096,7 +12101,7 @@ st553:
 	if ( ++( p) == ( pe) )
 		goto _test_eof553;
 case 553:
-#line 11522 "ext/dtext/dtext.cpp"
+#line 11527 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st553;
 		case 32: goto st553;
@@ -12120,7 +12125,7 @@ st554:
 	if ( ++( p) == ( pe) )
 		goto _test_eof554;
 case 554:
-#line 11542 "ext/dtext/dtext.cpp"
+#line 11547 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 93 )
 		goto st1719;
 	goto tr272;
@@ -12145,7 +12150,7 @@ st1720:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1720;
 case 1720:
-#line 11565 "ext/dtext/dtext.cpp"
+#line 11570 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto st1720;
@@ -12163,7 +12168,7 @@ st555:
 	if ( ++( p) == ( pe) )
 		goto _test_eof555;
 case 555:
-#line 11581 "ext/dtext/dtext.cpp"
+#line 11586 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st549;
 		case 32: goto st555;
@@ -12207,7 +12212,7 @@ st557:
 	if ( ++( p) == ( pe) )
 		goto _test_eof557;
 case 557:
-#line 11623 "ext/dtext/dtext.cpp"
+#line 11628 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr628;
 		case 32: goto tr628;
@@ -12229,7 +12234,7 @@ st558:
 	if ( ++( p) == ( pe) )
 		goto _test_eof558;
 case 558:
-#line 11643 "ext/dtext/dtext.cpp"
+#line 11648 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr637;
 		case 32: goto tr637;
@@ -12248,7 +12253,7 @@ st559:
 	if ( ++( p) == ( pe) )
 		goto _test_eof559;
 case 559:
-#line 11660 "ext/dtext/dtext.cpp"
+#line 11665 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr666;
 		case 32: goto tr666;
@@ -12277,7 +12282,7 @@ st560:
 	if ( ++( p) == ( pe) )
 		goto _test_eof560;
 case 560:
-#line 11683 "ext/dtext/dtext.cpp"
+#line 11688 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr669;
 		case 32: goto tr669;
@@ -12306,7 +12311,7 @@ st561:
 	if ( ++( p) == ( pe) )
 		goto _test_eof561;
 case 561:
-#line 11707 "ext/dtext/dtext.cpp"
+#line 11712 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr659;
 		case 32: goto tr659;
@@ -12333,7 +12338,7 @@ st562:
 	if ( ++( p) == ( pe) )
 		goto _test_eof562;
 case 562:
-#line 11732 "ext/dtext/dtext.cpp"
+#line 11737 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr673;
 		case 32: goto tr674;
@@ -12364,7 +12369,7 @@ st563:
 	if ( ++( p) == ( pe) )
 		goto _test_eof563;
 case 563:
-#line 11760 "ext/dtext/dtext.cpp"
+#line 11765 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st563;
 		case 32: goto st563;
@@ -12404,7 +12409,7 @@ st564:
 	if ( ++( p) == ( pe) )
 		goto _test_eof564;
 case 564:
-#line 11790 "ext/dtext/dtext.cpp"
+#line 11795 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 93 )
 		goto st1721;
 	goto tr275;
@@ -12429,7 +12434,7 @@ st1722:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1722;
 case 1722:
-#line 11813 "ext/dtext/dtext.cpp"
+#line 11818 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto st1722;
@@ -12449,7 +12454,7 @@ st565:
 	if ( ++( p) == ( pe) )
 		goto _test_eof565;
 case 565:
-#line 11830 "ext/dtext/dtext.cpp"
+#line 11835 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st563;
 		case 32: goto st565;
@@ -12502,7 +12507,7 @@ st567:
 	if ( ++( p) == ( pe) )
 		goto _test_eof567;
 case 567:
-#line 11881 "ext/dtext/dtext.cpp"
+#line 11886 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st553;
 		case 32: goto st567;
@@ -12531,7 +12536,7 @@ st568:
 	if ( ++( p) == ( pe) )
 		goto _test_eof568;
 case 568:
-#line 11908 "ext/dtext/dtext.cpp"
+#line 11913 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr637;
 		case 32: goto tr637;
@@ -12550,7 +12555,7 @@ st569:
 	if ( ++( p) == ( pe) )
 		goto _test_eof569;
 case 569:
-#line 11925 "ext/dtext/dtext.cpp"
+#line 11930 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr656;
 		case 32: goto tr656;
@@ -12569,7 +12574,7 @@ st570:
 	if ( ++( p) == ( pe) )
 		goto _test_eof570;
 case 570:
-#line 11942 "ext/dtext/dtext.cpp"
+#line 11947 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr659;
 		case 32: goto tr659;
@@ -12633,7 +12638,7 @@ st575:
 	if ( ++( p) == ( pe) )
 		goto _test_eof575;
 case 575:
-#line 12004 "ext/dtext/dtext.cpp"
+#line 12009 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st575;
 		case 32: goto st575;
@@ -12649,7 +12654,7 @@ st576:
 	if ( ++( p) == ( pe) )
 		goto _test_eof576;
 case 576:
-#line 12018 "ext/dtext/dtext.cpp"
+#line 12023 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto tr694;
@@ -12667,7 +12672,7 @@ st577:
 	if ( ++( p) == ( pe) )
 		goto _test_eof577;
 case 577:
-#line 12034 "ext/dtext/dtext.cpp"
+#line 12039 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr695;
 		case 32: goto tr696;
@@ -12692,7 +12697,7 @@ st578:
 	if ( ++( p) == ( pe) )
 		goto _test_eof578;
 case 578:
-#line 12057 "ext/dtext/dtext.cpp"
+#line 12062 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st578;
 		case 32: goto st578;
@@ -12707,7 +12712,7 @@ st579:
 	if ( ++( p) == ( pe) )
 		goto _test_eof579;
 case 579:
-#line 12070 "ext/dtext/dtext.cpp"
+#line 12075 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st578;
 		case 32: goto st579;
@@ -12750,7 +12755,7 @@ st581:
 	if ( ++( p) == ( pe) )
 		goto _test_eof581;
 case 581:
-#line 12111 "ext/dtext/dtext.cpp"
+#line 12116 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr637;
 		case 32: goto tr637;
@@ -12770,7 +12775,7 @@ st582:
 	if ( ++( p) == ( pe) )
 		goto _test_eof582;
 case 582:
-#line 12129 "ext/dtext/dtext.cpp"
+#line 12134 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr656;
 		case 32: goto tr656;
@@ -12789,7 +12794,7 @@ st583:
 	if ( ++( p) == ( pe) )
 		goto _test_eof583;
 case 583:
-#line 12146 "ext/dtext/dtext.cpp"
+#line 12151 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr704;
 		case 32: goto tr704;
@@ -12810,7 +12815,7 @@ st584:
 	if ( ++( p) == ( pe) )
 		goto _test_eof584;
 case 584:
-#line 12164 "ext/dtext/dtext.cpp"
+#line 12169 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st584;
 		case 32: goto st584;
@@ -12829,7 +12834,7 @@ st585:
 	if ( ++( p) == ( pe) )
 		goto _test_eof585;
 case 585:
-#line 12181 "ext/dtext/dtext.cpp"
+#line 12186 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr637;
 		case 32: goto tr637;
@@ -12848,7 +12853,7 @@ st586:
 	if ( ++( p) == ( pe) )
 		goto _test_eof586;
 case 586:
-#line 12198 "ext/dtext/dtext.cpp"
+#line 12203 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr656;
 		case 32: goto tr656;
@@ -12873,7 +12878,7 @@ st588:
 	if ( ++( p) == ( pe) )
 		goto _test_eof588;
 case 588:
-#line 12221 "ext/dtext/dtext.cpp"
+#line 12226 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 95: goto st592;
 		case 119: goto st593;
@@ -12908,7 +12913,7 @@ st590:
 	if ( ++( p) == ( pe) )
 		goto _test_eof590;
 case 590:
-#line 12254 "ext/dtext/dtext.cpp"
+#line 12259 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st590;
 		case 32: goto st590;
@@ -12925,7 +12930,7 @@ st591:
 	if ( ++( p) == ( pe) )
 		goto _test_eof591;
 case 591:
-#line 12269 "ext/dtext/dtext.cpp"
+#line 12274 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto tr646;
@@ -12976,7 +12981,7 @@ st596:
 	if ( ++( p) == ( pe) )
 		goto _test_eof596;
 case 596:
-#line 12318 "ext/dtext/dtext.cpp"
+#line 12323 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr637;
 		case 32: goto tr637;
@@ -13006,7 +13011,7 @@ st597:
 	if ( ++( p) == ( pe) )
 		goto _test_eof597;
 case 597:
-#line 12346 "ext/dtext/dtext.cpp"
+#line 12351 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr637;
 		case 32: goto tr637;
@@ -13036,7 +13041,7 @@ st598:
 	if ( ++( p) == ( pe) )
 		goto _test_eof598;
 case 598:
-#line 12374 "ext/dtext/dtext.cpp"
+#line 12379 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 93 )
 		goto st1723;
 	goto tr275;
@@ -13061,7 +13066,7 @@ st1724:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1724;
 case 1724:
-#line 12397 "ext/dtext/dtext.cpp"
+#line 12402 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto st1724;
@@ -13085,7 +13090,7 @@ st599:
 	if ( ++( p) == ( pe) )
 		goto _test_eof599;
 case 599:
-#line 12417 "ext/dtext/dtext.cpp"
+#line 12422 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr726;
 		case 32: goto tr726;
@@ -13103,7 +13108,7 @@ st600:
 	if ( ++( p) == ( pe) )
 		goto _test_eof600;
 case 600:
-#line 12433 "ext/dtext/dtext.cpp"
+#line 12438 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr729;
 		case 32: goto tr729;
@@ -13121,7 +13126,7 @@ st601:
 	if ( ++( p) == ( pe) )
 		goto _test_eof601;
 case 601:
-#line 12449 "ext/dtext/dtext.cpp"
+#line 12454 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st601;
 		case 32: goto st601;
@@ -13145,7 +13150,7 @@ st602:
 	if ( ++( p) == ( pe) )
 		goto _test_eof602;
 case 602:
-#line 12469 "ext/dtext/dtext.cpp"
+#line 12474 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 93 )
 		goto st1725;
 	goto tr272;
@@ -13170,7 +13175,7 @@ st1726:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1726;
 case 1726:
-#line 12492 "ext/dtext/dtext.cpp"
+#line 12497 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto st1726;
@@ -13188,7 +13193,7 @@ st603:
 	if ( ++( p) == ( pe) )
 		goto _test_eof603;
 case 603:
-#line 12508 "ext/dtext/dtext.cpp"
+#line 12513 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 123 )
 		goto st604;
 	goto tr275;
@@ -13222,7 +13227,7 @@ st605:
 	if ( ++( p) == ( pe) )
 		goto _test_eof605;
 case 605:
-#line 12540 "ext/dtext/dtext.cpp"
+#line 12545 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr743;
@@ -13242,7 +13247,7 @@ st606:
 	if ( ++( p) == ( pe) )
 		goto _test_eof606;
 case 606:
-#line 12558 "ext/dtext/dtext.cpp"
+#line 12563 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto st606;
@@ -13268,7 +13273,7 @@ st607:
 	if ( ++( p) == ( pe) )
 		goto _test_eof607;
 case 607:
-#line 12582 "ext/dtext/dtext.cpp"
+#line 12587 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr743;
@@ -13292,7 +13297,7 @@ st608:
 	if ( ++( p) == ( pe) )
 		goto _test_eof608;
 case 608:
-#line 12604 "ext/dtext/dtext.cpp"
+#line 12609 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr743;
@@ -13335,7 +13340,7 @@ st610:
 	if ( ++( p) == ( pe) )
 		goto _test_eof610;
 case 610:
-#line 12641 "ext/dtext/dtext.cpp"
+#line 12646 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr759;
@@ -13355,7 +13360,7 @@ st611:
 	if ( ++( p) == ( pe) )
 		goto _test_eof611;
 case 611:
-#line 12659 "ext/dtext/dtext.cpp"
+#line 12664 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr763;
@@ -13375,7 +13380,7 @@ st612:
 	if ( ++( p) == ( pe) )
 		goto _test_eof612;
 case 612:
-#line 12677 "ext/dtext/dtext.cpp"
+#line 12682 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto st612;
@@ -13395,7 +13400,7 @@ st613:
 	if ( ++( p) == ( pe) )
 		goto _test_eof613;
 case 613:
-#line 12695 "ext/dtext/dtext.cpp"
+#line 12700 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 10: goto tr272;
@@ -13420,7 +13425,7 @@ st614:
 	if ( ++( p) == ( pe) )
 		goto _test_eof614;
 case 614:
-#line 12716 "ext/dtext/dtext.cpp"
+#line 12721 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 125 )
 		goto st1727;
 	goto tr272;
@@ -13445,7 +13450,7 @@ st1728:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1728;
 case 1728:
-#line 12739 "ext/dtext/dtext.cpp"
+#line 12744 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto st1728;
@@ -13463,7 +13468,7 @@ st615:
 	if ( ++( p) == ( pe) )
 		goto _test_eof615;
 case 615:
-#line 12755 "ext/dtext/dtext.cpp"
+#line 12760 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 125 )
 		goto st1729;
 	goto tr272;
@@ -13477,7 +13482,7 @@ st1729:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1729;
 case 1729:
-#line 12766 "ext/dtext/dtext.cpp"
+#line 12771 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto tr2229;
@@ -13495,7 +13500,7 @@ st1730:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1730;
 case 1730:
-#line 12782 "ext/dtext/dtext.cpp"
+#line 12787 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto st1730;
@@ -13513,7 +13518,7 @@ st616:
 	if ( ++( p) == ( pe) )
 		goto _test_eof616;
 case 616:
-#line 12798 "ext/dtext/dtext.cpp"
+#line 12803 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr770;
@@ -13544,7 +13549,7 @@ st617:
 	if ( ++( p) == ( pe) )
 		goto _test_eof617;
 case 617:
-#line 12823 "ext/dtext/dtext.cpp"
+#line 12828 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr774;
@@ -13572,7 +13577,7 @@ st618:
 	if ( ++( p) == ( pe) )
 		goto _test_eof618;
 case 618:
-#line 12849 "ext/dtext/dtext.cpp"
+#line 12854 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr783;
@@ -13596,7 +13601,7 @@ st619:
 	if ( ++( p) == ( pe) )
 		goto _test_eof619;
 case 619:
-#line 12870 "ext/dtext/dtext.cpp"
+#line 12875 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto st619;
@@ -13624,7 +13629,7 @@ st620:
 	if ( ++( p) == ( pe) )
 		goto _test_eof620;
 case 620:
-#line 12896 "ext/dtext/dtext.cpp"
+#line 12901 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr783;
@@ -13650,7 +13655,7 @@ st621:
 	if ( ++( p) == ( pe) )
 		goto _test_eof621;
 case 621:
-#line 12920 "ext/dtext/dtext.cpp"
+#line 12925 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr783;
@@ -13672,7 +13677,7 @@ st622:
 	if ( ++( p) == ( pe) )
 		goto _test_eof622;
 case 622:
-#line 12940 "ext/dtext/dtext.cpp"
+#line 12945 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr783;
@@ -13709,7 +13714,7 @@ st623:
 	if ( ++( p) == ( pe) )
 		goto _test_eof623;
 case 623:
-#line 12969 "ext/dtext/dtext.cpp"
+#line 12974 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 125 )
 		goto st1731;
 	goto tr272;
@@ -13734,7 +13739,7 @@ st1732:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1732;
 case 1732:
-#line 12992 "ext/dtext/dtext.cpp"
+#line 12997 "ext/dtext/dtext.cpp"
 	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto st1732;
@@ -13754,7 +13759,7 @@ st624:
 	if ( ++( p) == ( pe) )
 		goto _test_eof624;
 case 624:
-#line 13009 "ext/dtext/dtext.cpp"
+#line 13014 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr743;
 		case 32: goto tr743;
@@ -13770,7 +13775,7 @@ st1733:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1733;
 case 1733:
-#line 13023 "ext/dtext/dtext.cpp"
+#line 13028 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 125 )
 		goto tr2234;
 	if ( (*( p)) < 65 ) {
@@ -13790,7 +13795,7 @@ st625:
 	if ( ++( p) == ( pe) )
 		goto _test_eof625;
 case 625:
-#line 13041 "ext/dtext/dtext.cpp"
+#line 13046 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr783;
@@ -13812,7 +13817,7 @@ st626:
 	if ( ++( p) == ( pe) )
 		goto _test_eof626;
 case 626:
-#line 13061 "ext/dtext/dtext.cpp"
+#line 13066 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr759;
@@ -13833,7 +13838,7 @@ st627:
 	if ( ++( p) == ( pe) )
 		goto _test_eof627;
 case 627:
-#line 13080 "ext/dtext/dtext.cpp"
+#line 13085 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr763;
@@ -13902,7 +13907,7 @@ st631:
 	if ( ++( p) == ( pe) )
 		goto _test_eof631;
 case 631:
-#line 13147 "ext/dtext/dtext.cpp"
+#line 13152 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr783;
@@ -13942,7 +13947,7 @@ st633:
 	if ( ++( p) == ( pe) )
 		goto _test_eof633;
 case 633:
-#line 13185 "ext/dtext/dtext.cpp"
+#line 13190 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr759;
@@ -13963,7 +13968,7 @@ st634:
 	if ( ++( p) == ( pe) )
 		goto _test_eof634;
 case 634:
-#line 13204 "ext/dtext/dtext.cpp"
+#line 13209 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr783;
@@ -13985,7 +13990,7 @@ st635:
 	if ( ++( p) == ( pe) )
 		goto _test_eof635;
 case 635:
-#line 13224 "ext/dtext/dtext.cpp"
+#line 13229 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr759;
@@ -14006,7 +14011,7 @@ st636:
 	if ( ++( p) == ( pe) )
 		goto _test_eof636;
 case 636:
-#line 13243 "ext/dtext/dtext.cpp"
+#line 13248 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr763;
@@ -14031,7 +14036,7 @@ st637:
 	if ( ++( p) == ( pe) )
 		goto _test_eof637;
 case 637:
-#line 13265 "ext/dtext/dtext.cpp"
+#line 13270 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr759;
@@ -14063,7 +14068,7 @@ st638:
 	if ( ++( p) == ( pe) )
 		goto _test_eof638;
 case 638:
-#line 13295 "ext/dtext/dtext.cpp"
+#line 13300 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr763;
@@ -14084,7 +14089,7 @@ st639:
 	if ( ++( p) == ( pe) )
 		goto _test_eof639;
 case 639:
-#line 13314 "ext/dtext/dtext.cpp"
+#line 13319 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr783;
@@ -14105,7 +14110,7 @@ st640:
 	if ( ++( p) == ( pe) )
 		goto _test_eof640;
 case 640:
-#line 13333 "ext/dtext/dtext.cpp"
+#line 13338 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr763;
@@ -14142,7 +14147,7 @@ st642:
 	if ( ++( p) == ( pe) )
 		goto _test_eof642;
 case 642:
-#line 13368 "ext/dtext/dtext.cpp"
+#line 13373 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr743;
 		case 32: goto tr743;
@@ -14158,7 +14163,7 @@ st1734:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1734;
 case 1734:
-#line 13382 "ext/dtext/dtext.cpp"
+#line 13387 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 125 )
 		goto st1729;
 	if ( (*( p)) < 65 ) {
@@ -14178,7 +14183,7 @@ st643:
 	if ( ++( p) == ( pe) )
 		goto _test_eof643;
 case 643:
-#line 13400 "ext/dtext/dtext.cpp"
+#line 13405 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr743;
@@ -14198,7 +14203,7 @@ st644:
 	if ( ++( p) == ( pe) )
 		goto _test_eof644;
 case 644:
-#line 13418 "ext/dtext/dtext.cpp"
+#line 13423 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr743;
@@ -14234,7 +14239,7 @@ st646:
 	if ( ++( p) == ( pe) )
 		goto _test_eof646;
 case 646:
-#line 13452 "ext/dtext/dtext.cpp"
+#line 13457 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr743;
@@ -14254,7 +14259,7 @@ st647:
 	if ( ++( p) == ( pe) )
 		goto _test_eof647;
 case 647:
-#line 13470 "ext/dtext/dtext.cpp"
+#line 13475 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 95: goto st648;
 		case 119: goto st649;
@@ -14313,7 +14318,7 @@ st1735:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1735;
 case 1735:
-#line 13525 "ext/dtext/dtext.cpp"
+#line 13530 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 76: goto tr2235;
 		case 82: goto tr2236;
@@ -14343,7 +14348,7 @@ st1736:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1736;
 case 1736:
-#line 13552 "ext/dtext/dtext.cpp"
+#line 13557 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 73: goto tr2238;
 		case 91: goto tr2204;
@@ -14369,7 +14374,7 @@ st1737:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1737;
 case 1737:
-#line 13575 "ext/dtext/dtext.cpp"
+#line 13580 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 65: goto tr2239;
 		case 91: goto tr2204;
@@ -14395,7 +14400,7 @@ st1738:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1738;
 case 1738:
-#line 13598 "ext/dtext/dtext.cpp"
+#line 13603 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 83: goto tr2240;
 		case 91: goto tr2204;
@@ -14421,7 +14426,7 @@ st1739:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1739;
 case 1739:
-#line 13621 "ext/dtext/dtext.cpp"
+#line 13626 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st652;
 		case 91: goto tr2204;
@@ -14458,7 +14463,7 @@ st1740:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1740;
 case 1740:
-#line 13656 "ext/dtext/dtext.cpp"
+#line 13661 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1740;
 	goto tr2242;
@@ -14472,7 +14477,7 @@ st1741:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1741;
 case 1741:
-#line 13667 "ext/dtext/dtext.cpp"
+#line 13672 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto tr2244;
 		case 91: goto tr2204;
@@ -14498,7 +14503,7 @@ st1742:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1742;
 case 1742:
-#line 13690 "ext/dtext/dtext.cpp"
+#line 13695 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 73: goto tr2245;
 		case 91: goto tr2204;
@@ -14524,7 +14529,7 @@ st1743:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1743;
 case 1743:
-#line 13713 "ext/dtext/dtext.cpp"
+#line 13718 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 83: goto tr2246;
 		case 91: goto tr2204;
@@ -14550,7 +14555,7 @@ st1744:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1744;
 case 1744:
-#line 13736 "ext/dtext/dtext.cpp"
+#line 13741 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto tr2247;
 		case 91: goto tr2204;
@@ -14576,7 +14581,7 @@ st1745:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1745;
 case 1745:
-#line 13759 "ext/dtext/dtext.cpp"
+#line 13764 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st654;
 		case 91: goto tr2204;
@@ -14616,7 +14621,7 @@ st1746:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1746;
 case 1746:
-#line 13797 "ext/dtext/dtext.cpp"
+#line 13802 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1746;
 	goto tr2249;
@@ -14703,7 +14708,7 @@ st1747:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1747;
 case 1747:
-#line 13882 "ext/dtext/dtext.cpp"
+#line 13887 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1747;
 	goto tr2251;
@@ -14717,7 +14722,7 @@ st1748:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1748;
 case 1748:
-#line 13893 "ext/dtext/dtext.cpp"
+#line 13898 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 79: goto tr2253;
 		case 91: goto tr2204;
@@ -14743,7 +14748,7 @@ st1749:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1749;
 case 1749:
-#line 13916 "ext/dtext/dtext.cpp"
+#line 13921 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 73: goto tr2254;
 		case 91: goto tr2204;
@@ -14769,7 +14774,7 @@ st1750:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1750;
 case 1750:
-#line 13939 "ext/dtext/dtext.cpp"
+#line 13944 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 68: goto tr2255;
 		case 91: goto tr2204;
@@ -14795,7 +14800,7 @@ st1751:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1751;
 case 1751:
-#line 13962 "ext/dtext/dtext.cpp"
+#line 13967 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st665;
 		case 91: goto tr2204;
@@ -14902,7 +14907,7 @@ st1752:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1752;
 case 1752:
-#line 14067 "ext/dtext/dtext.cpp"
+#line 14072 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1752;
 	goto tr2257;
@@ -14918,7 +14923,7 @@ st1753:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1753;
 case 1753:
-#line 14079 "ext/dtext/dtext.cpp"
+#line 14084 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 65: goto tr2259;
 		case 85: goto tr2260;
@@ -14946,7 +14951,7 @@ st1754:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1754;
 case 1754:
-#line 14104 "ext/dtext/dtext.cpp"
+#line 14109 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 78: goto tr2261;
 		case 91: goto tr2204;
@@ -14972,7 +14977,7 @@ st1755:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1755;
 case 1755:
-#line 14127 "ext/dtext/dtext.cpp"
+#line 14132 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st675;
 		case 91: goto tr2204;
@@ -15009,7 +15014,7 @@ st1756:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1756;
 case 1756:
-#line 14162 "ext/dtext/dtext.cpp"
+#line 14167 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1756;
 	goto tr2263;
@@ -15023,7 +15028,7 @@ st1757:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1757;
 case 1757:
-#line 14173 "ext/dtext/dtext.cpp"
+#line 14178 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 82: goto tr2265;
 		case 91: goto tr2204;
@@ -15049,7 +15054,7 @@ st1758:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1758;
 case 1758:
-#line 14196 "ext/dtext/dtext.cpp"
+#line 14201 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st677;
 		case 91: goto tr2204;
@@ -15086,7 +15091,7 @@ st1759:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1759;
 case 1759:
-#line 14231 "ext/dtext/dtext.cpp"
+#line 14236 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1759;
 	goto tr2267;
@@ -15102,7 +15107,7 @@ st1760:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1760;
 case 1760:
-#line 14243 "ext/dtext/dtext.cpp"
+#line 14248 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 77: goto tr2269;
 		case 78: goto tr2270;
@@ -15130,7 +15135,7 @@ st1761:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1761;
 case 1761:
-#line 14268 "ext/dtext/dtext.cpp"
+#line 14273 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 65: goto tr2271;
 		case 91: goto tr2204;
@@ -15156,7 +15161,7 @@ st1762:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1762;
 case 1762:
-#line 14291 "ext/dtext/dtext.cpp"
+#line 14296 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 73: goto tr2272;
 		case 91: goto tr2204;
@@ -15182,7 +15187,7 @@ st1763:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1763;
 case 1763:
-#line 14314 "ext/dtext/dtext.cpp"
+#line 14319 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 76: goto tr2273;
 		case 91: goto tr2204;
@@ -15208,7 +15213,7 @@ st1764:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1764;
 case 1764:
-#line 14337 "ext/dtext/dtext.cpp"
+#line 14342 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st679;
 		case 91: goto tr2204;
@@ -15251,7 +15256,7 @@ st1765:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1765;
 case 1765:
-#line 14376 "ext/dtext/dtext.cpp"
+#line 14381 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 47 )
 		goto tr2276;
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
@@ -15265,7 +15270,7 @@ st681:
 	if ( ++( p) == ( pe) )
 		goto _test_eof681;
 case 681:
-#line 14388 "ext/dtext/dtext.cpp"
+#line 14393 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 45: goto tr848;
 		case 61: goto tr848;
@@ -15287,7 +15292,7 @@ st1766:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1766;
 case 1766:
-#line 14408 "ext/dtext/dtext.cpp"
+#line 14413 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 45: goto st1766;
 		case 61: goto st1766;
@@ -15311,7 +15316,7 @@ st1767:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1767;
 case 1767:
-#line 14429 "ext/dtext/dtext.cpp"
+#line 14434 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 80: goto tr2280;
 		case 91: goto tr2204;
@@ -15337,7 +15342,7 @@ st1768:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1768;
 case 1768:
-#line 14452 "ext/dtext/dtext.cpp"
+#line 14457 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st682;
 		case 91: goto tr2204;
@@ -15374,7 +15379,7 @@ st1769:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1769;
 case 1769:
-#line 14487 "ext/dtext/dtext.cpp"
+#line 14492 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1769;
 	goto tr2282;
@@ -15390,7 +15395,7 @@ st1770:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1770;
 case 1770:
-#line 14499 "ext/dtext/dtext.cpp"
+#line 14504 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 76: goto tr2284;
 		case 79: goto tr2285;
@@ -15418,7 +15423,7 @@ st1771:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1771;
 case 1771:
-#line 14524 "ext/dtext/dtext.cpp"
+#line 14529 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 65: goto tr2286;
 		case 91: goto tr2204;
@@ -15444,7 +15449,7 @@ st1772:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1772;
 case 1772:
-#line 14547 "ext/dtext/dtext.cpp"
+#line 14552 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 71: goto tr2287;
 		case 91: goto tr2204;
@@ -15470,7 +15475,7 @@ st1773:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1773;
 case 1773:
-#line 14570 "ext/dtext/dtext.cpp"
+#line 14575 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st684;
 		case 91: goto tr2204;
@@ -15507,7 +15512,7 @@ st1774:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1774;
 case 1774:
-#line 14605 "ext/dtext/dtext.cpp"
+#line 14610 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1774;
 	goto tr2289;
@@ -15521,7 +15526,7 @@ st1775:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1775;
 case 1775:
-#line 14616 "ext/dtext/dtext.cpp"
+#line 14621 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 82: goto tr2291;
 		case 91: goto tr2204;
@@ -15547,7 +15552,7 @@ st1776:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1776;
 case 1776:
-#line 14639 "ext/dtext/dtext.cpp"
+#line 14644 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 85: goto tr2292;
 		case 91: goto tr2204;
@@ -15573,7 +15578,7 @@ st1777:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1777;
 case 1777:
-#line 14662 "ext/dtext/dtext.cpp"
+#line 14667 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 77: goto tr2293;
 		case 91: goto tr2204;
@@ -15599,7 +15604,7 @@ st1778:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1778;
 case 1778:
-#line 14685 "ext/dtext/dtext.cpp"
+#line 14690 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st686;
 		case 80: goto tr2295;
@@ -15653,7 +15658,7 @@ st1779:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1779;
 case 1779:
-#line 14737 "ext/dtext/dtext.cpp"
+#line 14742 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1779;
 	goto tr2296;
@@ -15749,7 +15754,7 @@ st1780:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1780;
 case 1780:
-#line 14831 "ext/dtext/dtext.cpp"
+#line 14836 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1780;
 	goto tr2298;
@@ -15858,7 +15863,7 @@ st1781:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1781;
 case 1781:
-#line 14936 "ext/dtext/dtext.cpp"
+#line 14941 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 47 )
 		goto tr2301;
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
@@ -15872,7 +15877,7 @@ st710:
 	if ( ++( p) == ( pe) )
 		goto _test_eof710;
 case 710:
-#line 14948 "ext/dtext/dtext.cpp"
+#line 14953 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 80: goto st711;
 		case 112: goto st711;
@@ -15893,7 +15898,7 @@ st1782:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1782;
 case 1782:
-#line 14967 "ext/dtext/dtext.cpp"
+#line 14972 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1782;
 	goto tr2303;
@@ -15907,7 +15912,7 @@ st1783:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1783;
 case 1783:
-#line 14978 "ext/dtext/dtext.cpp"
+#line 14983 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 79: goto tr2305;
 		case 91: goto tr2204;
@@ -15933,7 +15938,7 @@ st1784:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1784;
 case 1784:
-#line 15001 "ext/dtext/dtext.cpp"
+#line 15006 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 83: goto tr2306;
 		case 91: goto tr2204;
@@ -15959,7 +15964,7 @@ st1785:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1785;
 case 1785:
-#line 15024 "ext/dtext/dtext.cpp"
+#line 15029 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto tr2307;
 		case 91: goto tr2204;
@@ -15985,7 +15990,7 @@ st1786:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1786;
 case 1786:
-#line 15047 "ext/dtext/dtext.cpp"
+#line 15052 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st687;
 		case 91: goto tr2204;
@@ -16012,7 +16017,7 @@ st1787:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1787;
 case 1787:
-#line 15070 "ext/dtext/dtext.cpp"
+#line 15075 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto tr2308;
 		case 91: goto tr2204;
@@ -16038,7 +16043,7 @@ st1788:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1788;
 case 1788:
-#line 15093 "ext/dtext/dtext.cpp"
+#line 15098 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto tr2309;
 		case 91: goto tr2204;
@@ -16064,7 +16069,7 @@ st1789:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1789;
 case 1789:
-#line 15116 "ext/dtext/dtext.cpp"
+#line 15121 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 80: goto tr2310;
 		case 91: goto tr2204;
@@ -16090,7 +16095,7 @@ st1790:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1790;
 case 1790:
-#line 15139 "ext/dtext/dtext.cpp"
+#line 15144 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 58: goto st712;
 		case 83: goto tr2312;
@@ -16241,7 +16246,7 @@ st1791:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1791;
 case 1791:
-#line 15287 "ext/dtext/dtext.cpp"
+#line 15292 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case -30: goto st722;
 		case -29: goto st725;
@@ -16409,7 +16414,7 @@ st1792:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1792;
 case 1792:
-#line 15453 "ext/dtext/dtext.cpp"
+#line 15458 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case -30: goto st733;
 		case -29: goto st735;
@@ -16600,7 +16605,7 @@ st1793:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1793;
 case 1793:
-#line 15641 "ext/dtext/dtext.cpp"
+#line 15646 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case -30: goto st744;
 		case -29: goto st746;
@@ -16835,7 +16840,7 @@ st1794:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1794;
 case 1794:
-#line 15873 "ext/dtext/dtext.cpp"
+#line 15878 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case -30: goto st756;
 		case -29: goto st758;
@@ -16981,7 +16986,7 @@ st1795:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1795;
 case 1795:
-#line 16016 "ext/dtext/dtext.cpp"
+#line 16021 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 35: goto tr898;
 		case 47: goto tr899;
@@ -17000,7 +17005,7 @@ st1796:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1796;
 case 1796:
-#line 16032 "ext/dtext/dtext.cpp"
+#line 16037 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 58: goto st712;
 		case 91: goto tr2204;
@@ -17027,11 +17032,13 @@ st1797:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1797;
 case 1797:
-#line 16055 "ext/dtext/dtext.cpp"
+#line 16060 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 79: goto tr2314;
+		case 69: goto tr2314;
+		case 79: goto tr2315;
 		case 91: goto tr2204;
-		case 111: goto tr2314;
+		case 101: goto tr2314;
+		case 111: goto tr2315;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -17053,11 +17060,115 @@ st1798:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1798;
 case 1798:
-#line 16078 "ext/dtext/dtext.cpp"
+#line 16085 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 68: goto tr2315;
+		case 83: goto tr2316;
 		case 91: goto tr2204;
-		case 100: goto tr2315;
+		case 115: goto tr2316;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2316:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1799;
+st1799:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1799;
+case 1799:
+#line 16108 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 83: goto tr2317;
+		case 91: goto tr2204;
+		case 115: goto tr2317;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2317:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1800;
+st1800:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1800;
+case 1800:
+#line 16131 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 65: goto tr2318;
+		case 91: goto tr2204;
+		case 97: goto tr2318;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 66 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 98 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2318:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1801;
+st1801:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1801;
+case 1801:
+#line 16154 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 71: goto tr2319;
+		case 91: goto tr2204;
+		case 103: goto tr2319;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2319:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1802;
+st1802:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1802;
+case 1802:
+#line 16177 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 69: goto tr2273;
+		case 91: goto tr2204;
+		case 101: goto tr2273;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -17074,12 +17185,38 @@ tr2315:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1799;
-st1799:
+	goto st1803;
+st1803:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1799;
-case 1799:
-#line 16101 "ext/dtext/dtext.cpp"
+		goto _test_eof1803;
+case 1803:
+#line 16200 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 68: goto tr2320;
+		case 91: goto tr2204;
+		case 100: goto tr2320;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2320:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1804;
+st1804:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1804;
+case 1804:
+#line 16223 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st765;
 		case 91: goto tr2204;
@@ -17172,15 +17309,15 @@ case 773:
 tr948:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1800;
-st1800:
+	goto st1805;
+st1805:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1800;
-case 1800:
-#line 16197 "ext/dtext/dtext.cpp"
+		goto _test_eof1805;
+case 1805:
+#line 16319 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1800;
-	goto tr2317;
+		goto st1805;
+	goto tr2322;
 tr2153:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -17188,16 +17325,16 @@ tr2153:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1801;
-st1801:
+	goto st1806;
+st1806:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1801;
-case 1801:
-#line 16209 "ext/dtext/dtext.cpp"
+		goto _test_eof1806;
+case 1806:
+#line 16331 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 79: goto tr2319;
+		case 79: goto tr2324;
 		case 91: goto tr2204;
-		case 111: goto tr2319;
+		case 111: goto tr2324;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -17209,21 +17346,21 @@ case 1801:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2319:
+tr2324:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1802;
-st1802:
+	goto st1807;
+st1807:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1802;
-case 1802:
-#line 16232 "ext/dtext/dtext.cpp"
+		goto _test_eof1807;
+case 1807:
+#line 16354 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 84: goto tr2320;
+		case 84: goto tr2325;
 		case 91: goto tr2204;
-		case 116: goto tr2320;
+		case 116: goto tr2325;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -17235,21 +17372,21 @@ case 1802:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2320:
+tr2325:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1803;
-st1803:
+	goto st1808;
+st1808:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1803;
-case 1803:
-#line 16255 "ext/dtext/dtext.cpp"
+		goto _test_eof1808;
+case 1808:
+#line 16377 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 69: goto tr2321;
+		case 69: goto tr2326;
 		case 91: goto tr2204;
-		case 101: goto tr2321;
+		case 101: goto tr2326;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -17261,17 +17398,17 @@ case 1803:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2321:
+tr2326:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1804;
-st1804:
+	goto st1809;
+st1809:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1804;
-case 1804:
-#line 16278 "ext/dtext/dtext.cpp"
+		goto _test_eof1809;
+case 1809:
+#line 16400 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st774;
 		case 91: goto tr2204;
@@ -17303,15 +17440,15 @@ case 775:
 tr950:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1805;
-st1805:
+	goto st1810;
+st1810:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1805;
-case 1805:
-#line 16313 "ext/dtext/dtext.cpp"
+		goto _test_eof1810;
+case 1810:
+#line 16435 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1805;
-	goto tr2323;
+		goto st1810;
+	goto tr2328;
 tr2154:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -17319,142 +17456,142 @@ tr2154:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1806;
-st1806:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1806;
-case 1806:
-#line 16325 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 69: goto tr2325;
-		case 91: goto tr2204;
-		case 101: goto tr2325;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2325:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1807;
-st1807:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1807;
-case 1807:
-#line 16348 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 67: goto tr2326;
-		case 91: goto tr2204;
-		case 99: goto tr2326;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2326:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1808;
-st1808:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1808;
-case 1808:
-#line 16371 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 79: goto tr2327;
-		case 91: goto tr2204;
-		case 111: goto tr2327;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2327:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1809;
-st1809:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1809;
-case 1809:
-#line 16394 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 82: goto tr2328;
-		case 91: goto tr2204;
-		case 114: goto tr2328;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2328:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1810;
-st1810:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1810;
-case 1810:
-#line 16417 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 68: goto tr2329;
-		case 91: goto tr2204;
-		case 100: goto tr2329;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2329:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
 	goto st1811;
 st1811:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1811;
 case 1811:
-#line 16440 "ext/dtext/dtext.cpp"
+#line 16447 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 69: goto tr2330;
+		case 91: goto tr2204;
+		case 101: goto tr2330;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2330:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1812;
+st1812:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1812;
+case 1812:
+#line 16470 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 67: goto tr2331;
+		case 91: goto tr2204;
+		case 99: goto tr2331;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2331:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1813;
+st1813:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1813;
+case 1813:
+#line 16493 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 79: goto tr2332;
+		case 91: goto tr2204;
+		case 111: goto tr2332;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2332:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1814;
+st1814:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1814;
+case 1814:
+#line 16516 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 82: goto tr2333;
+		case 91: goto tr2204;
+		case 114: goto tr2333;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2333:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1815;
+st1815:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1815;
+case 1815:
+#line 16539 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 68: goto tr2334;
+		case 91: goto tr2204;
+		case 100: goto tr2334;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2334:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1816;
+st1816:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1816;
+case 1816:
+#line 16562 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st776;
 		case 91: goto tr2204;
@@ -17486,15 +17623,15 @@ case 777:
 tr952:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1812;
-st1812:
+	goto st1817;
+st1817:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1812;
-case 1812:
-#line 16475 "ext/dtext/dtext.cpp"
+		goto _test_eof1817;
+case 1817:
+#line 16597 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1812;
-	goto tr2331;
+		goto st1817;
+	goto tr2336;
 tr2155:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -17502,16 +17639,16 @@ tr2155:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1813;
-st1813:
+	goto st1818;
+st1818:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1813;
-case 1813:
-#line 16487 "ext/dtext/dtext.cpp"
+		goto _test_eof1818;
+case 1818:
+#line 16609 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 69: goto tr2333;
+		case 69: goto tr2338;
 		case 91: goto tr2204;
-		case 101: goto tr2333;
+		case 101: goto tr2338;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -17523,21 +17660,21 @@ case 1813:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2333:
+tr2338:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1814;
-st1814:
+	goto st1819;
+st1819:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1814;
-case 1814:
-#line 16510 "ext/dtext/dtext.cpp"
+		goto _test_eof1819;
+case 1819:
+#line 16632 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 84: goto tr2334;
+		case 84: goto tr2339;
 		case 91: goto tr2204;
-		case 116: goto tr2334;
+		case 116: goto tr2339;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -17549,17 +17686,17 @@ case 1814:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2334:
+tr2339:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1815;
-st1815:
+	goto st1820;
+st1820:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1815;
-case 1815:
-#line 16533 "ext/dtext/dtext.cpp"
+		goto _test_eof1820;
+case 1820:
+#line 16655 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st778;
 		case 91: goto tr2204;
@@ -17591,15 +17728,15 @@ case 779:
 tr954:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1816;
-st1816:
+	goto st1821;
+st1821:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1816;
-case 1816:
-#line 16568 "ext/dtext/dtext.cpp"
+		goto _test_eof1821;
+case 1821:
+#line 16690 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1816;
-	goto tr2336;
+		goto st1821;
+	goto tr2341;
 tr2156:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -17607,22 +17744,22 @@ tr2156:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1817;
-st1817:
+	goto st1822;
+st1822:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1817;
-case 1817:
-#line 16580 "ext/dtext/dtext.cpp"
+		goto _test_eof1822;
+case 1822:
+#line 16702 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 65: goto tr2338;
-		case 72: goto tr2339;
-		case 73: goto tr2340;
-		case 79: goto tr2341;
+		case 65: goto tr2343;
+		case 72: goto tr2344;
+		case 73: goto tr2345;
+		case 79: goto tr2346;
 		case 91: goto tr2204;
-		case 97: goto tr2338;
-		case 104: goto tr2339;
-		case 105: goto tr2340;
-		case 111: goto tr2341;
+		case 97: goto tr2343;
+		case 104: goto tr2344;
+		case 105: goto tr2345;
+		case 111: goto tr2346;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 66 ) {
@@ -17634,74 +17771,74 @@ case 1817:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2338:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1818;
-st1818:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1818;
-case 1818:
-#line 16609 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 75: goto tr2342;
-		case 91: goto tr2204;
-		case 107: goto tr2342;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2342:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1819;
-st1819:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1819;
-case 1819:
-#line 16632 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 69: goto tr2343;
-		case 91: goto tr2204;
-		case 101: goto tr2343;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
 tr2343:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1820;
-st1820:
+	goto st1823;
+st1823:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1820;
-case 1820:
-#line 16655 "ext/dtext/dtext.cpp"
+		goto _test_eof1823;
+case 1823:
+#line 16731 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 75: goto tr2347;
+		case 91: goto tr2204;
+		case 107: goto tr2347;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2347:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1824;
+st1824:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1824;
+case 1824:
+#line 16754 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 69: goto tr2348;
+		case 91: goto tr2204;
+		case 101: goto tr2348;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2348:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1825;
+st1825:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1825;
+case 1825:
+#line 16777 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st780;
-		case 68: goto tr2345;
+		case 68: goto tr2350;
 		case 91: goto tr2204;
-		case 100: goto tr2345;
+		case 100: goto tr2350;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -17776,15 +17913,15 @@ case 786:
 tr962:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1821;
-st1821:
+	goto st1826;
+st1826:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1821;
-case 1821:
-#line 16738 "ext/dtext/dtext.cpp"
+		goto _test_eof1826;
+case 1826:
+#line 16860 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1821;
-	goto tr2346;
+		goto st1826;
+	goto tr2351;
 st787:
 	if ( ++( p) == ( pe) )
 		goto _test_eof787;
@@ -17853,136 +17990,7 @@ case 794:
 	if ( (*( p)) == 35 )
 		goto st786;
 	goto tr275;
-tr2345:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1822;
-st1822:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1822;
-case 1822:
-#line 16817 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 79: goto tr2348;
-		case 91: goto tr2204;
-		case 111: goto tr2348;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2348:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1823;
-st1823:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1823;
-case 1823:
-#line 16840 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 87: goto tr2349;
-		case 91: goto tr2204;
-		case 119: goto tr2349;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2349:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1824;
-st1824:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1824;
-case 1824:
-#line 16863 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 78: goto tr2350;
-		case 91: goto tr2204;
-		case 110: goto tr2350;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
 tr2350:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1825;
-st1825:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1825;
-case 1825:
-#line 16886 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 32: goto st785;
-		case 91: goto tr2204;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2339:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1826;
-st1826:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1826;
-case 1826:
-#line 16908 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 85: goto tr2351;
-		case 91: goto tr2204;
-		case 117: goto tr2351;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2351:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
@@ -17992,37 +18000,11 @@ st1827:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1827;
 case 1827:
-#line 16931 "ext/dtext/dtext.cpp"
+#line 16939 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 77: goto tr2352;
+		case 79: goto tr2353;
 		case 91: goto tr2204;
-		case 109: goto tr2352;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2352:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1828;
-st1828:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1828;
-case 1828:
-#line 16954 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 66: goto tr2353;
-		case 91: goto tr2204;
-		case 98: goto tr2353;
+		case 111: goto tr2353;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18039,12 +18021,167 @@ tr2353:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
+	goto st1828;
+st1828:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1828;
+case 1828:
+#line 16962 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 87: goto tr2354;
+		case 91: goto tr2204;
+		case 119: goto tr2354;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2354:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
 	goto st1829;
 st1829:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1829;
 case 1829:
-#line 16977 "ext/dtext/dtext.cpp"
+#line 16985 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 78: goto tr2355;
+		case 91: goto tr2204;
+		case 110: goto tr2355;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2355:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1830;
+st1830:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1830;
+case 1830:
+#line 17008 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 32: goto st785;
+		case 91: goto tr2204;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2344:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1831;
+st1831:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1831;
+case 1831:
+#line 17030 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 85: goto tr2356;
+		case 91: goto tr2204;
+		case 117: goto tr2356;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2356:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1832;
+st1832:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1832;
+case 1832:
+#line 17053 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 77: goto tr2357;
+		case 91: goto tr2204;
+		case 109: goto tr2357;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2357:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1833;
+st1833:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1833;
+case 1833:
+#line 17076 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 66: goto tr2358;
+		case 91: goto tr2204;
+		case 98: goto tr2358;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2358:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1834;
+st1834:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1834;
+case 1834:
+#line 17099 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st795;
 		case 91: goto tr2204;
@@ -18076,130 +18213,130 @@ case 796:
 tr971:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1830;
-st1830:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1830;
-case 1830:
-#line 17012 "ext/dtext/dtext.cpp"
-	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1830;
-	goto tr2355;
-tr2340:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1831;
-st1831:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1831;
-case 1831:
-#line 17023 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 67: goto tr2357;
-		case 91: goto tr2204;
-		case 99: goto tr2357;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2357:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1832;
-st1832:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1832;
-case 1832:
-#line 17046 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 75: goto tr2358;
-		case 91: goto tr2204;
-		case 107: goto tr2358;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2358:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1833;
-st1833:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1833;
-case 1833:
-#line 17069 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 69: goto tr2359;
-		case 91: goto tr2204;
-		case 101: goto tr2359;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2359:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1834;
-st1834:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1834;
-case 1834:
-#line 17092 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 84: goto tr2360;
-		case 91: goto tr2204;
-		case 116: goto tr2360;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2360:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
 	goto st1835;
 st1835:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1835;
 case 1835:
-#line 17115 "ext/dtext/dtext.cpp"
+#line 17134 "ext/dtext/dtext.cpp"
+	if ( 48 <= (*( p)) && (*( p)) <= 57 )
+		goto st1835;
+	goto tr2360;
+tr2345:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1836;
+st1836:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1836;
+case 1836:
+#line 17145 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 67: goto tr2362;
+		case 91: goto tr2204;
+		case 99: goto tr2362;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2362:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1837;
+st1837:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1837;
+case 1837:
+#line 17168 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 75: goto tr2363;
+		case 91: goto tr2204;
+		case 107: goto tr2363;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2363:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1838;
+st1838:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1838;
+case 1838:
+#line 17191 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 69: goto tr2364;
+		case 91: goto tr2204;
+		case 101: goto tr2364;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2364:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1839;
+st1839:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1839;
+case 1839:
+#line 17214 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 84: goto tr2365;
+		case 91: goto tr2204;
+		case 116: goto tr2365;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2365:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1840;
+st1840:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1840;
+case 1840:
+#line 17237 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st797;
 		case 91: goto tr2204;
@@ -18231,30 +18368,30 @@ case 798:
 tr973:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1836;
-st1836:
+	goto st1841;
+st1841:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1836;
-case 1836:
-#line 17150 "ext/dtext/dtext.cpp"
+		goto _test_eof1841;
+case 1841:
+#line 17272 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1836;
-	goto tr2362;
-tr2341:
+		goto st1841;
+	goto tr2367;
+tr2346:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1837;
-st1837:
+	goto st1842;
+st1842:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1837;
-case 1837:
-#line 17161 "ext/dtext/dtext.cpp"
+		goto _test_eof1842;
+case 1842:
+#line 17283 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 80: goto tr2364;
+		case 80: goto tr2369;
 		case 91: goto tr2204;
-		case 112: goto tr2364;
+		case 112: goto tr2369;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18266,21 +18403,21 @@ case 1837:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2364:
+tr2369:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1838;
-st1838:
+	goto st1843;
+st1843:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1838;
-case 1838:
-#line 17184 "ext/dtext/dtext.cpp"
+		goto _test_eof1843;
+case 1843:
+#line 17306 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 73: goto tr2365;
+		case 73: goto tr2370;
 		case 91: goto tr2204;
-		case 105: goto tr2365;
+		case 105: goto tr2370;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18292,21 +18429,21 @@ case 1838:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2365:
+tr2370:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1839;
-st1839:
+	goto st1844;
+st1844:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1839;
-case 1839:
-#line 17207 "ext/dtext/dtext.cpp"
+		goto _test_eof1844;
+case 1844:
+#line 17329 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 67: goto tr2366;
+		case 67: goto tr2371;
 		case 91: goto tr2204;
-		case 99: goto tr2366;
+		case 99: goto tr2371;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18318,17 +18455,17 @@ case 1839:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2366:
+tr2371:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1840;
-st1840:
+	goto st1845;
+st1845:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1840;
-case 1840:
-#line 17230 "ext/dtext/dtext.cpp"
+		goto _test_eof1845;
+case 1845:
+#line 17352 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st708;
 		case 91: goto tr2204;
@@ -18350,16 +18487,16 @@ tr2157:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1841;
-st1841:
+	goto st1846;
+st1846:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1841;
-case 1841:
-#line 17253 "ext/dtext/dtext.cpp"
+		goto _test_eof1846;
+case 1846:
+#line 17375 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 83: goto tr2367;
+		case 83: goto tr2372;
 		case 91: goto tr2204;
-		case 115: goto tr2367;
+		case 115: goto tr2372;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18371,21 +18508,21 @@ case 1841:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2367:
+tr2372:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1842;
-st1842:
+	goto st1847;
+st1847:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1842;
-case 1842:
-#line 17276 "ext/dtext/dtext.cpp"
+		goto _test_eof1847;
+case 1847:
+#line 17398 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 69: goto tr2368;
+		case 69: goto tr2373;
 		case 91: goto tr2204;
-		case 101: goto tr2368;
+		case 101: goto tr2373;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18397,21 +18534,21 @@ case 1842:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2368:
+tr2373:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1843;
-st1843:
+	goto st1848;
+st1848:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1843;
-case 1843:
-#line 17299 "ext/dtext/dtext.cpp"
+		goto _test_eof1848;
+case 1848:
+#line 17421 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 82: goto tr2369;
+		case 82: goto tr2374;
 		case 91: goto tr2204;
-		case 114: goto tr2369;
+		case 114: goto tr2374;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18423,17 +18560,17 @@ case 1843:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2369:
+tr2374:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1844;
-st1844:
+	goto st1849;
+st1849:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1844;
-case 1844:
-#line 17322 "ext/dtext/dtext.cpp"
+		goto _test_eof1849;
+case 1849:
+#line 17444 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st799;
 		case 91: goto tr2204;
@@ -18465,15 +18602,15 @@ case 800:
 tr975:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1845;
-st1845:
+	goto st1850;
+st1850:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1845;
-case 1845:
-#line 17357 "ext/dtext/dtext.cpp"
+		goto _test_eof1850;
+case 1850:
+#line 17479 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1845;
-	goto tr2371;
+		goto st1850;
+	goto tr2376;
 tr2158:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -18481,16 +18618,16 @@ tr2158:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1846;
-st1846:
+	goto st1851;
+st1851:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1846;
-case 1846:
-#line 17369 "ext/dtext/dtext.cpp"
+		goto _test_eof1851;
+case 1851:
+#line 17491 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 73: goto tr2373;
+		case 73: goto tr2378;
 		case 91: goto tr2204;
-		case 105: goto tr2373;
+		case 105: goto tr2378;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18502,21 +18639,21 @@ case 1846:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2373:
+tr2378:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1847;
-st1847:
+	goto st1852;
+st1852:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1847;
-case 1847:
-#line 17392 "ext/dtext/dtext.cpp"
+		goto _test_eof1852;
+case 1852:
+#line 17514 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 75: goto tr2374;
+		case 75: goto tr2379;
 		case 91: goto tr2204;
-		case 107: goto tr2374;
+		case 107: goto tr2379;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18528,21 +18665,21 @@ case 1847:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2374:
+tr2379:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1848;
-st1848:
+	goto st1853;
+st1853:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1848;
-case 1848:
-#line 17415 "ext/dtext/dtext.cpp"
+		goto _test_eof1853;
+case 1853:
+#line 17537 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 73: goto tr2375;
+		case 73: goto tr2380;
 		case 91: goto tr2204;
-		case 105: goto tr2375;
+		case 105: goto tr2380;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18554,24 +18691,24 @@ case 1848:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2375:
+tr2380:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1849;
-st1849:
+	goto st1854;
+st1854:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1849;
-case 1849:
-#line 17438 "ext/dtext/dtext.cpp"
+		goto _test_eof1854;
+case 1854:
+#line 17560 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st801;
-		case 67: goto tr2377;
-		case 80: goto tr2378;
+		case 67: goto tr2382;
+		case 80: goto tr2383;
 		case 91: goto tr2204;
-		case 99: goto tr2377;
-		case 112: goto tr2378;
+		case 99: goto tr2382;
+		case 112: goto tr2383;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18613,15 +18750,15 @@ case 803:
 tr980:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1850;
-st1850:
+	goto st1855;
+st1855:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1850;
-case 1850:
-#line 17490 "ext/dtext/dtext.cpp"
+		goto _test_eof1855;
+case 1855:
+#line 17612 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1850;
-	goto tr2379;
+		goto st1855;
+	goto tr2384;
 st804:
 	if ( ++( p) == ( pe) )
 		goto _test_eof804;
@@ -18700,15 +18837,15 @@ case 812:
 tr989:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1851;
-st1851:
+	goto st1856;
+st1856:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1851;
-case 1851:
-#line 17575 "ext/dtext/dtext.cpp"
+		goto _test_eof1856;
+case 1856:
+#line 17697 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1851;
-	goto tr2381;
+		goto st1856;
+	goto tr2386;
 st813:
 	if ( ++( p) == ( pe) )
 		goto _test_eof813;
@@ -18764,146 +18901,16 @@ case 818:
 tr995:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1852;
-st1852:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1852;
-case 1852:
-#line 17637 "ext/dtext/dtext.cpp"
-	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1852;
-	goto tr2379;
-tr2377:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1853;
-st1853:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1853;
-case 1853:
-#line 17648 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 72: goto tr2384;
-		case 91: goto tr2204;
-		case 104: goto tr2384;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2384:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1854;
-st1854:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1854;
-case 1854:
-#line 17671 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 65: goto tr2385;
-		case 91: goto tr2204;
-		case 97: goto tr2385;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 66 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 98 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2385:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1855;
-st1855:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1855;
-case 1855:
-#line 17694 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 78: goto tr2386;
-		case 91: goto tr2204;
-		case 110: goto tr2386;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2386:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1856;
-st1856:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1856;
-case 1856:
-#line 17717 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 71: goto tr2387;
-		case 91: goto tr2204;
-		case 103: goto tr2387;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2387:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
 	goto st1857;
 st1857:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1857;
 case 1857:
-#line 17740 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 69: goto tr2388;
-		case 91: goto tr2204;
-		case 101: goto tr2388;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2388:
+#line 17759 "ext/dtext/dtext.cpp"
+	if ( 48 <= (*( p)) && (*( p)) <= 57 )
+		goto st1857;
+	goto tr2384;
+tr2382:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
@@ -18913,11 +18920,11 @@ st1858:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1858;
 case 1858:
-#line 17763 "ext/dtext/dtext.cpp"
+#line 17770 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 83: goto tr2389;
+		case 72: goto tr2389;
 		case 91: goto tr2204;
-		case 115: goto tr2389;
+		case 104: goto tr2389;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -18939,32 +18946,7 @@ st1859:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1859;
 case 1859:
-#line 17786 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 32: goto st811;
-		case 91: goto tr2204;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2378:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1860;
-st1860:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1860;
-case 1860:
-#line 17808 "ext/dtext/dtext.cpp"
+#line 17793 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 65: goto tr2390;
 		case 91: goto tr2204;
@@ -18985,16 +18967,16 @@ tr2390:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1861;
-st1861:
+	goto st1860;
+st1860:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1861;
-case 1861:
-#line 17831 "ext/dtext/dtext.cpp"
+		goto _test_eof1860;
+case 1860:
+#line 17816 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 71: goto tr2391;
+		case 78: goto tr2391;
 		case 91: goto tr2204;
-		case 103: goto tr2391;
+		case 110: goto tr2391;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -19011,16 +18993,16 @@ tr2391:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1862;
-st1862:
+	goto st1861;
+st1861:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1862;
-case 1862:
-#line 17854 "ext/dtext/dtext.cpp"
+		goto _test_eof1861;
+case 1861:
+#line 17839 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 69: goto tr2392;
+		case 71: goto tr2392;
 		case 91: goto tr2204;
-		case 101: goto tr2392;
+		case 103: goto tr2392;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -19037,12 +19019,167 @@ tr2392:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
+	goto st1862;
+st1862:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1862;
+case 1862:
+#line 17862 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 69: goto tr2393;
+		case 91: goto tr2204;
+		case 101: goto tr2393;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2393:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
 	goto st1863;
 st1863:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1863;
 case 1863:
-#line 17877 "ext/dtext/dtext.cpp"
+#line 17885 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 83: goto tr2394;
+		case 91: goto tr2204;
+		case 115: goto tr2394;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2394:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1864;
+st1864:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1864;
+case 1864:
+#line 17908 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 32: goto st811;
+		case 91: goto tr2204;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2383:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1865;
+st1865:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1865;
+case 1865:
+#line 17930 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 65: goto tr2395;
+		case 91: goto tr2204;
+		case 97: goto tr2395;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 66 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 98 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2395:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1866;
+st1866:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1866;
+case 1866:
+#line 17953 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 71: goto tr2396;
+		case 91: goto tr2204;
+		case 103: goto tr2396;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2396:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1867;
+st1867:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1867;
+case 1867:
+#line 17976 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 69: goto tr2397;
+		case 91: goto tr2204;
+		case 101: goto tr2397;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2397:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1868;
+st1868:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1868;
+case 1868:
+#line 17999 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st817;
 		case 91: goto tr2204;
@@ -19066,40 +19203,40 @@ tr2159:
 	{ a2 = p; }
 #line 682 "ext/dtext/dtext.cpp.rl"
 	{( act) = 119;}
-	goto st1864;
-st1864:
+	goto st1869;
+st1869:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1864;
-case 1864:
-#line 17901 "ext/dtext/dtext.cpp"
+		goto _test_eof1869;
+case 1869:
+#line 18023 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr2175;
 		case 10: goto tr2175;
 		case 13: goto tr2175;
-		case 35: goto tr2394;
-		case 47: goto tr2395;
-		case 66: goto tr2396;
-		case 67: goto tr2397;
-		case 72: goto tr2398;
-		case 73: goto tr2399;
-		case 78: goto tr2400;
-		case 81: goto tr2401;
-		case 83: goto tr2402;
-		case 84: goto tr2403;
-		case 85: goto tr2404;
-		case 91: goto tr2405;
-		case 98: goto tr2396;
-		case 99: goto tr2397;
-		case 104: goto tr2398;
-		case 105: goto tr2399;
-		case 110: goto tr2400;
-		case 113: goto tr2401;
-		case 115: goto tr2402;
-		case 116: goto tr2403;
-		case 117: goto tr2404;
+		case 35: goto tr2399;
+		case 47: goto tr2400;
+		case 66: goto tr2401;
+		case 67: goto tr2402;
+		case 72: goto tr2403;
+		case 73: goto tr2404;
+		case 78: goto tr2405;
+		case 81: goto tr2406;
+		case 83: goto tr2407;
+		case 84: goto tr2408;
+		case 85: goto tr2409;
+		case 91: goto tr2410;
+		case 98: goto tr2401;
+		case 99: goto tr2402;
+		case 104: goto tr2403;
+		case 105: goto tr2404;
+		case 110: goto tr2405;
+		case 113: goto tr2406;
+		case 115: goto tr2407;
+		case 116: goto tr2408;
+		case 117: goto tr2409;
 	}
-	goto tr2393;
-tr2393:
+	goto tr2398;
+tr2398:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st819;
@@ -19107,7 +19244,7 @@ st819:
 	if ( ++( p) == ( pe) )
 		goto _test_eof819;
 case 819:
-#line 17935 "ext/dtext/dtext.cpp"
+#line 18057 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -19123,7 +19260,7 @@ st820:
 	if ( ++( p) == ( pe) )
 		goto _test_eof820;
 case 820:
-#line 17949 "ext/dtext/dtext.cpp"
+#line 18071 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 40 )
 		goto st821;
 	goto tr279;
@@ -19146,7 +19283,7 @@ st822:
 	if ( ++( p) == ( pe) )
 		goto _test_eof822;
 case 822:
-#line 17970 "ext/dtext/dtext.cpp"
+#line 18092 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 32: goto tr272;
@@ -19163,7 +19300,7 @@ st823:
 	if ( ++( p) == ( pe) )
 		goto _test_eof823;
 case 823:
-#line 17985 "ext/dtext/dtext.cpp"
+#line 18107 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto st824;
 		case 116: goto st824;
@@ -19229,7 +19366,7 @@ case 830:
 	if ( (*( p)) == 58 )
 		goto st827;
 	goto tr272;
-tr2394:
+tr2399:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 #line 83 "ext/dtext/dtext.cpp.rl"
@@ -19239,7 +19376,7 @@ st831:
 	if ( ++( p) == ( pe) )
 		goto _test_eof831;
 case 831:
-#line 18058 "ext/dtext/dtext.cpp"
+#line 18180 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -19285,7 +19422,7 @@ st833:
 	if ( ++( p) == ( pe) )
 		goto _test_eof833;
 case 833:
-#line 18101 "ext/dtext/dtext.cpp"
+#line 18223 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 40 )
 		goto st834;
 	goto tr279;
@@ -19311,7 +19448,7 @@ st835:
 	if ( ++( p) == ( pe) )
 		goto _test_eof835;
 case 835:
-#line 18125 "ext/dtext/dtext.cpp"
+#line 18247 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 10: goto tr272;
@@ -19333,7 +19470,7 @@ st836:
 	if ( ++( p) == ( pe) )
 		goto _test_eof836;
 case 836:
-#line 18143 "ext/dtext/dtext.cpp"
+#line 18265 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 10: goto tr272;
@@ -19354,7 +19491,7 @@ st837:
 	if ( ++( p) == ( pe) )
 		goto _test_eof837;
 case 837:
-#line 18161 "ext/dtext/dtext.cpp"
+#line 18283 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 10: goto tr272;
@@ -19449,18 +19586,18 @@ tr1028:
 	{ b2 = p; }
 #line 429 "ext/dtext/dtext.cpp.rl"
 	{( act) = 60;}
-	goto st1865;
+	goto st1870;
 tr1280:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 425 "ext/dtext/dtext.cpp.rl"
 	{( act) = 59;}
-	goto st1865;
-st1865:
+	goto st1870;
+st1870:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1865;
-case 1865:
-#line 18261 "ext/dtext/dtext.cpp"
+		goto _test_eof1870;
+case 1870:
+#line 18383 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 32: goto tr272;
@@ -19489,7 +19626,7 @@ st845:
 	if ( ++( p) == ( pe) )
 		goto _test_eof845;
 case 845:
-#line 18288 "ext/dtext/dtext.cpp"
+#line 18410 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -19522,7 +19659,7 @@ tr1030:
 	{ b2 = p; }
 #line 530 "ext/dtext/dtext.cpp.rl"
 	{( act) = 85;}
-	goto st1866;
+	goto st1871;
 tr1051:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -19532,7 +19669,7 @@ tr1051:
 	{ f2 = p; }
 #line 524 "ext/dtext/dtext.cpp.rl"
 	{( act) = 84;}
-	goto st1866;
+	goto st1871;
 tr1081:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -19542,7 +19679,7 @@ tr1081:
 	{ f2 = p; }
 #line 470 "ext/dtext/dtext.cpp.rl"
 	{( act) = 78;}
-	goto st1866;
+	goto st1871;
 tr1082:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -19552,7 +19689,7 @@ tr1082:
 	{ f2 = p; }
 #line 468 "ext/dtext/dtext.cpp.rl"
 	{( act) = 76;}
-	goto st1866;
+	goto st1871;
 tr1096:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -19562,16 +19699,16 @@ tr1096:
 	{ f2 = p; }
 #line 563 "ext/dtext/dtext.cpp.rl"
 	{( act) = 91;}
-	goto st1866;
-st1866:
+	goto st1871;
+st1871:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1866;
-case 1866:
-#line 18344 "ext/dtext/dtext.cpp"
+		goto _test_eof1871;
+case 1871:
+#line 18466 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 40 )
 		goto st834;
 	goto tr272;
-tr2395:
+tr2400:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 #line 83 "ext/dtext/dtext.cpp.rl"
@@ -19581,7 +19718,7 @@ st846:
 	if ( ++( p) == ( pe) )
 		goto _test_eof846;
 case 846:
-#line 18355 "ext/dtext/dtext.cpp"
+#line 18477 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -20604,7 +20741,7 @@ case 906:
 	if ( 9 <= (*( p)) && (*( p)) <= 12 )
 		goto st819;
 	goto st832;
-tr2396:
+tr2401:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st907;
@@ -20612,7 +20749,7 @@ st907:
 	if ( ++( p) == ( pe) )
 		goto _test_eof907;
 case 907:
-#line 19382 "ext/dtext/dtext.cpp"
+#line 19504 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -20633,7 +20770,7 @@ case 908:
 		case 93: goto tr1101;
 	}
 	goto st819;
-tr2397:
+tr2402:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st909;
@@ -20641,7 +20778,7 @@ st909:
 	if ( ++( p) == ( pe) )
 		goto _test_eof909;
 case 909:
-#line 19409 "ext/dtext/dtext.cpp"
+#line 19531 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -20736,7 +20873,7 @@ st915:
 	if ( ++( p) == ( pe) )
 		goto _test_eof915;
 case 915:
-#line 19502 "ext/dtext/dtext.cpp"
+#line 19624 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -20761,12 +20898,12 @@ tr1111:
 	{ a2 = p; }
 #line 543 "ext/dtext/dtext.cpp.rl"
 	{( act) = 87;}
-	goto st1867;
-st1867:
+	goto st1872;
+st1872:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1867;
-case 1867:
-#line 19527 "ext/dtext/dtext.cpp"
+		goto _test_eof1872;
+case 1872:
+#line 19649 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1113;
 		case 9: goto st916;
@@ -20774,7 +20911,7 @@ case 1867:
 		case 32: goto st916;
 		case 40: goto st821;
 	}
-	goto tr2406;
+	goto tr2411;
 st916:
 	if ( ++( p) == ( pe) )
 		goto _test_eof916;
@@ -20789,19 +20926,19 @@ case 916:
 tr1108:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1868;
-st1868:
+	goto st1873;
+st1873:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1868;
-case 1868:
-#line 19553 "ext/dtext/dtext.cpp"
+		goto _test_eof1873;
+case 1873:
+#line 19675 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1116;
 		case 9: goto st917;
 		case 10: goto tr1116;
 		case 32: goto st917;
 	}
-	goto tr2407;
+	goto tr2412;
 st917:
 	if ( ++( p) == ( pe) )
 		goto _test_eof917;
@@ -20947,7 +21084,7 @@ st927:
 	if ( ++( p) == ( pe) )
 		goto _test_eof927;
 case 927:
-#line 19704 "ext/dtext/dtext.cpp"
+#line 19826 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -21078,7 +21215,7 @@ tr1135:
 	{ a2 = p; }
 #line 502 "ext/dtext/dtext.cpp.rl"
 	{( act) = 83;}
-	goto st1869;
+	goto st1874;
 tr1140:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -21088,7 +21225,7 @@ tr1140:
 	{ a2 = p; }
 #line 494 "ext/dtext/dtext.cpp.rl"
 	{( act) = 82;}
-	goto st1869;
+	goto st1874;
 tr1222:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -21096,7 +21233,7 @@ tr1222:
 	{ f2 = p; }
 #line 469 "ext/dtext/dtext.cpp.rl"
 	{( act) = 77;}
-	goto st1869;
+	goto st1874;
 tr1223:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -21104,7 +21241,7 @@ tr1223:
 	{ f2 = p; }
 #line 467 "ext/dtext/dtext.cpp.rl"
 	{( act) = 75;}
-	goto st1869;
+	goto st1874;
 tr1240:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -21114,12 +21251,12 @@ tr1240:
 	{ a2 = p; }
 #line 558 "ext/dtext/dtext.cpp.rl"
 	{( act) = 90;}
-	goto st1869;
-st1869:
+	goto st1874;
+st1874:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1869;
-case 1869:
-#line 19857 "ext/dtext/dtext.cpp"
+		goto _test_eof1874;
+case 1874:
+#line 19979 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 40 )
 		goto st821;
 	goto tr272;
@@ -21131,7 +21268,7 @@ st934:
 	if ( ++( p) == ( pe) )
 		goto _test_eof934;
 case 934:
-#line 19867 "ext/dtext/dtext.cpp"
+#line 19989 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -21152,7 +21289,7 @@ st935:
 	if ( ++( p) == ( pe) )
 		goto _test_eof935;
 case 935:
-#line 19886 "ext/dtext/dtext.cpp"
+#line 20008 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -21299,7 +21436,7 @@ st943:
 	if ( ++( p) == ( pe) )
 		goto _test_eof943;
 case 943:
-#line 20031 "ext/dtext/dtext.cpp"
+#line 20153 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -21502,7 +21639,7 @@ st954:
 	if ( ++( p) == ( pe) )
 		goto _test_eof954;
 case 954:
-#line 20232 "ext/dtext/dtext.cpp"
+#line 20354 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -21535,7 +21672,7 @@ case 955:
 	} else if ( (*( p)) >= 65 )
 		goto st934;
 	goto st819;
-tr2398:
+tr2403:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 #line 83 "ext/dtext/dtext.cpp.rl"
@@ -21545,7 +21682,7 @@ st956:
 	if ( ++( p) == ( pe) )
 		goto _test_eof956;
 case 956:
-#line 20272 "ext/dtext/dtext.cpp"
+#line 20394 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -21659,7 +21796,7 @@ st964:
 	if ( ++( p) == ( pe) )
 		goto _test_eof964;
 case 964:
-#line 20383 "ext/dtext/dtext.cpp"
+#line 20505 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -21689,7 +21826,7 @@ st966:
 	if ( ++( p) == ( pe) )
 		goto _test_eof966;
 case 966:
-#line 20411 "ext/dtext/dtext.cpp"
+#line 20533 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 32: goto tr272;
@@ -21717,7 +21854,7 @@ st968:
 	if ( ++( p) == ( pe) )
 		goto _test_eof968;
 case 968:
-#line 20437 "ext/dtext/dtext.cpp"
+#line 20559 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -21751,7 +21888,7 @@ st970:
 	if ( ++( p) == ( pe) )
 		goto _test_eof970;
 case 970:
-#line 20469 "ext/dtext/dtext.cpp"
+#line 20591 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -21768,19 +21905,19 @@ tr1175:
 	{ g2 = p; }
 #line 433 "ext/dtext/dtext.cpp.rl"
 	{( act) = 61;}
-	goto st1870;
-st1870:
+	goto st1875;
+st1875:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1870;
-case 1870:
-#line 20487 "ext/dtext/dtext.cpp"
+		goto _test_eof1875;
+case 1875:
+#line 20609 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 0: goto tr2408;
-		case 32: goto tr2408;
+		case 0: goto tr2413;
+		case 32: goto tr2413;
 		case 93: goto tr1169;
 	}
 	if ( 9 <= (*( p)) && (*( p)) <= 13 )
-		goto tr2408;
+		goto tr2413;
 	goto st965;
 tr1176:
 #line 74 "ext/dtext/dtext.cpp.rl"
@@ -21790,7 +21927,7 @@ st971:
 	if ( ++( p) == ( pe) )
 		goto _test_eof971;
 case 971:
-#line 20502 "ext/dtext/dtext.cpp"
+#line 20624 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -21824,16 +21961,16 @@ tr1179:
 	{ g2 = p; }
 #line 433 "ext/dtext/dtext.cpp.rl"
 	{( act) = 61;}
-	goto st1871;
-st1871:
+	goto st1876;
+st1876:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1871;
-case 1871:
-#line 20536 "ext/dtext/dtext.cpp"
+		goto _test_eof1876;
+case 1876:
+#line 20658 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 0: goto tr2408;
-		case 10: goto tr2408;
-		case 13: goto tr2408;
+		case 0: goto tr2413;
+		case 10: goto tr2413;
+		case 13: goto tr2413;
 		case 41: goto tr1018;
 	}
 	goto st835;
@@ -21845,7 +21982,7 @@ st973:
 	if ( ++( p) == ( pe) )
 		goto _test_eof973;
 case 973:
-#line 20550 "ext/dtext/dtext.cpp"
+#line 20672 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -21962,7 +22099,7 @@ case 981:
 		case 93: goto tr997;
 	}
 	goto st819;
-tr2399:
+tr2404:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st982;
@@ -21970,7 +22107,7 @@ st982:
 	if ( ++( p) == ( pe) )
 		goto _test_eof982;
 case 982:
-#line 20673 "ext/dtext/dtext.cpp"
+#line 20795 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -21978,7 +22115,7 @@ case 982:
 		case 93: goto tr1187;
 	}
 	goto st819;
-tr2400:
+tr2405:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st983;
@@ -21986,7 +22123,7 @@ st983:
 	if ( ++( p) == ( pe) )
 		goto _test_eof983;
 case 983:
-#line 20687 "ext/dtext/dtext.cpp"
+#line 20809 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -22077,19 +22214,19 @@ case 989:
 tr1195:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1872;
-st1872:
+	goto st1877;
+st1877:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1872;
-case 1872:
-#line 20781 "ext/dtext/dtext.cpp"
+		goto _test_eof1877;
+case 1877:
+#line 20903 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1197;
 		case 9: goto st990;
 		case 10: goto tr1197;
 		case 32: goto st990;
 	}
-	goto tr2409;
+	goto tr2414;
 st990:
 	if ( ++( p) == ( pe) )
 		goto _test_eof990;
@@ -22125,7 +22262,7 @@ case 992:
 		case 93: goto tr1200;
 	}
 	goto st819;
-tr2401:
+tr2406:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st993;
@@ -22133,7 +22270,7 @@ st993:
 	if ( ++( p) == ( pe) )
 		goto _test_eof993;
 case 993:
-#line 20830 "ext/dtext/dtext.cpp"
+#line 20952 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -22193,7 +22330,7 @@ case 997:
 		case 93: goto tr327;
 	}
 	goto st819;
-tr2402:
+tr2407:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st998;
@@ -22201,7 +22338,7 @@ st998:
 	if ( ++( p) == ( pe) )
 		goto _test_eof998;
 case 998:
-#line 20896 "ext/dtext/dtext.cpp"
+#line 21018 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -22406,7 +22543,7 @@ case 1013:
 		case 93: goto tr1223;
 	}
 	goto st819;
-tr2403:
+tr2408:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st1014;
@@ -22414,7 +22551,7 @@ st1014:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1014;
 case 1014:
-#line 21107 "ext/dtext/dtext.cpp"
+#line 21229 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -22623,7 +22760,7 @@ st1029:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1029;
 case 1029:
-#line 21314 "ext/dtext/dtext.cpp"
+#line 21436 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -22633,7 +22770,7 @@ case 1029:
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto st1029;
 	goto st819;
-tr2404:
+tr2409:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st1030;
@@ -22641,7 +22778,7 @@ st1030:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1030;
 case 1030:
-#line 21330 "ext/dtext/dtext.cpp"
+#line 21452 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -22734,7 +22871,7 @@ st1036:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1036;
 case 1036:
-#line 21421 "ext/dtext/dtext.cpp"
+#line 21543 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -22754,7 +22891,7 @@ st1037:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1037;
 case 1037:
-#line 21439 "ext/dtext/dtext.cpp"
+#line 21561 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1037;
@@ -22778,7 +22915,7 @@ st1038:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1038;
 case 1038:
-#line 21459 "ext/dtext/dtext.cpp"
+#line 21581 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1046;
@@ -22796,7 +22933,7 @@ st1039:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1039;
 case 1039:
-#line 21475 "ext/dtext/dtext.cpp"
+#line 21597 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr1262;
@@ -22814,7 +22951,7 @@ st1040:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1040;
 case 1040:
-#line 21491 "ext/dtext/dtext.cpp"
+#line 21613 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto st1040;
@@ -22832,7 +22969,7 @@ st1041:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1041;
 case 1041:
-#line 21507 "ext/dtext/dtext.cpp"
+#line 21629 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto tr1262;
@@ -22910,7 +23047,7 @@ st1046:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1046;
 case 1046:
-#line 21583 "ext/dtext/dtext.cpp"
+#line 21705 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr272;
 		case 9: goto st1046;
@@ -22927,7 +23064,7 @@ st1047:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1047;
 case 1047:
-#line 21598 "ext/dtext/dtext.cpp"
+#line 21720 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1262;
@@ -22953,7 +23090,7 @@ st1048:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1048;
 case 1048:
-#line 21621 "ext/dtext/dtext.cpp"
+#line 21743 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1262;
@@ -22973,7 +23110,7 @@ tr1274:
 	{ g2 = p; }
 #line 433 "ext/dtext/dtext.cpp.rl"
 	{( act) = 61;}
-	goto st1873;
+	goto st1878;
 tr1299:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -22983,17 +23120,17 @@ tr1299:
 	{ g2 = p; }
 #line 433 "ext/dtext/dtext.cpp.rl"
 	{( act) = 61;}
-	goto st1873;
-st1873:
+	goto st1878;
+st1878:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1873;
-case 1873:
-#line 21648 "ext/dtext/dtext.cpp"
+		goto _test_eof1878;
+case 1878:
+#line 21770 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 0: goto tr2408;
+		case 0: goto tr2413;
 		case 9: goto tr1262;
-		case 10: goto tr2408;
-		case 13: goto tr2408;
+		case 10: goto tr2413;
+		case 13: goto tr2413;
 		case 32: goto tr1262;
 		case 91: goto tr1263;
 	}
@@ -23006,7 +23143,7 @@ st1049:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1049;
 case 1049:
-#line 21664 "ext/dtext/dtext.cpp"
+#line 21786 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1262;
@@ -23099,7 +23236,7 @@ st1054:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1054;
 case 1054:
-#line 21755 "ext/dtext/dtext.cpp"
+#line 21877 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1262;
@@ -23222,7 +23359,7 @@ st1062:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1062;
 case 1062:
-#line 21876 "ext/dtext/dtext.cpp"
+#line 21998 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -23252,7 +23389,7 @@ st1064:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1064;
 case 1064:
-#line 21904 "ext/dtext/dtext.cpp"
+#line 22026 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1064;
 		case 32: goto st1064;
@@ -23283,7 +23420,7 @@ st1066:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1066;
 case 1066:
-#line 21933 "ext/dtext/dtext.cpp"
+#line 22055 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -23301,7 +23438,7 @@ st1067:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1067;
 case 1067:
-#line 21949 "ext/dtext/dtext.cpp"
+#line 22071 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1064;
@@ -23320,7 +23457,7 @@ st1068:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1068;
 case 1068:
-#line 21966 "ext/dtext/dtext.cpp"
+#line 22088 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1046;
@@ -23339,19 +23476,19 @@ tr1296:
 	{ g2 = p; }
 #line 433 "ext/dtext/dtext.cpp.rl"
 	{( act) = 61;}
-	goto st1874;
-st1874:
+	goto st1879;
+st1879:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1874;
-case 1874:
-#line 21986 "ext/dtext/dtext.cpp"
+		goto _test_eof1879;
+case 1879:
+#line 22108 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 0: goto tr2408;
-		case 32: goto tr2408;
+		case 0: goto tr2413;
+		case 32: goto tr2413;
 		case 34: goto tr1289;
 	}
 	if ( 9 <= (*( p)) && (*( p)) <= 13 )
-		goto tr2408;
+		goto tr2413;
 	goto st1063;
 tr1293:
 #line 85 "ext/dtext/dtext.cpp.rl"
@@ -23361,7 +23498,7 @@ st1069:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1069;
 case 1069:
-#line 22001 "ext/dtext/dtext.cpp"
+#line 22123 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -23474,7 +23611,7 @@ st1077:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1077;
 case 1077:
-#line 22112 "ext/dtext/dtext.cpp"
+#line 22234 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -23582,7 +23719,7 @@ st1085:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1085;
 case 1085:
-#line 22218 "ext/dtext/dtext.cpp"
+#line 22340 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1254;
@@ -23617,7 +23754,7 @@ st1087:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1087;
 case 1087:
-#line 22251 "ext/dtext/dtext.cpp"
+#line 22373 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -23637,7 +23774,7 @@ st1088:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1088;
 case 1088:
-#line 22269 "ext/dtext/dtext.cpp"
+#line 22391 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -23683,7 +23820,7 @@ st1091:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1091;
 case 1091:
-#line 22313 "ext/dtext/dtext.cpp"
+#line 22435 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -23700,19 +23837,19 @@ tr1325:
 	{ g2 = p; }
 #line 433 "ext/dtext/dtext.cpp.rl"
 	{( act) = 61;}
-	goto st1875;
-st1875:
+	goto st1880;
+st1880:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1875;
-case 1875:
-#line 22331 "ext/dtext/dtext.cpp"
+		goto _test_eof1880;
+case 1880:
+#line 22453 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 0: goto tr2408;
-		case 32: goto tr2408;
+		case 0: goto tr2413;
+		case 32: goto tr2413;
 		case 39: goto tr1289;
 	}
 	if ( 9 <= (*( p)) && (*( p)) <= 13 )
-		goto tr2408;
+		goto tr2413;
 	goto st1089;
 tr1323:
 #line 85 "ext/dtext/dtext.cpp.rl"
@@ -23722,7 +23859,7 @@ st1092:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1092;
 case 1092:
-#line 22346 "ext/dtext/dtext.cpp"
+#line 22468 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -23835,7 +23972,7 @@ st1100:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1100;
 case 1100:
-#line 22457 "ext/dtext/dtext.cpp"
+#line 22579 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -23943,7 +24080,7 @@ st1108:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1108;
 case 1108:
-#line 22563 "ext/dtext/dtext.cpp"
+#line 22685 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -24039,7 +24176,7 @@ st1115:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1115;
 case 1115:
-#line 22657 "ext/dtext/dtext.cpp"
+#line 22779 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1289;
@@ -24088,7 +24225,7 @@ st1118:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1118;
 case 1118:
-#line 22704 "ext/dtext/dtext.cpp"
+#line 22826 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1289;
@@ -24106,20 +24243,20 @@ tr1354:
 	{ g2 = p; }
 #line 433 "ext/dtext/dtext.cpp.rl"
 	{( act) = 61;}
-	goto st1876;
-st1876:
+	goto st1881;
+st1881:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1876;
-case 1876:
-#line 22723 "ext/dtext/dtext.cpp"
+		goto _test_eof1881;
+case 1881:
+#line 22845 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 0: goto tr2408;
+		case 0: goto tr2413;
 		case 9: goto tr1289;
 		case 32: goto tr1289;
 		case 93: goto tr1350;
 	}
 	if ( 10 <= (*( p)) && (*( p)) <= 13 )
-		goto tr2408;
+		goto tr2413;
 	goto st1116;
 tr1352:
 #line 85 "ext/dtext/dtext.cpp.rl"
@@ -24129,7 +24266,7 @@ st1119:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1119;
 case 1119:
-#line 22739 "ext/dtext/dtext.cpp"
+#line 22861 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1289;
@@ -24275,7 +24412,7 @@ st1129:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1129;
 case 1129:
-#line 22883 "ext/dtext/dtext.cpp"
+#line 23005 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1366;
@@ -24293,7 +24430,7 @@ st1130:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1130;
 case 1130:
-#line 22899 "ext/dtext/dtext.cpp"
+#line 23021 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1130;
 		case 32: goto st1130;
@@ -24349,7 +24486,7 @@ st1136:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1136;
 case 1136:
-#line 22953 "ext/dtext/dtext.cpp"
+#line 23075 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1366;
@@ -24427,7 +24564,7 @@ st1141:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1141;
 case 1141:
-#line 23029 "ext/dtext/dtext.cpp"
+#line 23151 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto st1142;
 		case 116: goto st1142;
@@ -24493,7 +24630,7 @@ case 1148:
 	if ( (*( p)) == 58 )
 		goto st1145;
 	goto tr279;
-tr2405:
+tr2410:
 #line 83 "ext/dtext/dtext.cpp.rl"
 	{ f1 = p; }
 	goto st1149;
@@ -24501,7 +24638,7 @@ st1149:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1149;
 case 1149:
-#line 23101 "ext/dtext/dtext.cpp"
+#line 23223 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr627;
 		case 9: goto tr1387;
@@ -24527,7 +24664,7 @@ st1150:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1150;
 case 1150:
-#line 23125 "ext/dtext/dtext.cpp"
+#line 23247 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto tr1396;
@@ -24549,7 +24686,7 @@ st1151:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1151;
 case 1151:
-#line 23145 "ext/dtext/dtext.cpp"
+#line 23267 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto st1151;
@@ -24571,7 +24708,7 @@ st1152:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1152;
 case 1152:
-#line 23165 "ext/dtext/dtext.cpp"
+#line 23287 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 10: goto st546;
@@ -24591,7 +24728,7 @@ st1153:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1153;
 case 1153:
-#line 23183 "ext/dtext/dtext.cpp"
+#line 23305 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto tr1396;
@@ -24622,7 +24759,7 @@ st1154:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1154;
 case 1154:
-#line 23212 "ext/dtext/dtext.cpp"
+#line 23334 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1406;
@@ -24651,7 +24788,7 @@ st1155:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1155;
 case 1155:
-#line 23239 "ext/dtext/dtext.cpp"
+#line 23361 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1155;
@@ -24682,7 +24819,7 @@ st1156:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1156;
 case 1156:
-#line 23264 "ext/dtext/dtext.cpp"
+#line 23386 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 40: goto st821;
 		case 93: goto st1717;
@@ -24706,7 +24843,7 @@ st1157:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1157;
 case 1157:
-#line 23283 "ext/dtext/dtext.cpp"
+#line 23405 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr655;
 		case 9: goto tr1414;
@@ -24727,7 +24864,7 @@ st1158:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1158;
 case 1158:
-#line 23302 "ext/dtext/dtext.cpp"
+#line 23424 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto tr1417;
@@ -24748,7 +24885,7 @@ st1159:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1159;
 case 1159:
-#line 23321 "ext/dtext/dtext.cpp"
+#line 23443 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto st1159;
@@ -24783,7 +24920,7 @@ st1160:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1160;
 case 1160:
-#line 23349 "ext/dtext/dtext.cpp"
+#line 23471 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 40: goto st821;
 		case 93: goto st1719;
@@ -24797,7 +24934,7 @@ st1161:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1161;
 case 1161:
-#line 23361 "ext/dtext/dtext.cpp"
+#line 23483 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1155;
@@ -24848,7 +24985,7 @@ st1163:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1163;
 case 1163:
-#line 23410 "ext/dtext/dtext.cpp"
+#line 23532 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr627;
 		case 9: goto tr1387;
@@ -24873,7 +25010,7 @@ st1164:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1164;
 case 1164:
-#line 23433 "ext/dtext/dtext.cpp"
+#line 23555 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto tr1396;
@@ -24895,7 +25032,7 @@ st1165:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1165;
 case 1165:
-#line 23453 "ext/dtext/dtext.cpp"
+#line 23575 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr655;
 		case 9: goto tr1423;
@@ -24927,7 +25064,7 @@ st1166:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1166;
 case 1166:
-#line 23479 "ext/dtext/dtext.cpp"
+#line 23601 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr655;
 		case 9: goto tr1426;
@@ -24959,7 +25096,7 @@ st1167:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1167;
 case 1167:
-#line 23506 "ext/dtext/dtext.cpp"
+#line 23628 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto tr1417;
@@ -24989,7 +25126,7 @@ st1168:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1168;
 case 1168:
-#line 23534 "ext/dtext/dtext.cpp"
+#line 23656 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto tr1430;
@@ -25023,7 +25160,7 @@ st1169:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1169;
 case 1169:
-#line 23565 "ext/dtext/dtext.cpp"
+#line 23687 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto st1169;
@@ -25078,7 +25215,7 @@ st1170:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1170;
 case 1170:
-#line 23605 "ext/dtext/dtext.cpp"
+#line 23727 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 40: goto st821;
 		case 93: goto st1721;
@@ -25094,7 +25231,7 @@ st1171:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1171;
 case 1171:
-#line 23618 "ext/dtext/dtext.cpp"
+#line 23740 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto st1169;
@@ -25153,7 +25290,7 @@ st1173:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1173;
 case 1173:
-#line 23675 "ext/dtext/dtext.cpp"
+#line 23797 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto st1159;
@@ -25185,7 +25322,7 @@ st1174:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1174;
 case 1174:
-#line 23705 "ext/dtext/dtext.cpp"
+#line 23827 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto tr1396;
@@ -25207,7 +25344,7 @@ st1175:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1175;
 case 1175:
-#line 23725 "ext/dtext/dtext.cpp"
+#line 23847 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr655;
 		case 9: goto tr1414;
@@ -25229,7 +25366,7 @@ st1176:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1176;
 case 1176:
-#line 23745 "ext/dtext/dtext.cpp"
+#line 23867 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto tr1417;
@@ -25310,7 +25447,7 @@ st1181:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1181;
 case 1181:
-#line 23824 "ext/dtext/dtext.cpp"
+#line 23946 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1181;
@@ -25329,7 +25466,7 @@ st1182:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1182;
 case 1182:
-#line 23841 "ext/dtext/dtext.cpp"
+#line 23963 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -25353,7 +25490,7 @@ st1183:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1183;
 case 1183:
-#line 23863 "ext/dtext/dtext.cpp"
+#line 23985 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto tr1451;
@@ -25381,7 +25518,7 @@ st1184:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1184;
 case 1184:
-#line 23889 "ext/dtext/dtext.cpp"
+#line 24011 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1184;
@@ -25399,7 +25536,7 @@ st1185:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1185;
 case 1185:
-#line 23905 "ext/dtext/dtext.cpp"
+#line 24027 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1184;
@@ -25449,7 +25586,7 @@ st1187:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1187;
 case 1187:
-#line 23953 "ext/dtext/dtext.cpp"
+#line 24075 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto tr1396;
@@ -25472,7 +25609,7 @@ st1188:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1188;
 case 1188:
-#line 23974 "ext/dtext/dtext.cpp"
+#line 24096 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr655;
 		case 9: goto tr1414;
@@ -25494,7 +25631,7 @@ st1189:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1189;
 case 1189:
-#line 23994 "ext/dtext/dtext.cpp"
+#line 24116 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto tr1460;
@@ -25518,7 +25655,7 @@ st1190:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1190;
 case 1190:
-#line 24015 "ext/dtext/dtext.cpp"
+#line 24137 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st552;
 		case 9: goto st1190;
@@ -25540,7 +25677,7 @@ st1191:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1191;
 case 1191:
-#line 24035 "ext/dtext/dtext.cpp"
+#line 24157 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto tr1396;
@@ -25562,7 +25699,7 @@ st1192:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1192;
 case 1192:
-#line 24055 "ext/dtext/dtext.cpp"
+#line 24177 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr655;
 		case 9: goto tr1414;
@@ -25595,7 +25732,7 @@ st1194:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1194;
 case 1194:
-#line 24086 "ext/dtext/dtext.cpp"
+#line 24208 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -25637,7 +25774,7 @@ st1196:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1196;
 case 1196:
-#line 24126 "ext/dtext/dtext.cpp"
+#line 24248 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 9: goto st1196;
@@ -25657,7 +25794,7 @@ st1197:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1197;
 case 1197:
-#line 24144 "ext/dtext/dtext.cpp"
+#line 24266 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -25732,7 +25869,7 @@ st1202:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1202;
 case 1202:
-#line 24217 "ext/dtext/dtext.cpp"
+#line 24339 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto tr1396;
@@ -25765,7 +25902,7 @@ st1203:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1203;
 case 1203:
-#line 24248 "ext/dtext/dtext.cpp"
+#line 24370 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st544;
 		case 9: goto tr1396;
@@ -25800,7 +25937,7 @@ st1204:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1204;
 case 1204:
-#line 24280 "ext/dtext/dtext.cpp"
+#line 24402 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 40: goto st821;
 		case 93: goto st1723;
@@ -25820,7 +25957,7 @@ st1205:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1205;
 case 1205:
-#line 24296 "ext/dtext/dtext.cpp"
+#line 24418 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr725;
 		case 9: goto tr1481;
@@ -25841,7 +25978,7 @@ st1206:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1206;
 case 1206:
-#line 24315 "ext/dtext/dtext.cpp"
+#line 24437 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st600;
 		case 9: goto tr1484;
@@ -25862,7 +25999,7 @@ st1207:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1207;
 case 1207:
-#line 24334 "ext/dtext/dtext.cpp"
+#line 24456 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto st600;
 		case 9: goto st1207;
@@ -25897,18 +26034,18 @@ st1208:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1208;
 case 1208:
-#line 24362 "ext/dtext/dtext.cpp"
+#line 24484 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 40: goto st821;
 		case 93: goto st1725;
 	}
 	goto tr279;
-st1877:
+st1882:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1877;
-case 1877:
+		goto _test_eof1882;
+case 1882:
 	if ( (*( p)) == 96 )
-		goto tr2410;
+		goto tr2415;
 	goto tr2175;
 tr2162:
 #line 1 "NONE"
@@ -25919,12 +26056,12 @@ tr2162:
 	{ a2 = p; }
 #line 682 "ext/dtext/dtext.cpp.rl"
 	{( act) = 119;}
-	goto st1878;
-st1878:
+	goto st1883;
+st1883:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1878;
-case 1878:
-#line 24384 "ext/dtext/dtext.cpp"
+		goto _test_eof1883;
+case 1883:
+#line 24506 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 123 )
 		goto st604;
 	goto tr2175;
@@ -25935,20 +26072,20 @@ tr2163:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1879;
-st1879:
+	goto st1884;
+st1884:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1879;
-case 1879:
-#line 24396 "ext/dtext/dtext.cpp"
+		goto _test_eof1884;
+case 1884:
+#line 24518 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 65: goto tr2411;
-		case 72: goto tr2412;
-		case 79: goto tr2413;
+		case 65: goto tr2416;
+		case 72: goto tr2417;
+		case 79: goto tr2418;
 		case 91: goto tr2204;
-		case 97: goto tr2411;
-		case 104: goto tr2412;
-		case 111: goto tr2413;
+		case 97: goto tr2416;
+		case 104: goto tr2417;
+		case 111: goto tr2418;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 66 ) {
@@ -25960,137 +26097,7 @@ case 1879:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2411:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1880;
-st1880:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1880;
-case 1880:
-#line 24423 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 84: goto tr2414;
-		case 91: goto tr2204;
-		case 116: goto tr2414;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2414:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1881;
-st1881:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1881;
-case 1881:
-#line 24446 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 69: goto tr2415;
-		case 91: goto tr2204;
-		case 101: goto tr2415;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2415:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1882;
-st1882:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1882;
-case 1882:
-#line 24469 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 71: goto tr2416;
-		case 91: goto tr2204;
-		case 103: goto tr2416;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
 tr2416:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1883;
-st1883:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1883;
-case 1883:
-#line 24492 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 79: goto tr2417;
-		case 91: goto tr2204;
-		case 111: goto tr2417;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2417:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1884;
-st1884:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1884;
-case 1884:
-#line 24515 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 82: goto tr2418;
-		case 91: goto tr2204;
-		case 114: goto tr2418;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2418:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
@@ -26100,11 +26107,11 @@ st1885:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1885;
 case 1885:
-#line 24538 "ext/dtext/dtext.cpp"
+#line 24545 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 89: goto tr2419;
+		case 84: goto tr2419;
 		case 91: goto tr2204;
-		case 121: goto tr2419;
+		case 116: goto tr2419;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26126,10 +26133,11 @@ st1886:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1886;
 case 1886:
-#line 24561 "ext/dtext/dtext.cpp"
+#line 24568 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 32: goto st697;
+		case 69: goto tr2420;
 		case 91: goto tr2204;
+		case 101: goto tr2420;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26141,7 +26149,7 @@ case 1886:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2412:
+tr2420:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
@@ -26151,37 +26159,11 @@ st1887:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1887;
 case 1887:
-#line 24583 "ext/dtext/dtext.cpp"
+#line 24591 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 65: goto tr2420;
+		case 71: goto tr2421;
 		case 91: goto tr2204;
-		case 97: goto tr2420;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 66 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 98 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2420:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1888;
-st1888:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1888;
-case 1888:
-#line 24606 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 82: goto tr2421;
-		case 91: goto tr2204;
-		case 114: goto tr2421;
+		case 103: goto tr2421;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26198,23 +26180,23 @@ tr2421:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1889;
-st1889:
+	goto st1888;
+st1888:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1889;
-case 1889:
-#line 24629 "ext/dtext/dtext.cpp"
+		goto _test_eof1888;
+case 1888:
+#line 24614 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 65: goto tr2422;
+		case 79: goto tr2422;
 		case 91: goto tr2204;
-		case 97: goto tr2422;
+		case 111: goto tr2422;
 		case 123: goto tr2205;
 	}
-	if ( (*( p)) < 66 ) {
+	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto tr2203;
 	} else if ( (*( p)) > 90 ) {
-		if ( 98 <= (*( p)) && (*( p)) <= 122 )
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
 			goto tr2203;
 	} else
 		goto tr2203;
@@ -26224,16 +26206,16 @@ tr2422:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1890;
-st1890:
+	goto st1889;
+st1889:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1890;
-case 1890:
-#line 24652 "ext/dtext/dtext.cpp"
+		goto _test_eof1889;
+case 1889:
+#line 24637 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 67: goto tr2423;
+		case 82: goto tr2423;
 		case 91: goto tr2204;
-		case 99: goto tr2423;
+		case 114: goto tr2423;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26250,16 +26232,16 @@ tr2423:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1891;
-st1891:
+	goto st1890;
+st1890:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1891;
-case 1891:
-#line 24675 "ext/dtext/dtext.cpp"
+		goto _test_eof1890;
+case 1890:
+#line 24660 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 84: goto tr2424;
+		case 89: goto tr2424;
 		case 91: goto tr2204;
-		case 116: goto tr2424;
+		case 121: goto tr2424;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26276,16 +26258,15 @@ tr2424:
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1892;
-st1892:
+	goto st1891;
+st1891:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1892;
-case 1892:
-#line 24698 "ext/dtext/dtext.cpp"
+		goto _test_eof1891;
+case 1891:
+#line 24683 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 69: goto tr2425;
+		case 32: goto st697;
 		case 91: goto tr2204;
-		case 101: goto tr2425;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26293,6 +26274,32 @@ case 1892:
 			goto tr2203;
 	} else if ( (*( p)) > 90 ) {
 		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2417:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1892;
+st1892:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1892;
+case 1892:
+#line 24705 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 65: goto tr2425;
+		case 91: goto tr2204;
+		case 97: goto tr2425;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 66 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 98 <= (*( p)) && (*( p)) <= 122 )
 			goto tr2203;
 	} else
 		goto tr2203;
@@ -26307,7 +26314,7 @@ st1893:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1893;
 case 1893:
-#line 24721 "ext/dtext/dtext.cpp"
+#line 24728 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 82: goto tr2426;
 		case 91: goto tr2204;
@@ -26333,7 +26340,137 @@ st1894:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1894;
 case 1894:
-#line 24744 "ext/dtext/dtext.cpp"
+#line 24751 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 65: goto tr2427;
+		case 91: goto tr2204;
+		case 97: goto tr2427;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 66 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 98 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2427:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1895;
+st1895:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1895;
+case 1895:
+#line 24774 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 67: goto tr2428;
+		case 91: goto tr2204;
+		case 99: goto tr2428;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2428:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1896;
+st1896:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1896;
+case 1896:
+#line 24797 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 84: goto tr2429;
+		case 91: goto tr2204;
+		case 116: goto tr2429;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2429:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1897;
+st1897:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1897;
+case 1897:
+#line 24820 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 69: goto tr2430;
+		case 91: goto tr2204;
+		case 101: goto tr2430;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2430:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1898;
+st1898:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1898;
+case 1898:
+#line 24843 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 82: goto tr2431;
+		case 91: goto tr2204;
+		case 114: goto tr2431;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2431:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1899;
+st1899:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1899;
+case 1899:
+#line 24866 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st1209;
 		case 91: goto tr2204;
@@ -26368,15 +26505,15 @@ case 1210:
 tr1490:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1895;
-st1895:
+	goto st1900;
+st1900:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1895;
-case 1895:
-#line 24782 "ext/dtext/dtext.cpp"
+		goto _test_eof1900;
+case 1900:
+#line 24904 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1895;
-	goto tr2428;
+		goto st1900;
+	goto tr2433;
 st1211:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1211;
@@ -26455,146 +26592,16 @@ case 1219:
 tr1499:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1896;
-st1896:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1896;
-case 1896:
-#line 24867 "ext/dtext/dtext.cpp"
-	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1896;
-	goto tr2430;
-tr2413:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1897;
-st1897:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1897;
-case 1897:
-#line 24878 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 77: goto tr2432;
-		case 91: goto tr2204;
-		case 109: goto tr2432;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2432:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1898;
-st1898:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1898;
-case 1898:
-#line 24901 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 77: goto tr2433;
-		case 91: goto tr2204;
-		case 109: goto tr2433;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2433:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1899;
-st1899:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1899;
-case 1899:
-#line 24924 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 69: goto tr2434;
-		case 91: goto tr2204;
-		case 101: goto tr2434;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2434:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1900;
-st1900:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1900;
-case 1900:
-#line 24947 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 78: goto tr2435;
-		case 91: goto tr2204;
-		case 110: goto tr2435;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2435:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
 	goto st1901;
 st1901:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1901;
 case 1901:
-#line 24970 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 84: goto tr2436;
-		case 91: goto tr2204;
-		case 116: goto tr2436;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2436:
+#line 24989 "ext/dtext/dtext.cpp"
+	if ( 48 <= (*( p)) && (*( p)) <= 57 )
+		goto st1901;
+	goto tr2435;
+tr2418:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
@@ -26604,7 +26611,137 @@ st1902:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1902;
 case 1902:
-#line 24993 "ext/dtext/dtext.cpp"
+#line 25000 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 77: goto tr2437;
+		case 91: goto tr2204;
+		case 109: goto tr2437;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2437:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1903;
+st1903:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1903;
+case 1903:
+#line 25023 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 77: goto tr2438;
+		case 91: goto tr2204;
+		case 109: goto tr2438;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2438:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1904;
+st1904:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1904;
+case 1904:
+#line 25046 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 69: goto tr2439;
+		case 91: goto tr2204;
+		case 101: goto tr2439;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2439:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1905;
+st1905:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1905;
+case 1905:
+#line 25069 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 78: goto tr2440;
+		case 91: goto tr2204;
+		case 110: goto tr2440;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2440:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1906;
+st1906:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1906;
+case 1906:
+#line 25092 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 84: goto tr2441;
+		case 91: goto tr2204;
+		case 116: goto tr2441;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2441:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1907;
+st1907:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1907;
+case 1907:
+#line 25115 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st1220;
 		case 91: goto tr2204;
@@ -26636,15 +26773,15 @@ case 1221:
 tr1501:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1903;
-st1903:
+	goto st1908;
+st1908:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1903;
-case 1903:
-#line 25028 "ext/dtext/dtext.cpp"
+		goto _test_eof1908;
+case 1908:
+#line 25150 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1903;
-	goto tr2438;
+		goto st1908;
+	goto tr2443;
 tr2164:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -26652,153 +26789,23 @@ tr2164:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1904;
-st1904:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1904;
-case 1904:
-#line 25040 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 77: goto tr2440;
-		case 91: goto tr2204;
-		case 109: goto tr2440;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2440:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1905;
-st1905:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1905;
-case 1905:
-#line 25063 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 80: goto tr2441;
-		case 91: goto tr2204;
-		case 112: goto tr2441;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2441:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1906;
-st1906:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1906;
-case 1906:
-#line 25086 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 76: goto tr2442;
-		case 91: goto tr2204;
-		case 108: goto tr2442;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2442:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1907;
-st1907:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1907;
-case 1907:
-#line 25109 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 73: goto tr2443;
-		case 91: goto tr2204;
-		case 105: goto tr2443;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2443:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
-	goto st1908;
-st1908:
-	if ( ++( p) == ( pe) )
-		goto _test_eof1908;
-case 1908:
-#line 25132 "ext/dtext/dtext.cpp"
-	switch( (*( p)) ) {
-		case 67: goto tr2444;
-		case 91: goto tr2204;
-		case 99: goto tr2444;
-		case 123: goto tr2205;
-	}
-	if ( (*( p)) < 65 ) {
-		if ( 48 <= (*( p)) && (*( p)) <= 57 )
-			goto tr2203;
-	} else if ( (*( p)) > 90 ) {
-		if ( 97 <= (*( p)) && (*( p)) <= 122 )
-			goto tr2203;
-	} else
-		goto tr2203;
-	goto tr2176;
-tr2444:
-#line 1 "NONE"
-	{( te) = ( p)+1;}
-#line 678 "ext/dtext/dtext.cpp.rl"
-	{( act) = 118;}
 	goto st1909;
 st1909:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1909;
 case 1909:
-#line 25155 "ext/dtext/dtext.cpp"
+#line 25162 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 65: goto tr2445;
+		case 77: goto tr2445;
 		case 91: goto tr2204;
-		case 97: goto tr2445;
+		case 109: goto tr2445;
 		case 123: goto tr2205;
 	}
-	if ( (*( p)) < 66 ) {
+	if ( (*( p)) < 65 ) {
 		if ( 48 <= (*( p)) && (*( p)) <= 57 )
 			goto tr2203;
 	} else if ( (*( p)) > 90 ) {
-		if ( 98 <= (*( p)) && (*( p)) <= 122 )
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
 			goto tr2203;
 	} else
 		goto tr2203;
@@ -26813,11 +26820,11 @@ st1910:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1910;
 case 1910:
-#line 25178 "ext/dtext/dtext.cpp"
+#line 25185 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 84: goto tr2446;
+		case 80: goto tr2446;
 		case 91: goto tr2204;
-		case 116: goto tr2446;
+		case 112: goto tr2446;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26839,11 +26846,11 @@ st1911:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1911;
 case 1911:
-#line 25201 "ext/dtext/dtext.cpp"
+#line 25208 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 73: goto tr2447;
+		case 76: goto tr2447;
 		case 91: goto tr2204;
-		case 105: goto tr2447;
+		case 108: goto tr2447;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26865,11 +26872,11 @@ st1912:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1912;
 case 1912:
-#line 25224 "ext/dtext/dtext.cpp"
+#line 25231 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 79: goto tr2448;
+		case 73: goto tr2448;
 		case 91: goto tr2204;
-		case 111: goto tr2448;
+		case 105: goto tr2448;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26891,11 +26898,11 @@ st1913:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1913;
 case 1913:
-#line 25247 "ext/dtext/dtext.cpp"
+#line 25254 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 78: goto tr2449;
+		case 67: goto tr2449;
 		case 91: goto tr2204;
-		case 110: goto tr2449;
+		case 99: goto tr2449;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26917,7 +26924,137 @@ st1914:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1914;
 case 1914:
-#line 25270 "ext/dtext/dtext.cpp"
+#line 25277 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 65: goto tr2450;
+		case 91: goto tr2204;
+		case 97: goto tr2450;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 66 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 98 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2450:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1915;
+st1915:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1915;
+case 1915:
+#line 25300 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 84: goto tr2451;
+		case 91: goto tr2204;
+		case 116: goto tr2451;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2451:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1916;
+st1916:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1916;
+case 1916:
+#line 25323 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 73: goto tr2452;
+		case 91: goto tr2204;
+		case 105: goto tr2452;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2452:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1917;
+st1917:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1917;
+case 1917:
+#line 25346 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 79: goto tr2453;
+		case 91: goto tr2204;
+		case 111: goto tr2453;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2453:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1918;
+st1918:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1918;
+case 1918:
+#line 25369 "ext/dtext/dtext.cpp"
+	switch( (*( p)) ) {
+		case 78: goto tr2454;
+		case 91: goto tr2204;
+		case 110: goto tr2454;
+		case 123: goto tr2205;
+	}
+	if ( (*( p)) < 65 ) {
+		if ( 48 <= (*( p)) && (*( p)) <= 57 )
+			goto tr2203;
+	} else if ( (*( p)) > 90 ) {
+		if ( 97 <= (*( p)) && (*( p)) <= 122 )
+			goto tr2203;
+	} else
+		goto tr2203;
+	goto tr2176;
+tr2454:
+#line 1 "NONE"
+	{( te) = ( p)+1;}
+#line 678 "ext/dtext/dtext.cpp.rl"
+	{( act) = 118;}
+	goto st1919;
+st1919:
+	if ( ++( p) == ( pe) )
+		goto _test_eof1919;
+case 1919:
+#line 25392 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st1222;
 		case 91: goto tr2204;
@@ -26949,15 +27086,15 @@ case 1223:
 tr1503:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1915;
-st1915:
+	goto st1920;
+st1920:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1915;
-case 1915:
-#line 25305 "ext/dtext/dtext.cpp"
+		goto _test_eof1920;
+case 1920:
+#line 25427 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1915;
-	goto tr2451;
+		goto st1920;
+	goto tr2456;
 tr2165:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -26965,16 +27102,16 @@ tr2165:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1916;
-st1916:
+	goto st1921;
+st1921:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1916;
-case 1916:
-#line 25317 "ext/dtext/dtext.cpp"
+		goto _test_eof1921;
+case 1921:
+#line 25439 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 79: goto tr2453;
+		case 79: goto tr2458;
 		case 91: goto tr2204;
-		case 111: goto tr2453;
+		case 111: goto tr2458;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -26986,23 +27123,23 @@ case 1916:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2453:
+tr2458:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1917;
-st1917:
+	goto st1922;
+st1922:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1917;
-case 1917:
-#line 25340 "ext/dtext/dtext.cpp"
+		goto _test_eof1922;
+case 1922:
+#line 25462 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 79: goto tr2454;
-		case 83: goto tr2455;
+		case 79: goto tr2459;
+		case 83: goto tr2460;
 		case 91: goto tr2204;
-		case 111: goto tr2454;
-		case 115: goto tr2455;
+		case 111: goto tr2459;
+		case 115: goto tr2460;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -27014,21 +27151,21 @@ case 1917:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2454:
+tr2459:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1918;
-st1918:
+	goto st1923;
+st1923:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1918;
-case 1918:
-#line 25365 "ext/dtext/dtext.cpp"
+		goto _test_eof1923;
+case 1923:
+#line 25487 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 76: goto tr2456;
+		case 76: goto tr2461;
 		case 91: goto tr2204;
-		case 108: goto tr2456;
+		case 108: goto tr2461;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -27040,17 +27177,17 @@ case 1918:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2456:
+tr2461:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1919;
-st1919:
+	goto st1924;
+st1924:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1919;
-case 1919:
-#line 25388 "ext/dtext/dtext.cpp"
+		goto _test_eof1924;
+case 1924:
+#line 25510 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st1224;
 		case 91: goto tr2204;
@@ -27082,30 +27219,30 @@ case 1225:
 tr1505:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1920;
-st1920:
+	goto st1925;
+st1925:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1920;
-case 1920:
-#line 25423 "ext/dtext/dtext.cpp"
+		goto _test_eof1925;
+case 1925:
+#line 25545 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1920;
-	goto tr2458;
-tr2455:
+		goto st1925;
+	goto tr2463;
+tr2460:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1921;
-st1921:
+	goto st1926;
+st1926:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1921;
-case 1921:
-#line 25434 "ext/dtext/dtext.cpp"
+		goto _test_eof1926;
+case 1926:
+#line 25556 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 84: goto tr2460;
+		case 84: goto tr2465;
 		case 91: goto tr2204;
-		case 116: goto tr2460;
+		case 116: goto tr2465;
 		case 123: goto tr2205;
 	}
 	if ( (*( p)) < 65 ) {
@@ -27117,17 +27254,17 @@ case 1921:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2460:
+tr2465:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1922;
-st1922:
+	goto st1927;
+st1927:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1922;
-case 1922:
-#line 25457 "ext/dtext/dtext.cpp"
+		goto _test_eof1927;
+case 1927:
+#line 25579 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 32: goto st1226;
 		case 91: goto tr2204;
@@ -27162,15 +27299,15 @@ case 1227:
 tr1508:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1923;
-st1923:
+	goto st1928;
+st1928:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1923;
-case 1923:
-#line 25495 "ext/dtext/dtext.cpp"
+		goto _test_eof1928;
+case 1928:
+#line 25617 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1923;
-	goto tr2462;
+		goto st1928;
+	goto tr2467;
 st1228:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1228;
@@ -27246,27 +27383,27 @@ case 1236:
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto tr1517;
 	goto tr275;
-tr2465:
+tr2470:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1924;
+	goto st1929;
 tr1517:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1924;
-st1924:
+	goto st1929;
+st1929:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1924;
-case 1924:
-#line 25584 "ext/dtext/dtext.cpp"
+		goto _test_eof1929;
+case 1929:
+#line 25706 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 58 )
-		goto tr2466;
+		goto tr2471;
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto tr2465;
-	goto tr2464;
-tr2466:
+		goto tr2470;
+	goto tr2469;
+tr2471:
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
 	goto st1237;
@@ -27274,22 +27411,22 @@ st1237:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1237;
 case 1237:
-#line 25596 "ext/dtext/dtext.cpp"
+#line 25718 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
 		goto tr1519;
 	goto tr1518;
 tr1519:
 #line 75 "ext/dtext/dtext.cpp.rl"
 	{ b1 = p; }
-	goto st1925;
-st1925:
+	goto st1930;
+st1930:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1925;
-case 1925:
-#line 25606 "ext/dtext/dtext.cpp"
+		goto _test_eof1930;
+case 1930:
+#line 25728 "ext/dtext/dtext.cpp"
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
-		goto st1925;
-	goto tr2467;
+		goto st1930;
+	goto tr2472;
 tr2166:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -27297,12 +27434,12 @@ tr2166:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1926;
-st1926:
+	goto st1931;
+st1931:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1926;
-case 1926:
-#line 25618 "ext/dtext/dtext.cpp"
+		goto _test_eof1931;
+case 1931:
+#line 25740 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 79 ) {
 		if ( 111 <= (*( p)) && (*( p)) <= 111 ) {
@@ -27318,16 +27455,16 @@ case 1926:
  !options.github_url.empty()  ) _widec += 256;
 	}
 	switch( _widec ) {
-		case 65: goto tr2411;
-		case 72: goto tr2412;
+		case 65: goto tr2416;
+		case 72: goto tr2417;
 		case 91: goto tr2204;
-		case 97: goto tr2411;
-		case 104: goto tr2412;
+		case 97: goto tr2416;
+		case 104: goto tr2417;
 		case 123: goto tr2205;
-		case 335: goto tr2413;
-		case 367: goto tr2413;
-		case 591: goto tr2469;
-		case 623: goto tr2469;
+		case 335: goto tr2418;
+		case 367: goto tr2418;
+		case 591: goto tr2474;
+		case 623: goto tr2474;
 	}
 	if ( _widec < 80 ) {
 		if ( _widec > 57 ) {
@@ -27344,17 +27481,17 @@ case 1926:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2469:
+tr2474:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1927;
-st1927:
+	goto st1932;
+st1932:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1927;
-case 1927:
-#line 25665 "ext/dtext/dtext.cpp"
+		goto _test_eof1932;
+case 1932:
+#line 25787 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 77 ) {
 		if ( 109 <= (*( p)) && (*( p)) <= 109 ) {
@@ -27372,10 +27509,10 @@ case 1927:
 	switch( _widec ) {
 		case 91: goto tr2204;
 		case 123: goto tr2205;
-		case 333: goto tr2432;
-		case 365: goto tr2432;
-		case 589: goto tr2470;
-		case 621: goto tr2470;
+		case 333: goto tr2437;
+		case 365: goto tr2437;
+		case 589: goto tr2475;
+		case 621: goto tr2475;
 	}
 	if ( _widec < 78 ) {
 		if ( _widec > 57 ) {
@@ -27392,17 +27529,17 @@ case 1927:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2470:
+tr2475:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1928;
-st1928:
+	goto st1933;
+st1933:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1928;
-case 1928:
-#line 25708 "ext/dtext/dtext.cpp"
+		goto _test_eof1933;
+case 1933:
+#line 25830 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 77 ) {
 		if ( 109 <= (*( p)) && (*( p)) <= 109 ) {
@@ -27420,10 +27557,10 @@ case 1928:
 	switch( _widec ) {
 		case 91: goto tr2204;
 		case 123: goto tr2205;
-		case 333: goto tr2433;
-		case 365: goto tr2433;
-		case 589: goto tr2471;
-		case 621: goto tr2471;
+		case 333: goto tr2438;
+		case 365: goto tr2438;
+		case 589: goto tr2476;
+		case 621: goto tr2476;
 	}
 	if ( _widec < 78 ) {
 		if ( _widec > 57 ) {
@@ -27440,17 +27577,17 @@ case 1928:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2471:
+tr2476:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1929;
-st1929:
+	goto st1934;
+st1934:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1929;
-case 1929:
-#line 25751 "ext/dtext/dtext.cpp"
+		goto _test_eof1934;
+case 1934:
+#line 25873 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 73 ) {
 		if ( 105 <= (*( p)) && (*( p)) <= 105 ) {
@@ -27466,14 +27603,14 @@ case 1929:
  !options.github_url.empty()  ) _widec += 256;
 	}
 	switch( _widec ) {
-		case 69: goto tr2434;
+		case 69: goto tr2439;
 		case 91: goto tr2204;
-		case 101: goto tr2434;
+		case 101: goto tr2439;
 		case 123: goto tr2205;
 		case 329: goto tr2203;
 		case 361: goto tr2203;
-		case 585: goto tr2472;
-		case 617: goto tr2472;
+		case 585: goto tr2477;
+		case 617: goto tr2477;
 	}
 	if ( _widec < 74 ) {
 		if ( _widec > 57 ) {
@@ -27490,17 +27627,17 @@ case 1929:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2472:
+tr2477:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1930;
-st1930:
+	goto st1935;
+st1935:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1930;
-case 1930:
-#line 25796 "ext/dtext/dtext.cpp"
+		goto _test_eof1935;
+case 1935:
+#line 25918 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 84 ) {
 		if ( 116 <= (*( p)) && (*( p)) <= 116 ) {
@@ -27520,8 +27657,8 @@ case 1930:
 		case 123: goto tr2205;
 		case 340: goto tr2203;
 		case 372: goto tr2203;
-		case 596: goto tr2473;
-		case 628: goto tr2473;
+		case 596: goto tr2478;
+		case 628: goto tr2478;
 	}
 	if ( _widec < 85 ) {
 		if ( _widec > 57 ) {
@@ -27538,17 +27675,17 @@ case 1930:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2473:
+tr2478:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1931;
-st1931:
+	goto st1936;
+st1936:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1931;
-case 1931:
-#line 25839 "ext/dtext/dtext.cpp"
+		goto _test_eof1936;
+case 1936:
+#line 25961 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 32 <= (*( p)) && (*( p)) <= 32 ) {
 		_widec = (short)(128 + ((*( p)) - -128));
@@ -27601,12 +27738,12 @@ case 1239:
 tr1521:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1932;
-st1932:
+	goto st1937;
+st1937:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1932;
-case 1932:
-#line 25892 "ext/dtext/dtext.cpp"
+		goto _test_eof1937;
+case 1937:
+#line 26014 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 48 <= (*( p)) && (*( p)) <= 57 ) {
 		_widec = (short)(128 + ((*( p)) - -128));
@@ -27615,8 +27752,8 @@ case 1932:
  !options.github_url.empty()  ) _widec += 256;
 	}
 	if ( 560 <= _widec && _widec <= 569 )
-		goto st1932;
-	goto tr2475;
+		goto st1937;
+	goto tr2480;
 tr2167:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -27624,12 +27761,12 @@ tr2167:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1933;
-st1933:
+	goto st1938;
+st1938:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1933;
-case 1933:
-#line 25910 "ext/dtext/dtext.cpp"
+		goto _test_eof1938;
+case 1938:
+#line 26032 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 83 ) {
 		if ( 115 <= (*( p)) && (*( p)) <= 115 ) {
@@ -27645,14 +27782,14 @@ case 1933:
  !options.github_url.empty()  ) _widec += 256;
 	}
 	switch( _widec ) {
-		case 77: goto tr2440;
+		case 77: goto tr2445;
 		case 91: goto tr2204;
-		case 109: goto tr2440;
+		case 109: goto tr2445;
 		case 123: goto tr2205;
 		case 339: goto tr2203;
 		case 371: goto tr2203;
-		case 595: goto tr2477;
-		case 627: goto tr2477;
+		case 595: goto tr2482;
+		case 627: goto tr2482;
 	}
 	if ( _widec < 84 ) {
 		if ( _widec > 57 ) {
@@ -27669,17 +27806,17 @@ case 1933:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2477:
+tr2482:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1934;
-st1934:
+	goto st1939;
+st1939:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1934;
-case 1934:
-#line 25955 "ext/dtext/dtext.cpp"
+		goto _test_eof1939;
+case 1939:
+#line 26077 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 83 ) {
 		if ( 115 <= (*( p)) && (*( p)) <= 115 ) {
@@ -27699,8 +27836,8 @@ case 1934:
 		case 123: goto tr2205;
 		case 339: goto tr2203;
 		case 371: goto tr2203;
-		case 595: goto tr2478;
-		case 627: goto tr2478;
+		case 595: goto tr2483;
+		case 627: goto tr2483;
 	}
 	if ( _widec < 84 ) {
 		if ( _widec > 57 ) {
@@ -27717,17 +27854,17 @@ case 1934:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2478:
+tr2483:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1935;
-st1935:
+	goto st1940;
+st1940:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1935;
-case 1935:
-#line 25998 "ext/dtext/dtext.cpp"
+		goto _test_eof1940;
+case 1940:
+#line 26120 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 85 ) {
 		if ( 117 <= (*( p)) && (*( p)) <= 117 ) {
@@ -27747,8 +27884,8 @@ case 1935:
 		case 123: goto tr2205;
 		case 341: goto tr2203;
 		case 373: goto tr2203;
-		case 597: goto tr2479;
-		case 629: goto tr2479;
+		case 597: goto tr2484;
+		case 629: goto tr2484;
 	}
 	if ( _widec < 86 ) {
 		if ( _widec > 57 ) {
@@ -27765,17 +27902,17 @@ case 1935:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2479:
+tr2484:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1936;
-st1936:
+	goto st1941;
+st1941:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1936;
-case 1936:
-#line 26041 "ext/dtext/dtext.cpp"
+		goto _test_eof1941;
+case 1941:
+#line 26163 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 69 ) {
 		if ( 101 <= (*( p)) && (*( p)) <= 101 ) {
@@ -27795,8 +27932,8 @@ case 1936:
 		case 123: goto tr2205;
 		case 325: goto tr2203;
 		case 357: goto tr2203;
-		case 581: goto tr2480;
-		case 613: goto tr2480;
+		case 581: goto tr2485;
+		case 613: goto tr2485;
 	}
 	if ( _widec < 70 ) {
 		if ( _widec > 57 ) {
@@ -27813,17 +27950,17 @@ case 1936:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2480:
+tr2485:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1937;
-st1937:
+	goto st1942;
+st1942:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1937;
-case 1937:
-#line 26084 "ext/dtext/dtext.cpp"
+		goto _test_eof1942;
+case 1942:
+#line 26206 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 32 <= (*( p)) && (*( p)) <= 32 ) {
 		_widec = (short)(128 + ((*( p)) - -128));
@@ -27876,12 +28013,12 @@ case 1241:
 tr1523:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1938;
-st1938:
+	goto st1943;
+st1943:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1938;
-case 1938:
-#line 26137 "ext/dtext/dtext.cpp"
+		goto _test_eof1943;
+case 1943:
+#line 26259 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 48 <= (*( p)) && (*( p)) <= 57 ) {
 		_widec = (short)(128 + ((*( p)) - -128));
@@ -27890,8 +28027,8 @@ case 1938:
  !options.github_url.empty()  ) _widec += 256;
 	}
 	if ( 560 <= _widec && _widec <= 569 )
-		goto st1938;
-	goto tr2482;
+		goto st1943;
+	goto tr2487;
 tr2168:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
@@ -27899,12 +28036,12 @@ tr2168:
 	{ a1 = p; }
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1939;
-st1939:
+	goto st1944;
+st1944:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1939;
-case 1939:
-#line 26155 "ext/dtext/dtext.cpp"
+		goto _test_eof1944;
+case 1944:
+#line 26277 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 85 ) {
 		if ( 117 <= (*( p)) && (*( p)) <= 117 ) {
@@ -27920,14 +28057,14 @@ case 1939:
  !options.github_url.empty()  ) _widec += 256;
 	}
 	switch( _widec ) {
-		case 79: goto tr2453;
+		case 79: goto tr2458;
 		case 91: goto tr2204;
-		case 111: goto tr2453;
+		case 111: goto tr2458;
 		case 123: goto tr2205;
 		case 341: goto tr2203;
 		case 373: goto tr2203;
-		case 597: goto tr2484;
-		case 629: goto tr2484;
+		case 597: goto tr2489;
+		case 629: goto tr2489;
 	}
 	if ( _widec < 86 ) {
 		if ( _widec > 57 ) {
@@ -27944,17 +28081,17 @@ case 1939:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2484:
+tr2489:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1940;
-st1940:
+	goto st1945;
+st1945:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1940;
-case 1940:
-#line 26200 "ext/dtext/dtext.cpp"
+		goto _test_eof1945;
+case 1945:
+#line 26322 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 76 ) {
 		if ( 108 <= (*( p)) && (*( p)) <= 108 ) {
@@ -27974,8 +28111,8 @@ case 1940:
 		case 123: goto tr2205;
 		case 332: goto tr2203;
 		case 364: goto tr2203;
-		case 588: goto tr2485;
-		case 620: goto tr2485;
+		case 588: goto tr2490;
+		case 620: goto tr2490;
 	}
 	if ( _widec < 77 ) {
 		if ( _widec > 57 ) {
@@ -27992,17 +28129,17 @@ case 1940:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2485:
+tr2490:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1941;
-st1941:
+	goto st1946;
+st1946:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1941;
-case 1941:
-#line 26243 "ext/dtext/dtext.cpp"
+		goto _test_eof1946;
+case 1946:
+#line 26365 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 76 ) {
 		if ( 108 <= (*( p)) && (*( p)) <= 108 ) {
@@ -28022,8 +28159,8 @@ case 1941:
 		case 123: goto tr2205;
 		case 332: goto tr2203;
 		case 364: goto tr2203;
-		case 588: goto tr2486;
-		case 620: goto tr2486;
+		case 588: goto tr2491;
+		case 620: goto tr2491;
 	}
 	if ( _widec < 77 ) {
 		if ( _widec > 57 ) {
@@ -28040,17 +28177,17 @@ case 1941:
 	} else
 		goto tr2203;
 	goto tr2176;
-tr2486:
+tr2491:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 678 "ext/dtext/dtext.cpp.rl"
 	{( act) = 118;}
-	goto st1942;
-st1942:
+	goto st1947;
+st1947:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1942;
-case 1942:
-#line 26286 "ext/dtext/dtext.cpp"
+		goto _test_eof1947;
+case 1947:
+#line 26408 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 32 <= (*( p)) && (*( p)) <= 32 ) {
 		_widec = (short)(128 + ((*( p)) - -128));
@@ -28103,12 +28240,12 @@ case 1243:
 tr1525:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
-	goto st1943;
-st1943:
+	goto st1948;
+st1948:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1943;
-case 1943:
-#line 26339 "ext/dtext/dtext.cpp"
+		goto _test_eof1948;
+case 1948:
+#line 26461 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 48 <= (*( p)) && (*( p)) <= 57 ) {
 		_widec = (short)(128 + ((*( p)) - -128));
@@ -28117,19 +28254,19 @@ case 1943:
  !options.github_url.empty()  ) _widec += 256;
 	}
 	if ( 560 <= _widec && _widec <= 569 )
-		goto st1943;
-	goto tr2488;
+		goto st1948;
+	goto tr2493;
 tr2169:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
 #line 682 "ext/dtext/dtext.cpp.rl"
 	{( act) = 119;}
-	goto st1944;
-st1944:
+	goto st1949;
+st1949:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1944;
-case 1944:
-#line 26356 "ext/dtext/dtext.cpp"
+		goto _test_eof1949;
+case 1949:
+#line 26478 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 1 ) {
 		if ( (*( p)) < -29 ) {
@@ -28236,38 +28373,38 @@ case 1944:
  options.f_mentions  ) _widec += 256;
 	}
 	switch( _widec ) {
-		case 1506: goto tr2492;
-		case 1507: goto tr2493;
-		case 1519: goto tr2494;
-		case 1582: goto tr2497;
-		case 1631: goto tr2497;
-		case 1663: goto tr2496;
+		case 1506: goto tr2497;
+		case 1507: goto tr2498;
+		case 1519: goto tr2499;
+		case 1582: goto tr2502;
+		case 1631: goto tr2502;
+		case 1663: goto tr2501;
 	}
 	if ( _widec < 1537 ) {
 		if ( _widec < 1504 ) {
 			if ( 1474 <= _widec && _widec <= 1503 )
-				goto tr2490;
+				goto tr2495;
 		} else if ( _widec > 1518 ) {
 			if ( 1520 <= _widec && _widec <= 1524 )
-				goto tr2495;
+				goto tr2500;
 		} else
-			goto tr2491;
+			goto tr2496;
 	} else if ( _widec > 1544 ) {
 		if ( _widec < 1584 ) {
 			if ( 1550 <= _widec && _widec <= 1567 )
-				goto tr2496;
+				goto tr2501;
 		} else if ( _widec > 1593 ) {
 			if ( _widec > 1626 ) {
 				if ( 1633 <= _widec && _widec <= 1658 )
-					goto tr2496;
+					goto tr2501;
 			} else if ( _widec >= 1601 )
-				goto tr2496;
+				goto tr2501;
 		} else
-			goto tr2496;
+			goto tr2501;
 	} else
-		goto tr2496;
+		goto tr2501;
 	goto tr2175;
-tr2490:
+tr2495:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1244;
@@ -28275,7 +28412,7 @@ st1244:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1244;
 case 1244:
-#line 26485 "ext/dtext/dtext.cpp"
+#line 26607 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) <= -65 ) {
 		_widec = (short)(1152 + ((*( p)) - -128));
@@ -28286,7 +28423,7 @@ case 1244:
 	if ( 1408 <= _widec && _widec <= 1471 )
 		goto st1245;
 	goto tr279;
-tr2496:
+tr2501:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1245;
@@ -28294,7 +28431,7 @@ st1245:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1245;
 case 1245:
-#line 26501 "ext/dtext/dtext.cpp"
+#line 26623 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 1 ) {
 		if ( (*( p)) < -29 ) {
@@ -28869,12 +29006,12 @@ tr1542:
 	{ a2 = p; }
 #line 445 "ext/dtext/dtext.cpp.rl"
 	{( act) = 64;}
-	goto st1945;
-st1945:
+	goto st1950;
+st1950:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1945;
-case 1945:
-#line 27016 "ext/dtext/dtext.cpp"
+		goto _test_eof1950;
+case 1950:
+#line 27138 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 1 ) {
 		if ( (*( p)) < -29 ) {
@@ -29057,7 +29194,7 @@ case 1945:
 			goto tr1542;
 	} else
 		goto tr1542;
-	goto tr2498;
+	goto tr2503;
 st1248:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1248;
@@ -31221,12 +31358,12 @@ tr1534:
 	{ a2 = p; }
 #line 445 "ext/dtext/dtext.cpp.rl"
 	{( act) = 64;}
-	goto st1946;
-st1946:
+	goto st1951;
+st1951:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1946;
-case 1946:
-#line 29111 "ext/dtext/dtext.cpp"
+		goto _test_eof1951;
+case 1951:
+#line 29233 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 1 ) {
 		if ( (*( p)) < -29 ) {
@@ -31409,7 +31546,7 @@ case 1946:
 			goto tr1534;
 	} else
 		goto tr1534;
-	goto tr2498;
+	goto tr2503;
 st1258:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1258;
@@ -33586,7 +33723,7 @@ case 1267:
 	} else
 		goto tr1534;
 	goto tr272;
-tr2491:
+tr2496:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1268;
@@ -33594,7 +33731,7 @@ st1268:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1268;
 case 1268:
-#line 31221 "ext/dtext/dtext.cpp"
+#line 31343 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) <= -65 ) {
 		_widec = (short)(1152 + ((*( p)) - -128));
@@ -33605,7 +33742,7 @@ case 1268:
 	if ( 1408 <= _widec && _widec <= 1471 )
 		goto st1244;
 	goto tr279;
-tr2492:
+tr2497:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1269;
@@ -33613,7 +33750,7 @@ st1269:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1269;
 case 1269:
-#line 31237 "ext/dtext/dtext.cpp"
+#line 31359 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < -99 ) {
 		if ( (*( p)) <= -100 ) {
@@ -33664,7 +33801,7 @@ case 1270:
 	} else if ( _widec >= 1408 )
 		goto st1245;
 	goto tr279;
-tr2493:
+tr2498:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1271;
@@ -33672,7 +33809,7 @@ st1271:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1271;
 case 1271:
-#line 31289 "ext/dtext/dtext.cpp"
+#line 31411 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > -128 ) {
 		if ( -127 <= (*( p)) && (*( p)) <= -65 ) {
@@ -33726,7 +33863,7 @@ case 1272:
 	} else
 		goto st1245;
 	goto tr279;
-tr2494:
+tr2499:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1273;
@@ -33734,7 +33871,7 @@ st1273:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1273;
 case 1273:
-#line 31344 "ext/dtext/dtext.cpp"
+#line 31466 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < -68 ) {
 		if ( (*( p)) <= -69 ) {
@@ -33848,7 +33985,7 @@ case 1275:
 	} else
 		goto st1245;
 	goto tr279;
-tr2495:
+tr2500:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1276;
@@ -33856,7 +33993,7 @@ st1276:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1276;
 case 1276:
-#line 31453 "ext/dtext/dtext.cpp"
+#line 31575 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) <= -65 ) {
 		_widec = (short)(1152 + ((*( p)) - -128));
@@ -33867,7 +34004,7 @@ case 1276:
 	if ( 1408 <= _widec && _widec <= 1471 )
 		goto st1268;
 	goto tr279;
-tr2497:
+tr2502:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1277;
@@ -33875,7 +34012,7 @@ st1277:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1277;
 case 1277:
-#line 31469 "ext/dtext/dtext.cpp"
+#line 31591 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < -16 ) {
 		if ( (*( p)) < -30 ) {
@@ -34002,12 +34139,12 @@ tr2170:
 	{( te) = ( p)+1;}
 #line 682 "ext/dtext/dtext.cpp.rl"
 	{( act) = 119;}
-	goto st1947;
-st1947:
+	goto st1952;
+st1952:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1947;
-case 1947:
-#line 31585 "ext/dtext/dtext.cpp"
+		goto _test_eof1952;
+case 1952:
+#line 31707 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < -16 ) {
 		if ( (*( p)) < -30 ) {
@@ -34100,36 +34237,36 @@ case 1947:
  options.f_qtags  ) _widec += 256;
 	}
 	switch( _widec ) {
-		case 3554: goto tr2501;
-		case 3555: goto tr2502;
-		case 3567: goto tr2503;
-		case 3711: goto tr2505;
+		case 3554: goto tr2506;
+		case 3555: goto tr2507;
+		case 3567: goto tr2508;
+		case 3711: goto tr2510;
 	}
 	if ( _widec < 3585 ) {
 		if ( _widec < 3552 ) {
 			if ( 3522 <= _widec && _widec <= 3551 )
-				goto tr2499;
+				goto tr2504;
 		} else if ( _widec > 3566 ) {
 			if ( 3568 <= _widec && _widec <= 3572 )
-				goto tr2504;
+				goto tr2509;
 		} else
-			goto tr2500;
+			goto tr2505;
 	} else if ( _widec > 3592 ) {
 		if ( _widec < 3632 ) {
 			if ( 3598 <= _widec && _widec <= 3615 )
-				goto tr2505;
+				goto tr2510;
 		} else if ( _widec > 3641 ) {
 			if ( _widec > 3674 ) {
 				if ( 3681 <= _widec && _widec <= 3706 )
-					goto tr2505;
+					goto tr2510;
 			} else if ( _widec >= 3649 )
-				goto tr2505;
+				goto tr2510;
 		} else
-			goto tr2505;
+			goto tr2510;
 	} else
-		goto tr2505;
+		goto tr2510;
 	goto tr2175;
-tr2499:
+tr2504:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1278;
@@ -34137,7 +34274,7 @@ st1278:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1278;
 case 1278:
-#line 31700 "ext/dtext/dtext.cpp"
+#line 31822 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) <= -65 ) {
 		_widec = (short)(3200 + ((*( p)) - -128));
@@ -34148,7 +34285,7 @@ case 1278:
 	if ( 3456 <= _widec && _widec <= 3519 )
 		goto st1279;
 	goto tr279;
-tr2505:
+tr2510:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1279;
@@ -34156,7 +34293,7 @@ st1279:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1279;
 case 1279:
-#line 31716 "ext/dtext/dtext.cpp"
+#line 31838 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 1 ) {
 		if ( (*( p)) < -29 ) {
@@ -34731,12 +34868,12 @@ tr1577:
 	{ a2 = p; }
 #line 449 "ext/dtext/dtext.cpp.rl"
 	{( act) = 65;}
-	goto st1948;
-st1948:
+	goto st1953;
+st1953:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1948;
-case 1948:
-#line 32231 "ext/dtext/dtext.cpp"
+		goto _test_eof1953;
+case 1953:
+#line 32353 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 1 ) {
 		if ( (*( p)) < -29 ) {
@@ -34919,7 +35056,7 @@ case 1948:
 			goto tr1577;
 	} else
 		goto tr1577;
-	goto tr2506;
+	goto tr2511;
 st1282:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1282;
@@ -37083,12 +37220,12 @@ tr1569:
 	{ a2 = p; }
 #line 449 "ext/dtext/dtext.cpp.rl"
 	{( act) = 65;}
-	goto st1949;
-st1949:
+	goto st1954;
+st1954:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1949;
-case 1949:
-#line 34326 "ext/dtext/dtext.cpp"
+		goto _test_eof1954;
+case 1954:
+#line 34448 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 1 ) {
 		if ( (*( p)) < -29 ) {
@@ -37271,7 +37408,7 @@ case 1949:
 			goto tr1569;
 	} else
 		goto tr1569;
-	goto tr2506;
+	goto tr2511;
 st1292:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1292;
@@ -39448,7 +39585,7 @@ case 1301:
 	} else
 		goto tr1569;
 	goto tr272;
-tr2500:
+tr2505:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1302;
@@ -39456,7 +39593,7 @@ st1302:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1302;
 case 1302:
-#line 36436 "ext/dtext/dtext.cpp"
+#line 36558 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) <= -65 ) {
 		_widec = (short)(3200 + ((*( p)) - -128));
@@ -39467,7 +39604,7 @@ case 1302:
 	if ( 3456 <= _widec && _widec <= 3519 )
 		goto st1278;
 	goto tr279;
-tr2501:
+tr2506:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1303;
@@ -39475,7 +39612,7 @@ st1303:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1303;
 case 1303:
-#line 36452 "ext/dtext/dtext.cpp"
+#line 36574 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < -99 ) {
 		if ( (*( p)) <= -100 ) {
@@ -39526,7 +39663,7 @@ case 1304:
 	} else if ( _widec >= 3456 )
 		goto st1279;
 	goto tr279;
-tr2502:
+tr2507:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1305;
@@ -39534,7 +39671,7 @@ st1305:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1305;
 case 1305:
-#line 36504 "ext/dtext/dtext.cpp"
+#line 36626 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > -128 ) {
 		if ( -127 <= (*( p)) && (*( p)) <= -65 ) {
@@ -39588,7 +39725,7 @@ case 1306:
 	} else
 		goto st1279;
 	goto tr279;
-tr2503:
+tr2508:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1307;
@@ -39596,7 +39733,7 @@ st1307:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1307;
 case 1307:
-#line 36559 "ext/dtext/dtext.cpp"
+#line 36681 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < -68 ) {
 		if ( (*( p)) <= -69 ) {
@@ -39710,7 +39847,7 @@ case 1309:
 	} else
 		goto st1279;
 	goto tr279;
-tr2504:
+tr2509:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1310;
@@ -39718,7 +39855,7 @@ st1310:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1310;
 case 1310:
-#line 36668 "ext/dtext/dtext.cpp"
+#line 36790 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) <= -65 ) {
 		_widec = (short)(3200 + ((*( p)) - -128));
@@ -39736,19 +39873,19 @@ tr2171:
 	{ a1 = p; }
 #line 682 "ext/dtext/dtext.cpp.rl"
 	{( act) = 119;}
-	goto st1950;
-st1950:
+	goto st1955;
+st1955:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1950;
-case 1950:
-#line 36686 "ext/dtext/dtext.cpp"
+		goto _test_eof1955;
+case 1955:
+#line 36808 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st1311;
 		case 65: goto st1330;
 		case 66: goto st1353;
 		case 67: goto st1355;
 		case 69: goto st1362;
-		case 72: goto tr2512;
+		case 72: goto tr2517;
 		case 73: goto st1363;
 		case 78: goto st1373;
 		case 81: goto st268;
@@ -39759,7 +39896,7 @@ case 1950:
 		case 98: goto st1353;
 		case 99: goto st1355;
 		case 101: goto st1362;
-		case 104: goto tr2512;
+		case 104: goto tr2517;
 		case 105: goto st1363;
 		case 110: goto st1373;
 		case 113: goto st268;
@@ -40035,7 +40172,7 @@ st1338:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1338;
 case 1338:
-#line 36978 "ext/dtext/dtext.cpp"
+#line 37100 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -40052,7 +40189,7 @@ st1339:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1339;
 case 1339:
-#line 36993 "ext/dtext/dtext.cpp"
+#line 37115 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 32: goto tr279;
@@ -40080,7 +40217,7 @@ st1341:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1341;
 case 1341:
-#line 37019 "ext/dtext/dtext.cpp"
+#line 37141 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -40096,7 +40233,7 @@ st1342:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1342;
 case 1342:
-#line 37033 "ext/dtext/dtext.cpp"
+#line 37155 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr279;
 		case 10: goto tr279;
@@ -40138,7 +40275,7 @@ st1345:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1345;
 case 1345:
-#line 37073 "ext/dtext/dtext.cpp"
+#line 37195 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto st1346;
 		case 116: goto st1346;
@@ -40296,7 +40433,7 @@ st1361:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1361;
 case 1361:
-#line 37229 "ext/dtext/dtext.cpp"
+#line 37351 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 62 )
 		goto tr1646;
 	if ( (*( p)) < 65 ) {
@@ -40313,19 +40450,19 @@ tr1646:
 	{( te) = ( p)+1;}
 #line 74 "ext/dtext/dtext.cpp.rl"
 	{ a2 = p; }
-	goto st1951;
-st1951:
+	goto st1956;
+st1956:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1951;
-case 1951:
-#line 37248 "ext/dtext/dtext.cpp"
+		goto _test_eof1956;
+case 1956:
+#line 37370 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1113;
 		case 9: goto st916;
 		case 10: goto tr1113;
 		case 32: goto st916;
 	}
-	goto tr2406;
+	goto tr2411;
 st1362:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1362;
@@ -40342,7 +40479,7 @@ case 1363:
 	if ( (*( p)) == 62 )
 		goto tr1187;
 	goto tr279;
-tr2512:
+tr2517:
 #line 73 "ext/dtext/dtext.cpp.rl"
 	{ a1 = p; }
 	goto st1364;
@@ -40350,7 +40487,7 @@ st1364:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1364;
 case 1364:
-#line 37278 "ext/dtext/dtext.cpp"
+#line 37400 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 84: goto st1365;
 		case 116: goto st1365;
@@ -40709,7 +40846,7 @@ st1404:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1404;
 case 1404:
-#line 37635 "ext/dtext/dtext.cpp"
+#line 37757 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 62 )
 		goto tr1689;
 	if ( 48 <= (*( p)) && (*( p)) <= 57 )
@@ -40729,12 +40866,12 @@ tr2172:
 	{ a1 = p; }
 #line 682 "ext/dtext/dtext.cpp.rl"
 	{( act) = 119;}
-	goto st1952;
-st1952:
+	goto st1957;
+st1957:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1952;
-case 1952:
-#line 37656 "ext/dtext/dtext.cpp"
+		goto _test_eof1957;
+case 1957:
+#line 37778 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 64 <= (*( p)) && (*( p)) <= 64 ) {
 		_widec = (short)(1152 + ((*( p)) - -128));
@@ -40748,7 +40885,7 @@ case 1952:
 		case 66: goto st1353;
 		case 67: goto st1355;
 		case 69: goto st1362;
-		case 72: goto tr2512;
+		case 72: goto tr2517;
 		case 73: goto st1363;
 		case 78: goto st1373;
 		case 81: goto st268;
@@ -40759,7 +40896,7 @@ case 1952:
 		case 98: goto st1353;
 		case 99: goto st1355;
 		case 101: goto st1362;
-		case 104: goto tr2512;
+		case 104: goto tr2517;
 		case 105: goto st1363;
 		case 110: goto st1373;
 		case 113: goto st268;
@@ -40827,7 +40964,7 @@ st1407:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1407;
 case 1407:
-#line 37740 "ext/dtext/dtext.cpp"
+#line 37862 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 11 ) {
 		if ( (*( p)) > -1 ) {
@@ -40891,12 +41028,12 @@ tr2173:
 	{ a1 = p; }
 #line 682 "ext/dtext/dtext.cpp.rl"
 	{( act) = 119;}
-	goto st1953;
-st1953:
+	goto st1958;
+st1958:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1953;
-case 1953:
-#line 37799 "ext/dtext/dtext.cpp"
+		goto _test_eof1958;
+case 1958:
+#line 37921 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( 35 <= (*( p)) && (*( p)) <= 35 ) {
 		_widec = (short)(3200 + ((*( p)) - -128));
@@ -40910,7 +41047,7 @@ case 1953:
 		case 66: goto st1353;
 		case 67: goto st1355;
 		case 69: goto st1362;
-		case 72: goto tr2512;
+		case 72: goto tr2517;
 		case 73: goto st1363;
 		case 78: goto st1373;
 		case 81: goto st268;
@@ -40921,7 +41058,7 @@ case 1953:
 		case 98: goto st1353;
 		case 99: goto st1355;
 		case 101: goto st1362;
-		case 104: goto tr2512;
+		case 104: goto tr2517;
 		case 105: goto st1363;
 		case 110: goto st1373;
 		case 113: goto st268;
@@ -40983,7 +41120,7 @@ st1409:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1409;
 case 1409:
-#line 37879 "ext/dtext/dtext.cpp"
+#line 38001 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) < 11 ) {
 		if ( (*( p)) > -1 ) {
@@ -41047,12 +41184,12 @@ tr2174:
 	{ a1 = p; }
 #line 682 "ext/dtext/dtext.cpp.rl"
 	{( act) = 119;}
-	goto st1954;
-st1954:
+	goto st1959;
+st1959:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1954;
-case 1954:
-#line 37938 "ext/dtext/dtext.cpp"
+		goto _test_eof1959;
+case 1959:
+#line 38060 "ext/dtext/dtext.cpp"
 	_widec = (*( p));
 	if ( (*( p)) > 35 ) {
 		if ( 64 <= (*( p)) && (*( p)) <= 64 ) {
@@ -41073,7 +41210,7 @@ case 1954:
 		case 66: goto st1353;
 		case 67: goto st1355;
 		case 69: goto st1362;
-		case 72: goto tr2512;
+		case 72: goto tr2517;
 		case 73: goto st1363;
 		case 78: goto st1373;
 		case 81: goto st268;
@@ -41084,7 +41221,7 @@ case 1954:
 		case 98: goto st1353;
 		case 99: goto st1355;
 		case 101: goto st1362;
-		case 104: goto tr2512;
+		case 104: goto tr2517;
 		case 105: goto st1363;
 		case 110: goto st1373;
 		case 113: goto st268;
@@ -41095,111 +41232,111 @@ case 1954:
 		case 3619: goto st1408;
 	}
 	goto tr2175;
-tr2519:
+tr2524:
 #line 697 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     append_html_escaped((*( p)));
   }}
-	goto st1955;
-tr2521:
+	goto st1960;
+tr2526:
 #line 692 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     append("</span>");
     {( cs) = ( (stack.data()))[--( top)];goto _again;}
   }}
-	goto st1955;
-tr2522:
+	goto st1960;
+tr2527:
 #line 697 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     append_html_escaped((*( p)));
   }}
-	goto st1955;
-tr2523:
+	goto st1960;
+tr2528:
 #line 688 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     append("`");
   }}
-	goto st1955;
-st1955:
+	goto st1960;
+st1960:
 #line 1 "NONE"
 	{( ts) = 0;}
 	if ( ++( p) == ( pe) )
-		goto _test_eof1955;
-case 1955:
+		goto _test_eof1960;
+case 1960:
 #line 1 "NONE"
 	{( ts) = ( p);}
-#line 38005 "ext/dtext/dtext.cpp"
+#line 38127 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 92: goto st1956;
-		case 96: goto tr2521;
+		case 92: goto st1961;
+		case 96: goto tr2526;
 	}
-	goto tr2519;
-st1956:
+	goto tr2524;
+st1961:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1956;
-case 1956:
+		goto _test_eof1961;
+case 1961:
 	if ( (*( p)) == 96 )
-		goto tr2523;
-	goto tr2522;
+		goto tr2528;
+	goto tr2527;
 tr1696:
 #line 710 "ext/dtext/dtext.cpp.rl"
 	{{( p) = ((( te)))-1;}{
     append_html_escaped((*( p)));
   }}
-	goto st1957;
+	goto st1962;
 tr1702:
 #line 703 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_rewind();
     {( cs) = ( (stack.data()))[--( top)];goto _again;}
   }}
-	goto st1957;
-tr2524:
+	goto st1962;
+tr2529:
 #line 710 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     append_html_escaped((*( p)));
   }}
-	goto st1957;
-tr2525:
+	goto st1962;
+tr2530:
 #line 708 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;}
-	goto st1957;
-tr2529:
+	goto st1962;
+tr2534:
 #line 710 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     append_html_escaped((*( p)));
   }}
-	goto st1957;
-st1957:
+	goto st1962;
+st1962:
 #line 1 "NONE"
 	{( ts) = 0;}
 	if ( ++( p) == ( pe) )
-		goto _test_eof1957;
-case 1957:
+		goto _test_eof1962;
+case 1962:
 #line 1 "NONE"
 	{( ts) = ( p);}
-#line 38047 "ext/dtext/dtext.cpp"
+#line 38169 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 0: goto tr2525;
-		case 10: goto tr2526;
-		case 60: goto tr2527;
-		case 91: goto tr2528;
+		case 0: goto tr2530;
+		case 10: goto tr2531;
+		case 60: goto tr2532;
+		case 91: goto tr2533;
 	}
-	goto tr2524;
-tr2526:
+	goto tr2529;
+tr2531:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1958;
-st1958:
+	goto st1963;
+st1963:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1958;
-case 1958:
-#line 38061 "ext/dtext/dtext.cpp"
+		goto _test_eof1963;
+case 1963:
+#line 38183 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 60: goto st1410;
 		case 91: goto st1416;
 	}
-	goto tr2529;
+	goto tr2534;
 st1410:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1410;
@@ -41300,89 +41437,89 @@ case 1421:
 	if ( (*( p)) == 93 )
 		goto tr1702;
 	goto tr1696;
-tr2527:
+tr2532:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1959;
-st1959:
+	goto st1964;
+st1964:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1959;
-case 1959:
-#line 38173 "ext/dtext/dtext.cpp"
+		goto _test_eof1964;
+case 1964:
+#line 38295 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 47 )
 		goto st1411;
-	goto tr2529;
-tr2528:
+	goto tr2534;
+tr2533:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1960;
-st1960:
+	goto st1965;
+st1965:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1960;
-case 1960:
-#line 38183 "ext/dtext/dtext.cpp"
+		goto _test_eof1965;
+case 1965:
+#line 38305 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 47 )
 		goto st1417;
-	goto tr2529;
+	goto tr2534;
 tr1708:
 #line 723 "ext/dtext/dtext.cpp.rl"
 	{{( p) = ((( te)))-1;}{
     append_html_escaped((*( p)));
   }}
-	goto st1961;
+	goto st1966;
 tr1717:
 #line 716 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_rewind();
     {( cs) = ( (stack.data()))[--( top)];goto _again;}
   }}
-	goto st1961;
-tr2532:
+	goto st1966;
+tr2537:
 #line 723 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     append_html_escaped((*( p)));
   }}
-	goto st1961;
-tr2533:
+	goto st1966;
+tr2538:
 #line 721 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;}
-	goto st1961;
-tr2537:
+	goto st1966;
+tr2542:
 #line 723 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;{
     append_html_escaped((*( p)));
   }}
-	goto st1961;
-st1961:
+	goto st1966;
+st1966:
 #line 1 "NONE"
 	{( ts) = 0;}
 	if ( ++( p) == ( pe) )
-		goto _test_eof1961;
-case 1961:
+		goto _test_eof1966;
+case 1966:
 #line 1 "NONE"
 	{( ts) = ( p);}
-#line 38216 "ext/dtext/dtext.cpp"
+#line 38338 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 0: goto tr2533;
-		case 10: goto tr2534;
-		case 60: goto tr2535;
-		case 91: goto tr2536;
+		case 0: goto tr2538;
+		case 10: goto tr2539;
+		case 60: goto tr2540;
+		case 91: goto tr2541;
 	}
-	goto tr2532;
-tr2534:
+	goto tr2537;
+tr2539:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1962;
-st1962:
+	goto st1967;
+st1967:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1962;
-case 1962:
-#line 38230 "ext/dtext/dtext.cpp"
+		goto _test_eof1967;
+case 1967:
+#line 38352 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 60: goto st1422;
 		case 91: goto st1431;
 	}
-	goto tr2537;
+	goto tr2542;
 st1422:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1422;
@@ -41537,40 +41674,40 @@ case 1439:
 	if ( (*( p)) == 93 )
 		goto tr1717;
 	goto tr1708;
-tr2535:
+tr2540:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1963;
-st1963:
+	goto st1968;
+st1968:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1963;
-case 1963:
-#line 38396 "ext/dtext/dtext.cpp"
+		goto _test_eof1968;
+case 1968:
+#line 38518 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 47 )
 		goto st1423;
-	goto tr2537;
-tr2536:
+	goto tr2542;
+tr2541:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1964;
-st1964:
+	goto st1969;
+st1969:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1964;
-case 1964:
-#line 38406 "ext/dtext/dtext.cpp"
+		goto _test_eof1969;
+case 1969:
+#line 38528 "ext/dtext/dtext.cpp"
 	if ( (*( p)) == 47 )
 		goto st1432;
-	goto tr2537;
+	goto tr2542;
 tr1726:
 #line 782 "ext/dtext/dtext.cpp.rl"
 	{{( p) = ((( te)))-1;}}
-	goto st1965;
+	goto st1970;
 tr1736:
 #line 733 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_close_element(BLOCK_COLGROUP, { ts, te });
   }}
-	goto st1965;
+	goto st1970;
 tr1744:
 #line 776 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
@@ -41578,32 +41715,32 @@ tr1744:
       {( cs) = ( (stack.data()))[--( top)];goto _again;}
     }
   }}
-	goto st1965;
+	goto st1970;
 tr1748:
 #line 754 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_close_element(BLOCK_TBODY, { ts, te });
   }}
-	goto st1965;
+	goto st1970;
 tr1752:
 #line 746 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_close_element(BLOCK_THEAD, { ts, te });
   }}
-	goto st1965;
+	goto st1970;
 tr1753:
 #line 767 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_close_element(BLOCK_TR, { ts, te });
   }}
-	goto st1965;
+	goto st1970;
 tr1757:
 #line 737 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_COL, "col");
     dstack_rewind();
   }}
-	goto st1965;
+	goto st1970;
 tr1772:
 #line 96 "ext/dtext/dtext.cpp.rl"
 	{ tag_attributes[{ a1, a2 }] = { b1, b2 }; }
@@ -41612,7 +41749,7 @@ tr1772:
     dstack_open_element_attributes(BLOCK_COL, "col");
     dstack_rewind();
   }}
-	goto st1965;
+	goto st1970;
 tr1777:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
@@ -41623,13 +41760,13 @@ tr1777:
     dstack_open_element_attributes(BLOCK_COL, "col");
     dstack_rewind();
   }}
-	goto st1965;
+	goto st1970;
 tr1783:
 #line 729 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_COLGROUP, "colgroup");
   }}
-	goto st1965;
+	goto st1970;
 tr1797:
 #line 96 "ext/dtext/dtext.cpp.rl"
 	{ tag_attributes[{ a1, a2 }] = { b1, b2 }; }
@@ -41637,7 +41774,7 @@ tr1797:
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_COLGROUP, "colgroup");
   }}
-	goto st1965;
+	goto st1970;
 tr1802:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
@@ -41647,13 +41784,13 @@ tr1802:
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_COLGROUP, "colgroup");
   }}
-	goto st1965;
+	goto st1970;
 tr1811:
 #line 750 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_TBODY, "tbody");
   }}
-	goto st1965;
+	goto st1970;
 tr1825:
 #line 96 "ext/dtext/dtext.cpp.rl"
 	{ tag_attributes[{ a1, a2 }] = { b1, b2 }; }
@@ -41661,7 +41798,7 @@ tr1825:
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_TBODY, "tbody");
   }}
-	goto st1965;
+	goto st1970;
 tr1830:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
@@ -41671,7 +41808,7 @@ tr1830:
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_TBODY, "tbody");
   }}
-	goto st1965;
+	goto st1970;
 tr1832:
 #line 771 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
@@ -41688,9 +41825,9 @@ tr1832:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1965;goto st1694;}}
+{( (stack.data()))[( top)++] = 1970;goto st1694;}}
   }}
-	goto st1965;
+	goto st1970;
 tr1846:
 #line 96 "ext/dtext/dtext.cpp.rl"
 	{ tag_attributes[{ a1, a2 }] = { b1, b2 }; }
@@ -41709,9 +41846,9 @@ tr1846:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1965;goto st1694;}}
+{( (stack.data()))[( top)++] = 1970;goto st1694;}}
   }}
-	goto st1965;
+	goto st1970;
 tr1851:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
@@ -41732,9 +41869,9 @@ tr1851:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1965;goto st1694;}}
+{( (stack.data()))[( top)++] = 1970;goto st1694;}}
   }}
-	goto st1965;
+	goto st1970;
 tr1853:
 #line 758 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
@@ -41751,9 +41888,9 @@ tr1853:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1965;goto st1694;}}
+{( (stack.data()))[( top)++] = 1970;goto st1694;}}
   }}
-	goto st1965;
+	goto st1970;
 tr1868:
 #line 96 "ext/dtext/dtext.cpp.rl"
 	{ tag_attributes[{ a1, a2 }] = { b1, b2 }; }
@@ -41772,9 +41909,9 @@ tr1868:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1965;goto st1694;}}
+{( (stack.data()))[( top)++] = 1970;goto st1694;}}
   }}
-	goto st1965;
+	goto st1970;
 tr1873:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
@@ -41795,15 +41932,15 @@ tr1873:
     g_debug("growing stack %zi", len + 16);
     stack.resize(len + 16, 0);
   }
-{( (stack.data()))[( top)++] = 1965;goto st1694;}}
+{( (stack.data()))[( top)++] = 1970;goto st1694;}}
   }}
-	goto st1965;
+	goto st1970;
 tr1877:
 #line 742 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_THEAD, "thead");
   }}
-	goto st1965;
+	goto st1970;
 tr1891:
 #line 96 "ext/dtext/dtext.cpp.rl"
 	{ tag_attributes[{ a1, a2 }] = { b1, b2 }; }
@@ -41811,7 +41948,7 @@ tr1891:
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_THEAD, "thead");
   }}
-	goto st1965;
+	goto st1970;
 tr1896:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
@@ -41821,13 +41958,13 @@ tr1896:
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_THEAD, "thead");
   }}
-	goto st1965;
+	goto st1970;
 tr1898:
 #line 763 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_TR, "tr");
   }}
-	goto st1965;
+	goto st1970;
 tr1912:
 #line 96 "ext/dtext/dtext.cpp.rl"
 	{ tag_attributes[{ a1, a2 }] = { b1, b2 }; }
@@ -41835,7 +41972,7 @@ tr1912:
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_TR, "tr");
   }}
-	goto st1965;
+	goto st1970;
 tr1917:
 #line 76 "ext/dtext/dtext.cpp.rl"
 	{ b2 = p; }
@@ -41845,38 +41982,38 @@ tr1917:
 	{( te) = ( p)+1;{
     dstack_open_element_attributes(BLOCK_TR, "tr");
   }}
-	goto st1965;
-tr2540:
+	goto st1970;
+tr2545:
 #line 782 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p)+1;}
-	goto st1965;
-tr2543:
+	goto st1970;
+tr2548:
 #line 782 "ext/dtext/dtext.cpp.rl"
 	{( te) = ( p);( p)--;}
-	goto st1965;
-st1965:
+	goto st1970;
+st1970:
 #line 1 "NONE"
 	{( ts) = 0;}
 	if ( ++( p) == ( pe) )
-		goto _test_eof1965;
-case 1965:
+		goto _test_eof1970;
+case 1970:
 #line 1 "NONE"
 	{( ts) = ( p);}
-#line 38658 "ext/dtext/dtext.cpp"
+#line 38780 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
-		case 60: goto tr2541;
-		case 91: goto tr2542;
+		case 60: goto tr2546;
+		case 91: goto tr2547;
 	}
-	goto tr2540;
-tr2541:
+	goto tr2545;
+tr2546:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1966;
-st1966:
+	goto st1971;
+st1971:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1966;
-case 1966:
-#line 38670 "ext/dtext/dtext.cpp"
+		goto _test_eof1971;
+case 1971:
+#line 38792 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st1440;
 		case 67: goto st1463;
@@ -41884,7 +42021,7 @@ case 1966:
 		case 99: goto st1463;
 		case 116: goto st1491;
 	}
-	goto tr2543;
+	goto tr2548;
 st1440:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1440;
@@ -42134,7 +42271,7 @@ st1466:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1466;
 case 1466:
-#line 38924 "ext/dtext/dtext.cpp"
+#line 39046 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1466;
 		case 32: goto st1466;
@@ -42156,7 +42293,7 @@ st1467:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1467;
 case 1467:
-#line 38944 "ext/dtext/dtext.cpp"
+#line 39066 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1760;
 		case 32: goto tr1760;
@@ -42179,7 +42316,7 @@ st1468:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1468;
 case 1468:
-#line 38965 "ext/dtext/dtext.cpp"
+#line 39087 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1468;
 		case 32: goto st1468;
@@ -42194,7 +42331,7 @@ st1469:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1469;
 case 1469:
-#line 38978 "ext/dtext/dtext.cpp"
+#line 39100 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1469;
 		case 32: goto st1469;
@@ -42228,7 +42365,7 @@ st1471:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1471;
 case 1471:
-#line 39010 "ext/dtext/dtext.cpp"
+#line 39132 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -42244,7 +42381,7 @@ st1472:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1472;
 case 1472:
-#line 39024 "ext/dtext/dtext.cpp"
+#line 39146 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1771;
 		case 32: goto tr1771;
@@ -42269,7 +42406,7 @@ st1474:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1474;
 case 1474:
-#line 39047 "ext/dtext/dtext.cpp"
+#line 39169 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -42285,7 +42422,7 @@ st1475:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1475;
 case 1475:
-#line 39061 "ext/dtext/dtext.cpp"
+#line 39183 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1775;
 		case 32: goto tr1775;
@@ -42360,7 +42497,7 @@ st1481:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1481;
 case 1481:
-#line 39132 "ext/dtext/dtext.cpp"
+#line 39254 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1481;
 		case 32: goto st1481;
@@ -42382,7 +42519,7 @@ st1482:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1482;
 case 1482:
-#line 39152 "ext/dtext/dtext.cpp"
+#line 39274 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1785;
 		case 32: goto tr1785;
@@ -42405,7 +42542,7 @@ st1483:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1483;
 case 1483:
-#line 39173 "ext/dtext/dtext.cpp"
+#line 39295 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1483;
 		case 32: goto st1483;
@@ -42420,7 +42557,7 @@ st1484:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1484;
 case 1484:
-#line 39186 "ext/dtext/dtext.cpp"
+#line 39308 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1484;
 		case 32: goto st1484;
@@ -42454,7 +42591,7 @@ st1486:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1486;
 case 1486:
-#line 39218 "ext/dtext/dtext.cpp"
+#line 39340 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -42470,7 +42607,7 @@ st1487:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1487;
 case 1487:
-#line 39232 "ext/dtext/dtext.cpp"
+#line 39354 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1796;
 		case 32: goto tr1796;
@@ -42495,7 +42632,7 @@ st1489:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1489;
 case 1489:
-#line 39255 "ext/dtext/dtext.cpp"
+#line 39377 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -42511,7 +42648,7 @@ st1490:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1490;
 case 1490:
-#line 39269 "ext/dtext/dtext.cpp"
+#line 39391 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1800;
 		case 32: goto tr1800;
@@ -42592,7 +42729,7 @@ st1496:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1496;
 case 1496:
-#line 39346 "ext/dtext/dtext.cpp"
+#line 39468 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1496;
 		case 32: goto st1496;
@@ -42614,7 +42751,7 @@ st1497:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1497;
 case 1497:
-#line 39366 "ext/dtext/dtext.cpp"
+#line 39488 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1813;
 		case 32: goto tr1813;
@@ -42637,7 +42774,7 @@ st1498:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1498;
 case 1498:
-#line 39387 "ext/dtext/dtext.cpp"
+#line 39509 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1498;
 		case 32: goto st1498;
@@ -42652,7 +42789,7 @@ st1499:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1499;
 case 1499:
-#line 39400 "ext/dtext/dtext.cpp"
+#line 39522 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1499;
 		case 32: goto st1499;
@@ -42686,7 +42823,7 @@ st1501:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1501;
 case 1501:
-#line 39432 "ext/dtext/dtext.cpp"
+#line 39554 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -42702,7 +42839,7 @@ st1502:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1502;
 case 1502:
-#line 39446 "ext/dtext/dtext.cpp"
+#line 39568 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1824;
 		case 32: goto tr1824;
@@ -42727,7 +42864,7 @@ st1504:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1504;
 case 1504:
-#line 39469 "ext/dtext/dtext.cpp"
+#line 39591 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -42743,7 +42880,7 @@ st1505:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1505;
 case 1505:
-#line 39483 "ext/dtext/dtext.cpp"
+#line 39605 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1828;
 		case 32: goto tr1828;
@@ -42782,7 +42919,7 @@ st1507:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1507;
 case 1507:
-#line 39518 "ext/dtext/dtext.cpp"
+#line 39640 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1507;
 		case 32: goto st1507;
@@ -42804,7 +42941,7 @@ st1508:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1508;
 case 1508:
-#line 39538 "ext/dtext/dtext.cpp"
+#line 39660 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1834;
 		case 32: goto tr1834;
@@ -42827,7 +42964,7 @@ st1509:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1509;
 case 1509:
-#line 39559 "ext/dtext/dtext.cpp"
+#line 39681 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1509;
 		case 32: goto st1509;
@@ -42842,7 +42979,7 @@ st1510:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1510;
 case 1510:
-#line 39572 "ext/dtext/dtext.cpp"
+#line 39694 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1510;
 		case 32: goto st1510;
@@ -42876,7 +43013,7 @@ st1512:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1512;
 case 1512:
-#line 39604 "ext/dtext/dtext.cpp"
+#line 39726 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -42892,7 +43029,7 @@ st1513:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1513;
 case 1513:
-#line 39618 "ext/dtext/dtext.cpp"
+#line 39740 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1845;
 		case 32: goto tr1845;
@@ -42917,7 +43054,7 @@ st1515:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1515;
 case 1515:
-#line 39641 "ext/dtext/dtext.cpp"
+#line 39763 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -42933,7 +43070,7 @@ st1516:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1516;
 case 1516:
-#line 39655 "ext/dtext/dtext.cpp"
+#line 39777 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1849;
 		case 32: goto tr1849;
@@ -42974,7 +43111,7 @@ st1518:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1518;
 case 1518:
-#line 39692 "ext/dtext/dtext.cpp"
+#line 39814 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1518;
 		case 32: goto st1518;
@@ -42996,7 +43133,7 @@ st1519:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1519;
 case 1519:
-#line 39712 "ext/dtext/dtext.cpp"
+#line 39834 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1856;
 		case 32: goto tr1856;
@@ -43019,7 +43156,7 @@ st1520:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1520;
 case 1520:
-#line 39733 "ext/dtext/dtext.cpp"
+#line 39855 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1520;
 		case 32: goto st1520;
@@ -43034,7 +43171,7 @@ st1521:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1521;
 case 1521:
-#line 39746 "ext/dtext/dtext.cpp"
+#line 39868 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1521;
 		case 32: goto st1521;
@@ -43068,7 +43205,7 @@ st1523:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1523;
 case 1523:
-#line 39778 "ext/dtext/dtext.cpp"
+#line 39900 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -43084,7 +43221,7 @@ st1524:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1524;
 case 1524:
-#line 39792 "ext/dtext/dtext.cpp"
+#line 39914 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1867;
 		case 32: goto tr1867;
@@ -43109,7 +43246,7 @@ st1526:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1526;
 case 1526:
-#line 39815 "ext/dtext/dtext.cpp"
+#line 39937 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -43125,7 +43262,7 @@ st1527:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1527;
 case 1527:
-#line 39829 "ext/dtext/dtext.cpp"
+#line 39951 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1871;
 		case 32: goto tr1871;
@@ -43182,7 +43319,7 @@ st1531:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1531;
 case 1531:
-#line 39882 "ext/dtext/dtext.cpp"
+#line 40004 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1531;
 		case 32: goto st1531;
@@ -43204,7 +43341,7 @@ st1532:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1532;
 case 1532:
-#line 39902 "ext/dtext/dtext.cpp"
+#line 40024 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1879;
 		case 32: goto tr1879;
@@ -43227,7 +43364,7 @@ st1533:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1533;
 case 1533:
-#line 39923 "ext/dtext/dtext.cpp"
+#line 40045 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1533;
 		case 32: goto st1533;
@@ -43242,7 +43379,7 @@ st1534:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1534;
 case 1534:
-#line 39936 "ext/dtext/dtext.cpp"
+#line 40058 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1534;
 		case 32: goto st1534;
@@ -43276,7 +43413,7 @@ st1536:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1536;
 case 1536:
-#line 39968 "ext/dtext/dtext.cpp"
+#line 40090 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -43292,7 +43429,7 @@ st1537:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1537;
 case 1537:
-#line 39982 "ext/dtext/dtext.cpp"
+#line 40104 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1890;
 		case 32: goto tr1890;
@@ -43317,7 +43454,7 @@ st1539:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1539;
 case 1539:
-#line 40005 "ext/dtext/dtext.cpp"
+#line 40127 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -43333,7 +43470,7 @@ st1540:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1540;
 case 1540:
-#line 40019 "ext/dtext/dtext.cpp"
+#line 40141 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1894;
 		case 32: goto tr1894;
@@ -43372,7 +43509,7 @@ st1542:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1542;
 case 1542:
-#line 40054 "ext/dtext/dtext.cpp"
+#line 40176 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1542;
 		case 32: goto st1542;
@@ -43394,7 +43531,7 @@ st1543:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1543;
 case 1543:
-#line 40074 "ext/dtext/dtext.cpp"
+#line 40196 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1900;
 		case 32: goto tr1900;
@@ -43417,7 +43554,7 @@ st1544:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1544;
 case 1544:
-#line 40095 "ext/dtext/dtext.cpp"
+#line 40217 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1544;
 		case 32: goto st1544;
@@ -43432,7 +43569,7 @@ st1545:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1545;
 case 1545:
-#line 40108 "ext/dtext/dtext.cpp"
+#line 40230 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1545;
 		case 32: goto st1545;
@@ -43466,7 +43603,7 @@ st1547:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1547;
 case 1547:
-#line 40140 "ext/dtext/dtext.cpp"
+#line 40262 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -43482,7 +43619,7 @@ st1548:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1548;
 case 1548:
-#line 40154 "ext/dtext/dtext.cpp"
+#line 40276 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1911;
 		case 32: goto tr1911;
@@ -43507,7 +43644,7 @@ st1550:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1550;
 case 1550:
-#line 40177 "ext/dtext/dtext.cpp"
+#line 40299 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -43523,7 +43660,7 @@ st1551:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1551;
 case 1551:
-#line 40191 "ext/dtext/dtext.cpp"
+#line 40313 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1915;
 		case 32: goto tr1915;
@@ -43538,15 +43675,15 @@ case 1551:
 	} else
 		goto st1551;
 	goto tr1726;
-tr2542:
+tr2547:
 #line 1 "NONE"
 	{( te) = ( p)+1;}
-	goto st1967;
-st1967:
+	goto st1972;
+st1972:
 	if ( ++( p) == ( pe) )
-		goto _test_eof1967;
-case 1967:
-#line 40212 "ext/dtext/dtext.cpp"
+		goto _test_eof1972;
+case 1972:
+#line 40334 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 47: goto st1552;
 		case 67: goto st1575;
@@ -43554,7 +43691,7 @@ case 1967:
 		case 99: goto st1575;
 		case 116: goto st1603;
 	}
-	goto tr2543;
+	goto tr2548;
 st1552:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1552;
@@ -43804,7 +43941,7 @@ st1578:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1578;
 case 1578:
-#line 40466 "ext/dtext/dtext.cpp"
+#line 40588 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1578;
 		case 32: goto st1578;
@@ -43826,7 +43963,7 @@ st1579:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1579;
 case 1579:
-#line 40486 "ext/dtext/dtext.cpp"
+#line 40608 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1945;
 		case 32: goto tr1945;
@@ -43849,7 +43986,7 @@ st1580:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1580;
 case 1580:
-#line 40507 "ext/dtext/dtext.cpp"
+#line 40629 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1580;
 		case 32: goto st1580;
@@ -43864,7 +44001,7 @@ st1581:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1581;
 case 1581:
-#line 40520 "ext/dtext/dtext.cpp"
+#line 40642 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1581;
 		case 32: goto st1581;
@@ -43898,7 +44035,7 @@ st1583:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1583;
 case 1583:
-#line 40552 "ext/dtext/dtext.cpp"
+#line 40674 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -43914,7 +44051,7 @@ st1584:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1584;
 case 1584:
-#line 40566 "ext/dtext/dtext.cpp"
+#line 40688 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1956;
 		case 32: goto tr1956;
@@ -43939,7 +44076,7 @@ st1586:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1586;
 case 1586:
-#line 40589 "ext/dtext/dtext.cpp"
+#line 40711 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -43955,7 +44092,7 @@ st1587:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1587;
 case 1587:
-#line 40603 "ext/dtext/dtext.cpp"
+#line 40725 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1959;
 		case 32: goto tr1959;
@@ -44030,7 +44167,7 @@ st1593:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1593;
 case 1593:
-#line 40674 "ext/dtext/dtext.cpp"
+#line 40796 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1593;
 		case 32: goto st1593;
@@ -44052,7 +44189,7 @@ st1594:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1594;
 case 1594:
-#line 40694 "ext/dtext/dtext.cpp"
+#line 40816 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1967;
 		case 32: goto tr1967;
@@ -44075,7 +44212,7 @@ st1595:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1595;
 case 1595:
-#line 40715 "ext/dtext/dtext.cpp"
+#line 40837 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1595;
 		case 32: goto st1595;
@@ -44090,7 +44227,7 @@ st1596:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1596;
 case 1596:
-#line 40728 "ext/dtext/dtext.cpp"
+#line 40850 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1596;
 		case 32: goto st1596;
@@ -44124,7 +44261,7 @@ st1598:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1598;
 case 1598:
-#line 40760 "ext/dtext/dtext.cpp"
+#line 40882 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44140,7 +44277,7 @@ st1599:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1599;
 case 1599:
-#line 40774 "ext/dtext/dtext.cpp"
+#line 40896 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1978;
 		case 32: goto tr1978;
@@ -44165,7 +44302,7 @@ st1601:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1601;
 case 1601:
-#line 40797 "ext/dtext/dtext.cpp"
+#line 40919 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44181,7 +44318,7 @@ st1602:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1602;
 case 1602:
-#line 40811 "ext/dtext/dtext.cpp"
+#line 40933 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1981;
 		case 32: goto tr1981;
@@ -44262,7 +44399,7 @@ st1608:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1608;
 case 1608:
-#line 40888 "ext/dtext/dtext.cpp"
+#line 41010 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1608;
 		case 32: goto st1608;
@@ -44284,7 +44421,7 @@ st1609:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1609;
 case 1609:
-#line 40908 "ext/dtext/dtext.cpp"
+#line 41030 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr1992;
 		case 32: goto tr1992;
@@ -44307,7 +44444,7 @@ st1610:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1610;
 case 1610:
-#line 40929 "ext/dtext/dtext.cpp"
+#line 41051 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1610;
 		case 32: goto st1610;
@@ -44322,7 +44459,7 @@ st1611:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1611;
 case 1611:
-#line 40942 "ext/dtext/dtext.cpp"
+#line 41064 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1611;
 		case 32: goto st1611;
@@ -44356,7 +44493,7 @@ st1613:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1613;
 case 1613:
-#line 40974 "ext/dtext/dtext.cpp"
+#line 41096 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44372,7 +44509,7 @@ st1614:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1614;
 case 1614:
-#line 40988 "ext/dtext/dtext.cpp"
+#line 41110 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2003;
 		case 32: goto tr2003;
@@ -44397,7 +44534,7 @@ st1616:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1616;
 case 1616:
-#line 41011 "ext/dtext/dtext.cpp"
+#line 41133 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44413,7 +44550,7 @@ st1617:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1617;
 case 1617:
-#line 41025 "ext/dtext/dtext.cpp"
+#line 41147 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2006;
 		case 32: goto tr2006;
@@ -44452,7 +44589,7 @@ st1619:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1619;
 case 1619:
-#line 41060 "ext/dtext/dtext.cpp"
+#line 41182 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1619;
 		case 32: goto st1619;
@@ -44474,7 +44611,7 @@ st1620:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1620;
 case 1620:
-#line 41080 "ext/dtext/dtext.cpp"
+#line 41202 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2010;
 		case 32: goto tr2010;
@@ -44497,7 +44634,7 @@ st1621:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1621;
 case 1621:
-#line 41101 "ext/dtext/dtext.cpp"
+#line 41223 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1621;
 		case 32: goto st1621;
@@ -44512,7 +44649,7 @@ st1622:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1622;
 case 1622:
-#line 41114 "ext/dtext/dtext.cpp"
+#line 41236 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1622;
 		case 32: goto st1622;
@@ -44546,7 +44683,7 @@ st1624:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1624;
 case 1624:
-#line 41146 "ext/dtext/dtext.cpp"
+#line 41268 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44562,7 +44699,7 @@ st1625:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1625;
 case 1625:
-#line 41160 "ext/dtext/dtext.cpp"
+#line 41282 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2021;
 		case 32: goto tr2021;
@@ -44587,7 +44724,7 @@ st1627:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1627;
 case 1627:
-#line 41183 "ext/dtext/dtext.cpp"
+#line 41305 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44603,7 +44740,7 @@ st1628:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1628;
 case 1628:
-#line 41197 "ext/dtext/dtext.cpp"
+#line 41319 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2024;
 		case 32: goto tr2024;
@@ -44644,7 +44781,7 @@ st1630:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1630;
 case 1630:
-#line 41234 "ext/dtext/dtext.cpp"
+#line 41356 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1630;
 		case 32: goto st1630;
@@ -44666,7 +44803,7 @@ st1631:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1631;
 case 1631:
-#line 41254 "ext/dtext/dtext.cpp"
+#line 41376 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2029;
 		case 32: goto tr2029;
@@ -44689,7 +44826,7 @@ st1632:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1632;
 case 1632:
-#line 41275 "ext/dtext/dtext.cpp"
+#line 41397 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1632;
 		case 32: goto st1632;
@@ -44704,7 +44841,7 @@ st1633:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1633;
 case 1633:
-#line 41288 "ext/dtext/dtext.cpp"
+#line 41410 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1633;
 		case 32: goto st1633;
@@ -44738,7 +44875,7 @@ st1635:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1635;
 case 1635:
-#line 41320 "ext/dtext/dtext.cpp"
+#line 41442 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44754,7 +44891,7 @@ st1636:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1636;
 case 1636:
-#line 41334 "ext/dtext/dtext.cpp"
+#line 41456 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2040;
 		case 32: goto tr2040;
@@ -44779,7 +44916,7 @@ st1638:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1638;
 case 1638:
-#line 41357 "ext/dtext/dtext.cpp"
+#line 41479 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44795,7 +44932,7 @@ st1639:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1639;
 case 1639:
-#line 41371 "ext/dtext/dtext.cpp"
+#line 41493 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2043;
 		case 32: goto tr2043;
@@ -44852,7 +44989,7 @@ st1643:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1643;
 case 1643:
-#line 41424 "ext/dtext/dtext.cpp"
+#line 41546 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1643;
 		case 32: goto st1643;
@@ -44874,7 +45011,7 @@ st1644:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1644;
 case 1644:
-#line 41444 "ext/dtext/dtext.cpp"
+#line 41566 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2049;
 		case 32: goto tr2049;
@@ -44897,7 +45034,7 @@ st1645:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1645;
 case 1645:
-#line 41465 "ext/dtext/dtext.cpp"
+#line 41587 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1645;
 		case 32: goto st1645;
@@ -44912,7 +45049,7 @@ st1646:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1646;
 case 1646:
-#line 41478 "ext/dtext/dtext.cpp"
+#line 41600 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1646;
 		case 32: goto st1646;
@@ -44946,7 +45083,7 @@ st1648:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1648;
 case 1648:
-#line 41510 "ext/dtext/dtext.cpp"
+#line 41632 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -44962,7 +45099,7 @@ st1649:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1649;
 case 1649:
-#line 41524 "ext/dtext/dtext.cpp"
+#line 41646 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2060;
 		case 32: goto tr2060;
@@ -44987,7 +45124,7 @@ st1651:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1651;
 case 1651:
-#line 41547 "ext/dtext/dtext.cpp"
+#line 41669 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -45003,7 +45140,7 @@ st1652:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1652;
 case 1652:
-#line 41561 "ext/dtext/dtext.cpp"
+#line 41683 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2063;
 		case 32: goto tr2063;
@@ -45042,7 +45179,7 @@ st1654:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1654;
 case 1654:
-#line 41596 "ext/dtext/dtext.cpp"
+#line 41718 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1654;
 		case 32: goto st1654;
@@ -45064,7 +45201,7 @@ st1655:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1655;
 case 1655:
-#line 41616 "ext/dtext/dtext.cpp"
+#line 41738 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2067;
 		case 32: goto tr2067;
@@ -45087,7 +45224,7 @@ st1656:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1656;
 case 1656:
-#line 41637 "ext/dtext/dtext.cpp"
+#line 41759 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1656;
 		case 32: goto st1656;
@@ -45102,7 +45239,7 @@ st1657:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1657;
 case 1657:
-#line 41650 "ext/dtext/dtext.cpp"
+#line 41772 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto st1657;
 		case 32: goto st1657;
@@ -45136,7 +45273,7 @@ st1659:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1659;
 case 1659:
-#line 41682 "ext/dtext/dtext.cpp"
+#line 41804 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -45152,7 +45289,7 @@ st1660:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1660;
 case 1660:
-#line 41696 "ext/dtext/dtext.cpp"
+#line 41818 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2078;
 		case 32: goto tr2078;
@@ -45177,7 +45314,7 @@ st1662:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1662;
 case 1662:
-#line 41719 "ext/dtext/dtext.cpp"
+#line 41841 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 0: goto tr1726;
 		case 10: goto tr1726;
@@ -45193,7 +45330,7 @@ st1663:
 	if ( ++( p) == ( pe) )
 		goto _test_eof1663;
 case 1663:
-#line 41733 "ext/dtext/dtext.cpp"
+#line 41855 "ext/dtext/dtext.cpp"
 	switch( (*( p)) ) {
 		case 9: goto tr2081;
 		case 32: goto tr2081;
@@ -46109,6 +46246,11 @@ case 1663:
 	_test_eof1797: ( cs) = 1797; goto _test_eof; 
 	_test_eof1798: ( cs) = 1798; goto _test_eof; 
 	_test_eof1799: ( cs) = 1799; goto _test_eof; 
+	_test_eof1800: ( cs) = 1800; goto _test_eof; 
+	_test_eof1801: ( cs) = 1801; goto _test_eof; 
+	_test_eof1802: ( cs) = 1802; goto _test_eof; 
+	_test_eof1803: ( cs) = 1803; goto _test_eof; 
+	_test_eof1804: ( cs) = 1804; goto _test_eof; 
 	_test_eof765: ( cs) = 765; goto _test_eof; 
 	_test_eof766: ( cs) = 766; goto _test_eof; 
 	_test_eof767: ( cs) = 767; goto _test_eof; 
@@ -46118,33 +46260,33 @@ case 1663:
 	_test_eof771: ( cs) = 771; goto _test_eof; 
 	_test_eof772: ( cs) = 772; goto _test_eof; 
 	_test_eof773: ( cs) = 773; goto _test_eof; 
-	_test_eof1800: ( cs) = 1800; goto _test_eof; 
-	_test_eof1801: ( cs) = 1801; goto _test_eof; 
-	_test_eof1802: ( cs) = 1802; goto _test_eof; 
-	_test_eof1803: ( cs) = 1803; goto _test_eof; 
-	_test_eof1804: ( cs) = 1804; goto _test_eof; 
-	_test_eof774: ( cs) = 774; goto _test_eof; 
-	_test_eof775: ( cs) = 775; goto _test_eof; 
 	_test_eof1805: ( cs) = 1805; goto _test_eof; 
 	_test_eof1806: ( cs) = 1806; goto _test_eof; 
 	_test_eof1807: ( cs) = 1807; goto _test_eof; 
 	_test_eof1808: ( cs) = 1808; goto _test_eof; 
 	_test_eof1809: ( cs) = 1809; goto _test_eof; 
+	_test_eof774: ( cs) = 774; goto _test_eof; 
+	_test_eof775: ( cs) = 775; goto _test_eof; 
 	_test_eof1810: ( cs) = 1810; goto _test_eof; 
 	_test_eof1811: ( cs) = 1811; goto _test_eof; 
-	_test_eof776: ( cs) = 776; goto _test_eof; 
-	_test_eof777: ( cs) = 777; goto _test_eof; 
 	_test_eof1812: ( cs) = 1812; goto _test_eof; 
 	_test_eof1813: ( cs) = 1813; goto _test_eof; 
 	_test_eof1814: ( cs) = 1814; goto _test_eof; 
 	_test_eof1815: ( cs) = 1815; goto _test_eof; 
-	_test_eof778: ( cs) = 778; goto _test_eof; 
-	_test_eof779: ( cs) = 779; goto _test_eof; 
 	_test_eof1816: ( cs) = 1816; goto _test_eof; 
+	_test_eof776: ( cs) = 776; goto _test_eof; 
+	_test_eof777: ( cs) = 777; goto _test_eof; 
 	_test_eof1817: ( cs) = 1817; goto _test_eof; 
 	_test_eof1818: ( cs) = 1818; goto _test_eof; 
 	_test_eof1819: ( cs) = 1819; goto _test_eof; 
 	_test_eof1820: ( cs) = 1820; goto _test_eof; 
+	_test_eof778: ( cs) = 778; goto _test_eof; 
+	_test_eof779: ( cs) = 779; goto _test_eof; 
+	_test_eof1821: ( cs) = 1821; goto _test_eof; 
+	_test_eof1822: ( cs) = 1822; goto _test_eof; 
+	_test_eof1823: ( cs) = 1823; goto _test_eof; 
+	_test_eof1824: ( cs) = 1824; goto _test_eof; 
+	_test_eof1825: ( cs) = 1825; goto _test_eof; 
 	_test_eof780: ( cs) = 780; goto _test_eof; 
 	_test_eof781: ( cs) = 781; goto _test_eof; 
 	_test_eof782: ( cs) = 782; goto _test_eof; 
@@ -46152,7 +46294,7 @@ case 1663:
 	_test_eof784: ( cs) = 784; goto _test_eof; 
 	_test_eof785: ( cs) = 785; goto _test_eof; 
 	_test_eof786: ( cs) = 786; goto _test_eof; 
-	_test_eof1821: ( cs) = 1821; goto _test_eof; 
+	_test_eof1826: ( cs) = 1826; goto _test_eof; 
 	_test_eof787: ( cs) = 787; goto _test_eof; 
 	_test_eof788: ( cs) = 788; goto _test_eof; 
 	_test_eof789: ( cs) = 789; goto _test_eof; 
@@ -46161,44 +46303,44 @@ case 1663:
 	_test_eof792: ( cs) = 792; goto _test_eof; 
 	_test_eof793: ( cs) = 793; goto _test_eof; 
 	_test_eof794: ( cs) = 794; goto _test_eof; 
-	_test_eof1822: ( cs) = 1822; goto _test_eof; 
-	_test_eof1823: ( cs) = 1823; goto _test_eof; 
-	_test_eof1824: ( cs) = 1824; goto _test_eof; 
-	_test_eof1825: ( cs) = 1825; goto _test_eof; 
-	_test_eof1826: ( cs) = 1826; goto _test_eof; 
 	_test_eof1827: ( cs) = 1827; goto _test_eof; 
 	_test_eof1828: ( cs) = 1828; goto _test_eof; 
 	_test_eof1829: ( cs) = 1829; goto _test_eof; 
-	_test_eof795: ( cs) = 795; goto _test_eof; 
-	_test_eof796: ( cs) = 796; goto _test_eof; 
 	_test_eof1830: ( cs) = 1830; goto _test_eof; 
 	_test_eof1831: ( cs) = 1831; goto _test_eof; 
 	_test_eof1832: ( cs) = 1832; goto _test_eof; 
 	_test_eof1833: ( cs) = 1833; goto _test_eof; 
 	_test_eof1834: ( cs) = 1834; goto _test_eof; 
+	_test_eof795: ( cs) = 795; goto _test_eof; 
+	_test_eof796: ( cs) = 796; goto _test_eof; 
 	_test_eof1835: ( cs) = 1835; goto _test_eof; 
-	_test_eof797: ( cs) = 797; goto _test_eof; 
-	_test_eof798: ( cs) = 798; goto _test_eof; 
 	_test_eof1836: ( cs) = 1836; goto _test_eof; 
 	_test_eof1837: ( cs) = 1837; goto _test_eof; 
 	_test_eof1838: ( cs) = 1838; goto _test_eof; 
 	_test_eof1839: ( cs) = 1839; goto _test_eof; 
 	_test_eof1840: ( cs) = 1840; goto _test_eof; 
+	_test_eof797: ( cs) = 797; goto _test_eof; 
+	_test_eof798: ( cs) = 798; goto _test_eof; 
 	_test_eof1841: ( cs) = 1841; goto _test_eof; 
 	_test_eof1842: ( cs) = 1842; goto _test_eof; 
 	_test_eof1843: ( cs) = 1843; goto _test_eof; 
 	_test_eof1844: ( cs) = 1844; goto _test_eof; 
-	_test_eof799: ( cs) = 799; goto _test_eof; 
-	_test_eof800: ( cs) = 800; goto _test_eof; 
 	_test_eof1845: ( cs) = 1845; goto _test_eof; 
 	_test_eof1846: ( cs) = 1846; goto _test_eof; 
 	_test_eof1847: ( cs) = 1847; goto _test_eof; 
 	_test_eof1848: ( cs) = 1848; goto _test_eof; 
 	_test_eof1849: ( cs) = 1849; goto _test_eof; 
+	_test_eof799: ( cs) = 799; goto _test_eof; 
+	_test_eof800: ( cs) = 800; goto _test_eof; 
+	_test_eof1850: ( cs) = 1850; goto _test_eof; 
+	_test_eof1851: ( cs) = 1851; goto _test_eof; 
+	_test_eof1852: ( cs) = 1852; goto _test_eof; 
+	_test_eof1853: ( cs) = 1853; goto _test_eof; 
+	_test_eof1854: ( cs) = 1854; goto _test_eof; 
 	_test_eof801: ( cs) = 801; goto _test_eof; 
 	_test_eof802: ( cs) = 802; goto _test_eof; 
 	_test_eof803: ( cs) = 803; goto _test_eof; 
-	_test_eof1850: ( cs) = 1850; goto _test_eof; 
+	_test_eof1855: ( cs) = 1855; goto _test_eof; 
 	_test_eof804: ( cs) = 804; goto _test_eof; 
 	_test_eof805: ( cs) = 805; goto _test_eof; 
 	_test_eof806: ( cs) = 806; goto _test_eof; 
@@ -46208,18 +46350,13 @@ case 1663:
 	_test_eof810: ( cs) = 810; goto _test_eof; 
 	_test_eof811: ( cs) = 811; goto _test_eof; 
 	_test_eof812: ( cs) = 812; goto _test_eof; 
-	_test_eof1851: ( cs) = 1851; goto _test_eof; 
+	_test_eof1856: ( cs) = 1856; goto _test_eof; 
 	_test_eof813: ( cs) = 813; goto _test_eof; 
 	_test_eof814: ( cs) = 814; goto _test_eof; 
 	_test_eof815: ( cs) = 815; goto _test_eof; 
 	_test_eof816: ( cs) = 816; goto _test_eof; 
 	_test_eof817: ( cs) = 817; goto _test_eof; 
 	_test_eof818: ( cs) = 818; goto _test_eof; 
-	_test_eof1852: ( cs) = 1852; goto _test_eof; 
-	_test_eof1853: ( cs) = 1853; goto _test_eof; 
-	_test_eof1854: ( cs) = 1854; goto _test_eof; 
-	_test_eof1855: ( cs) = 1855; goto _test_eof; 
-	_test_eof1856: ( cs) = 1856; goto _test_eof; 
 	_test_eof1857: ( cs) = 1857; goto _test_eof; 
 	_test_eof1858: ( cs) = 1858; goto _test_eof; 
 	_test_eof1859: ( cs) = 1859; goto _test_eof; 
@@ -46228,6 +46365,11 @@ case 1663:
 	_test_eof1862: ( cs) = 1862; goto _test_eof; 
 	_test_eof1863: ( cs) = 1863; goto _test_eof; 
 	_test_eof1864: ( cs) = 1864; goto _test_eof; 
+	_test_eof1865: ( cs) = 1865; goto _test_eof; 
+	_test_eof1866: ( cs) = 1866; goto _test_eof; 
+	_test_eof1867: ( cs) = 1867; goto _test_eof; 
+	_test_eof1868: ( cs) = 1868; goto _test_eof; 
+	_test_eof1869: ( cs) = 1869; goto _test_eof; 
 	_test_eof819: ( cs) = 819; goto _test_eof; 
 	_test_eof820: ( cs) = 820; goto _test_eof; 
 	_test_eof821: ( cs) = 821; goto _test_eof; 
@@ -46253,10 +46395,10 @@ case 1663:
 	_test_eof841: ( cs) = 841; goto _test_eof; 
 	_test_eof842: ( cs) = 842; goto _test_eof; 
 	_test_eof843: ( cs) = 843; goto _test_eof; 
-	_test_eof1865: ( cs) = 1865; goto _test_eof; 
+	_test_eof1870: ( cs) = 1870; goto _test_eof; 
 	_test_eof844: ( cs) = 844; goto _test_eof; 
 	_test_eof845: ( cs) = 845; goto _test_eof; 
-	_test_eof1866: ( cs) = 1866; goto _test_eof; 
+	_test_eof1871: ( cs) = 1871; goto _test_eof; 
 	_test_eof846: ( cs) = 846; goto _test_eof; 
 	_test_eof847: ( cs) = 847; goto _test_eof; 
 	_test_eof848: ( cs) = 848; goto _test_eof; 
@@ -46327,9 +46469,9 @@ case 1663:
 	_test_eof913: ( cs) = 913; goto _test_eof; 
 	_test_eof914: ( cs) = 914; goto _test_eof; 
 	_test_eof915: ( cs) = 915; goto _test_eof; 
-	_test_eof1867: ( cs) = 1867; goto _test_eof; 
+	_test_eof1872: ( cs) = 1872; goto _test_eof; 
 	_test_eof916: ( cs) = 916; goto _test_eof; 
-	_test_eof1868: ( cs) = 1868; goto _test_eof; 
+	_test_eof1873: ( cs) = 1873; goto _test_eof; 
 	_test_eof917: ( cs) = 917; goto _test_eof; 
 	_test_eof918: ( cs) = 918; goto _test_eof; 
 	_test_eof919: ( cs) = 919; goto _test_eof; 
@@ -46347,7 +46489,7 @@ case 1663:
 	_test_eof931: ( cs) = 931; goto _test_eof; 
 	_test_eof932: ( cs) = 932; goto _test_eof; 
 	_test_eof933: ( cs) = 933; goto _test_eof; 
-	_test_eof1869: ( cs) = 1869; goto _test_eof; 
+	_test_eof1874: ( cs) = 1874; goto _test_eof; 
 	_test_eof934: ( cs) = 934; goto _test_eof; 
 	_test_eof935: ( cs) = 935; goto _test_eof; 
 	_test_eof936: ( cs) = 936; goto _test_eof; 
@@ -46385,10 +46527,10 @@ case 1663:
 	_test_eof968: ( cs) = 968; goto _test_eof; 
 	_test_eof969: ( cs) = 969; goto _test_eof; 
 	_test_eof970: ( cs) = 970; goto _test_eof; 
-	_test_eof1870: ( cs) = 1870; goto _test_eof; 
+	_test_eof1875: ( cs) = 1875; goto _test_eof; 
 	_test_eof971: ( cs) = 971; goto _test_eof; 
 	_test_eof972: ( cs) = 972; goto _test_eof; 
-	_test_eof1871: ( cs) = 1871; goto _test_eof; 
+	_test_eof1876: ( cs) = 1876; goto _test_eof; 
 	_test_eof973: ( cs) = 973; goto _test_eof; 
 	_test_eof974: ( cs) = 974; goto _test_eof; 
 	_test_eof975: ( cs) = 975; goto _test_eof; 
@@ -46406,7 +46548,7 @@ case 1663:
 	_test_eof987: ( cs) = 987; goto _test_eof; 
 	_test_eof988: ( cs) = 988; goto _test_eof; 
 	_test_eof989: ( cs) = 989; goto _test_eof; 
-	_test_eof1872: ( cs) = 1872; goto _test_eof; 
+	_test_eof1877: ( cs) = 1877; goto _test_eof; 
 	_test_eof990: ( cs) = 990; goto _test_eof; 
 	_test_eof991: ( cs) = 991; goto _test_eof; 
 	_test_eof992: ( cs) = 992; goto _test_eof; 
@@ -46466,7 +46608,7 @@ case 1663:
 	_test_eof1046: ( cs) = 1046; goto _test_eof; 
 	_test_eof1047: ( cs) = 1047; goto _test_eof; 
 	_test_eof1048: ( cs) = 1048; goto _test_eof; 
-	_test_eof1873: ( cs) = 1873; goto _test_eof; 
+	_test_eof1878: ( cs) = 1878; goto _test_eof; 
 	_test_eof1049: ( cs) = 1049; goto _test_eof; 
 	_test_eof1050: ( cs) = 1050; goto _test_eof; 
 	_test_eof1051: ( cs) = 1051; goto _test_eof; 
@@ -46487,7 +46629,7 @@ case 1663:
 	_test_eof1066: ( cs) = 1066; goto _test_eof; 
 	_test_eof1067: ( cs) = 1067; goto _test_eof; 
 	_test_eof1068: ( cs) = 1068; goto _test_eof; 
-	_test_eof1874: ( cs) = 1874; goto _test_eof; 
+	_test_eof1879: ( cs) = 1879; goto _test_eof; 
 	_test_eof1069: ( cs) = 1069; goto _test_eof; 
 	_test_eof1070: ( cs) = 1070; goto _test_eof; 
 	_test_eof1071: ( cs) = 1071; goto _test_eof; 
@@ -46511,7 +46653,7 @@ case 1663:
 	_test_eof1089: ( cs) = 1089; goto _test_eof; 
 	_test_eof1090: ( cs) = 1090; goto _test_eof; 
 	_test_eof1091: ( cs) = 1091; goto _test_eof; 
-	_test_eof1875: ( cs) = 1875; goto _test_eof; 
+	_test_eof1880: ( cs) = 1880; goto _test_eof; 
 	_test_eof1092: ( cs) = 1092; goto _test_eof; 
 	_test_eof1093: ( cs) = 1093; goto _test_eof; 
 	_test_eof1094: ( cs) = 1094; goto _test_eof; 
@@ -46539,7 +46681,7 @@ case 1663:
 	_test_eof1116: ( cs) = 1116; goto _test_eof; 
 	_test_eof1117: ( cs) = 1117; goto _test_eof; 
 	_test_eof1118: ( cs) = 1118; goto _test_eof; 
-	_test_eof1876: ( cs) = 1876; goto _test_eof; 
+	_test_eof1881: ( cs) = 1881; goto _test_eof; 
 	_test_eof1119: ( cs) = 1119; goto _test_eof; 
 	_test_eof1120: ( cs) = 1120; goto _test_eof; 
 	_test_eof1121: ( cs) = 1121; goto _test_eof; 
@@ -46630,11 +46772,6 @@ case 1663:
 	_test_eof1206: ( cs) = 1206; goto _test_eof; 
 	_test_eof1207: ( cs) = 1207; goto _test_eof; 
 	_test_eof1208: ( cs) = 1208; goto _test_eof; 
-	_test_eof1877: ( cs) = 1877; goto _test_eof; 
-	_test_eof1878: ( cs) = 1878; goto _test_eof; 
-	_test_eof1879: ( cs) = 1879; goto _test_eof; 
-	_test_eof1880: ( cs) = 1880; goto _test_eof; 
-	_test_eof1881: ( cs) = 1881; goto _test_eof; 
 	_test_eof1882: ( cs) = 1882; goto _test_eof; 
 	_test_eof1883: ( cs) = 1883; goto _test_eof; 
 	_test_eof1884: ( cs) = 1884; goto _test_eof; 
@@ -46648,9 +46785,14 @@ case 1663:
 	_test_eof1892: ( cs) = 1892; goto _test_eof; 
 	_test_eof1893: ( cs) = 1893; goto _test_eof; 
 	_test_eof1894: ( cs) = 1894; goto _test_eof; 
+	_test_eof1895: ( cs) = 1895; goto _test_eof; 
+	_test_eof1896: ( cs) = 1896; goto _test_eof; 
+	_test_eof1897: ( cs) = 1897; goto _test_eof; 
+	_test_eof1898: ( cs) = 1898; goto _test_eof; 
+	_test_eof1899: ( cs) = 1899; goto _test_eof; 
 	_test_eof1209: ( cs) = 1209; goto _test_eof; 
 	_test_eof1210: ( cs) = 1210; goto _test_eof; 
-	_test_eof1895: ( cs) = 1895; goto _test_eof; 
+	_test_eof1900: ( cs) = 1900; goto _test_eof; 
 	_test_eof1211: ( cs) = 1211; goto _test_eof; 
 	_test_eof1212: ( cs) = 1212; goto _test_eof; 
 	_test_eof1213: ( cs) = 1213; goto _test_eof; 
@@ -46660,20 +46802,15 @@ case 1663:
 	_test_eof1217: ( cs) = 1217; goto _test_eof; 
 	_test_eof1218: ( cs) = 1218; goto _test_eof; 
 	_test_eof1219: ( cs) = 1219; goto _test_eof; 
-	_test_eof1896: ( cs) = 1896; goto _test_eof; 
-	_test_eof1897: ( cs) = 1897; goto _test_eof; 
-	_test_eof1898: ( cs) = 1898; goto _test_eof; 
-	_test_eof1899: ( cs) = 1899; goto _test_eof; 
-	_test_eof1900: ( cs) = 1900; goto _test_eof; 
 	_test_eof1901: ( cs) = 1901; goto _test_eof; 
 	_test_eof1902: ( cs) = 1902; goto _test_eof; 
-	_test_eof1220: ( cs) = 1220; goto _test_eof; 
-	_test_eof1221: ( cs) = 1221; goto _test_eof; 
 	_test_eof1903: ( cs) = 1903; goto _test_eof; 
 	_test_eof1904: ( cs) = 1904; goto _test_eof; 
 	_test_eof1905: ( cs) = 1905; goto _test_eof; 
 	_test_eof1906: ( cs) = 1906; goto _test_eof; 
 	_test_eof1907: ( cs) = 1907; goto _test_eof; 
+	_test_eof1220: ( cs) = 1220; goto _test_eof; 
+	_test_eof1221: ( cs) = 1221; goto _test_eof; 
 	_test_eof1908: ( cs) = 1908; goto _test_eof; 
 	_test_eof1909: ( cs) = 1909; goto _test_eof; 
 	_test_eof1910: ( cs) = 1910; goto _test_eof; 
@@ -46681,21 +46818,26 @@ case 1663:
 	_test_eof1912: ( cs) = 1912; goto _test_eof; 
 	_test_eof1913: ( cs) = 1913; goto _test_eof; 
 	_test_eof1914: ( cs) = 1914; goto _test_eof; 
-	_test_eof1222: ( cs) = 1222; goto _test_eof; 
-	_test_eof1223: ( cs) = 1223; goto _test_eof; 
 	_test_eof1915: ( cs) = 1915; goto _test_eof; 
 	_test_eof1916: ( cs) = 1916; goto _test_eof; 
 	_test_eof1917: ( cs) = 1917; goto _test_eof; 
 	_test_eof1918: ( cs) = 1918; goto _test_eof; 
 	_test_eof1919: ( cs) = 1919; goto _test_eof; 
-	_test_eof1224: ( cs) = 1224; goto _test_eof; 
-	_test_eof1225: ( cs) = 1225; goto _test_eof; 
+	_test_eof1222: ( cs) = 1222; goto _test_eof; 
+	_test_eof1223: ( cs) = 1223; goto _test_eof; 
 	_test_eof1920: ( cs) = 1920; goto _test_eof; 
 	_test_eof1921: ( cs) = 1921; goto _test_eof; 
 	_test_eof1922: ( cs) = 1922; goto _test_eof; 
+	_test_eof1923: ( cs) = 1923; goto _test_eof; 
+	_test_eof1924: ( cs) = 1924; goto _test_eof; 
+	_test_eof1224: ( cs) = 1224; goto _test_eof; 
+	_test_eof1225: ( cs) = 1225; goto _test_eof; 
+	_test_eof1925: ( cs) = 1925; goto _test_eof; 
+	_test_eof1926: ( cs) = 1926; goto _test_eof; 
+	_test_eof1927: ( cs) = 1927; goto _test_eof; 
 	_test_eof1226: ( cs) = 1226; goto _test_eof; 
 	_test_eof1227: ( cs) = 1227; goto _test_eof; 
-	_test_eof1923: ( cs) = 1923; goto _test_eof; 
+	_test_eof1928: ( cs) = 1928; goto _test_eof; 
 	_test_eof1228: ( cs) = 1228; goto _test_eof; 
 	_test_eof1229: ( cs) = 1229; goto _test_eof; 
 	_test_eof1230: ( cs) = 1230; goto _test_eof; 
@@ -46705,39 +46847,39 @@ case 1663:
 	_test_eof1234: ( cs) = 1234; goto _test_eof; 
 	_test_eof1235: ( cs) = 1235; goto _test_eof; 
 	_test_eof1236: ( cs) = 1236; goto _test_eof; 
-	_test_eof1924: ( cs) = 1924; goto _test_eof; 
-	_test_eof1237: ( cs) = 1237; goto _test_eof; 
-	_test_eof1925: ( cs) = 1925; goto _test_eof; 
-	_test_eof1926: ( cs) = 1926; goto _test_eof; 
-	_test_eof1927: ( cs) = 1927; goto _test_eof; 
-	_test_eof1928: ( cs) = 1928; goto _test_eof; 
 	_test_eof1929: ( cs) = 1929; goto _test_eof; 
+	_test_eof1237: ( cs) = 1237; goto _test_eof; 
 	_test_eof1930: ( cs) = 1930; goto _test_eof; 
 	_test_eof1931: ( cs) = 1931; goto _test_eof; 
-	_test_eof1238: ( cs) = 1238; goto _test_eof; 
-	_test_eof1239: ( cs) = 1239; goto _test_eof; 
 	_test_eof1932: ( cs) = 1932; goto _test_eof; 
 	_test_eof1933: ( cs) = 1933; goto _test_eof; 
 	_test_eof1934: ( cs) = 1934; goto _test_eof; 
 	_test_eof1935: ( cs) = 1935; goto _test_eof; 
 	_test_eof1936: ( cs) = 1936; goto _test_eof; 
+	_test_eof1238: ( cs) = 1238; goto _test_eof; 
+	_test_eof1239: ( cs) = 1239; goto _test_eof; 
 	_test_eof1937: ( cs) = 1937; goto _test_eof; 
-	_test_eof1240: ( cs) = 1240; goto _test_eof; 
-	_test_eof1241: ( cs) = 1241; goto _test_eof; 
 	_test_eof1938: ( cs) = 1938; goto _test_eof; 
 	_test_eof1939: ( cs) = 1939; goto _test_eof; 
 	_test_eof1940: ( cs) = 1940; goto _test_eof; 
 	_test_eof1941: ( cs) = 1941; goto _test_eof; 
 	_test_eof1942: ( cs) = 1942; goto _test_eof; 
-	_test_eof1242: ( cs) = 1242; goto _test_eof; 
-	_test_eof1243: ( cs) = 1243; goto _test_eof; 
+	_test_eof1240: ( cs) = 1240; goto _test_eof; 
+	_test_eof1241: ( cs) = 1241; goto _test_eof; 
 	_test_eof1943: ( cs) = 1943; goto _test_eof; 
 	_test_eof1944: ( cs) = 1944; goto _test_eof; 
+	_test_eof1945: ( cs) = 1945; goto _test_eof; 
+	_test_eof1946: ( cs) = 1946; goto _test_eof; 
+	_test_eof1947: ( cs) = 1947; goto _test_eof; 
+	_test_eof1242: ( cs) = 1242; goto _test_eof; 
+	_test_eof1243: ( cs) = 1243; goto _test_eof; 
+	_test_eof1948: ( cs) = 1948; goto _test_eof; 
+	_test_eof1949: ( cs) = 1949; goto _test_eof; 
 	_test_eof1244: ( cs) = 1244; goto _test_eof; 
 	_test_eof1245: ( cs) = 1245; goto _test_eof; 
 	_test_eof1246: ( cs) = 1246; goto _test_eof; 
 	_test_eof1247: ( cs) = 1247; goto _test_eof; 
-	_test_eof1945: ( cs) = 1945; goto _test_eof; 
+	_test_eof1950: ( cs) = 1950; goto _test_eof; 
 	_test_eof1248: ( cs) = 1248; goto _test_eof; 
 	_test_eof1249: ( cs) = 1249; goto _test_eof; 
 	_test_eof1250: ( cs) = 1250; goto _test_eof; 
@@ -46748,7 +46890,7 @@ case 1663:
 	_test_eof1255: ( cs) = 1255; goto _test_eof; 
 	_test_eof1256: ( cs) = 1256; goto _test_eof; 
 	_test_eof1257: ( cs) = 1257; goto _test_eof; 
-	_test_eof1946: ( cs) = 1946; goto _test_eof; 
+	_test_eof1951: ( cs) = 1951; goto _test_eof; 
 	_test_eof1258: ( cs) = 1258; goto _test_eof; 
 	_test_eof1259: ( cs) = 1259; goto _test_eof; 
 	_test_eof1260: ( cs) = 1260; goto _test_eof; 
@@ -46769,12 +46911,12 @@ case 1663:
 	_test_eof1275: ( cs) = 1275; goto _test_eof; 
 	_test_eof1276: ( cs) = 1276; goto _test_eof; 
 	_test_eof1277: ( cs) = 1277; goto _test_eof; 
-	_test_eof1947: ( cs) = 1947; goto _test_eof; 
+	_test_eof1952: ( cs) = 1952; goto _test_eof; 
 	_test_eof1278: ( cs) = 1278; goto _test_eof; 
 	_test_eof1279: ( cs) = 1279; goto _test_eof; 
 	_test_eof1280: ( cs) = 1280; goto _test_eof; 
 	_test_eof1281: ( cs) = 1281; goto _test_eof; 
-	_test_eof1948: ( cs) = 1948; goto _test_eof; 
+	_test_eof1953: ( cs) = 1953; goto _test_eof; 
 	_test_eof1282: ( cs) = 1282; goto _test_eof; 
 	_test_eof1283: ( cs) = 1283; goto _test_eof; 
 	_test_eof1284: ( cs) = 1284; goto _test_eof; 
@@ -46785,7 +46927,7 @@ case 1663:
 	_test_eof1289: ( cs) = 1289; goto _test_eof; 
 	_test_eof1290: ( cs) = 1290; goto _test_eof; 
 	_test_eof1291: ( cs) = 1291; goto _test_eof; 
-	_test_eof1949: ( cs) = 1949; goto _test_eof; 
+	_test_eof1954: ( cs) = 1954; goto _test_eof; 
 	_test_eof1292: ( cs) = 1292; goto _test_eof; 
 	_test_eof1293: ( cs) = 1293; goto _test_eof; 
 	_test_eof1294: ( cs) = 1294; goto _test_eof; 
@@ -46805,7 +46947,7 @@ case 1663:
 	_test_eof1308: ( cs) = 1308; goto _test_eof; 
 	_test_eof1309: ( cs) = 1309; goto _test_eof; 
 	_test_eof1310: ( cs) = 1310; goto _test_eof; 
-	_test_eof1950: ( cs) = 1950; goto _test_eof; 
+	_test_eof1955: ( cs) = 1955; goto _test_eof; 
 	_test_eof1311: ( cs) = 1311; goto _test_eof; 
 	_test_eof1312: ( cs) = 1312; goto _test_eof; 
 	_test_eof1313: ( cs) = 1313; goto _test_eof; 
@@ -46857,7 +46999,7 @@ case 1663:
 	_test_eof1359: ( cs) = 1359; goto _test_eof; 
 	_test_eof1360: ( cs) = 1360; goto _test_eof; 
 	_test_eof1361: ( cs) = 1361; goto _test_eof; 
-	_test_eof1951: ( cs) = 1951; goto _test_eof; 
+	_test_eof1956: ( cs) = 1956; goto _test_eof; 
 	_test_eof1362: ( cs) = 1362; goto _test_eof; 
 	_test_eof1363: ( cs) = 1363; goto _test_eof; 
 	_test_eof1364: ( cs) = 1364; goto _test_eof; 
@@ -46902,17 +47044,17 @@ case 1663:
 	_test_eof1403: ( cs) = 1403; goto _test_eof; 
 	_test_eof1404: ( cs) = 1404; goto _test_eof; 
 	_test_eof1405: ( cs) = 1405; goto _test_eof; 
-	_test_eof1952: ( cs) = 1952; goto _test_eof; 
+	_test_eof1957: ( cs) = 1957; goto _test_eof; 
 	_test_eof1406: ( cs) = 1406; goto _test_eof; 
 	_test_eof1407: ( cs) = 1407; goto _test_eof; 
-	_test_eof1953: ( cs) = 1953; goto _test_eof; 
+	_test_eof1958: ( cs) = 1958; goto _test_eof; 
 	_test_eof1408: ( cs) = 1408; goto _test_eof; 
 	_test_eof1409: ( cs) = 1409; goto _test_eof; 
-	_test_eof1954: ( cs) = 1954; goto _test_eof; 
-	_test_eof1955: ( cs) = 1955; goto _test_eof; 
-	_test_eof1956: ( cs) = 1956; goto _test_eof; 
-	_test_eof1957: ( cs) = 1957; goto _test_eof; 
-	_test_eof1958: ( cs) = 1958; goto _test_eof; 
+	_test_eof1959: ( cs) = 1959; goto _test_eof; 
+	_test_eof1960: ( cs) = 1960; goto _test_eof; 
+	_test_eof1961: ( cs) = 1961; goto _test_eof; 
+	_test_eof1962: ( cs) = 1962; goto _test_eof; 
+	_test_eof1963: ( cs) = 1963; goto _test_eof; 
 	_test_eof1410: ( cs) = 1410; goto _test_eof; 
 	_test_eof1411: ( cs) = 1411; goto _test_eof; 
 	_test_eof1412: ( cs) = 1412; goto _test_eof; 
@@ -46925,10 +47067,10 @@ case 1663:
 	_test_eof1419: ( cs) = 1419; goto _test_eof; 
 	_test_eof1420: ( cs) = 1420; goto _test_eof; 
 	_test_eof1421: ( cs) = 1421; goto _test_eof; 
-	_test_eof1959: ( cs) = 1959; goto _test_eof; 
-	_test_eof1960: ( cs) = 1960; goto _test_eof; 
-	_test_eof1961: ( cs) = 1961; goto _test_eof; 
-	_test_eof1962: ( cs) = 1962; goto _test_eof; 
+	_test_eof1964: ( cs) = 1964; goto _test_eof; 
+	_test_eof1965: ( cs) = 1965; goto _test_eof; 
+	_test_eof1966: ( cs) = 1966; goto _test_eof; 
+	_test_eof1967: ( cs) = 1967; goto _test_eof; 
 	_test_eof1422: ( cs) = 1422; goto _test_eof; 
 	_test_eof1423: ( cs) = 1423; goto _test_eof; 
 	_test_eof1424: ( cs) = 1424; goto _test_eof; 
@@ -46947,10 +47089,10 @@ case 1663:
 	_test_eof1437: ( cs) = 1437; goto _test_eof; 
 	_test_eof1438: ( cs) = 1438; goto _test_eof; 
 	_test_eof1439: ( cs) = 1439; goto _test_eof; 
-	_test_eof1963: ( cs) = 1963; goto _test_eof; 
-	_test_eof1964: ( cs) = 1964; goto _test_eof; 
-	_test_eof1965: ( cs) = 1965; goto _test_eof; 
-	_test_eof1966: ( cs) = 1966; goto _test_eof; 
+	_test_eof1968: ( cs) = 1968; goto _test_eof; 
+	_test_eof1969: ( cs) = 1969; goto _test_eof; 
+	_test_eof1970: ( cs) = 1970; goto _test_eof; 
+	_test_eof1971: ( cs) = 1971; goto _test_eof; 
 	_test_eof1440: ( cs) = 1440; goto _test_eof; 
 	_test_eof1441: ( cs) = 1441; goto _test_eof; 
 	_test_eof1442: ( cs) = 1442; goto _test_eof; 
@@ -47063,7 +47205,7 @@ case 1663:
 	_test_eof1549: ( cs) = 1549; goto _test_eof; 
 	_test_eof1550: ( cs) = 1550; goto _test_eof; 
 	_test_eof1551: ( cs) = 1551; goto _test_eof; 
-	_test_eof1967: ( cs) = 1967; goto _test_eof; 
+	_test_eof1972: ( cs) = 1972; goto _test_eof; 
 	_test_eof1552: ( cs) = 1552; goto _test_eof; 
 	_test_eof1553: ( cs) = 1553; goto _test_eof; 
 	_test_eof1554: ( cs) = 1554; goto _test_eof; 
@@ -48078,6 +48220,11 @@ case 1663:
 	case 1797: goto tr2176;
 	case 1798: goto tr2176;
 	case 1799: goto tr2176;
+	case 1800: goto tr2176;
+	case 1801: goto tr2176;
+	case 1802: goto tr2176;
+	case 1803: goto tr2176;
+	case 1804: goto tr2176;
 	case 765: goto tr275;
 	case 766: goto tr275;
 	case 767: goto tr275;
@@ -48087,33 +48234,33 @@ case 1663:
 	case 771: goto tr275;
 	case 772: goto tr275;
 	case 773: goto tr275;
-	case 1800: goto tr2317;
-	case 1801: goto tr2176;
-	case 1802: goto tr2176;
-	case 1803: goto tr2176;
-	case 1804: goto tr2176;
-	case 774: goto tr275;
-	case 775: goto tr275;
-	case 1805: goto tr2323;
+	case 1805: goto tr2322;
 	case 1806: goto tr2176;
 	case 1807: goto tr2176;
 	case 1808: goto tr2176;
 	case 1809: goto tr2176;
-	case 1810: goto tr2176;
+	case 774: goto tr275;
+	case 775: goto tr275;
+	case 1810: goto tr2328;
 	case 1811: goto tr2176;
-	case 776: goto tr275;
-	case 777: goto tr275;
-	case 1812: goto tr2331;
+	case 1812: goto tr2176;
 	case 1813: goto tr2176;
 	case 1814: goto tr2176;
 	case 1815: goto tr2176;
-	case 778: goto tr275;
-	case 779: goto tr275;
-	case 1816: goto tr2336;
-	case 1817: goto tr2176;
+	case 1816: goto tr2176;
+	case 776: goto tr275;
+	case 777: goto tr275;
+	case 1817: goto tr2336;
 	case 1818: goto tr2176;
 	case 1819: goto tr2176;
 	case 1820: goto tr2176;
+	case 778: goto tr275;
+	case 779: goto tr275;
+	case 1821: goto tr2341;
+	case 1822: goto tr2176;
+	case 1823: goto tr2176;
+	case 1824: goto tr2176;
+	case 1825: goto tr2176;
 	case 780: goto tr275;
 	case 781: goto tr275;
 	case 782: goto tr275;
@@ -48121,7 +48268,7 @@ case 1663:
 	case 784: goto tr275;
 	case 785: goto tr275;
 	case 786: goto tr275;
-	case 1821: goto tr2346;
+	case 1826: goto tr2351;
 	case 787: goto tr275;
 	case 788: goto tr275;
 	case 789: goto tr275;
@@ -48130,44 +48277,44 @@ case 1663:
 	case 792: goto tr275;
 	case 793: goto tr275;
 	case 794: goto tr275;
-	case 1822: goto tr2176;
-	case 1823: goto tr2176;
-	case 1824: goto tr2176;
-	case 1825: goto tr2176;
-	case 1826: goto tr2176;
 	case 1827: goto tr2176;
 	case 1828: goto tr2176;
 	case 1829: goto tr2176;
-	case 795: goto tr275;
-	case 796: goto tr275;
-	case 1830: goto tr2355;
+	case 1830: goto tr2176;
 	case 1831: goto tr2176;
 	case 1832: goto tr2176;
 	case 1833: goto tr2176;
 	case 1834: goto tr2176;
-	case 1835: goto tr2176;
-	case 797: goto tr275;
-	case 798: goto tr275;
-	case 1836: goto tr2362;
+	case 795: goto tr275;
+	case 796: goto tr275;
+	case 1835: goto tr2360;
+	case 1836: goto tr2176;
 	case 1837: goto tr2176;
 	case 1838: goto tr2176;
 	case 1839: goto tr2176;
 	case 1840: goto tr2176;
-	case 1841: goto tr2176;
+	case 797: goto tr275;
+	case 798: goto tr275;
+	case 1841: goto tr2367;
 	case 1842: goto tr2176;
 	case 1843: goto tr2176;
 	case 1844: goto tr2176;
-	case 799: goto tr275;
-	case 800: goto tr275;
-	case 1845: goto tr2371;
+	case 1845: goto tr2176;
 	case 1846: goto tr2176;
 	case 1847: goto tr2176;
 	case 1848: goto tr2176;
 	case 1849: goto tr2176;
+	case 799: goto tr275;
+	case 800: goto tr275;
+	case 1850: goto tr2376;
+	case 1851: goto tr2176;
+	case 1852: goto tr2176;
+	case 1853: goto tr2176;
+	case 1854: goto tr2176;
 	case 801: goto tr275;
 	case 802: goto tr275;
 	case 803: goto tr275;
-	case 1850: goto tr2379;
+	case 1855: goto tr2384;
 	case 804: goto tr275;
 	case 805: goto tr275;
 	case 806: goto tr275;
@@ -48177,26 +48324,26 @@ case 1663:
 	case 810: goto tr275;
 	case 811: goto tr275;
 	case 812: goto tr275;
-	case 1851: goto tr2381;
+	case 1856: goto tr2386;
 	case 813: goto tr275;
 	case 814: goto tr275;
 	case 815: goto tr275;
 	case 816: goto tr275;
 	case 817: goto tr275;
 	case 818: goto tr275;
-	case 1852: goto tr2379;
-	case 1853: goto tr2176;
-	case 1854: goto tr2176;
-	case 1855: goto tr2176;
-	case 1856: goto tr2176;
-	case 1857: goto tr2176;
+	case 1857: goto tr2384;
 	case 1858: goto tr2176;
 	case 1859: goto tr2176;
 	case 1860: goto tr2176;
 	case 1861: goto tr2176;
 	case 1862: goto tr2176;
 	case 1863: goto tr2176;
-	case 1864: goto tr2175;
+	case 1864: goto tr2176;
+	case 1865: goto tr2176;
+	case 1866: goto tr2176;
+	case 1867: goto tr2176;
+	case 1868: goto tr2176;
+	case 1869: goto tr2175;
 	case 819: goto tr279;
 	case 820: goto tr279;
 	case 821: goto tr272;
@@ -48222,10 +48369,10 @@ case 1663:
 	case 841: goto tr272;
 	case 842: goto tr272;
 	case 843: goto tr272;
-	case 1865: goto tr272;
+	case 1870: goto tr272;
 	case 844: goto tr272;
 	case 845: goto tr279;
-	case 1866: goto tr272;
+	case 1871: goto tr272;
 	case 846: goto tr279;
 	case 847: goto tr279;
 	case 848: goto tr279;
@@ -48296,9 +48443,9 @@ case 1663:
 	case 913: goto tr279;
 	case 914: goto tr279;
 	case 915: goto tr279;
-	case 1867: goto tr2406;
+	case 1872: goto tr2411;
 	case 916: goto tr1112;
-	case 1868: goto tr2407;
+	case 1873: goto tr2412;
 	case 917: goto tr1115;
 	case 918: goto tr279;
 	case 919: goto tr279;
@@ -48316,7 +48463,7 @@ case 1663:
 	case 931: goto tr279;
 	case 932: goto tr279;
 	case 933: goto tr279;
-	case 1869: goto tr272;
+	case 1874: goto tr272;
 	case 934: goto tr279;
 	case 935: goto tr279;
 	case 936: goto tr279;
@@ -48354,10 +48501,10 @@ case 1663:
 	case 968: goto tr279;
 	case 969: goto tr279;
 	case 970: goto tr279;
-	case 1870: goto tr2408;
+	case 1875: goto tr2413;
 	case 971: goto tr279;
 	case 972: goto tr279;
-	case 1871: goto tr2408;
+	case 1876: goto tr2413;
 	case 973: goto tr279;
 	case 974: goto tr279;
 	case 975: goto tr279;
@@ -48375,7 +48522,7 @@ case 1663:
 	case 987: goto tr279;
 	case 988: goto tr279;
 	case 989: goto tr279;
-	case 1872: goto tr2409;
+	case 1877: goto tr2414;
 	case 990: goto tr1196;
 	case 991: goto tr279;
 	case 992: goto tr279;
@@ -48435,7 +48582,7 @@ case 1663:
 	case 1046: goto tr272;
 	case 1047: goto tr279;
 	case 1048: goto tr279;
-	case 1873: goto tr2408;
+	case 1878: goto tr2413;
 	case 1049: goto tr279;
 	case 1050: goto tr279;
 	case 1051: goto tr279;
@@ -48456,7 +48603,7 @@ case 1663:
 	case 1066: goto tr279;
 	case 1067: goto tr279;
 	case 1068: goto tr279;
-	case 1874: goto tr2408;
+	case 1879: goto tr2413;
 	case 1069: goto tr279;
 	case 1070: goto tr279;
 	case 1071: goto tr279;
@@ -48480,7 +48627,7 @@ case 1663:
 	case 1089: goto tr272;
 	case 1090: goto tr279;
 	case 1091: goto tr279;
-	case 1875: goto tr2408;
+	case 1880: goto tr2413;
 	case 1092: goto tr279;
 	case 1093: goto tr279;
 	case 1094: goto tr279;
@@ -48508,7 +48655,7 @@ case 1663:
 	case 1116: goto tr272;
 	case 1117: goto tr279;
 	case 1118: goto tr279;
-	case 1876: goto tr2408;
+	case 1881: goto tr2413;
 	case 1119: goto tr279;
 	case 1120: goto tr279;
 	case 1121: goto tr279;
@@ -48599,13 +48746,8 @@ case 1663:
 	case 1206: goto tr279;
 	case 1207: goto tr279;
 	case 1208: goto tr279;
-	case 1877: goto tr2175;
-	case 1878: goto tr2175;
-	case 1879: goto tr2176;
-	case 1880: goto tr2176;
-	case 1881: goto tr2176;
-	case 1882: goto tr2176;
-	case 1883: goto tr2176;
+	case 1882: goto tr2175;
+	case 1883: goto tr2175;
 	case 1884: goto tr2176;
 	case 1885: goto tr2176;
 	case 1886: goto tr2176;
@@ -48617,9 +48759,14 @@ case 1663:
 	case 1892: goto tr2176;
 	case 1893: goto tr2176;
 	case 1894: goto tr2176;
+	case 1895: goto tr2176;
+	case 1896: goto tr2176;
+	case 1897: goto tr2176;
+	case 1898: goto tr2176;
+	case 1899: goto tr2176;
 	case 1209: goto tr275;
 	case 1210: goto tr275;
-	case 1895: goto tr2428;
+	case 1900: goto tr2433;
 	case 1211: goto tr275;
 	case 1212: goto tr275;
 	case 1213: goto tr275;
@@ -48629,42 +48776,42 @@ case 1663:
 	case 1217: goto tr275;
 	case 1218: goto tr275;
 	case 1219: goto tr275;
-	case 1896: goto tr2430;
-	case 1897: goto tr2176;
-	case 1898: goto tr2176;
-	case 1899: goto tr2176;
-	case 1900: goto tr2176;
-	case 1901: goto tr2176;
+	case 1901: goto tr2435;
 	case 1902: goto tr2176;
-	case 1220: goto tr275;
-	case 1221: goto tr275;
-	case 1903: goto tr2438;
+	case 1903: goto tr2176;
 	case 1904: goto tr2176;
 	case 1905: goto tr2176;
 	case 1906: goto tr2176;
 	case 1907: goto tr2176;
-	case 1908: goto tr2176;
+	case 1220: goto tr275;
+	case 1221: goto tr275;
+	case 1908: goto tr2443;
 	case 1909: goto tr2176;
 	case 1910: goto tr2176;
 	case 1911: goto tr2176;
 	case 1912: goto tr2176;
 	case 1913: goto tr2176;
 	case 1914: goto tr2176;
-	case 1222: goto tr275;
-	case 1223: goto tr275;
-	case 1915: goto tr2451;
+	case 1915: goto tr2176;
 	case 1916: goto tr2176;
 	case 1917: goto tr2176;
 	case 1918: goto tr2176;
 	case 1919: goto tr2176;
-	case 1224: goto tr275;
-	case 1225: goto tr275;
-	case 1920: goto tr2458;
+	case 1222: goto tr275;
+	case 1223: goto tr275;
+	case 1920: goto tr2456;
 	case 1921: goto tr2176;
 	case 1922: goto tr2176;
+	case 1923: goto tr2176;
+	case 1924: goto tr2176;
+	case 1224: goto tr275;
+	case 1225: goto tr275;
+	case 1925: goto tr2463;
+	case 1926: goto tr2176;
+	case 1927: goto tr2176;
 	case 1226: goto tr275;
 	case 1227: goto tr275;
-	case 1923: goto tr2462;
+	case 1928: goto tr2467;
 	case 1228: goto tr275;
 	case 1229: goto tr275;
 	case 1230: goto tr275;
@@ -48674,39 +48821,39 @@ case 1663:
 	case 1234: goto tr275;
 	case 1235: goto tr275;
 	case 1236: goto tr275;
-	case 1924: goto tr2464;
+	case 1929: goto tr2469;
 	case 1237: goto tr1518;
-	case 1925: goto tr2467;
-	case 1926: goto tr2176;
-	case 1927: goto tr2176;
-	case 1928: goto tr2176;
-	case 1929: goto tr2176;
-	case 1930: goto tr2176;
+	case 1930: goto tr2472;
 	case 1931: goto tr2176;
-	case 1238: goto tr275;
-	case 1239: goto tr275;
-	case 1932: goto tr2475;
+	case 1932: goto tr2176;
 	case 1933: goto tr2176;
 	case 1934: goto tr2176;
 	case 1935: goto tr2176;
 	case 1936: goto tr2176;
-	case 1937: goto tr2176;
-	case 1240: goto tr275;
-	case 1241: goto tr275;
-	case 1938: goto tr2482;
+	case 1238: goto tr275;
+	case 1239: goto tr275;
+	case 1937: goto tr2480;
+	case 1938: goto tr2176;
 	case 1939: goto tr2176;
 	case 1940: goto tr2176;
 	case 1941: goto tr2176;
 	case 1942: goto tr2176;
+	case 1240: goto tr275;
+	case 1241: goto tr275;
+	case 1943: goto tr2487;
+	case 1944: goto tr2176;
+	case 1945: goto tr2176;
+	case 1946: goto tr2176;
+	case 1947: goto tr2176;
 	case 1242: goto tr275;
 	case 1243: goto tr275;
-	case 1943: goto tr2488;
-	case 1944: goto tr2175;
+	case 1948: goto tr2493;
+	case 1949: goto tr2175;
 	case 1244: goto tr279;
 	case 1245: goto tr272;
 	case 1246: goto tr272;
 	case 1247: goto tr272;
-	case 1945: goto tr2498;
+	case 1950: goto tr2503;
 	case 1248: goto tr272;
 	case 1249: goto tr272;
 	case 1250: goto tr272;
@@ -48717,7 +48864,7 @@ case 1663:
 	case 1255: goto tr272;
 	case 1256: goto tr272;
 	case 1257: goto tr272;
-	case 1946: goto tr2498;
+	case 1951: goto tr2503;
 	case 1258: goto tr272;
 	case 1259: goto tr272;
 	case 1260: goto tr272;
@@ -48738,12 +48885,12 @@ case 1663:
 	case 1275: goto tr279;
 	case 1276: goto tr279;
 	case 1277: goto tr279;
-	case 1947: goto tr2175;
+	case 1952: goto tr2175;
 	case 1278: goto tr279;
 	case 1279: goto tr272;
 	case 1280: goto tr272;
 	case 1281: goto tr272;
-	case 1948: goto tr2506;
+	case 1953: goto tr2511;
 	case 1282: goto tr272;
 	case 1283: goto tr272;
 	case 1284: goto tr272;
@@ -48754,7 +48901,7 @@ case 1663:
 	case 1289: goto tr272;
 	case 1290: goto tr272;
 	case 1291: goto tr272;
-	case 1949: goto tr2506;
+	case 1954: goto tr2511;
 	case 1292: goto tr272;
 	case 1293: goto tr272;
 	case 1294: goto tr272;
@@ -48774,7 +48921,7 @@ case 1663:
 	case 1308: goto tr279;
 	case 1309: goto tr279;
 	case 1310: goto tr279;
-	case 1950: goto tr2175;
+	case 1955: goto tr2175;
 	case 1311: goto tr279;
 	case 1312: goto tr279;
 	case 1313: goto tr279;
@@ -48826,7 +48973,7 @@ case 1663:
 	case 1359: goto tr279;
 	case 1360: goto tr279;
 	case 1361: goto tr279;
-	case 1951: goto tr2406;
+	case 1956: goto tr2411;
 	case 1362: goto tr279;
 	case 1363: goto tr279;
 	case 1364: goto tr279;
@@ -48871,15 +49018,15 @@ case 1663:
 	case 1403: goto tr279;
 	case 1404: goto tr279;
 	case 1405: goto tr279;
-	case 1952: goto tr2175;
+	case 1957: goto tr2175;
 	case 1406: goto tr279;
 	case 1407: goto tr279;
-	case 1953: goto tr2175;
+	case 1958: goto tr2175;
 	case 1408: goto tr279;
 	case 1409: goto tr279;
-	case 1954: goto tr2175;
-	case 1956: goto tr2522;
-	case 1958: goto tr2529;
+	case 1959: goto tr2175;
+	case 1961: goto tr2527;
+	case 1963: goto tr2534;
 	case 1410: goto tr1696;
 	case 1411: goto tr1696;
 	case 1412: goto tr1696;
@@ -48892,9 +49039,9 @@ case 1663:
 	case 1419: goto tr1696;
 	case 1420: goto tr1696;
 	case 1421: goto tr1696;
-	case 1959: goto tr2529;
-	case 1960: goto tr2529;
-	case 1962: goto tr2537;
+	case 1964: goto tr2534;
+	case 1965: goto tr2534;
+	case 1967: goto tr2542;
 	case 1422: goto tr1708;
 	case 1423: goto tr1708;
 	case 1424: goto tr1708;
@@ -48913,9 +49060,9 @@ case 1663:
 	case 1437: goto tr1708;
 	case 1438: goto tr1708;
 	case 1439: goto tr1708;
-	case 1963: goto tr2537;
-	case 1964: goto tr2537;
-	case 1966: goto tr2543;
+	case 1968: goto tr2542;
+	case 1969: goto tr2542;
+	case 1971: goto tr2548;
 	case 1440: goto tr1726;
 	case 1441: goto tr1726;
 	case 1442: goto tr1726;
@@ -49028,7 +49175,7 @@ case 1663:
 	case 1549: goto tr1726;
 	case 1550: goto tr1726;
 	case 1551: goto tr1726;
-	case 1967: goto tr2543;
+	case 1972: goto tr2548;
 	case 1552: goto tr1726;
 	case 1553: goto tr1726;
 	case 1554: goto tr1726;

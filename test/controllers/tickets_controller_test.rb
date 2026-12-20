@@ -70,14 +70,14 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
         @ticket = create(:ticket, creator: @reporter, model: create(:comment))
       end
 
-      should("send a new dmail if the status is changed") do
-        assert_difference("Dmail.count", 1) do
+      should("send a new private message if the status is changed") do
+        assert_difference("PrivateMessage.count", 1) do
           put_auth(ticket_path(@ticket), @admin, params: { ticket: { status: "approved", message: "abc" } })
         end
 
-        dmail = Dmail.last
+        private_message = PrivateMessage.last
 
-        assert_equal({ "type" => "ticket", "ticket_id" => @ticket.id, "ticket_message_id" => @ticket.ticket_messages.last.id }, dmail.reference_data)
+        assert_equal({ "type" => "ticket", "ticket_id" => @ticket.id, "ticket_message_id" => @ticket.ticket_messages.last.id }, private_message.reference_data)
       end
 
       should("add a new ticket message") do
@@ -89,13 +89,13 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
         assert_equal(@admin.id, @ticket.ticket_messages.last.creator_id)
       end
 
-      should("send a new dmail if send_update_dmail is set") do
-        assert_no_difference("Dmail.count") do
+      should("send a new private message if send_update_private_message is set") do
+        assert_no_difference("PrivateMessage.count") do
           put_auth(ticket_path(@ticket), @admin, params: { ticket: { message: "abc" } })
         end
 
-        assert_difference("Dmail.count", 1) do
-          put_auth(ticket_path(@ticket), @admin, params: { ticket: { message: "def", send_update_dmail: true } })
+        assert_difference("PrivateMessage.count", 1) do
+          put_auth(ticket_path(@ticket), @admin, params: { ticket: { message: "def", send_update_private_message: true } })
         end
       end
 
@@ -164,19 +164,19 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
       end
 
       should("notify the reporter when staff replies") do
-        assert_difference("Dmail.count", 1) do
+        assert_difference("PrivateMessage.count", 1) do
           post_auth(ticket_messages_path(@ticket), @admin, params: { ticket_message: { body: "looking into it" } })
         end
 
-        dmail = Dmail.last
+        private_message = PrivateMessage.last
 
-        assert_equal({ "type" => "ticket", "ticket_id" => @ticket.id, "ticket_message_id" => @ticket.ticket_messages.last.id }, dmail.reference_data)
+        assert_equal({ "type" => "ticket", "ticket_id" => @ticket.id, "ticket_message_id" => @ticket.ticket_messages.last.id }, private_message.reference_data)
       end
 
       should("notify the claimant when the reporter replies") do
         @ticket.claim!(@admin)
 
-        assert_difference("Dmail.count", 1) do
+        assert_difference("PrivateMessage.count", 1) do
           post_auth(ticket_messages_path(@ticket), @reporter, params: { ticket_message: { body: "more info" } })
         end
       end
@@ -196,7 +196,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
         mod2 = create(:moderator_user)
         @ticket.claim!(@admin)
 
-        assert_difference("Dmail.count", 2) do
+        assert_difference("PrivateMessage.count", 2) do
           post_auth(ticket_messages_path(@ticket), mod2, params: { ticket_message: { body: "chiming in" } })
         end
       end
@@ -204,7 +204,7 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
       should("only notify the creator when the claimant themselves replies") do
         @ticket.claim!(@admin)
 
-        assert_difference("Dmail.count", 1) do
+        assert_difference("PrivateMessage.count", 1) do
           post_auth(ticket_messages_path(@ticket), @admin, params: { ticket_message: { body: "still looking into it" } })
         end
       end
@@ -408,12 +408,12 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    context("for a dmail ticket") do
+    context("for a private message ticket") do
       setup do
-        @content = create(:dmail, from: @bad_actor, to: @reporter)
+        @content = create(:private_message, from: @bad_actor, to: @reporter)
       end
 
-      should("disallow reporting dmails you did not recieve") do
+      should("disallow reporting private messages you did not recieve") do
         assert_ticket_create_permissions([[@reporter, true], [@user, false], [@janitor, false], [@admin, false], [@bad_actor, false]], model: @content)
       end
 

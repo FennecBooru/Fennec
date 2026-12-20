@@ -30,7 +30,7 @@ class Ticket < ApplicationRecord
   scope(:unclaimed, -> { where(claimant_id: nil) })
 
   # Transient, non-persisted - the message text is stored as a TicketMessage, not a ticket column.
-  attr_accessor(:message, :record_type, :send_update_dmail)
+  attr_accessor(:message, :record_type, :send_update_private_message)
 
   # response used to be a real column, overwritten on every reply - kept as a write-only accessor
   # so old call sites (SpamDetector, fixers, etc.) that just assign a canned response don't need
@@ -218,9 +218,9 @@ class Ticket < ApplicationRecord
   # Bundles the side effects of the staff response form (TicketsController#update) - logging the
   # mod action, notifying the creator, and broadcasting - into one call, so the controller doesn't
   # need to know the conditions under which any of that should happen.
-  def respond!(handler, message:, force_dmail: false)
+  def respond!(handler, message:, force_private_message: false)
     log_update
-    notify_creator!(handler, message: message) if saved_change_to_status? || force_dmail
+    notify_creator!(handler, message: message) if saved_change_to_status? || force_private_message
     push_pubsub("update")
   end
 
@@ -259,7 +259,7 @@ class Ticket < ApplicationRecord
           title += " to #{pretty_status.downcase}"
         end
       end
-      Dmail.create!(
+      PrivateMessage.create!(
         from:           handler,
         to:             creator,
         title:          title,
@@ -283,7 +283,7 @@ class Ticket < ApplicationRecord
         #{message.body}
       MSG
       recipients.each do |recipient|
-        Dmail.create!(
+        PrivateMessage.create!(
           from:           message.creator,
           to:             recipient,
           title:          "New reply on ticket ##{id}",

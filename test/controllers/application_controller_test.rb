@@ -77,7 +77,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
       context("using http basic auth") do
         should("succeed for api key matches") do
           basic_auth_string = "Basic #{::Base64.encode64("#{@user.name}:#{@api_key.key}")}"
-          get(dmails_path(format: :json), headers: { HTTP_AUTHORIZATION: basic_auth_string })
+          get(private_messages_path(format: :json), headers: { HTTP_AUTHORIZATION: basic_auth_string })
 
           assert_response(:success)
         end
@@ -110,12 +110,12 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
       context("from a browser") do
         should("reject keys on html pages") do
-          get(dmails_path, params: { login: @user.name, api_key: @api_key.key })
+          get(private_messages_path, params: { login: @user.name, api_key: @api_key.key })
 
           assert_response(:unauthorized)
           assert_equal(0, @api_key.reload.uses)
 
-          get(dmails_path, headers: { HTTP_AUTHORIZATION: "Basic #{::Base64.strict_encode64("#{@user.name}:#{@api_key.key}")}" })
+          get(private_messages_path, headers: { HTTP_AUTHORIZATION: "Basic #{::Base64.strict_encode64("#{@user.name}:#{@api_key.key}")}" })
 
           assert_response(:unauthorized)
           assert_equal(0, @api_key.reload.uses)
@@ -123,7 +123,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
         should("reject keys on navigations and embeds of api urls") do
           [{ "Sec-Fetch-Mode" => "navigate", "Sec-Fetch-Dest" => "document" }, { "Sec-Fetch-Mode" => "no-cors", "Sec-Fetch-Dest" => "image" }].each do |fetch_headers|
-            get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: fetch_headers)
+            get(private_messages_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: fetch_headers)
 
             assert_response(:unauthorized)
           end
@@ -131,7 +131,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
         end
 
         should("accept keys from fetch") do
-          get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: { "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty", "Sec-Fetch-Site" => "same-origin" })
+          get(private_messages_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: { "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty", "Sec-Fetch-Site" => "same-origin" })
 
           assert_response(:success)
           assert_equal(1, @api_key.reload.uses)
@@ -139,12 +139,12 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
         should("not record the ip of a cross-site fetch as the key owner's") do
           @user.update_column(:last_ip_addr, "127.0.0.2")
-          get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: { "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty", "Sec-Fetch-Site" => "cross-site" })
+          get(private_messages_path(format: :json), params: { login: @user.name, api_key: @api_key.key }, headers: { "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty", "Sec-Fetch-Site" => "cross-site" })
 
           assert_response(:success)
           assert_equal("127.0.0.2", @user.reload.last_ip_addr.to_s)
 
-          get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key })
+          get(private_messages_path(format: :json), params: { login: @user.name, api_key: @api_key.key })
 
           assert_equal("127.0.0.1", @user.reload.last_ip_addr.to_s)
         end
@@ -170,7 +170,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
       context("using the api_key parameter") do
         should("succeed for api key matches") do
-          get(dmails_path(format: :json), params: { login: @user.name, api_key: @api_key.key })
+          get(private_messages_path(format: :json), params: { login: @user.name, api_key: @api_key.key })
 
           assert_response(:success)
         end
@@ -454,8 +454,8 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
       end
 
       should("not allow unspecified includes") do
-        create(:dmail, to: @user)
-        get_auth(user_path(@user), @user, params: { only: "dmails[id]", format: :json })
+        create(:private_message, to: @user)
+        get_auth(user_path(@user), @user, params: { only: "private_messages[id]", format: :json })
 
         assert_response(:success)
         assert_equal({}, @response.parsed_body)

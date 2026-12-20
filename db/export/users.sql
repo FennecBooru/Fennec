@@ -31,7 +31,7 @@ SELECT users.id,
        users.avatar_id,
        (users.preferences @> '{"can_approve_posts": true}') as can_approve_posts,
        (users.preferences @> '{"unrestricted_uploads": true}') as unrestricted_uploads,
-       (users.preferences @> '{"disable_user_dmails": true}') as disable_user_dmails,
+       (users.preferences @> '{"disable_private_messages": true}') as disable_private_messages,
        (users.preferences @> '{"can_manage_aibur": true}') as can_manage_aibur
 FROM public.users
 LEFT JOIN feedback_counts ON feedback_counts.user_id = users.id

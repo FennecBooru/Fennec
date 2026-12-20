@@ -31,7 +31,6 @@ en:
       add_to_pool: "Add %s To Pool"
       remove_from_pool: "Remove %s From Pool"
     controllers:
-      dmails: "DMail"
       help: "Help Page"
       ip_bans: "IP Ban"
       popular: "Popular: %s"
@@ -62,7 +61,6 @@ en:
       "uploads/sections": "Uploader Section"
       "users/blocks": "User Block"
       "users/count_fixes": "User Count Fixe"
-      "users/dmail_filters": "DMail Filter"
       "users/feedbacks": "User Feedback"
       "users/name_change_requests": "Username Change"
       "users/reverts": "User Revert"

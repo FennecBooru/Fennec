@@ -10,7 +10,7 @@
 # |      Artist      |         Any         |  Janitor+ / Creator  |
 # |     Character    |         Any         |  Janitor+ / Creator  |
 # |      Comment     |       Visible       | Moderator+ / Creator |
-# |       Dmail      | Visible & Recipient | Moderator+ / Creator |
+# |       PrivateMessage      | Visible & Recipient | Moderator+ / Creator |
 # |    Forum Post    |       Visible       | Moderator+ / Creator |
 # |       Pool       |         Any         |  Janitor+ / Creator  |
 # |       Post       |         Any         |  Janitor+ / Creator  |
@@ -59,7 +59,7 @@ class TicketType
   define("Artist", view: JANITOR)
   define("Character", view: JANITOR)
   define("Comment", accused: -> { model.creator_id })
-  define("Dmail", create: ->(user) { model&.visible?(user) && model.to_id == user.id }, target: -> { model&.from_name }, accused: -> { model.from_id })
+  define("PrivateMessage", create: ->(user) { model&.visible?(user) && model.to_id == user.id }, target: -> { model&.from_name }, accused: -> { model.from_id })
   define("ForumPost", accused: -> { model.creator_id })
   define("Pool", view: JANITOR, target: -> { model&.name })
   define("Post", view: JANITOR, target: -> { model&.uploader_name })

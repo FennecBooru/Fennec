@@ -76,7 +76,7 @@ class User < ApplicationRecord
   scope(:with_preference, ->(name) { where("users.preferences @> jsonb_build_object(?::text, true)", name.to_s) })
   scope(:without_preference, ->(name) { where.not("users.preferences @> jsonb_build_object(?::text, true)", name.to_s) })
 
-  UserPreference.all.each do |pref|
+  UserPreference.all.each do |pref| # rubocop:disable Rails/FindEach
     name = pref.name.to_s
     scope(pref.name, -> { with_preference(name) })
     define_method(name) { preferences[name] == true }
@@ -119,7 +119,7 @@ class User < ApplicationRecord
   validate(:validate_sock_puppets, on: :create, if: -> { AdminConfig.instance.enable_sock_puppet_validation && !is_system? })
   validate(:validate_prefs, if: :will_save_change_to_preferences?)
   before_validation(:normalize_blacklisted_tags, if: ->(rec) { rec.blacklisted_tags_changed? })
-  before_validation(:staff_cant_disable_dmail)
+  before_validation(:staff_cant_disable_private_message)
   before_validation(:blank_out_nonexistent_avatars)
   before_save(:clear_email_verification_key, if: :will_save_change_to_email?)
   validates(:blacklisted_tags, length: { maximum: -> { AdminConfig.instance.blacklisted_tags_max_size } })
@@ -149,9 +149,9 @@ class User < ApplicationRecord
   has_many(:passkeys, -> { order(id: :asc) }, dependent: :destroy)
   has_many(:linked_accounts, dependent: :destroy)
   has_many(:staff_wiki_refs, as: :related, dependent: :destroy)
-  has_one(:dmail_filter)
-  has_many(:sent_dmails, class_name: "Dmail", foreign_key: "from_id")
-  has_many(:received_dmails, class_name: "Dmail", foreign_key: "to_id")
+  has_one(:private_message_filter)
+  has_many(:sent_private_messages, class_name: "PrivateMessage", foreign_key: "from_id")
+  has_many(:received_private_messages, class_name: "PrivateMessage", foreign_key: "to_id")
   has_one(:recent_ban, -> { active.order("bans.id desc") }, class_name: "Ban")
   has_many(:bans, -> { order("bans.id desc") })
   has_many(:favorites, -> { order(id: :desc) })
@@ -184,7 +184,7 @@ class User < ApplicationRecord
   scope(:email_not_verified, -> { without_preference(:email_verified) })
 
   belongs_to(:avatar, class_name: "Post", optional: true)
-  accepts_nested_attributes_for(:dmail_filter)
+  accepts_nested_attributes_for(:private_message_filter)
 
   module AdminEditMethods
     def can_admin_edit?(user)
@@ -545,12 +545,12 @@ class User < ApplicationRecord
     end
 
     # members can always reach staff, and the other way around
-    def can_dmail?(user)
-      Feature.enabled?(:user_dmails) || is_staff? || user.is_staff?
+    def can_private_message?(user)
+      Feature.enabled?(:user_private_messages) || is_staff? || user.is_staff?
     end
 
-    def staff_cant_disable_dmail
-      self.disable_user_dmails = false if is_janitor?
+    def staff_cant_disable_private_message
+      self.disable_private_messages = false if is_janitor?
     end
 
     def level_css_class
@@ -852,11 +852,11 @@ class User < ApplicationRecord
     create_user_throttle(:note_edit, :note_edit_limit, NoteVersion, :for_updater, :updated_at, 3.days)
     create_user_throttle(:comment, :comment_limit, Comment, :for_creator, :created_at, 3.days)
     create_user_throttle(:forum_post, :comment_limit, ForumPost, :for_creator, :created_at, 3.days)
-    create_user_throttle(:dmail_minute, :dmail_minute_limit, Dmail, :sent_by, :created_at, 3.days, window: 1.minute)
-    create_user_throttle(:dmail, :dmail_hour_limit, Dmail, :sent_by, :created_at, 3.days)
-    create_user_throttle(:dmail_day, :dmail_day_limit, Dmail, :sent_by, :created_at, 3.days, window: 1.day)
-    # dmails sent by a user of the "restricted" level
-    create_user_throttle(:dmail_restricted, :dmail_restricted_day_limit, Dmail, :sent_by, :created_at, nil, window: 1.day, level: Levels::RESTRICTED)
+    create_user_throttle(:private_message_minute, :private_message_minute_limit, PrivateMessage, :sent_by, :created_at, 3.days, window: 1.minute)
+    create_user_throttle(:private_message, :private_message_hour_limit, PrivateMessage, :sent_by, :created_at, 3.days)
+    create_user_throttle(:private_message_day, :private_message_day_limit, PrivateMessage, :sent_by, :created_at, 3.days, window: 1.day)
+    # private messages sent by a user of the "restricted" level
+    create_user_throttle(:private_message_restricted, :private_message_restricted_day_limit, PrivateMessage, :sent_by, :created_at, nil, window: 1.day, level: Levels::RESTRICTED)
     create_user_throttle(:comment_vote, :comment_vote_limit, CommentVote, :for_user, :created_at, 3.days)
     create_user_throttle(:post_vote, :post_vote_limit, PostVote, :for_user, :created_at, nil, level: Levels::RESTRICTED..)
     create_user_throttle(:post_flag, :post_flag_limit, PostFlag, :for_creator, :created_at, 3.days)
@@ -1273,7 +1273,7 @@ class User < ApplicationRecord
   end
 
   def has_mail?
-    unread_dmail_count > 0
+    unread_private_message_count > 0
   end
 
   def hide_favorites?(user)

@@ -37,7 +37,7 @@ class AutomodRuleTest < ActiveSupport::TestCase
       assert_not(rule.update(targets: %w[comments unknown]))
       rule.reload.update_columns(targets: %w[comments unknown])
 
-      assert(rule.update(targets: %w[dmails unknown]))
+      assert(rule.update(targets: %w[private_messages unknown]))
       assert_nil(AutomodTarget.text_for(@user, "unknown"))
     end
 
@@ -103,10 +103,10 @@ class AutomodRuleTest < ActiveSupport::TestCase
         end
       end
 
-      should("open a ticket for a matching dmail title") do
+      should("open a ticket for a matching private message title") do
         assert_difference("Ticket.count", 1) do
           perform_enqueued_jobs(only: AutomodCheckJob) do
-            create(:dmail, from: @user, title: "forbidden word")
+            create(:private_message, from: @user, title: "forbidden word")
           end
         end
       end
@@ -149,7 +149,7 @@ class AutomodRuleTest < ActiveSupport::TestCase
         to = create(:user)
 
         assert_no_enqueued_jobs(only: AutomodCheckJob) do
-          create(:dmail, from: User.system, to: to, title: "forbidden word")
+          create(:private_message, from: User.system, to: to, title: "forbidden word")
         end
       end
 

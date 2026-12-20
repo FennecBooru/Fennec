@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_205959) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -24,13 +24,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
     t.integer "comment_vote_limit_bypass", default: 15, null: false
     t.integer "post_vote_limit", default: 1000, null: false
     t.integer "post_vote_limit_bypass", default: 15, null: false
-    t.integer "dmail_minute_limit", default: 2, null: false
-    t.integer "dmail_minute_limit_bypass", default: 20, null: false
-    t.integer "dmail_hour_limit", default: 30, null: false
-    t.integer "dmail_hour_limit_bypass", default: 20, null: false
-    t.integer "dmail_day_limit", default: 60, null: false
-    t.integer "dmail_day_limit_bypass", default: 20, null: false
-    t.integer "dmail_restricted_day_limit", default: 5, null: false
+    t.integer "private_message_minute_limit", default: 2, null: false
+    t.integer "private_message_minute_limit_bypass", default: 20, null: false
+    t.integer "private_message_hour_limit", default: 30, null: false
+    t.integer "private_message_hour_limit_bypass", default: 20, null: false
+    t.integer "private_message_day_limit", default: 60, null: false
+    t.integer "private_message_day_limit_bypass", default: 20, null: false
+    t.integer "private_message_restricted_day_limit", default: 5, null: false
     t.integer "tag_suggestion_limit", default: 15, null: false
     t.integer "tag_suggestion_limit_bypass", default: 15, null: false
     t.integer "forum_vote_limit", default: 25, null: false
@@ -66,7 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
     t.integer "max_numbered_pages", default: 1000, null: false
     t.integer "max_per_page", default: 500, null: false
     t.integer "comment_max_size", default: 10000, null: false
-    t.integer "dmail_max_size", default: 50000, null: false
+    t.integer "private_message_max_size", default: 50000, null: false
     t.integer "forum_post_max_size", default: 50000, null: false
     t.integer "forum_category_description_max_size", default: 250, null: false
     t.integer "note_max_size", default: 1000, null: false
@@ -223,12 +223,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
     t.boolean "enable_post_replacements", default: true, null: false
     t.boolean "enable_audio_tracks", default: true, null: false
     t.boolean "enable_favorites", default: true, null: false
-    t.boolean "enable_user_dmails", default: true, null: false
+    t.boolean "enable_user_private_messages", default: true, null: false
     t.boolean "enable_tag_change_requests", default: true, null: false
     t.jsonb "plugin_settings", default: {}, null: false
     t.jsonb "related_tag_limit", default: {"0" => 300}, null: false
     t.integer "wiki_page_max_featured_posts", default: 6, null: false
     t.jsonb "max_staff_file_sizes", default: {"7z" => 100, "csv" => 100, "gif" => 100, "jpg" => 100, "log" => 100, "mp4" => 100, "png" => 100, "txt" => 100, "zip" => 100, "json" => 100, "webm" => 100, "webp" => 100}, null: false
+    t.string "private_message_name", default: "DMail", null: false
+    t.string "private_message_plural_name", default: "DMails", null: false
   end
 
   create_table "api_keys", force: :cascade do |t|
@@ -648,38 +650,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
     t.datetime "updated_at", null: false
     t.string "reason", default: "", null: false
     t.boolean "notify", default: true, null: false
-  end
-
-  create_table "dmail_filters", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.text "words", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["user_id"], name: "index_dmail_filters_on_user_id", unique: true
-  end
-
-  create_table "dmails", force: :cascade do |t|
-    t.bigint "from_id", null: false
-    t.bigint "to_id", null: false
-    t.text "title", null: false
-    t.text "body", null: false
-    t.boolean "is_read", default: false, null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.inet "from_ip_addr", null: false
-    t.string "key", default: "", null: false
-    t.bigint "respond_to_id"
-    t.boolean "is_spam", default: false, null: false
-    t.boolean "is_deleted_by_sender", default: false, null: false
-    t.boolean "is_deleted_by_recipient", default: false, null: false
-    t.bigint "parent_id"
-    t.jsonb "reference_data", default: {}, null: false
-    t.index "lower(body) gin_trgm_ops", name: "index_dmails_on_lower_body_trgm", using: :gin
-    t.index "to_tsvector('english'::regconfig, body)", name: "index_dmails_on_to_tsvector_english_body", using: :gin
-    t.index ["from_ip_addr"], name: "index_dmails_on_from_ip_addr"
-    t.index ["is_read"], name: "index_dmails_on_is_read"
-    t.index ["parent_id"], name: "index_dmails_on_parent_id"
-    t.index ["respond_to_id"], name: "index_dmails_on_respond_to_id"
   end
 
   create_table "domain_icon_media_assets", force: :cascade do |t|
@@ -1670,6 +1640,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
     t.index ["uploader_ip_addr"], name: "index_posts_on_uploader_ip_addr"
   end
 
+  create_table "private_message_filters", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.text "words", null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.index ["user_id"], name: "index_private_message_filters_on_user_id", unique: true
+  end
+
+  create_table "private_messages", force: :cascade do |t|
+    t.bigint "from_id", null: false
+    t.bigint "to_id", null: false
+    t.text "title", null: false
+    t.text "body", null: false
+    t.boolean "is_read", default: false, null: false
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.inet "from_ip_addr", null: false
+    t.string "key", default: "", null: false
+    t.bigint "respond_to_id"
+    t.boolean "is_spam", default: false, null: false
+    t.boolean "is_deleted_by_sender", default: false, null: false
+    t.boolean "is_deleted_by_recipient", default: false, null: false
+    t.bigint "parent_id"
+    t.jsonb "reference_data", default: {}, null: false
+    t.index "lower(body) gin_trgm_ops", name: "index_private_messages_on_lower_body_trgm", using: :gin
+    t.index "to_tsvector('english'::regconfig, body)", name: "index_private_messages_on_to_tsvector_english_body", using: :gin
+    t.index ["from_ip_addr"], name: "index_private_messages_on_from_ip_addr"
+    t.index ["is_read"], name: "index_private_messages_on_is_read"
+    t.index ["parent_id"], name: "index_private_messages_on_parent_id"
+    t.index ["respond_to_id"], name: "index_private_messages_on_respond_to_id"
+  end
+
   create_table "quick_rules", force: :cascade do |t|
     t.bigint "rule_id"
     t.string "reason", null: false
@@ -2310,7 +2312,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
     t.integer "per_page", default: 100, null: false
     t.text "custom_style", default: "", null: false
     t.inet "last_ip_addr"
-    t.integer "unread_dmail_count", default: 0, null: false
+    t.integer "unread_private_message_count", default: 0, null: false
     t.text "profile_about", default: "", null: false
     t.text "profile_artinfo", default: "", null: false
     t.bigint "avatar_id"
@@ -2445,11 +2447,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
   add_foreign_key "comments", "users", column: "warning_user_id"
   add_foreign_key "destroyed_posts", "users", column: "destroyer_id"
   add_foreign_key "destroyed_posts", "users", column: "uploader_id"
-  add_foreign_key "dmail_filters", "users"
-  add_foreign_key "dmails", "dmails", column: "parent_id"
-  add_foreign_key "dmails", "users", column: "from_id"
-  add_foreign_key "dmails", "users", column: "respond_to_id"
-  add_foreign_key "dmails", "users", column: "to_id"
   add_foreign_key "domain_icon_media_assets", "media_metadata", column: "media_metadata_id"
   add_foreign_key "domain_icon_media_assets", "users", column: "creator_id"
   add_foreign_key "domain_icons", "domain_icon_media_assets"
@@ -2546,6 +2543,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
   add_foreign_key "posts", "users", column: "approver_id"
   add_foreign_key "posts", "users", column: "updater_id"
   add_foreign_key "posts", "users", column: "uploader_id"
+  add_foreign_key "private_message_filters", "users"
+  add_foreign_key "private_messages", "private_messages", column: "parent_id"
+  add_foreign_key "private_messages", "users", column: "from_id"
+  add_foreign_key "private_messages", "users", column: "respond_to_id"
+  add_foreign_key "private_messages", "users", column: "to_id"
   add_foreign_key "quick_rules", "rules"
   add_foreign_key "quick_rules", "users", column: "creator_id"
   add_foreign_key "quick_rules", "users", column: "updater_id"

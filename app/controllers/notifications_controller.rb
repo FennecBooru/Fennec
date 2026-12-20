@@ -44,7 +44,7 @@ class NotificationsController < ApplicationController
 
   def mark_all_as_read
     authorize(Notification).unread.for_user(CurrentUser.user).update(is_read: true, updater: CurrentUser.user)
-    CurrentUser.user.update!(unread_notification_count: 0, unread_dmail_count: 0)
+    CurrentUser.user.update!(unread_notification_count: 0, unread_private_message_count: 0)
     notice("Marked all notifications as read")
     respond_to do |format|
       format.html { redirect_to(notifications_path) }

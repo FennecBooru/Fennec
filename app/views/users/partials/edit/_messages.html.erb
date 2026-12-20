@@ -12,17 +12,17 @@
   <%= form.input_field(:upload_notifications, collection: User.upload_notifications_options.index_by(&:humanize), multiple: true, include_blank: false) %>
 <% end %>
 
-<%= settings_group("dmails", "DMails") %>
+<%= settings_group("private_messages", PrivateMessages.plural) %>
 
 <% unless CurrentUser.user.is_janitor? %>
-  <%= settings_entry("dmails", "Disable DMails", hint: "Prevent other users from sending you DMails. You can't send DMails to non-staff members while this is on. Staff can always send you DMails.", search: "messages private block", kind: "inline") do %>
-    <%= settings_toggle(form, :disable_user_dmails) %>
+  <%= settings_entry("private_messages", "Disable #{PrivateMessages.plural}", hint: "Prevent other users from sending you #{PrivateMessages.plural}. You can't send #{PrivateMessages.plural} to non-staff members while this is on. Staff can always send you #{PrivateMessages.plural}.", search: "messages private block", kind: "inline") do %>
+    <%= settings_toggle(form, :disable_private_messages) %>
   <% end %>
 <% end %>
 
-<%= settings_entry("dmails", tag.label("DMail Filter", for: "user_dmail_filter_attributes_words"), hint: "A list of banned words (space delimited). Any DMail you receive with a banned word will automatically be deleted.", search: "messages private words block") do %>
-  <%= hidden_field_tag("user[dmail_filter_attributes][id]", @user.dmail_filter.try(:id)) %>
-  <%= text_field_tag("user[dmail_filter_attributes][words]", @user.dmail_filter.try(:words), id: "user_dmail_filter_attributes_words") %>
+<%= settings_entry("private_messages", tag.label("#{PrivateMessages.singular} Filter", for: "user_private_message_filter_attributes_words"), hint: "A list of banned words (space delimited). Any #{PrivateMessages.singular} you receive with a banned word will automatically be deleted.", search: "messages private words block") do %>
+  <%= hidden_field_tag("user[private_message_filter_attributes][id]", @user.private_message_filter.try(:id)) %>
+  <%= text_field_tag("user[private_message_filter_attributes][words]", @user.private_message_filter.try(:words), id: "user_private_message_filter_attributes_words") %>
 <% end %>
 
 <% if Feature.enabled?(:forums) %>

@@ -21,7 +21,14 @@ module Permissions
     I18n.translate!("permissions.actions.#{value}") rescue nil # rubocop:disable Style/RescueModifier
   end
 
+  # controllers with a name that can change, which aren't cached
+  CONTROLLER_LABELS = {
+    "private_messages"              => -> { PrivateMessages.singular },
+    "users/private_message_filters" => -> { "#{PrivateMessages.singular} Filter" },
+  }.freeze
+
   def controller(value)
+    return CONTROLLER_LABELS[value].call if CONTROLLER_LABELS.key?(value)
     I18n.translate!("permissions.controllers.#{value}") rescue nil # rubocop:disable Style/RescueModifier
   end
 
@@ -80,7 +87,7 @@ module Permissions
   end
 
   def controller_name(controller, plural: false)
-    cname = I18n.translate!("permissions.controllers.#{controller}") rescue nil # rubocop:disable Style/RescueModifier
+    cname = self.controller(controller)
     cname ||= mapping[controller]&.[]("name")
     cname ||= controller.titleize.singularize
     if plural
@@ -102,6 +109,7 @@ module Permissions
     aname ||= mapping[controller]&.[](action) || action.titleize
     return cname.sub("%s", aname) if cname.include?("%s")
     return aname.sub("%s", cname) if aname.include?("%s")
+    return "#{aname} #{cname}" if CONTROLLER_LABELS.key?(controller)
     names["#{controller}:#{action}"] = "#{aname} #{cname}"
   end
 

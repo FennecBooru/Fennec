@@ -216,9 +216,9 @@ module ApplicationHelper
     end
   end
 
-  def unread_dmails(user)
+  def unread_private_messages(user)
     if user.has_mail?
-      "(#{user.unread_dmail_count})"
+      "(#{user.unread_private_message_count})"
     else
       ""
     end
@@ -261,7 +261,7 @@ module ApplicationHelper
     return url == request.path if controller == "static"
 
     url =~ case controller
-           when "sessions", "users", "users/login_reminders", "users/password_resets", "admin/users", "dmails"
+           when "sessions", "users", "users/login_reminders", "users/password_resets", "admin/users", "private_messages"
              %r{^/(session|users)}
 
            when "post_sets"

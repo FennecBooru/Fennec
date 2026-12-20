@@ -43,12 +43,12 @@ $(function () {
   }
 
   // Account notices
-  $("#hide-dmail-notice").on("click.fennec", function (e) {
+  $("#hide-private-message-notice").on("click.fennec", function (e) {
     e.preventDefault();
-    const $notice = $("#dmail-notice");
+    const $notice = $("#private-message-notice");
     $notice.hide();
     const id = $notice.data("id");
-    Cookie.put("hide_dmail_notice", id);
+    Cookie.put("hide_private_message_notice", id);
   });
 
   $("#hide-notification-notice").on("click.fennec", function (e) {

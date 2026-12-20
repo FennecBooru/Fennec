@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-class DmailFilter < ApplicationRecord
+class PrivateMessageFilter < ApplicationRecord
   belongs_to_user(:user)
   validates(:words, length: { maximum: 1000 })
 
-  def filtered?(dmail)
-    !dmail.from.is_moderator? && has_filter? && (dmail.body =~ regexp || dmail.title =~ regexp || dmail.from.name =~ regexp)
+  def filtered?(private_message)
+    !private_message.from.is_moderator? && has_filter? && (private_message.body =~ regexp || private_message.title =~ regexp || private_message.from.name =~ regexp)
   end
 
   def has_filter?

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class DmailPolicy < ApplicationPolicy
+class PrivateMessagePolicy < ApplicationPolicy
   def index?
     unbanned?
   end
@@ -10,31 +10,31 @@ class DmailPolicy < ApplicationPolicy
   end
 
   def show?
-    unbanned? && (!record.is_a?(Dmail) || record.visible_to?(user))
+    unbanned? && (!record.is_a?(PrivateMessage) || record.visible_to?(user))
   end
 
   def respond?
-    unbanned? && (!record.is_a?(Dmail) || (record.visible_to?(user) && record.to_id == user.id))
+    unbanned? && (!record.is_a?(PrivateMessage) || (record.visible_to?(user) && record.to_id == user.id))
   end
 
   def destroy?
-    unbanned? && (!record.is_a?(Dmail) || record.involves?(user))
+    unbanned? && (!record.is_a?(PrivateMessage) || record.involves?(user))
   end
 
   def mark_spam?
-    user.is_moderator? && (!record.is_a?(Dmail) || record.visible_to?(user))
+    user.is_moderator? && (!record.is_a?(PrivateMessage) || record.visible_to?(user))
   end
 
   def mark_not_spam?
-    user.is_moderator? && (!record.is_a?(Dmail) || record.visible_to?(user))
+    user.is_moderator? && (!record.is_a?(PrivateMessage) || record.visible_to?(user))
   end
 
   def mark_as_read?
-    unbanned? && (!record.is_a?(Dmail) || record.to_id == user.id)
+    unbanned? && (!record.is_a?(PrivateMessage) || record.to_id == user.id)
   end
 
   def mark_as_unread?
-    unbanned? && (!record.is_a?(Dmail) || record.to_id == user.id)
+    unbanned? && (!record.is_a?(PrivateMessage) || record.to_id == user.id)
   end
 
   def mark_all_as_read?
@@ -53,13 +53,13 @@ class DmailPolicy < ApplicationPolicy
   end
 
   # is_deleted_by_sender/is_deleted_by_recipient are per-party columns - see
-  # Dmail#apionly_is_deleted? - so they're swapped out for a single computed is_deleted field
+  # PrivateMessage#apionly_is_deleted? - so they're swapped out for a single computed is_deleted field
   # whenever the viewer is actually one of the two parties. A viewer who's neither (staff looking
   # in) gets both raw columns as-is, since there's no single "is_deleted" that would mean anything
   # to them.
   def api_attributes
     attr = super - %i[key] + %i[to_name from_name]
-    if record.is_a?(Dmail) && (record.from_id == user.id || record.to_id == user.id)
+    if record.is_a?(PrivateMessage) && (record.from_id == user.id || record.to_id == user.id)
       attr = attr - %i[is_deleted_by_sender is_deleted_by_recipient] + %i[apionly_is_deleted?]
     end
     attr

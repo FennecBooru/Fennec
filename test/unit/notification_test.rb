@@ -35,14 +35,14 @@ class NotificationTest < ActiveSupport::TestCase
       assert_equal("Your replacement on post ##{replacement.post_id} was approved", @user.notifications.last.message)
     end
 
-    should("also mark the dmail as read for dmail notifications") do
-      dmail = create(:dmail, to: @user)
-      notification = create(:notification, user: @user, category: "dmail", data: { dmail_id: dmail.id })
+    should("also mark the private message as read for private message notifications") do
+      private_message = create(:private_message, to: @user)
+      notification = create(:notification, user: @user, category: "private_message", data: { private_message_id: private_message.id })
 
-      assert_not(dmail.reload.is_read)
+      assert_not(private_message.reload.is_read)
       notification.mark_as_read!(@user)
 
-      assert(dmail.reload.is_read)
+      assert(private_message.reload.is_read)
     end
   end
 end

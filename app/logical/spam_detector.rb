@@ -41,10 +41,10 @@ class SpamDetector
     # automod tickets aren't confirmed spam, so they don't count
     tickets = Ticket.spam.where(created_at: AUTOBAN_WINDOW.ago..)
 
-    dmails = tickets.where(model: Dmail.sent_by(user))
+    private_messages = tickets.where(model: PrivateMessage.sent_by(user))
     comments = tickets.where(model: user.comments)
     forum_posts = tickets.where(model: user.forum_posts)
-    dmails.or(comments).or(forum_posts).count
+    private_messages.or(comments).or(forum_posts).count
   end
 
   def self.ban_spammer!(spammer)
@@ -57,7 +57,7 @@ class SpamDetector
 
   def initialize(record, user_ip:)
     case record
-    when Dmail
+    when PrivateMessage
       @record = record
       @user = record.from
       @content = record.body

@@ -245,8 +245,8 @@ class BulkUpdateRequestTest < ActiveSupport::TestCase
         assert_match(Regexp.compile(@admin.name), @req.forum_post.body)
       end
 
-      should("not send @mention dmails to the approver") do
-        assert_no_difference("Dmail.count") do
+      should("not send @mention private messages to the approver") do
+        assert_no_difference("PrivateMessage.count") do
           @req.approve!(@admin)
         end
       end

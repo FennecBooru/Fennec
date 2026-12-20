@@ -469,8 +469,8 @@ The following text patterns are automatically converted to links. ID must be one
 | `category #N` | `category #N` | `/forums/categories/N` |
 | `forum category #N` | `category #N` | `/forums/categories/N` |
 | `comment #N` | `comment #N` | `/comments/N` |
-| `dmail #N` | `dmail #N` | `/dmails/N` |
-| `dmail #N/KEY` | `dmail #N` | `/dmails/N?key=KEY` |
+| `message #N`, `dmail #N` | `message #N` | `/messages/N` |
+| `message #N/KEY`, `dmail #N/KEY` | `message #N` | `/messages/N?key=KEY` |
 | `pool #N` | `pool #N` | `/pools/N` |
 | `user #N` | `user #N` | `/users/N` |
 | `artist #N` | `artist #N` | `/artists/N` |
@@ -497,7 +497,7 @@ The following text patterns are automatically converted to links. ID must be one
 **Notes**:
 - Patterns are case-insensitive.
 - The word before `#` must exactly match (e.g. `shitpost #24` is **not** recognized).
-- `dmail #N/KEY` — KEY may contain alphanumerics, `=`, and `-`.
+- `message #N/KEY` — KEY may contain alphanumerics, `=`, and `-`.
 - `forum` prefix is optional for `forum topic`, `forum post`, `forum category`.
 - `wiki page` — "page" is optional; `wiki #N` and `wiki page #N` both work.
 
@@ -868,7 +868,7 @@ Input must be valid UTF-8 or US-ASCII. Invalid byte sequences cause a `DText::Er
 | `dtext-mod-action-id-link` | `<a>` | `mod action #N` link |
 | `dtext-user-feedback-id-link` | `<a>` | `record #N` link |
 | `dtext-wiki-page-id-link` | `<a>` | `wiki #N` link |
-| `dtext-dmail-id-link` | `<a>` | `dmail #N` link |
+| `dtext-message-id-link` | `<a>` | `message #N` link |
 | `dtext-set-id-link` | `<a>` | `set #N` link |
 | `dtext-ticket-id-link` | `<a>` | `ticket #N` link |
 | `dtext-avoid-posting-id-link` | `<a>` | `avoid posting #N` / `dnp #N` link |

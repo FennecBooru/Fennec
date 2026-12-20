@@ -24,7 +24,7 @@ Disallow: <%= comment_votes_path(comment_id: "*") %>
 Disallow: <%= comment_edits_path(comment_id: "*") %>
 Disallow: <%= url_for(controller: "comments/votes", action: "index") %>
 <% end %>
-Disallow: <%= dmails_path %>
+Disallow: <%= private_messages_path %>
 Disallow: <%= dtext_links_path %>
 Disallow: <%= dtext_preview_path %>
 Disallow: <%= edit_histories_path %>

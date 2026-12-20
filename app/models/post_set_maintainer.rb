@@ -29,7 +29,7 @@ class PostSetMaintainer < ApplicationRecord
       "Click here":#{r.block_post_set_maintainer_path(self)} to deny the request and prevent yourself from being invited to this set again in the future.
     BODY
 
-    Dmail.create_automated(
+    PrivateMessage.create_automated(
       to_id:         user_id,
       title:         "You were invited to be a maintainer of #{post_set.name}",
       body:          body,
@@ -47,7 +47,7 @@ class PostSetMaintainer < ApplicationRecord
 
     if status == "approved"
       body = "\"#{post_set.creator.name}\":#{r.users_path(post_set.creator_id)} removed you as a maintainer of the \"#{post_set.name}\":#{r.post_set_path(post_set)} set."
-      Dmail.create_automated(
+      PrivateMessage.create_automated(
         to_id:         user_id,
         title:         "You were removed as a set maintainer of #{post_set.name}",
         body:          body,
@@ -61,7 +61,7 @@ class PostSetMaintainer < ApplicationRecord
     r = Rails.application.routes.url_helpers
     self.status = "approved"
     save
-    Dmail.create_automated(
+    PrivateMessage.create_automated(
       to_id:         post_set.creator_id,
       title:         "#{user_name} accepted your invite to maintain #{post_set.name}",
       body:          "\"#{user_name}\":#{r.users_path(user_id)} approved your invite to maintain \"#{post_set.name}\":#{r.post_set_path(post_set)}.",
@@ -72,14 +72,14 @@ class PostSetMaintainer < ApplicationRecord
   def deny!
     r = Rails.application.routes.url_helpers
     if status == "pending"
-      Dmail.create_automated(
+      PrivateMessage.create_automated(
         to_id:         post_set.creator_id,
         title:         "#{user_name} declined your invite to maintain #{post_set.name}",
         body:          "\"#{user_name}\":#{r.users_path(user_id)} denied your invite to maintain \"#{post_set.name}\":#{r.post_set_path(post_set)}.",
         respond_to_id: user_id,
       )
     elsif status == "approved"
-      Dmail.create_automated(
+      PrivateMessage.create_automated(
         to_id:         post_set.creator_id,
         title:         "#{user_name} removed themselves as a maintainer of #{post_set.name}",
         body:          "\"#{user_name}\":#{r.users_path(user_id)} removed themselves as a maintainer of \"#{post_set.name}\":#{r.post_set_path(post_set)}.",
@@ -92,14 +92,14 @@ class PostSetMaintainer < ApplicationRecord
   def block!
     r = Rails.application.routes.url_helpers
     if status == "approved"
-      Dmail.create_automated(
+      PrivateMessage.create_automated(
         to_id:         post_set.creator_id,
         title:         "#{user_name} removed themselves as a maintainer of #{post_set.name}",
         body:          "\"#{user_name}\":#{r.users_path(user_id)} removed themselves as a maintainer of \"#{post_set.name}\":#{r.post_set_path(post_set)} and blocked all future invites.",
         respond_to_id: user_id,
       )
     elsif status == "pending"
-      Dmail.create_automated(
+      PrivateMessage.create_automated(
         to_id:         post_set.creator_id,
         title:         "#{user_name} denied your invite to maintain #{post_set.name}",
         body:          "\"#{user_name}\":#{r.users_path(user_id)} denied your invite to maintain \"#{post_set.name}\":#{r.post_set_path(post_set)} and blocked all future invites.",

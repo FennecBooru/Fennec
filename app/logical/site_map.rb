@@ -185,7 +185,7 @@ module SiteMap
     link("Home", visible: logged_in)                           { home_users_path }
     link("Profile", visible: logged_in)                        { |user| user_path(user) }
     link("Settings", visible: logged_in)                       { settings_users_path }
-    link("Messages", policy: Dmail)                            { dmails_path }
+    link("Messages", policy: PrivateMessage) { private_messages_path }
     link("Notifications", policy: Notification)                { notifications_path }
     link("Followed Tags", policy: Tag, action: :followed?)     { followed_tags_path }
     link("Events", policy: UserEvent)                          { user_events_path }
@@ -194,7 +194,7 @@ module SiteMap
     link("Blocked Users", visible: logged_in)                  { |user| user_blocks_path(user) }
     link("API Keys", policy: ApiKey, feature: :api_keys)       { |user| user_api_keys_path(user) }
     link("Passkeys", visible: logged_in)                       { user_passkeys_path }
-    link("DMail Filter", visible: logged_in)                   { users_dmail_filter_path }
+    link(-> { "#{PrivateMessages.singular} Filter" }, visible: logged_in) { users_private_message_filter_path }
     link("Email Notifications", visible: logged_in_with_email) { users_email_notification_path }
     link("Change Email", visible: logged_in_with_email)        { new_users_email_change_path }
     link("Name Change Request", visible: logged_in)            { new_user_name_change_request_path }

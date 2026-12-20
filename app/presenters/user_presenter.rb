@@ -56,8 +56,8 @@ class UserPresenter < ApplicationPresenter
         permissions << "no tag change request voting"
       end
 
-      if user.allow_dmail_api?
-        permissions << "allow creating dmails with api"
+      if user.allow_private_message_api?
+        permissions << "allow creating #{PrivateMessages.plural.downcase} with api"
       end
 
       if user.can_manage_oauth_applications?

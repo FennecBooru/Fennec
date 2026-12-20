@@ -1,10 +1,10 @@
-div#c-dmails {
+div#c-private-messages {
   tr[data-is-read=false][data-is-recipient=true] {
     font-weight: bold;
     background-color: var(--color-section-lighten-10);
   }
 
-  .dmail-messages {
+  .private-message-messages {
     list-style: none;
     margin: 0 0 1em;
     padding: 0;
@@ -12,7 +12,7 @@ div#c-dmails {
     flex-direction: column;
     gap: 0.75em;
 
-    .dmail-message {
+    .private-message-message {
       border-radius: 8px;
       padding: 0.5em 0.75em;
       background: var(--color-section-darken-5);
@@ -26,13 +26,13 @@ div#c-dmails {
       }
     }
 
-    .dmail-message-meta {
+    .private-message-message-meta {
       font-size: 0.85em;
       opacity: 0.75;
       margin-bottom: 0.25em;
     }
 
-    .dmail-message-body {
+    .private-message-message-body {
       word-break: break-word;
     }
   }

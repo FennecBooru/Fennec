@@ -149,8 +149,8 @@ module Feature
   define(:tickets, staff_access: true, throttles: %i[ticket])
   define(:upload_whitelist)
   define(:uploader_verification, metatags: %w[artverified])
-  # only covers messages between members, see User#can_dmail?
-  define(:user_dmails)
+  # only covers messages between members, see User#can_private_message?
+  define(:user_private_messages)
   define(:user_feedback, user_attributes: %i[positive_feedback_count neutral_feedback_count negative_feedback_count])
   define(:view_tracking)
   # the static and help pages are wiki pages, staff still need to edit them

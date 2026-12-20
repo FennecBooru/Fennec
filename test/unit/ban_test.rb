@@ -98,7 +98,7 @@ class BanTest < ActiveSupport::TestCase
     context("against a user with privilege flags") do
       setup do
         @admin = create(:admin_user)
-        @user = create(:trusted_user, can_approve_posts: true, unrestricted_uploads: true, can_upload_in_progress: true, can_manage_aibur: true, allow_dmail_api: true, can_manage_oauth_applications: true, no_flagging: true, no_replacements: true)
+        @user = create(:trusted_user, can_approve_posts: true, unrestricted_uploads: true, can_upload_in_progress: true, can_manage_aibur: true, allow_private_message_api: true, can_manage_oauth_applications: true, no_flagging: true, no_replacements: true)
       end
 
       should("remove the privileges and log it") do
@@ -110,7 +110,7 @@ class BanTest < ActiveSupport::TestCase
 
         assert_equal(@admin, log.creator)
         assert_equal([], log.added)
-        assert_same_elements(["approve posts", "unrestricted uploads", "upload in-progress posts", "manage tag change requests", "dmail creation api access", "oauth application management"], log.removed)
+        assert_same_elements(["approve posts", "unrestricted uploads", "upload in-progress posts", "manage tag change requests", "private message creation api access", "oauth application management"], log.removed)
       end
 
       should("keep restrictions") do

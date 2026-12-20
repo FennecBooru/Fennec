@@ -73,12 +73,20 @@ class DtextTest < ActiveSupport::TestCase
         assert_parse_id_link("comment #123", "comment #123", "dtext-comment-id-link", u(comment_path(id: 123)))
       end
 
-      should("parse dmail #") do
-        assert_parse_id_link("dmail #123", "dmail #123", "dtext-dmail-id-link", u(dmail_path(id: 123)))
+      should("parse message #, and dmail # from before") do
+        assert_parse_id_link("message #123", "message #123", "dtext-message-id-link", u(private_message_path(id: 123)))
+        assert_parse_id_link("dmail #123", "message #123", "dtext-message-id-link", u(private_message_path(id: 123)))
       end
 
-      should("parse dmail # with key") do
-        assert_parse_id_link("dmail #123/abc", "dmail #123", "dtext-dmail-id-link", u(dmail_path(id: 123, key: "abc")))
+      should("parse message # with key") do
+        assert_parse_id_link("message #123/abc", "message #123", "dtext-message-id-link", u(private_message_path(id: 123, key: "abc")))
+      end
+
+      should("show message # as what they're called") do
+        assert_match(%r{>DMail #123</a>}, DTextHelper.parse("message #123")[:dtext])
+        stub_admin_config(:private_message_name, "Letter")
+
+        assert_match(%r{>Letter #123</a>}, DTextHelper.parse("dmail #123")[:dtext])
       end
 
       should("parse pool #") do

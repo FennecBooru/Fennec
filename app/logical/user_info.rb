@@ -34,8 +34,8 @@ class UserInfo
         r.comments_path(search: { creator_id: user.id }, group_by: "comment")
       when :comment_vote
         r.url_for(controller: "comments/votes", action: :index, search: { user_id: user.id })
-      when :dmail, :dmail_day, :dmail_minute, :dmail_restricted
-        r.dmails_path(search: { from_id: user.id })
+      when :private_message, :private_message_day, :private_message_minute, :private_message_restricted
+        r.private_messages_path(search: { from_id: user.id })
       when :forum_post
         r.forum_posts_path(search: { creator_id: user.id })
       when :forum_vote

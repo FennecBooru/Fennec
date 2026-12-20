@@ -108,7 +108,7 @@ struct DTextOptions {
   // If false, ignore #qtags
   bool f_qtags = false;
 
-  // If set, convert relative URLs to absolute URLs (used for sending dmails).
+  // If set, convert relative URLs to absolute URLs (used for sending messages).
   std::string base_url;
 
   // Links to this domain are considered internal URLs, rather than external URLs (used so links to https://danbooru.donmai.us don't get marked as external).
@@ -217,7 +217,7 @@ public:
   void append_character_link(const std::string_view prefix, const std::string_view name, const std::string_view title, const std::string_view suffix);
   void append_internal_anchor_link(const std::string_view prefix, const std::string_view anchor, const std::string_view title, const std::string_view suffix); 
   void append_paged_link(const char *title, const std::string_view id, const char *tag, const char *href, const char *param, const std::string_view page);
-  void append_dmail_key_link(const std::string_view dmail_id, const std::string_view dmail_key);
+  void append_message_key_link(const std::string_view message_id, const std::string_view message_key);
   void append_post_changes_version_link(const std::string_view post_id, const std::string_view version);
   void append_code_fence(const std::string_view code, const std::string_view language);
   void append_inline_code(const std::string_view language = {});

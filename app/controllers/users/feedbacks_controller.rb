@@ -38,7 +38,7 @@ module Users
       params_update = permitted_attributes(@user_feedback)
 
       @user_feedback.update_with_current(:updater, params_update)
-      not_changed = params_update[:send_update_dmail].to_s.truthy? && !@user_feedback.saved_change_to_body?
+      not_changed = params_update[:send_update_private_message].to_s.truthy? && !@user_feedback.saved_change_to_body?
       notice("Not sending update, body not changed") if not_changed
       respond_with(@user_feedback)
     end

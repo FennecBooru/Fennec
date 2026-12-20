@@ -1456,7 +1456,8 @@ class DTextTest < Minitest::Test
     assert_parse_id_link("dtext-mod-action-id-link", "/mod_actions/1234", "mod action #1234")
     assert_parse_id_link("dtext-user-feedback-id-link", "/users/feedbacks/1234", "record #1234")
     assert_parse_id_link("dtext-wiki-page-id-link", "/wiki/1234", "wiki #1234")
-    assert_parse_id_link("dtext-dmail-id-link", "/dmails/1234", "dmail #1234")
+    assert_parse_id_link("dtext-message-id-link", "/messages/1234", "message #1234")
+    assert_parse_id_link("dtext-message-id-link", "/messages/1234", "dmail #1234", text: "message #1234")
     assert_parse_id_link("dtext-set-id-link", "/post_sets/1234", "set #1234")
     assert_parse_id_link("dtext-ticket-id-link", "/tickets/1234", "ticket #1234")
     assert_parse_id_link("dtext-avoid-posting-id-link", "/avoid_postings/1234", "avoid posting #1234")
@@ -1476,9 +1477,10 @@ class DTextTest < Minitest::Test
     assert_parse("<p>◼️船乗りの恋人1pixiv #64368055の続きです。</p>", "◼️船乗りの恋人1pixiv #64368055の続きです。")
   end
 
-  def test_dmail_key_id_link
-    assert_parse(%{<p><a class="dtext-link dtext-id-link dtext-dmail-id-link" href="/dmails/1234?key=abc%3D%3D--DEF123">dmail #1234</a></p>}, "dmail #1234/abc==--DEF123")
-    assert_parse(%{<p><a class="dtext-link dtext-id-link dtext-dmail-id-link" href="http://danbooru.donmai.us/dmails/1234?key=abc%3D%3D--DEF123">dmail #1234</a></p>}, "dmail #1234/abc==--DEF123", base_url: "http://danbooru.donmai.us")
+  def test_message_key_id_link
+    assert_parse(%{<p><a class="dtext-link dtext-id-link dtext-message-id-link" href="/messages/1234?key=abc%3D%3D--DEF123">message #1234</a></p>}, "message #1234/abc==--DEF123")
+    assert_parse(%{<p><a class="dtext-link dtext-id-link dtext-message-id-link" href="http://danbooru.donmai.us/messages/1234?key=abc%3D%3D--DEF123">message #1234</a></p>}, "message #1234/abc==--DEF123", base_url: "http://danbooru.donmai.us")
+    assert_parse(%{<p><a class="dtext-link dtext-id-link dtext-message-id-link" href="/messages/1234?key=abc">message #1234</a></p>}, "dmail #1234/abc")
   end
 
   def test_boundary_exploit

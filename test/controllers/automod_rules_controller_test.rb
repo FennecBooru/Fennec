@@ -33,13 +33,13 @@ class AutomodRulesControllerTest < ActionDispatch::IntegrationTest
 
     context("edit action") do
       should("keep targets that aren't shown") do
-        @rule.update!(targets: %w[comments dmails])
+        @rule.update!(targets: %w[comments private_messages])
         stub_admin_config(:enable_comments, false)
         get_auth(edit_automod_rule_path(@rule), @admin)
 
         assert_select("input[type=checkbox][value=comments]", count: 0)
         assert_select("input[type=hidden][value=comments]", count: 1)
-        assert_select("input[type=checkbox][value=dmails][checked]", count: 1)
+        assert_select("input[type=checkbox][value=private_messages][checked]", count: 1)
       end
 
       context("access control") do
@@ -76,13 +76,13 @@ class AutomodRulesControllerTest < ActionDispatch::IntegrationTest
 
     context("update action") do
       should("work") do
-        put_auth(automod_rule_path(@rule), @admin, params: { automod_rule: { regex: "xyz", enabled: "0", targets: %w[dmails] } })
+        put_auth(automod_rule_path(@rule), @admin, params: { automod_rule: { regex: "xyz", enabled: "0", targets: %w[private_messages] } })
 
         @rule.reload
 
         assert_equal("xyz", @rule.regex)
         assert_not(@rule.enabled?)
-        assert_equal(%w[dmails], @rule.targets)
+        assert_equal(%w[private_messages], @rule.targets)
       end
 
       context("access control") do

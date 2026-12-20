@@ -11,10 +11,10 @@
     <% if @user.id == CurrentUser.user.id %>
       <%= subnav_link_to("Settings", settings_users_path) %>
       <%= subnav_link_to("Profile", user_path(CurrentUser.user)) %>
-      <%= subnav_link_to("Messages #{unread_dmails(CurrentUser.user)}", all_dmails_path) %>
+      <%= subnav_link_to("Messages #{unread_private_messages(CurrentUser.user)}", all_private_messages_path) %>
       <%= subnav_link_to("Blocked Users", user_blocks_path(CurrentUser.user)) %>
     <% else %>
-      <%= subnav_link_to_if(CurrentUser.user.can_dmail?(@user), "Send message", new_dmail_path(dmail: { to_id: @user.id })) %>
+      <%= subnav_link_to_if(CurrentUser.user.can_private_message?(@user), "Send message", new_private_message_path(private_message: { to_id: @user.id })) %>
       <% if Feature.enabled?(:tickets) %>
         <%= subnav_link_to("Report", model_new_ticket_path(model: @user, ticket: { report_type: "report" })) %>
         <%= subnav_link_to("Commend", model_new_ticket_path(model: @user, ticket: { report_type: "commendation" })) %>

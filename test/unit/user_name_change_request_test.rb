@@ -18,8 +18,8 @@ class UserNameChangeRequestTest < ActiveSupport::TestCase
         )
       end
 
-      should("create a dmail") do
-        assert_difference(-> { Dmail.count }, 1) do
+      should("create a private message") do
+        assert_difference(-> { PrivateMessage.count }, 1) do
           @change_request.approve!
         end
       end

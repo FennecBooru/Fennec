@@ -18,10 +18,10 @@ class TicketTypeTest < ActiveSupport::TestCase
 
       assert_predicate(Ticket.new(model: model, creator: user).bot_target_name, :present?, type)
     end
-    dmail = create(:dmail, from: user, to: create(:user))
+    private_message = create(:private_message, from: user, to: create(:user))
 
     assert_equal(user.name, Ticket.new(model: user).bot_target_name)
-    assert_equal(user.name, Ticket.new(model: dmail).bot_target_name)
+    assert_equal(user.name, Ticket.new(model: private_message).bot_target_name)
   end
 
   context("Defining a ticket type") do

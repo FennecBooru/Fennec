@@ -241,7 +241,7 @@ id = digit+ >mark_a1 %mark_a2;
 alnum_id = alnum+ >mark_a1 %mark_a2;
 page = digit+ >mark_b1 %mark_b2;
 version = digit+ >mark_b1 %mark_b2;
-dmail_key = (alnum | '=' | '-')+ >mark_b1 %mark_b2;
+message_key = (alnum | '=' | '-')+ >mark_b1 %mark_b2;
 
 header_id = (alnum | [_/#!:&\-])+; # XXX '/', '#', '!', ':', and '&' are grandfathered in for old wiki versions.
 header = 'h'i [123456] >mark_a1 %mark_a2 '.' >mark_b1 >mark_b2 ws*;
@@ -367,8 +367,8 @@ inline := |*
   'forum 'i? 'topic #'i id '/p'i page          => { append_paged_link("topic #", { a1, a2 }, "<a class=\"dtext-link dtext-id-link dtext-forum-topic-id-link\" href=\"", "/forums/topics/", "?page=", { b1, b2 }); };
   'forum 'i? 'category #'i id                  => { append_id_link("category", "forum-category", "/forums/categories/", { a1, a2 }); };
   'comment #'i id                              => { append_id_link("comment", "comment", "/comments/", { a1, a2 }); };
-  'dmail #'i id                                => { append_id_link("dmail", "dmail", "/dmails/", { a1, a2 }); };
-  'dmail #'i id '/' dmail_key                  => { append_dmail_key_link({ a1, a2 }, { b1, b2 }); };
+  ('message'i | 'dmail'i) ' #' id              => { append_id_link("message", "message", "/messages/", { a1, a2 }); };
+  ('message'i | 'dmail'i) ' #' id '/' message_key => { append_message_key_link({ a1, a2 }, { b1, b2 }); };
   'pool #'i id                                 => { append_id_link("pool", "pool", "/pools/", { a1, a2 }); };
   'user #'i id                                 => { append_id_link("user", "user", "/users/", { a1, a2 }); };
   'artist #'i id                               => { append_id_link("artist", "artist", "/artists/", { a1, a2 }); };
@@ -1368,15 +1368,15 @@ void StateMachine::append_paged_link(const char * title, const std::string_view 
   append(")</a>");
 }
 
-void StateMachine::append_dmail_key_link(const std::string_view dmail_id, const std::string_view dmail_key) {
-  append("<a class=\"dtext-link dtext-id-link dtext-dmail-id-link\" href=\"");
-  append_relative_url("/dmails/");
-  append(dmail_id);
+void StateMachine::append_message_key_link(const std::string_view message_id, const std::string_view message_key) {
+  append("<a class=\"dtext-link dtext-id-link dtext-message-id-link\" href=\"");
+  append_relative_url("/messages/");
+  append(message_id);
   append("?key=");
-  append_uri_escaped(dmail_key);
+  append_uri_escaped(message_key);
   append("\">");
-  append("dmail #");
-  append(dmail_id);
+  append("message #");
+  append(message_id);
   append("</a>");
 }
 

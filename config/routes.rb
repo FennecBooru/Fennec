@@ -112,7 +112,7 @@ Rails.application.routes.draw do
     resource(:login_reminder, only: %i[new create])
     resource(:deletion, only: %i[show destroy])
     resource(:email_change, only: %i[new create])
-    resource(:dmail_filter, only: %i[show edit update])
+    resource(:private_message_filter, path: "message_filter", only: %i[show edit update])
   end
 
   resources(:avoid_postings, constraints: id_name_constraint) do
@@ -209,7 +209,11 @@ Rails.application.routes.draw do
     end
   end
   resources(:db_exports, only: %i[index])
-  resources(:dmails, only: %i[new create index show destroy]) do
+  # what they were before
+  { "/dmails" => "/messages", "/users/dmail_filter" => "/users/message_filter" }.each do |from, to|
+    get("#{from}(*rest)", to: redirect { |params, req| "#{to}#{params[:rest]}#{"?#{req.query_string}" if req.query_string.present?}" }, as: nil, format: false)
+  end
+  resources(:private_messages, path: "messages", only: %i[new create index show destroy]) do
     member do
       put(:mark_as_read)
       put(:mark_as_unread)

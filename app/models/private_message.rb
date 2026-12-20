@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-class Dmail < ApplicationRecord
+class PrivateMessage < ApplicationRecord
   normalizes(:body, with: ->(body) { body.gsub("\r\n", "\n") })
   validates(:title, :body, presence: { on: :create })
   validates(:title, length: { minimum: 1, maximum: 250 })
-  validates(:body, length: { minimum: 1, maximum: -> { AdminConfig.instance.dmail_max_size } })
-  validate(:recipient_accepts_dmails, on: :create)
+  validates(:body, length: { minimum: 1, maximum: -> { AdminConfig.instance.private_message_max_size } })
+  validate(:recipient_accepts_private_messages, on: :create)
   validate(:user_not_limited, on: :create)
   validate(:user_can_send_to, on: :create)
   validate(:parent_is_own_conversation, on: :create)
@@ -15,15 +15,15 @@ class Dmail < ApplicationRecord
   belongs_to_user(:from, ip: true)
   belongs_to_user(:respond_to, optional: true)
   resolvable(:updater)
-  belongs_to(:parent, class_name: "Dmail", optional: true)
-  has_many(:replies, -> { order(created_at: :asc) }, class_name: "Dmail", foreign_key: "parent_id", inverse_of: :parent)
+  belongs_to(:parent, class_name: "PrivateMessage", optional: true)
+  has_many(:replies, -> { order(created_at: :asc) }, class_name: "PrivateMessage", foreign_key: "parent_id", inverse_of: :parent)
   has_many(:tickets, as: :model)
   has_one(:spam_ticket, -> { spam }, class_name: "Ticket", as: :model)
 
   before_create(:auto_report_spam)
   before_create(:auto_read_if_filtered)
   after_create(:update_recipient)
-  after_commit(-> { AutomodRule.check_later(self, %i[dmails], from) }, on: :create)
+  after_commit(-> { AutomodRule.check_later(self, %i[private_messages], from) }, on: :create)
   after_commit(:send_email, on: :create, unless: :no_email_notification)
 
   attr_accessor(:bypass_limits, :no_email_notification, :original)
@@ -55,27 +55,27 @@ class Dmail < ApplicationRecord
 
     module ClassMethods
       def create_automated(params)
-        Dmail.create(from: User.system, **params)
+        PrivateMessage.create(from: User.system, **params)
       end
 
       def create_automated!(...)
-        create_automated(...).tap do |dmail|
-          raise(ActiveRecord::RecordInvalid, dmail) if dmail.errors.any?
+        create_automated(...).tap do |private_message|
+          raise(ActiveRecord::RecordInvalid, private_message) if private_message.errors.any?
         end
       end
     end
 
     def build_response(options = {})
-      Dmail.new do |dmail|
+      PrivateMessage.new do |private_message|
         if title =~ /Re:/
-          dmail.title = title
+          private_message.title = title
         else
-          dmail.title = "Re: #{title}"
+          private_message.title = "Re: #{title}"
         end
-        dmail.original = self
-        dmail.parent_id = id
-        dmail.to_id = respond_to_id || from_id unless options[:forward]
-        dmail.from_id = to_id
+        private_message.original = self
+        private_message.parent_id = id
+        private_message.to_id = respond_to_id || from_id unless options[:forward]
+        private_message.from_id = to_id
       end
     end
   end
@@ -118,20 +118,20 @@ class Dmail < ApplicationRecord
 
     # different throttle for restricted users, no newbie restriction & much more restrictive total limit
     if from.is_pending?
-      allowed = from.can_dmail_restricted_with_reason
+      allowed = from.can_private_message_restricted_with_reason
       errors.add(:base, "You #{User.throttle_reason(allowed, 'daily')}.") if allowed != true
     else
-      allowed = from.can_dmail_with_reason
+      allowed = from.can_private_message_with_reason
       if allowed != true
         errors.add(:base, "Sender #{User.throttle_reason(allowed)}")
         return
       end
-      minute_allowed = from.can_dmail_minute_with_reason
+      minute_allowed = from.can_private_message_minute_with_reason
       if minute_allowed != true
         errors.add(:base, "Please wait a bit before trying to send again")
         return
       end
-      day_allowed = from.can_dmail_day_with_reason
+      day_allowed = from.can_private_message_day_with_reason
       if day_allowed != true
         errors.add(:base, "Sender #{User.throttle_reason(day_allowed, 'daily')}")
         nil
@@ -148,7 +148,7 @@ class Dmail < ApplicationRecord
     true
   end
 
-  def recipient_accepts_dmails
+  def recipient_accepts_private_messages
     unless to
       errors.add(:to_name, "not found")
       return false
@@ -156,27 +156,27 @@ class Dmail < ApplicationRecord
     return true if User.system.is?(from_id)
     return true if from.is_janitor?
     # ticket replies are sent as the user, but aren't a message they wrote
-    unless bypass_limits || from.can_dmail?(to)
+    unless bypass_limits || from.can_private_message?(to)
       errors.add(:to_name, "is not a valid recipient. You may only message staff")
       return false
     end
-    if to.disable_user_dmails?
-      errors.add(:to_name, "has disabled DMails")
+    if to.disable_private_messages?
+      errors.add(:to_name, "has disabled #{PrivateMessages.plural}")
       return false
     end
-    if from.disable_user_dmails? && !to.is_janitor?
-      errors.add(:to_name, "is not a valid recipient while blocking DMails from others. You may only message janitors and above")
+    if from.disable_private_messages? && !to.is_janitor?
+      errors.add(:to_name, "is not a valid recipient while blocking #{PrivateMessages.plural} from others. You may only message janitors and above")
       return false
     end
     if to.is_blocking_messages_from?(from)
-      errors.add(:to_name, "does not wish to receive DMails from you")
+      errors.add(:to_name, "does not wish to receive #{PrivateMessages.plural} from you")
       false
     end
   end
 
   # parent_id is client-suppliable (the reply form round-trips it through a hidden field), so
-  # without this a tampered value could chain onto an arbitrary dmail the sender was never party
-  # to - both fabricating a reply chain and leaking that dmail's content to anyone who later views
+  # without this a tampered value could chain onto an arbitrary private message the sender was never party
+  # to - both fabricating a reply chain and leaking that private message's content to anyone who later views
   # this one's thread_ancestors. Requiring the sender to have actually received the parent (i.e.
   # they could legitimately reply to or forward it) closes both holes.
   def parent_is_own_conversation
@@ -186,20 +186,20 @@ class Dmail < ApplicationRecord
 
   def send_email
     if Fennec.config.enable_email? && to.receive_email_notifications? && to.email =~ /@/
-      UserMailer.dmail_notice(self).deliver_now
+      UserMailer.private_message_notice(self).deliver_now
     end
   end
 
   def mark_as_read!(user)
     update(is_read: true, updater: user)
-    to.update(unread_dmail_count: to.received_dmails.unread.where(is_deleted_by_recipient: false).count)
-    to.notifications.unread.where(category: "dmail").and(to.notifications.where("data->>'dmail_id' = ?", id.to_s)).each { |n| n.mark_as_read!(user) }
+    to.update(unread_private_message_count: to.received_private_messages.unread.where(is_deleted_by_recipient: false).count)
+    to.notifications.unread.where(category: "private_message").and(to.notifications.where("data->>'private_message_id' = ?", id.to_s)).each { |n| n.mark_as_read!(user) }
   end
 
   def mark_as_unread!(user)
     update(is_read: false, updater: user)
-    to.update(unread_dmail_count: to.received_dmails.unread.where(is_deleted_by_recipient: false).count)
-    to.notifications.read.where(category: "dmail").and(to.notifications.where("data->>'dmail_id' = ?", id.to_s)).each { |n| n.mark_as_unread!(user) }
+    to.update(unread_private_message_count: to.received_private_messages.unread.where(is_deleted_by_recipient: false).count)
+    to.notifications.read.where(category: "private_message").and(to.notifications.where("data->>'private_message_id' = ?", id.to_s)).each { |n| n.mark_as_unread!(user) }
   end
 
   def is_automated?
@@ -244,14 +244,14 @@ class Dmail < ApplicationRecord
   end
 
   # "filtered" means filtered by the viewing user's own filter, whichever side of the
-  # conversation they're on (matches the old owner.dmail_filter check, since owner used to always
+  # conversation they're on (matches the old owner.private_message_filter check, since owner used to always
   # be whichever party a given copy's row belonged to).
   def filtered?(user)
-    user.dmail_filter.try(:filtered?, self) || false
+    user.private_message_filter.try(:filtered?, self) || false
   end
 
   def auto_read_if_filtered
-    if to.dmail_filter.try(:filtered?, self)
+    if to.private_message_filter.try(:filtered?, self)
       self.is_read = true
     end
   end
@@ -280,8 +280,8 @@ class Dmail < ApplicationRecord
 
   def update_recipient
     if !is_deleted_by_recipient? && !is_read?
-      to.update(unread_dmail_count: to.received_dmails.unread.where(is_deleted_by_recipient: false).count)
-      to.notifications.create!(category: "dmail", data: { user_id: from_id, dmail_id: id, dmail_title: title })
+      to.update(unread_private_message_count: to.received_private_messages.unread.where(is_deleted_by_recipient: false).count)
+      to.notifications.create!(category: "private_message", data: { user_id: from_id, private_message_id: id, private_message_title: title })
     end
   end
 
@@ -293,7 +293,7 @@ class Dmail < ApplicationRecord
   end
 
   # apionly_* methods are the exposed-via-API pattern for a computed value (see api_attributes in
-  # DmailPolicy) - is_deleted_by_sender/is_deleted_by_recipient are per-party, so what "is_deleted"
+  # PrivateMessagePolicy) - is_deleted_by_sender/is_deleted_by_recipient are per-party, so what "is_deleted"
   # means depends on who's asking. CurrentUser.user, not an argument, since serializable_hash calls
   # methods with no arguments.
   def apionly_is_deleted?
@@ -304,7 +304,7 @@ class Dmail < ApplicationRecord
     end
   end
 
-  # Drives the unread-row bold styling (dmails.scss) - is_read now means "has the recipient read
+  # Drives the unread-row bold styling (private messages.scss) - is_read now means "has the recipient read
   # this", so it can be false for a message sitting in the *sender's* own Sent folder (the
   # recipient just hasn't read it yet), which isn't something the sender's own view should bold.
   def apionly_is_recipient?

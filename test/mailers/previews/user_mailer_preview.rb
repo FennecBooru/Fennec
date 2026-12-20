@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 class UserMailerPreview < ActionMailer::Preview
-  def dmail_notice
-    dmail = User.admins.first.received_dmails.first
-    UserMailer.dmail_notice(dmail)
+  def private_message_notice
+    private_message = User.admins.first.received_private_messages.first
+    UserMailer.private_message_notice(private_message)
   end
 
   def forum_notice

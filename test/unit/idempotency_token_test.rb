@@ -45,7 +45,7 @@ class IdempotencyTokenTest < ActiveSupport::TestCase
       end
 
       should("not allow consuming for another resource type") do
-        error = assert_raises(IdempotencyToken::Error) { @token.consume!("Dmail") }
+        error = assert_raises(IdempotencyToken::Error) { @token.consume!("PrivateMessage") }
 
         assert_equal("idempotency token was not issued for this resource type", error.message)
         assert_nil(@token.reload.consumed_at)

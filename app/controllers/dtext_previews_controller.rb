@@ -5,7 +5,7 @@ class DtextPreviewsController < ApplicationController
   MAX_OUTPUT_BYTES = 2.megabytes
   # previews can be for any of these, so the largest one is the limit
   SIZE_SETTINGS = %i[
-    comment_max_size dmail_max_size forum_post_max_size note_max_size pool_description_max_size
+    comment_max_size private_message_max_size forum_post_max_size note_max_size pool_description_max_size
     post_description_max_size ticket_max_size user_about_max_size wiki_page_max_size
     user_feedback_max_size news_update_max_size post_flag_note_max_size
   ].freeze

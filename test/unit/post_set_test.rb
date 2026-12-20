@@ -168,25 +168,25 @@ class PostSetTest < ActiveSupport::TestCase
           should("have its posts editable by the maintainer") { assert(@set.can_edit_posts?(@other)) }
           should("not have its settings editable by the maintainer") { assert_not(@set.can_edit_settings?(@other)) }
 
-          should("dmail the maintainer when made private") do
+          should("message the maintainer when made private") do
             travel(25.hours) do
-              assert_difference(-> { Dmail.where(to_id: @other.id, title: "A set you maintain was made private").count }, 1) do
+              assert_difference(-> { PrivateMessage.where(to_id: @other.id, title: "A set you maintain was made private").count }, 1) do
                 @set.update_with!(@owner, is_public: false)
               end
             end
           end
 
-          should("dmail the maintainer when deleted") do
-            assert_difference(-> { Dmail.where(to_id: @other.id, title: "A set you maintain was deleted").count }, 1) do
+          should("message the maintainer when deleted") do
+            assert_difference(-> { PrivateMessage.where(to_id: @other.id, title: "A set you maintain was deleted").count }, 1) do
               @set.destroy_with!(@owner)
             end
           end
 
-          should("dmail the maintainer when made public again") do
+          should("message the maintainer when made public again") do
             travel(25.hours) { @set.update_with!(@owner, is_public: false) }
 
             travel(50.hours) do
-              assert_difference(-> { Dmail.where(to_id: @other.id, title: "A private set you had maintained was made public again").count }, 1) do
+              assert_difference(-> { PrivateMessage.where(to_id: @other.id, title: "A private set you had maintained was made public again").count }, 1) do
                 @set.update_with!(@owner, is_public: true)
               end
             end

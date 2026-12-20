@@ -1,0 +1,112 @@
+<div class="private_message">
+  <h1>Show Message</h1>
+  <h2><%= @private_message.title %></h2>
+
+  <ul style="margin-bottom: 1em;">
+    <li><strong>Sender</strong>: <%= link_to_user(@private_message.from) %></li>
+    <li><strong>Recipient</strong>: <%= link_to_user(@private_message.to) %></li>
+    <li><strong>Date</strong>: <%= compact_time(@private_message.created_at) %></li>
+    <% if private_message_reference_source(@private_message).present? %>
+      <li><strong>Source</strong>: <%= private_message_reference_source(@private_message) %></li>
+    <% end %>
+    <% if policy(@private_message).can_see_ip_addr? %>
+      <li><strong>Sender IP</strong>: <%= link_to_ip(@private_message.from_ip_addr) %></li>
+    <% end %>
+    <% if CurrentUser.user.is_moderator? && @private_message.is_spam? %>
+      <li><strong>Marked As Spam</strong></li>
+    <% end %>
+  </ul>
+
+  <h3>Conversation</h3>
+  <ul class="private-message-messages">
+    <%= render(partial: "private_messages/message", collection: @private_message.thread_ancestors, as: :private_message, locals: { current: false }) %>
+    <%= render(partial: "private_messages/message", locals: { private_message: @private_message, current: true }) %>
+  </ul>
+
+  <% if @private_message.is_automated? %>
+    <p class="info">
+      This is an automated message.
+      <% if @private_message.respond_to_id.present? %>
+        Responses will be sent to <%= link_to(User.id_to_name(@private_message.respond_to_id), user_path(@private_message.respond_to)) %>.
+      <% else %>
+        Responses will not be seen.
+      <% end %>
+      If you have any questions either message a moderator or ask in the forum.
+    </p>
+  <% end %>
+
+  <p>
+    <% if @private_message.to_id == CurrentUser.user.id %>
+      <%= link_to_if((!@private_message.is_automated? || @private_message.respond_to_id.present?) && CurrentUser.user.can_private_message?(@private_message.respond_to || @private_message.from), "Respond", new_private_message_path(respond_to_id: @private_message)) %>
+      | <%= link_to("Forward", new_private_message_path(respond_to_id: @private_message, forward: true)) %>
+    <% end %>
+    | <%= link_to("Share", private_message_url(@private_message, key: @private_message.key), id: "share-private-message-link") %>
+    | <%= link_to_unless(@private_message.is_automated?, "Filter messages like these", edit_users_private_message_filter_path(private_message_id: @private_message.id)) %>
+    <% if @private_message.involves?(CurrentUser.user) %>
+      | <%= link_to("Delete", private_message_path(@private_message), method: :delete, data: { confirm: "Are you sure you want to delete this #{PrivateMessages.singular}?" }) %>
+      <% if @private_message.to_id == CurrentUser.user.id %>
+        | <%= link_to("Mark as unread", mark_as_unread_private_message_path(@private_message), method: :put, data: { confirm: "Are you sure you want to mark this #{PrivateMessages.singular} as unread?" }) %>
+        | <%= link_to_unless(@private_message.is_automated?, "Block sender", new_user_block_path(@private_message.to, user_block: { target_id: @private_message.from_id })) %>
+        | <%= link_to_if((!@private_message.is_automated? || @private_message.respond_to_id.present?) && TicketPolicy.new(CurrentUser.user, @private_message).create?, "Report", model_new_ticket_path(model: @private_message)) %>
+      <% end %>
+    <% end %>
+    <% if CurrentUser.user.is_moderator? %>
+      <% if @private_message.is_spam? %>
+        | <%= link_to("Mark Not Spam", mark_not_spam_private_message_path(@private_message), method: :put) %>
+      <% else %>
+        | <%= link_to("Mark Spam", mark_spam_private_message_path(@private_message), method: :put) %>
+      <% end %>
+    <% end %>
+  </p>
+
+  <% if @private_message.replies.any? %>
+    <h3>Replies</h3>
+    <ul>
+      <% @private_message.replies.each do |reply| %>
+        <li><%= link_to(reply.title, private_message_path(reply)) %> - <%= time_ago_in_words_tagged(reply.created_at) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>
+
+<div id="share-modal" style="display: none; text-align: center;">
+  <a href="javascript:void(0)" id="share-link" data-clipboard-action="copy" data-clipboard-target="#private-message-share-key"></a>
+
+  <p style="margin-top: 1rem;">This link can be shared with staff members to allow them to view this <%= PrivateMessages.singular %>.</p>
+  <span style="display: none;" id="private-message-share-key"><%= @private_message.key %></span>
+</div>
+
+<%= render("secondary_links") %>
+
+<%= content_for(:html_header) do %>
+  <% javascript_tag(nonce: true) do -%>
+    $(function() {
+      $("#share-private-message-link").on("click", function(e) {
+        e.preventDefault();
+        const url = $(this).attr("href");
+        const $dialog = $("#share-modal");
+        const $link = $($dialog.find("#share-link"))
+        $link.text(url);
+        $link.attr("href", url);
+        $dialog.dialog({
+          title: "Share #{PrivateMessages.singular}",
+          width: 550,
+          height: 200,
+          modal: true,
+          buttons: {
+            "Close": function() {
+              $(this).dialog("close");
+            },
+            "Copy": function() {
+              Fennec.Utility.copyToClipboard($link.attr("href"), "Link link copied to clipboard.");
+             }
+           }
+        });
+      });
+    });
+  <% end -%>
+<% end %>
+
+<% content_for(:page_title) do %>
+  Message - <%= @private_message.title %>
+<% end %>

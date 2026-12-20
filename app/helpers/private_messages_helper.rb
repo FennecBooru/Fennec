@@ -1,23 +1,23 @@
 # frozen_string_literal: true
 
-module DmailsHelper
-  def all_dmails_path(params = {})
-    dmails_path(folder: "all", **params)
+module PrivateMessagesHelper
+  def all_private_messages_path(params = {})
+    private_messages_path(folder: "all", **params)
   end
 
-  def sent_dmails_path(params = {})
-    dmails_path(folder: "sent", **params)
+  def sent_private_messages_path(params = {})
+    private_messages_path(folder: "sent", **params)
   end
 
-  def received_dmails_path(params = {})
-    dmails_path(folder: "received", **params)
+  def received_private_messages_path(params = {})
+    private_messages_path(folder: "received", **params)
   end
 
   # reference_data is deliberately unstructured (see db/migrate/*_add_reference_data_to_dmails.rb)
-  # so this only special-cases the sources that actually exist today - anything else (or a dmail
+  # so this only special-cases the sources that actually exist today - anything else (or a private_message
   # with no reference_data at all) renders nothing.
-  def dmail_reference_source(dmail)
-    data = dmail.reference_data
+  def private_message_reference_source(private_message)
+    data = private_message.reference_data
     return nil if data.blank?
     case data["type"]
     when "ticket"

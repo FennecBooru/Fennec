@@ -30,7 +30,7 @@ class EmailDisabledTest < ActionDispatch::IntegrationTest
 
     should("not send emails") do
       Users::LoginReminderMailer.notice(@user).deliver_now
-      create(:dmail, to: @user)
+      create(:private_message, to: @user)
 
       assert_empty(ActionMailer::Base.deliveries)
     end

@@ -76,7 +76,7 @@ class TicketsController < ApplicationController
       end
     end
 
-    @ticket.respond!(CurrentUser.user, message: message, force_dmail: ticket_params[:send_update_dmail].to_s.truthy?) if @ticket.errors.empty?
+    @ticket.respond!(CurrentUser.user, message: message, force_private_message: ticket_params[:send_update_private_message].to_s.truthy?) if @ticket.errors.empty?
 
     respond_with(@ticket)
   end

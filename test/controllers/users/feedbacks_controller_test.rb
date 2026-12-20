@@ -157,7 +157,7 @@ module Users
           assert_equal("feedback_create", Notification.last.category)
         end
 
-        should("send a new dmail") do
+        should("send a new private message") do
           assert_difference("Notification.count", 1) do
             put_auth(user_feedback_path(@user_feedback), @critic, params: { id: @user_feedback.id, user_feedback: { body: "changed", send_update_notification: true } })
           end

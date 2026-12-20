@@ -26,7 +26,7 @@ class UserPolicy < ApplicationPolicy
       password old_password password_confirmation
       comment_threshold default_image_size favorite_tags blacklisted_tags
       time_zone per_page custom_style
-    ] + UserPreference.names(:settable) + [{ dmail_filter_attributes: %i[id words] }]
+    ] + UserPreference.names(:settable) + [{ private_message_filter_attributes: %i[id words] }]
   end
 
   def permitted_attributes_for_create

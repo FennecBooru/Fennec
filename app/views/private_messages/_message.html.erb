@@ -1,0 +1,9 @@
+<%# locals: (private_message:, current: false) -%>
+
+<li class="private-message-message <%= "current" if current %>">
+  <div class="private-message-message-meta">
+    <%= link_to_user(private_message.from) %>
+    <%= link_to(time_ago_in_words_tagged(private_message.created_at), private_message_path(private_message)) %>
+  </div>
+  <div class="private-message-message-body dtext-container"><%= format_text(private_message.body) %></div>
+</li>

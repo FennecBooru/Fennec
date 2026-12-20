@@ -1,0 +1,19 @@
+<h1>New Message</h1>
+<% if @private_message.original&.respond_to_id.present? && @private_message.original.is_automated? %>
+  <p class="info">
+    This message is being sent to <%= link_to(User.id_to_name(@private_message.original.respond_to_id), @private_message.original.respond_to) %>, the user that initiated the automated <%= PrivateMessages.singular %>.
+  </p>
+<% end %>
+<% if @private_message.original.present? %>
+  <div class="private-message-parent-preview">
+    <p class="info">Replying to <%= link_to_user(@private_message.original.from) %>:</p>
+    <div class="dtext-container"><%= format_text(@private_message.original.body) %></div>
+  </div>
+<% end %>
+<%= render("form", private_message: @private_message) %>
+
+<%= render("secondary_links") %>
+
+<% content_for(:page_title) do %>
+  New Message
+<% end %>
