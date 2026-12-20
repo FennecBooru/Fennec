@@ -69,8 +69,12 @@
   </li>
   <% if Feature.enabled?(:favorites) %>
     <li>
-      Favorites: <span id="favcount-for-post-<%= post.id %>"><%= post.fav_count %></span>
-      <%= link_to("Show", favorites_post_path(post), style: ("display: none;" if post.fav_count == 0)) %>
+      <% if PostPresenter.show_counts? %>
+        Favorites: <span id="favcount-for-post-<%= post.id %>"><%= post.fav_count %></span>
+        <%= link_to("Show", favorites_post_path(post), style: ("display: none;" if post.fav_count == 0)) %>
+      <% else %>
+        Favorited: <span id="favcount-for-post-<%= post.id %>" data-count="<%= post.fav_count %>" data-labels="No,Yes"><%= post.fav_count > 0 ? "Yes" : "No" %></span>
+      <% end %>
     </li>
   <% end %>
   <% if Reports.enabled? %>

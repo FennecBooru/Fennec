@@ -70,6 +70,15 @@ module Fennec
     config(:archive_import_e621_user) { nil }
     config(:archive_import_e621_api_key) { nil }
 
+    # signs in everyone on these networks as the owner, for archives only you can reach
+    # behind a reverse proxy it has to send X-Forwarded-For, or everything comes from the proxy's address
+    config(:local_archive, :boolean) { false }
+    config(:local_archive_networks, :array) { %w[127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7] }
+    # also signs in requests that passed Cloudflare Access, for reaching it through a tunnel. The team domain is like
+    # example.cloudflareaccess.com, and the audience is the Application Audience (AUD) tag of the Access application
+    config(:local_archive_access_team_domain) { nil }
+    config(:local_archive_access_audience) { nil }
+
     # Deleted and replacement file urls are signed for nginx's secure_link. When disabled they aren't, so the
     # secure_link blocks need to be removed from the server config, and the secrets aren't needed
     config(:protect_files, :boolean) { true }
