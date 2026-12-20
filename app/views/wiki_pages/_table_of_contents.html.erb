@@ -1,0 +1,12 @@
+<%# locals: (entries:) -%>
+
+<% if entries.any? %>
+  <section id="wiki-page-toc">
+    <h1>Contents</h1>
+    <ul>
+      <% entries.each do |entry| %>
+        <li style="--toc-depth: <%= entry.depth.clamp(0, 6) %>"><%= link_to(entry.text, "##{entry.id}", title: entry.text) %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

@@ -1,0 +1,5 @@
+<%# locals: (wiki_page:) -%>
+
+<% if wiki_page.tag.present? %>
+  <button type="button" id="copy-wiki-title" data-title="<%= wiki_page.title %>" title="Copy tag to clipboard"><i class="fa-regular fa-copy"></i></button>
+<% end %>

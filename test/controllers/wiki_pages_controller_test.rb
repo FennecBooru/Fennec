@@ -68,6 +68,38 @@ class WikiPagesControllerTest < ActionDispatch::IntegrationTest
         assert_response(:success)
       end
 
+      should("list the headers") do
+        @wiki_page.update_columns(body: "h2. Some Header")
+        get(wiki_page_path(@wiki_page))
+
+        assert_select("#wiki-page-toc a[href='#dtext-some-header']", text: "Some Header")
+        assert_select("#wiki-page-body h2#dtext-some-header")
+      end
+
+      should("show featured posts") do
+        posts = create_list(:post, 2)
+        @wiki_page.update_columns(featured_posts: posts.map(&:id))
+        get(wiki_page_path(@wiki_page))
+
+        assert_select("#wiki-featured-posts:not(.wiki-featured-single) article", count: 2)
+
+        @wiki_page.update_columns(featured_posts: [posts.first.id])
+        get(wiki_page_path(@wiki_page))
+
+        assert_select("#wiki-featured-posts.wiki-featured-single article#post_#{posts.first.id}")
+      end
+
+      should("only have a copy button if the tag exists") do
+        get(wiki_page_path(@wiki_page))
+
+        assert_select("#copy-wiki-title", count: 0)
+
+        create(:tag, name: @wiki_page.title)
+        get(wiki_page_path(@wiki_page))
+
+        assert_select("#copy-wiki-title[data-title='#{@wiki_page.title}']")
+      end
+
       should("render for a title") do
         get(wiki_page_path(id: @wiki_page.title))
 
@@ -209,6 +241,13 @@ class WikiPagesControllerTest < ActionDispatch::IntegrationTest
         @wiki_page.reload
 
         assert_equal("xyz", @wiki_page.body)
+      end
+
+      should("update the featured posts") do
+        posts = create_list(:post, 2)
+        put_auth(wiki_page_path(@wiki_page), @user, params: { wiki_page: { featured_posts_string: posts.map(&:id).join(" ") } })
+
+        assert_equal(posts.map(&:id), @wiki_page.reload.featured_posts)
       end
 
       should("not rename a wiki page with a non-empty tag") do

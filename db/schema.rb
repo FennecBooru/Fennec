@@ -227,6 +227,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
     t.boolean "enable_tag_change_requests", default: true, null: false
     t.jsonb "plugin_settings", default: {}, null: false
     t.jsonb "related_tag_limit", default: {"0" => 300}, null: false
+    t.integer "wiki_page_max_featured_posts", default: 6, null: false
   end
 
   create_table "api_keys", force: :cascade do |t|
@@ -2232,6 +2233,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
     t.integer "protection_level"
     t.bigint "merged_from_id"
     t.string "merged_from_title"
+    t.bigint "featured_posts", default: [], null: false, array: true
     t.index ["created_at"], name: "index_wiki_page_versions_on_created_at"
     t.index ["merged_from_id"], name: "index_wiki_page_versions_on_merged_from_id"
     t.index ["updater_ip_addr"], name: "index_wiki_page_versions_on_updater_ip_addr"
@@ -2249,6 +2251,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
     t.integer "protection_level"
     t.inet "creator_ip_addr", null: false
     t.inet "updater_ip_addr", null: false
+    t.bigint "featured_posts", default: [], null: false, array: true
     t.index "lower((title)::text) gin_trgm_ops", name: "index_wiki_pages_on_lower_title_trgm", using: :gin
     t.index "lower(body) gin_trgm_ops", name: "index_wiki_pages_on_lower_body_trgm", using: :gin
     t.index "to_tsvector('english'::regconfig, body)", name: "index_wiki_pages_on_to_tsvector_english_body", using: :gin

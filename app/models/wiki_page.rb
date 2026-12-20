@@ -6,6 +6,8 @@ class WikiPage < ApplicationRecord
   INTERNAL_PREFIXES = %w[internal: help:].freeze
   META_PREFIXES = %w[internal: help: howto: tag_group:].freeze
 
+  include(WikiFeaturedPosts)
+
   belongs_to_user(:creator, ip: true, clones: :updater)
   belongs_to_user(:updater, ip: true)
   resolvable(:destroyer)
@@ -14,6 +16,8 @@ class WikiPage < ApplicationRecord
     self.title = version.title
     self.body = version.body
     self.parent = version.parent
+    # some could have been destroyed since
+    self.featured_posts = version.featured_posts & Post.where(id: version.featured_posts).ids
   end
 
   has_one(:help_page)
@@ -41,6 +45,7 @@ class WikiPage < ApplicationRecord
   validate(:validate_rename)
   validate(:validate_redirect)
   validate(:validate_not_restricted)
+  validate(:validate_featured_posts, if: :will_save_change_to_featured_posts?)
 
   after_save(:update_help_page, if: :saved_change_to_title?)
 
@@ -171,6 +176,31 @@ class WikiPage < ApplicationRecord
     end
   end
 
+  def validate_featured_posts
+    max = AdminConfig.instance.wiki_page_max_featured_posts
+    if featured_posts.size > max
+      errors.add(:featured_posts, "cannot have more than #{max} #{'post'.pluralize(max)}")
+      return
+    end
+
+    errors.add(:featured_posts, "cannot have duplicates") if featured_posts.uniq.size != featured_posts.size
+
+    # ones that were already there could have been destroyed
+    added = featured_posts - featured_posts_was
+    missing = added - Post.where(id: added).ids
+    errors.add(:featured_posts, "don't exist: #{missing.join(', ')}") if missing.any?
+  end
+
+  def remove_featured_post!(post, user)
+    with_lock do
+      self.featured_posts -= [post.id]
+      self.updater = user
+      self.edit_reason = "Post ##{post.id} was expunged"
+      # protected pages and edit limits shouldn't stop it
+      save!(validate: false)
+    end
+  end
+
   def post_count_rename_error?
     errors[:title].present? && errors[:title].any? { |e| e.include?("Move the posts and update any wikis linking to this page first.") }
   end
@@ -255,7 +285,7 @@ class WikiPage < ApplicationRecord
   end
 
   def wiki_page_changed?
-    saved_change_to_title? || saved_change_to_body? || saved_change_to_protection_level? || saved_change_to_parent?
+    saved_change_to_title? || saved_change_to_body? || saved_change_to_protection_level? || saved_change_to_parent? || saved_change_to_featured_posts?
   end
 
   def create_new_version(extra = {})
@@ -265,6 +295,7 @@ class WikiPage < ApplicationRecord
       body:             body,
       protection_level: protection_level,
       parent:           parent,
+      featured_posts:   featured_posts,
       reason:           edit_reason,
       **extra,
     )

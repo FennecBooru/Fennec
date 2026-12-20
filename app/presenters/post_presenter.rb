@@ -62,6 +62,10 @@ class PostPresenter < Presenter
                              post.file_url(CurrentUser.user)
                            end
 
+    if options[:show_samples] && !post.deleteblocked?(CurrentUser.user)
+      locals[:cropped_url] = locals[:preview_url] = post.open_graph_image_url(CurrentUser.user)
+    end
+
     locals[:alt_text] = post.tag_string
 
     locals[:has_cropped] = post.has_crop?

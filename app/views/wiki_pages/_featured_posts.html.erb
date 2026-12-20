@@ -1,0 +1,9 @@
+<%# locals: (posts:) -%>
+
+<% if posts.any? %>
+  <div id="wiki-featured-posts" class="<%= "wiki-featured-single" if posts.one? %>">
+    <% posts.each do |post| %>
+      <%= PostPresenter.preview(post, inline: true, show_deleted: true, show_samples: posts.one?) %>
+    <% end %>
+  </div>
+<% end %>

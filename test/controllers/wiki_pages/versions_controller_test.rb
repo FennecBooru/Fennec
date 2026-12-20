@@ -71,6 +71,14 @@ module WikiPages
       end
 
       context("diff action") do
+        should("show changed featured posts") do
+          post = create(:post)
+          @wiki_page.update_with(@user, featured_posts: [post.id])
+          get(diff_wiki_page_versions_path, params: { thispage: @wiki_page.versions.last.id, otherpage: @wiki_page.versions.first.id })
+
+          assert_select(".wiki-page-featured-posts-history a[href='#{post_path(post)}']")
+        end
+
         should("render") do
           get(diff_wiki_page_versions_path, params: { thispage: @wiki_page.versions.first.id, otherpage: @wiki_page.versions.last.id })
 

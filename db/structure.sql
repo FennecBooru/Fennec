@@ -314,7 +314,8 @@ CREATE TABLE public.admin_config (
     enable_user_dmails boolean DEFAULT true NOT NULL,
     enable_tag_change_requests boolean DEFAULT true NOT NULL,
     plugin_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    related_tag_limit jsonb DEFAULT '{"0": 300}'::jsonb NOT NULL
+    related_tag_limit jsonb DEFAULT '{"0": 300}'::jsonb NOT NULL,
+    wiki_page_max_featured_posts integer DEFAULT 6 NOT NULL
 );
 
 
@@ -4523,7 +4524,8 @@ CREATE TABLE public.wiki_page_versions (
     parent character varying,
     protection_level integer,
     merged_from_id bigint,
-    merged_from_title character varying
+    merged_from_title character varying,
+    featured_posts bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 
@@ -4561,7 +4563,8 @@ CREATE TABLE public.wiki_pages (
     parent character varying,
     protection_level integer,
     creator_ip_addr inet NOT NULL,
-    updater_ip_addr inet NOT NULL
+    updater_ip_addr inet NOT NULL,
+    featured_posts bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 
@@ -10922,6 +10925,7 @@ SET search_path TO "$user", public;
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261219202138'),
 ('20261218123238'),
+('20261217122726'),
 ('20261216183525'),
 ('20261213150315'),
 ('20261213150127'),
