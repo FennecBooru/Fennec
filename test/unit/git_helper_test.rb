@@ -10,6 +10,8 @@ class GitHelperTest < ActiveSupport::TestCase
   context("GitHelper") do
     context("with a git repository present (non-production)") do
       should("populate origin from git and leave upstream unset") do
+        branch = `git rev-parse --abbrev-ref HEAD`.strip
+        skip("#{branch} hasn't been pushed") unless system("git show-ref --quiet #{`git config branch.#{branch}.remote`.strip}/#{branch}")
         helper = build_helper
 
         assert_predicate(helper, :enabled?)
@@ -19,6 +21,15 @@ class GitHelperTest < ActiveSupport::TestCase
         assert_equal(`git rev-parse #{helper.origin.remote}/#{helper.origin.branch}`.strip, helper.origin.commit)
         assert_nil(helper.upstream)
         assert_same(helper.origin, helper.public_ref)
+        assert_equal(helper.origin.commit[0..7], helper.public_ref.short_commit)
+      end
+
+      should("use the local commit for branches that haven't been pushed") do
+        GitHelper::Ref.any_instance.stubs(:system).returns(false)
+        helper = build_helper
+
+        assert_instance_of(GitHelper::RevisionRef, helper.origin)
+        assert_equal(helper.local.commit, helper.origin.commit)
         assert_equal(helper.origin.commit[0..7], helper.public_ref.short_commit)
       end
     end
