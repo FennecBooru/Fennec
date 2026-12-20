@@ -1,0 +1,10 @@
+<%= form_search(path: staff_file_media_assets_path, policy: policy(StaffFileMediaAsset)) do |f| %>
+  <%= f.user(:creator) %>
+  <%= f.input(:checksum) %>
+  <%= f.input(:md5, label: "MD5") %>
+  <%= f.input(:file_ext, label: "Type") %>
+  <%= f.input(:pixel_hash, label: "Pixel Hash") %>
+  <%= f.input(:status, collection: StaffFileMediaAsset.statuses) %>
+  <%= f.input(:status_message_matches, label: "Status Message") %>
+  <%= f.input(:staff_file_id, label: "Staff File") %>
+<% end %>

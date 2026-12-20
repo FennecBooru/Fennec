@@ -1,0 +1,12 @@
+<div id="form-content">
+  <%= error_messages_for("staff_file") %>
+
+  <%= custom_form_for(@staff_file, policy: policy(@staff_file)) do |f| %>
+    <% if @staff_file.new_record? %>
+      <%= f.input(:file, as: :file, hint: "#{StaffFileMediaAsset.max_file_sizes.keys.to_sentence} files", input_html: { accept: StaffFileMediaAsset.max_file_sizes.keys.map { |ext| ".#{ext}" }.join(",") }) %>
+    <% end %>
+    <%= f.input(:title, hint: ("Defaults to the name of the file" if @staff_file.new_record?)) %>
+    <%= f.input(:description, as: :dtext, limit: 10_000) %>
+    <%= f.button(:submit, @staff_file.new_record? ? "Upload" : "Submit") %>
+  <% end %>
+</div>

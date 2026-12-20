@@ -20,6 +20,7 @@
     <% end %>
     <%= subnav_link_to_if(TicketPolicy.new(CurrentUser.user, @artist).create?, "Report", model_new_ticket_path(model: @artist)) %>
     <%= subnav_link_to("History", artist_versions_path(search: { artist_id: @artist.id })) %>
+    <%= render("staff_wikis/artist_link", artist: @artist) if CurrentUser.user.is_staff? %>
     <%= subnav_link_to_if(policy(@artist).destroy?, "Delete", artist_path(@artist), method: :delete, data: { confirm: "Are you sure you want to delete this artist?" }) %>
   <% else %>
     <li>|</li>

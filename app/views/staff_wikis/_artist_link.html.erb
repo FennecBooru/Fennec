@@ -1,0 +1,3 @@
+<% if artist&.persisted? %>
+  <%= subnav_link_to("New Investigation", new_staff_wiki_path(staff_wiki: { related_type: "Artist", related_id: artist.id, title: "Artist: #{artist.name} #{Date.current}" })) %>
+<% end %>

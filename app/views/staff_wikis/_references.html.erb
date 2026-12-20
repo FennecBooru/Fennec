@@ -1,0 +1,39 @@
+<section id="staff-wiki-references">
+  <h2>References</h2>
+  <ul>
+    <% @staff_wiki.references.includes(:related).find_each do |reference| %>
+      <li class="staff-wiki-reference">
+        <span class="staff-wiki-reference-type" title="<%= reference.related_type.titleize %>"><%= reference.related_type.titleize %>:</span>
+        <% case reference.related %>
+        <% when User %>
+          <%= link_to_user(reference.related) %>
+        <% when StaffWiki %>
+          <%= link_to(reference.related.title, staff_wiki_path(reference.related)) %>
+        <% when nil %>
+          #<%= reference.related_id %>
+        <% else %>
+          <%= link_to(reference.related.name, reference.related) %>
+        <% end %>
+        <% if policy(reference).destroy? %>
+          <%= link_to(tag.i(class: "fa-solid fa-xmark"), staff_wiki_reference_path(@staff_wiki, reference), method: :delete, title: "Remove", data: { confirm: "Are you sure you want to remove this reference?" }) %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if policy(StaffWikiRef).create? %>
+    <details>
+      <summary>Add</summary>
+      <%= form_with(url: staff_wiki_references_path(@staff_wiki), method: :post, class: "staff-wiki-reference-form") do %>
+        <%= select_tag("staff_wiki_ref[related_type]", options_for_select(StaffWikiRef.types.map { |type| [type.titleize, type] })) %>
+        <%= number_field_tag("staff_wiki_ref[related_id]", nil, placeholder: "ID", min: 1) %>
+        <%= submit_tag("Add") %>
+      <% end %>
+
+      <%= form_with(url: bulk_create_staff_wiki_references_path(@staff_wiki), method: :post, class: "staff-wiki-bulk-form") do %>
+        <%= text_area_tag(:urls, nil, rows: 4, placeholder: "Links to users, artists, or staff wiki pages") %>
+        <%= submit_tag("Add links") %>
+      <% end %>
+    </details>
+  <% end %>
+</section>

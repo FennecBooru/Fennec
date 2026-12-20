@@ -1,0 +1,11 @@
+<% staff_wikis = StaffWiki.referencing(artist).order(:title).to_a %>
+<% if staff_wikis.any? %>
+  <div id="staff-wiki-artist-notice">
+    <h3>Investigations</h3>
+    <ul>
+      <% staff_wikis.each do |staff_wiki| %>
+        <li><%= link_to(staff_wiki.title, staff_wiki_path(staff_wiki)) %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

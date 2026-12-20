@@ -1,0 +1,21 @@
+<div id="p-global-listing">
+  <%= table_for(@staff_wiki_versions) do |t| %>
+    <% t.column("Title") do |version| %>
+      <%= link_to(version.title, staff_wiki_version_path(version)) %>
+    <% end %>
+    <% t.column("Page") do |version| %>
+      <%= link_to("page", staff_wiki_path(version.staff_wiki_id)) %>
+    <% end %>
+    <% if policy(StaffWikiVersion).can_see_ip_addr? %>
+      <% t.column("IP Address") do |version| %>
+        <%= link_to_ip(version.updater_ip_addr) %>
+      <% end %>
+    <% end %>
+    <% t.column("Last edited") do |version| %>
+      <%= compact_time(version.updated_at) %> by <%= link_to_user(version.updater) %>
+    <% end %>
+    <% t.column("Reason") do |version| %>
+      <%= version.reason %>
+    <% end %>
+  <% end %>
+</div>

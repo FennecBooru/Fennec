@@ -1,0 +1,55 @@
+<aside id="sidebar">
+  <section id="staff-wiki-claimant">
+    <h2>Claimed by</h2>
+    <p><%= @staff_wiki.claimant ? link_to_user(@staff_wiki.claimant) : "Nobody" %></p>
+    <% if policy(@staff_wiki).claim? %>
+      <% if @staff_wiki.claimant_id == CurrentUser.id %>
+        <%= button_to("Unclaim", unclaim_staff_wiki_path(@staff_wiki), method: :put) %>
+      <% else %>
+        <%= button_to("Claim", claim_staff_wiki_path(@staff_wiki), method: :put) %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <%= render("references") %>
+
+  <section id="staff-wiki-involved">
+    <h2>Involved</h2>
+    <ul>
+      <% @staff_wiki.involved_users.each do |user| %>
+        <li><%= link_to_user(user) %></li>
+      <% end %>
+    </ul>
+  </section>
+
+  <% related = @staff_wiki.related_pages %>
+  <% if related.any? %>
+    <section id="staff-wiki-related">
+      <h2>Related</h2>
+      <ul>
+        <% related.each do |staff_wiki| %>
+          <li><%= link_to(staff_wiki.title, staff_wiki_path(staff_wiki)) %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</aside>
+
+<section id="content">
+  <h1 id="staff-wiki-title"><%= @staff_wiki.title %></h1>
+  <div class="staff-wiki-edited-by">Last edited by <%= link_to_user(@staff_wiki.updater) %> at <%= compact_time(@staff_wiki.updated_at) %></div>
+
+  <div id="staff-wiki-body" class="dtext-container">
+    <% if @staff_wiki.body.present? %>
+      <%= format_text(@staff_wiki.body, allow_color: true) %>
+    <% else %>
+      <p>This page is empty. <%= link_to_if(policy(@staff_wiki).update?, "Add details", edit_staff_wiki_path(@staff_wiki)) %></p>
+    <% end %>
+  </div>
+</section>
+
+<% content_for(:page_title) do %>
+  Staff Wiki - <%= @staff_wiki.title %>
+<% end %>
+
+<%= render("secondary_links") %>

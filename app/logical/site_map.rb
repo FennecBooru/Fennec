@@ -237,6 +237,8 @@ module SiteMap
     link("User Text Versions", policy: UserTextVersion)                             { moderator_user_text_versions_path }
     link("Edit Histories", policy: EditHistory)                                     { edit_histories_path }
     link("Staff Notes", policy: StaffNote)                                          { staff_notes_path }
+    link("Staff Wiki", policy: StaffWiki)                                           { staff_wikis_path }
+    link("Staff Files", policy: StaffFile)                                          { staff_files_path }
     link("IP Addresses", policy: Moderator::IpAddrSearch)                           { moderator_ip_addrs_path }
     link("IP Bans", policy: IpBan)                                                  { ip_bans_path }
     link("Email Blacklist", policy: EmailBlacklist, visible: logged_in_with_email)  { email_blacklists_path }
@@ -256,6 +258,7 @@ module SiteMap
     link("Mascots", policy: MascotMediaAsset, feature: :mascots)       { mascot_media_assets_path }
     link("Domain Icons", policy: DomainIconMediaAsset)                 { domain_icon_media_assets_path }
     link("Site Assets", policy: SiteMediaAsset)                        { site_media_assets_path }
+    link("Staff Files", policy: StaffFileMediaAsset) { staff_file_media_assets_path }
     link("File Statuses", policy: MediaAsset, action: :show_statuses?) { media_asset_status_path }
   end
 

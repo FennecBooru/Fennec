@@ -90,6 +90,24 @@ class StaffAuditLog < ApplicationRecord
       json: %i[ip_addr reason],
     },
 
+    ### Staff Wiki ###
+    staff_wiki_destroy:         {
+      text: ->(log) { "Deleted staff wiki page ##{log.target_id} (#{log.title})" },
+      json: %i[target_id title],
+    },
+    staff_file_create:          {
+      text: ->(log) { "Uploaded staff file \"##{log.target_id}\":/staff_files/#{log.target_id} (#{log.title})" },
+      json: %i[target_id title],
+    },
+    staff_file_update:          {
+      text: ->(log) { "Edited staff file \"##{log.target_id}\":/staff_files/#{log.target_id} (#{log.title})" },
+      json: %i[target_id title],
+    },
+    staff_file_delete:          {
+      text: ->(log) { "Deleted staff file ##{log.target_id} (#{log.title})" },
+      json: %i[target_id title],
+    },
+
     ### Staff Notes ##
     staff_note_create:          {
       text: ->(log) do

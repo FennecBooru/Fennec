@@ -1,0 +1,25 @@
+<h1>Staff Files</h1>
+
+<%= render("search") %>
+<%= table_for(@staff_files) do |t| %>
+  <% t.column("File") do |staff_file| %>
+    <%= link_to(staff_file.title, staff_file_path(staff_file)) %>
+  <% end %>
+  <% t.column("Type") do |staff_file| %>
+    <%= staff_file.file_ext %>
+  <% end %>
+  <% t.column("Size") do |staff_file| %>
+    <%= number_to_human_size(staff_file.file_size) %>
+  <% end %>
+  <% t.column("Uploaded") do |staff_file| %>
+    <%= compact_time(staff_file.created_at) %> by <%= link_to_user(staff_file.creator) %>
+  <% end %>
+<% end %>
+
+<%= numbered_paginator(@staff_files) %>
+
+<% content_for(:page_title) do %>
+  Staff Files
+<% end %>
+
+<%= render("secondary_links") %>

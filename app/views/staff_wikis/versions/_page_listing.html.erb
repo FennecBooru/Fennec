@@ -1,0 +1,35 @@
+<div id="p-page-listing">
+  <%= form_tag(diff_staff_wiki_versions_path, method: :get) do %>
+    <%= table_for(@staff_wiki_versions) do |t| %>
+      <% t.column(width: "3%") do |version, i| %>
+        <% if i < @staff_wiki_versions.length - 1 %>
+          <%= link_to("diff", diff_staff_wiki_versions_path(otherpage: @staff_wiki_versions[i + 1].id, thispage: version.id)) %>
+        <% else %>
+          diff
+        <% end %>
+      <% end %>
+      <% t.column(width: "2%") do |version, i| %>
+        <%= radio_button_tag("otherpage", version.id, i == 1, title: "Other Version") %>
+      <% end %>
+      <% t.column(width: "2%") do |version, i| %>
+        <%= radio_button_tag("thispage", version.id, i == 0, title: "This Version") %>
+      <% end %>
+      <% t.column("Title") do |version| %>
+        <%= link_to(version.title, staff_wiki_version_path(version)) %>
+      <% end %>
+      <% if policy(StaffWikiVersion).can_see_ip_addr? %>
+        <% t.column("IP Address") do |version| %>
+          <%= link_to_ip(version.updater_ip_addr) %>
+        <% end %>
+      <% end %>
+      <% t.column("Last edited") do |version| %>
+        <%= compact_time(version.updated_at) %> by <%= link_to_user(version.updater) %>
+      <% end %>
+      <% t.column("Reason") do |version| %>
+        <%= version.reason %>
+      <% end %>
+    <% end %>
+
+    <%= submit_tag("Diff") %>
+  <% end %>
+</div>

@@ -315,7 +315,8 @@ CREATE TABLE public.admin_config (
     enable_tag_change_requests boolean DEFAULT true NOT NULL,
     plugin_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     related_tag_limit jsonb DEFAULT '{"0": 300}'::jsonb NOT NULL,
-    wiki_page_max_featured_posts integer DEFAULT 6 NOT NULL
+    wiki_page_max_featured_posts integer DEFAULT 6 NOT NULL,
+    max_staff_file_sizes jsonb DEFAULT '{"7z": 100, "csv": 100, "gif": 100, "jpg": 100, "log": 100, "mp4": 100, "png": 100, "txt": 100, "zip": 100, "json": 100, "webm": 100, "webp": 100}'::jsonb NOT NULL
 );
 
 
@@ -3493,6 +3494,92 @@ ALTER SEQUENCE public.staff_audit_logs_id_seq OWNED BY public.staff_audit_logs.i
 
 
 --
+-- Name: staff_file_media_assets; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.staff_file_media_assets (
+    id bigint NOT NULL,
+    creator_id bigint NOT NULL,
+    media_metadata_id bigint NOT NULL,
+    creator_ip_addr inet NOT NULL,
+    checksum character varying(32),
+    md5 character varying(32),
+    file_ext character varying,
+    is_animated_png boolean,
+    is_animated_gif boolean,
+    is_animated_webp boolean,
+    file_size integer,
+    image_width integer,
+    image_height integer,
+    duration numeric,
+    framecount integer,
+    pixel_hash character varying(32),
+    status character varying DEFAULT 'pending'::character varying NOT NULL,
+    status_message character varying,
+    last_chunk_id integer DEFAULT 0 NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: staff_file_media_assets_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.staff_file_media_assets_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: staff_file_media_assets_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.staff_file_media_assets_id_seq OWNED BY public.staff_file_media_assets.id;
+
+
+--
+-- Name: staff_files; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.staff_files (
+    id bigint NOT NULL,
+    creator_id bigint NOT NULL,
+    creator_ip_addr inet NOT NULL,
+    updater_id bigint NOT NULL,
+    updater_ip_addr inet NOT NULL,
+    staff_file_media_asset_id bigint NOT NULL,
+    original_filename character varying NOT NULL,
+    title character varying NOT NULL,
+    description text DEFAULT ''::text NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: staff_files_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.staff_files_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: staff_files_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.staff_files_id_seq OWNED BY public.staff_files.id;
+
+
+--
 -- Name: staff_notes; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3527,6 +3614,112 @@ CREATE SEQUENCE public.staff_notes_id_seq
 --
 
 ALTER SEQUENCE public.staff_notes_id_seq OWNED BY public.staff_notes.id;
+
+
+--
+-- Name: staff_wiki_refs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.staff_wiki_refs (
+    id bigint NOT NULL,
+    staff_wiki_id bigint NOT NULL,
+    related_type character varying NOT NULL,
+    related_id bigint NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: staff_wiki_refs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.staff_wiki_refs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: staff_wiki_refs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.staff_wiki_refs_id_seq OWNED BY public.staff_wiki_refs.id;
+
+
+--
+-- Name: staff_wiki_versions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.staff_wiki_versions (
+    id bigint NOT NULL,
+    staff_wiki_id bigint NOT NULL,
+    updater_id bigint NOT NULL,
+    updater_ip_addr inet NOT NULL,
+    title character varying NOT NULL,
+    body text DEFAULT ''::text NOT NULL,
+    reason character varying,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: staff_wiki_versions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.staff_wiki_versions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: staff_wiki_versions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.staff_wiki_versions_id_seq OWNED BY public.staff_wiki_versions.id;
+
+
+--
+-- Name: staff_wikis; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.staff_wikis (
+    id bigint NOT NULL,
+    creator_id bigint NOT NULL,
+    creator_ip_addr inet NOT NULL,
+    updater_id bigint NOT NULL,
+    updater_ip_addr inet NOT NULL,
+    claimant_id bigint,
+    title character varying NOT NULL,
+    body text DEFAULT ''::text NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: staff_wikis_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.staff_wikis_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: staff_wikis_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.staff_wikis_id_seq OWNED BY public.staff_wikis.id;
 
 
 --
@@ -5134,10 +5327,45 @@ ALTER TABLE ONLY public.staff_audit_logs ALTER COLUMN id SET DEFAULT nextval('pu
 
 
 --
+-- Name: staff_file_media_assets id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_file_media_assets ALTER COLUMN id SET DEFAULT nextval('public.staff_file_media_assets_id_seq'::regclass);
+
+
+--
+-- Name: staff_files id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_files ALTER COLUMN id SET DEFAULT nextval('public.staff_files_id_seq'::regclass);
+
+
+--
 -- Name: staff_notes id; Type: DEFAULT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.staff_notes ALTER COLUMN id SET DEFAULT nextval('public.staff_notes_id_seq'::regclass);
+
+
+--
+-- Name: staff_wiki_refs id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wiki_refs ALTER COLUMN id SET DEFAULT nextval('public.staff_wiki_refs_id_seq'::regclass);
+
+
+--
+-- Name: staff_wiki_versions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wiki_versions ALTER COLUMN id SET DEFAULT nextval('public.staff_wiki_versions_id_seq'::regclass);
+
+
+--
+-- Name: staff_wikis id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wikis ALTER COLUMN id SET DEFAULT nextval('public.staff_wikis_id_seq'::regclass);
 
 
 --
@@ -5998,11 +6226,51 @@ ALTER TABLE ONLY public.staff_audit_logs
 
 
 --
+-- Name: staff_file_media_assets staff_file_media_assets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_file_media_assets
+    ADD CONSTRAINT staff_file_media_assets_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: staff_files staff_files_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_files
+    ADD CONSTRAINT staff_files_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: staff_notes staff_notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.staff_notes
     ADD CONSTRAINT staff_notes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: staff_wiki_refs staff_wiki_refs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wiki_refs
+    ADD CONSTRAINT staff_wiki_refs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: staff_wiki_versions staff_wiki_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wiki_versions
+    ADD CONSTRAINT staff_wiki_versions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: staff_wikis staff_wikis_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wikis
+    ADD CONSTRAINT staff_wikis_pkey PRIMARY KEY (id);
 
 
 --
@@ -6227,6 +6495,13 @@ ALTER TABLE ONLY public.wiki_page_versions
 
 ALTER TABLE ONLY public.wiki_pages
     ADD CONSTRAINT wiki_pages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: idx_on_staff_wiki_id_related_type_related_id_358941dda0; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_on_staff_wiki_id_related_type_related_id_358941dda0 ON public.staff_wiki_refs USING btree (staff_wiki_id, related_type, related_id);
 
 
 --
@@ -8429,6 +8704,62 @@ CREATE INDEX index_staff_audit_logs_on_user_id ON public.staff_audit_logs USING 
 
 
 --
+-- Name: index_staff_file_media_assets_on_checksum; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_file_media_assets_on_checksum ON public.staff_file_media_assets USING btree (checksum);
+
+
+--
+-- Name: index_staff_file_media_assets_on_creator_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_file_media_assets_on_creator_id ON public.staff_file_media_assets USING btree (creator_id);
+
+
+--
+-- Name: index_staff_file_media_assets_on_md5; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_staff_file_media_assets_on_md5 ON public.staff_file_media_assets USING btree (md5) WHERE ((status)::text = 'active'::text);
+
+
+--
+-- Name: index_staff_file_media_assets_on_media_metadata_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_file_media_assets_on_media_metadata_id ON public.staff_file_media_assets USING btree (media_metadata_id);
+
+
+--
+-- Name: index_staff_file_media_assets_on_pixel_hash; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_file_media_assets_on_pixel_hash ON public.staff_file_media_assets USING btree (pixel_hash);
+
+
+--
+-- Name: index_staff_files_on_creator_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_files_on_creator_id ON public.staff_files USING btree (creator_id);
+
+
+--
+-- Name: index_staff_files_on_staff_file_media_asset_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_files_on_staff_file_media_asset_id ON public.staff_files USING btree (staff_file_media_asset_id);
+
+
+--
+-- Name: index_staff_files_on_updater_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_files_on_updater_id ON public.staff_files USING btree (updater_id);
+
+
+--
 -- Name: index_staff_notes_on_creator_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8447,6 +8778,55 @@ CREATE INDEX index_staff_notes_on_updater_id ON public.staff_notes USING btree (
 --
 
 CREATE INDEX index_staff_notes_on_user_id ON public.staff_notes USING btree (user_id);
+
+
+--
+-- Name: index_staff_wiki_refs_on_related; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_wiki_refs_on_related ON public.staff_wiki_refs USING btree (related_type, related_id);
+
+
+--
+-- Name: index_staff_wiki_versions_on_staff_wiki_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_wiki_versions_on_staff_wiki_id ON public.staff_wiki_versions USING btree (staff_wiki_id);
+
+
+--
+-- Name: index_staff_wiki_versions_on_updater_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_wiki_versions_on_updater_id ON public.staff_wiki_versions USING btree (updater_id);
+
+
+--
+-- Name: index_staff_wikis_on_claimant_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_wikis_on_claimant_id ON public.staff_wikis USING btree (claimant_id);
+
+
+--
+-- Name: index_staff_wikis_on_creator_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_wikis_on_creator_id ON public.staff_wikis USING btree (creator_id);
+
+
+--
+-- Name: index_staff_wikis_on_lower_title; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_staff_wikis_on_lower_title ON public.staff_wikis USING btree (lower((title)::text));
+
+
+--
+-- Name: index_staff_wikis_on_updater_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_staff_wikis_on_updater_id ON public.staff_wikis USING btree (updater_id);
 
 
 --
@@ -9517,6 +9897,14 @@ ALTER TABLE ONLY public.post_appeals
 
 
 --
+-- Name: staff_file_media_assets fk_rails_28385e0454; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_file_media_assets
+    ADD CONSTRAINT fk_rails_28385e0454 FOREIGN KEY (media_metadata_id) REFERENCES public.media_metadata(id);
+
+
+--
 -- Name: post_replacements fk_rails_286111af77; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9554,6 +9942,14 @@ ALTER TABLE ONLY public.forum_categories
 
 ALTER TABLE ONLY public.mascot_media_assets
     ADD CONSTRAINT fk_rails_2c1fc79c52 FOREIGN KEY (media_metadata_id) REFERENCES public.media_metadata(id);
+
+
+--
+-- Name: staff_wiki_refs fk_rails_2cd6b3a2eb; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wiki_refs
+    ADD CONSTRAINT fk_rails_2cd6b3a2eb FOREIGN KEY (staff_wiki_id) REFERENCES public.staff_wikis(id) ON DELETE CASCADE;
 
 
 --
@@ -9813,6 +10209,22 @@ ALTER TABLE ONLY public.post_approvals
 
 
 --
+-- Name: staff_wiki_versions fk_rails_4dad911f81; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wiki_versions
+    ADD CONSTRAINT fk_rails_4dad911f81 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
+-- Name: staff_files fk_rails_4e17af7616; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_files
+    ADD CONSTRAINT fk_rails_4e17af7616 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
 -- Name: artists fk_rails_4e3f72966d; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9898,6 +10310,14 @@ ALTER TABLE ONLY public.comments
 
 ALTER TABLE ONLY public.rule_categories
     ADD CONSTRAINT fk_rails_599a487368 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
+-- Name: staff_files fk_rails_5a28f45758; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_files
+    ADD CONSTRAINT fk_rails_5a28f45758 FOREIGN KEY (staff_file_media_asset_id) REFERENCES public.staff_file_media_assets(id);
 
 
 --
@@ -9994,6 +10414,14 @@ ALTER TABLE ONLY public.mascots
 
 ALTER TABLE ONLY public.dmails
     ADD CONSTRAINT fk_rails_64867f7932 FOREIGN KEY (respond_to_id) REFERENCES public.users(id);
+
+
+--
+-- Name: staff_file_media_assets fk_rails_64fbaec366; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_file_media_assets
+    ADD CONSTRAINT fk_rails_64fbaec366 FOREIGN KEY (creator_id) REFERENCES public.users(id);
 
 
 --
@@ -10133,11 +10561,27 @@ ALTER TABLE ONLY public.post_versions
 
 
 --
+-- Name: staff_wikis fk_rails_7c286bc172; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wikis
+    ADD CONSTRAINT fk_rails_7c286bc172 FOREIGN KEY (updater_id) REFERENCES public.users(id);
+
+
+--
 -- Name: bans fk_rails_7e7295a4fe; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.bans
     ADD CONSTRAINT fk_rails_7e7295a4fe FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
+-- Name: staff_files fk_rails_804a297dc9; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_files
+    ADD CONSTRAINT fk_rails_804a297dc9 FOREIGN KEY (creator_id) REFERENCES public.users(id);
 
 
 --
@@ -10186,6 +10630,14 @@ ALTER TABLE ONLY public.tag_aliases
 
 ALTER TABLE ONLY public.bulk_update_request_imports
     ADD CONSTRAINT fk_rails_9460e9eacc FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
+-- Name: staff_wikis fk_rails_949cd2810d; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wikis
+    ADD CONSTRAINT fk_rails_949cd2810d FOREIGN KEY (creator_id) REFERENCES public.users(id);
 
 
 --
@@ -10621,11 +11073,27 @@ ALTER TABLE ONLY public.upload_whitelists
 
 
 --
+-- Name: staff_wiki_versions fk_rails_ce7d15f8f4; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wiki_versions
+    ADD CONSTRAINT fk_rails_ce7d15f8f4 FOREIGN KEY (staff_wiki_id) REFERENCES public.staff_wikis(id) ON DELETE CASCADE;
+
+
+--
 -- Name: audio_tracks fk_rails_cee028dd3d; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.audio_tracks
     ADD CONSTRAINT fk_rails_cee028dd3d FOREIGN KEY (audio_track_media_asset_id) REFERENCES public.audio_track_media_assets(id);
+
+
+--
+-- Name: staff_wikis fk_rails_d05de95362; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.staff_wikis
+    ADD CONSTRAINT fk_rails_d05de95362 FOREIGN KEY (claimant_id) REFERENCES public.users(id);
 
 
 --
@@ -10927,6 +11395,7 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20261218123238'),
 ('20261217122726'),
 ('20261216183525'),
+('20261216075214'),
 ('20261213150315'),
 ('20261213150127'),
 ('20261213122415'),

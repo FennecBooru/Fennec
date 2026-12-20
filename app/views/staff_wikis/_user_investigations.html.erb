@@ -1,0 +1,14 @@
+<% staff_wikis = StaffWiki.referencing(user).order(:title).to_a %>
+<div class="staff-notes-section staff-wiki-investigations styled-dtext">
+  <details>
+    <summary>Investigations (<%= staff_wikis.size %>)</summary>
+    <div>
+      <ul>
+        <% staff_wikis.each do |staff_wiki| %>
+          <li><%= link_to(staff_wiki.title, staff_wiki_path(staff_wiki)) %></li>
+        <% end %>
+      </ul>
+      <%= link_to("New Investigation", new_staff_wiki_path(staff_wiki: { related_type: "User", related_id: user.id, title: "User: #{user.name} #{Date.current}" })) %>
+    </div>
+  </details>
+</div>
