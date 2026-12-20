@@ -2,8 +2,8 @@
 
 # Every link on the site map (/static/site_map), grouped into sections in display order
 module SiteMap
-  Section = Struct.new(:title, :links)
-  Link = Struct.new(:label, :path_block, :policy, :action, :visible, :feature) do
+  Section = Struct.new(:title, :links, :after, :before)
+  Link = Struct.new(:label, :path_block, :policy, :action, :visible, :feature, :after, :before) do
     def path(user)
       Paths.new.instance_exec(user, &path_block)
     end
@@ -27,24 +27,24 @@ module SiteMap
     include(Rails.application.routes.url_helpers)
   end
 
-  # using the title of an existing section adds to it
-  def self.section(title, &)
+  # using the title of an existing section adds to it. after: and before: are the titles of other sections, see Positioning
+  def self.section(title, after: nil, before: nil, &)
     @current = @sections.find { |section| section.title == title }
-    @sections << @current = Section.new(title, []) if @current.nil?
+    @sections << @current = Section.new(title, [], after, before) if @current.nil?
     instance_eval(&)
   end
 
   # the block returns the path and is given the user, policy: is checked with action:, visible: is a lambda taking the user,
-  # feature: hides it while that feature isn't available to the user
-  def self.link(label, policy: nil, action: :index?, visible: nil, feature: nil, &path)
+  # feature: hides it while that feature isn't available to the user, after: and before: are the labels of other links in the section
+  def self.link(label, policy: nil, action: :index?, visible: nil, feature: nil, after: nil, before: nil, &path)
     Feature.find(feature) if feature
-    @current.links << Link.new(label, path, policy, action, visible, feature)
+    @current.links << Link.new(label, path, policy, action, visible, feature, after, before)
   end
 
   # [{ title:, links: [{ label:, path: }] }], without empty sections
   def self.sections_for(user)
-    @sections.filter_map do |section|
-      links = section.links.select { |link| link.visible?(user) }.map { |link| { label: link.label, path: link.path(user) } }
+    Positioning.sort(@sections, &:title).filter_map do |section|
+      links = Positioning.sort(section.links, &:label).select { |link| link.visible?(user) }.map { |link| { label: link.label, path: link.path(user) } }
       { title: section.title, links: links } if links.any?
     end
   end
@@ -266,6 +266,7 @@ module SiteMap
   section("Admin") do
     link("Admin Dashboard", policy: AdminDashboard, action: :show?) { admin_dashboard_path }
     link("Config", policy: AdminConfig, action: :show?)             { admin_config_path }
+    link("Plugins", policy: :plugin)                                { admin_plugins_path }
     link("Site Assets", policy: SiteAsset)                          { site_assets_path }
     link("Security", policy: %i[security dashboard])                { security_root_path }
     link("Audit Logs", policy: StaffAuditLog)                       { admin_audit_logs_path }

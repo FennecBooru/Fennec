@@ -4,7 +4,10 @@
 
 <%= table_for(@dtext_links, class: "striped autofit") do |t| %>
   <% t.column("Page") do |dtext_link| %>
-    <% if dtext_link.model_type == "WikiPage" %>
+    <% if dtext_link.model.nil? %>
+      <%# from a plugin that was removed %>
+      <%= dtext_link.model_type.titleize.downcase %> #<%= dtext_link.model_id %>
+    <% elsif dtext_link.model_type == "WikiPage" %>
       <span class="<%= tag_class(dtext_link.model.tag) %>">
         <%= link_to(dtext_link.model.title, dtext_link.model) %>
         <%= link_to("»", dtext_links_path(search: { model_type: "WikiPage", wiki_page_title: dtext_link.model.title })) %>

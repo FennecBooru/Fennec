@@ -48,6 +48,20 @@ class SiteMapTest < ActiveSupport::TestCase
       tools.links.reject! { |link| link.label == "Test" }
     end
 
+    should("put links and sections next to others") do
+      tools = SiteMap.sections.find { |section| section.title == "Tools" }
+      SiteMap.section("Tools") { link("Test", after: ["Nonexistent", "Domain Icons"]) { "/test" } }
+      SiteMap.section("Test Section", before: "Tools") { link("Test") { "/test" } }
+      labels = labels_for(User.anonymous)
+
+      assert_equal(1, labels["Tools"].index("Test") - labels["Tools"].index("Domain Icons"))
+      assert_equal(%w[Test], labels["Test Section"])
+      assert_equal(1, labels.keys.index("Tools") - labels.keys.index("Test Section"))
+    ensure
+      tools.links.reject! { |link| link.label == "Test" }
+      SiteMap.sections.reject! { |section| section.title == "Test Section" }
+    end
+
     should("drop empty sections") do
       section = SiteMap::Section.new("Empty", [SiteMap::Link.new("Hidden", proc { posts_path }, nil, :index?, ->(_) { false })])
       SiteMap.sections << section

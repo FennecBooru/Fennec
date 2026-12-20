@@ -36,7 +36,7 @@
     "webpack-dev-server": "4.15.2"
   },
   "scripts": {
-    "lint": "yarn run eslint ./app/javascript/src/**/*.js --no-fix --max-warnings 0",
+    "lint": "yarn run eslint ./app/javascript/src/**/*.js './plugins/*/app/javascript/**/*.js' --no-error-on-unmatched-pattern --no-fix --max-warnings 0",
     "todo": "leasot {app,bin,config,db,lib,test}/**/*.{rb,erb,js,scss} -x --reporter markdown --tags XXX,HACK > TODO.md"
   }
 }

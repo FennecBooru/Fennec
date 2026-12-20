@@ -4,6 +4,7 @@
   <%= subnav_link_to("Admin Dashboard", admin_dashboard_path) %>
   <%= subnav_link_to("User Text Versions", moderator_user_text_versions_path) %>
   <%= subnav_link_to("Audit Log", admin_audit_logs_path) %>
+  <%= subnav_link_to_if(policy(:plugin).index?, "Plugins", admin_plugins_path) %>
   <%= subnav_link_to_if(policy(Admin::ApplicationLog).index?, "Application Logs", application_admin_logs_path) %>
   <%= subnav_link_to_if(policy(Admin::RequestLog).index?, "Request Logs", request_admin_logs_path) %>
   <%= subnav_link_to_if(policy(Admin::PerformanceLog).index?, "Performance Logs", performance_admin_logs_path) %>

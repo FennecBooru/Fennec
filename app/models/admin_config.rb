@@ -10,7 +10,7 @@ class AdminConfig < ApplicationRecord
   after_update_commit(:enqueue_update_jobs)
   resolvable(:updater)
 
-  # changing any of these runs AdminConfigUpdateJob with the new value
+  # changing any of these runs AdminConfigUpdateJob with the new value, as do plugin options with on_change
   UPDATE_JOB_OPTIONS = %i[enable_post_approvals enable_replacement_approvals enable_post_appeals].freeze
   # Globally force disabled, usually because the option just doesn't work/do anything
   DISABLED_OPTIONS = %w[blacklisted_preview_url].freeze
@@ -18,6 +18,11 @@ class AdminConfig < ApplicationRecord
   def enqueue_update_jobs
     saved_changes.slice(*UPDATE_JOB_OPTIONS.map(&:to_s)).each do |name, (_old, value)|
       AdminConfigUpdateJob.perform_later(name, value)
+    end
+    return unless saved_change_to_plugin_settings?
+    AdminConfig.plugin_options.values.select(&:on_change).each do |option|
+      old, value = saved_change_to_plugin_settings.map { |settings| settings.fetch(option.name, option.default) }
+      AdminConfigUpdateJob.perform_later(option.name, value) if old != value
     end
   end
 
@@ -36,7 +41,7 @@ class AdminConfig < ApplicationRecord
   end
 
   def self.bypass?(option, user)
-    return false unless column_names.include?("#{option}_bypass")
+    return false unless option?("#{option}_bypass")
     user.level >= instance.public_send("#{option}_bypass")
   end
 
@@ -70,7 +75,7 @@ class AdminConfig < ApplicationRecord
       raw.to_i
     when :boolean
       raw.truthy?
-    when :jsonb, :json
+    when :jsonb, :json, :object, :per_level
       JSON.parse(raw)
     else
       raw
@@ -155,7 +160,7 @@ class AdminConfig < ApplicationRecord
   def self.disabled_config_options
     list = Fennec.config.disabled_config_options
     list.each do |name|
-      list << "#{name}_bypass" if column_names.include?("#{name}_bypass")
+      list << "#{name}_bypass" if option?("#{name}_bypass")
     end
     list
   end
@@ -165,7 +170,7 @@ class AdminConfig < ApplicationRecord
   end
 
   def self.has_bypass?(attribute)
-    column_names.include?("#{attribute}_bypass")
+    option?("#{attribute}_bypass")
   end
 
   def self.show_backtrace?(user)

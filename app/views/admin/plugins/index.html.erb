@@ -1,0 +1,33 @@
+<h1>Plugins</h1>
+
+<% if @plugins.any? %>
+  <%= table_for(@plugins) do |t| %>
+    <% t.column("Name") do |plugin| %>
+      <%= plugin.title %>
+      <div class="info"><%= plugin.name %></div>
+    <% end %>
+    <% t.column("Status") do |plugin| %>
+      <% status = plugin.status %>
+      <% color = { enabled: "green", partly_enabled: "yellow", turned_off: "red", migrations_pending: "yellow", not_loaded: "grey" }.fetch(status) %>
+      <%= tag.span(status.to_s.humanize, class: "text-#{color}") %>
+      <% case status %>
+      <% when :partly_enabled %>
+        <div class="info">Off: <%= plugin.disabled_features.map { |feature| feature.name.to_s.titleize }.join(", ") %></div>
+      <% when :migrations_pending %>
+        <div class="info">Run <code>bin/rails plugins:migrate</code></div>
+      <% when :not_loaded %>
+        <div class="info">Left out by <%= ENV["FENNEC_ENABLED_PLUGINS"].present? ? "FENNEC_ENABLED_PLUGINS" : "FENNEC_DISABLED_PLUGINS" %></div>
+      <% end %>
+    <% end %>
+    <% t.column("Version") do |plugin| %><%= plugin.version || "Unknown" %><% end %>
+    <% t.column("Authors") do |plugin| %><%= plugin.authors.join(", ") %><% end %>
+  <% end %>
+<% else %>
+  <p>No plugins are installed.</p>
+<% end %>
+
+<%= render(partial: "moderator/dashboards/secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Plugins
+<% end %>

@@ -79,7 +79,14 @@
       </tr>
     <% end %>
 
-    <%= render(partial: "tickets/types/#{@ticket.model_type.underscore}") %>
+    <% if TicketType.names.include?(@ticket.model_type) %>
+      <%= render(partial: "tickets/types/#{@ticket.model_type.underscore}") %>
+    <% else %>
+      <tr>
+        <td><span class="title">Reported</span></td>
+        <td><%= @ticket.model_type.titleize %> #<%= @ticket.model_id %> (no longer available)</td>
+      </tr>
+    <% end %>
   </table>
 </div>
 

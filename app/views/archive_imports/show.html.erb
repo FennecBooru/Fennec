@@ -26,6 +26,7 @@
   <% t.column("Message") do |item| %>
     <%= item.status_message %>
   <% end %>
+  <%= render_slot(:archive_import_item_columns, table: t, import: @import) %>
 <% end %>
 
 <%= numbered_paginator(@items) %>

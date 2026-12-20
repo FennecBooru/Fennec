@@ -47,6 +47,7 @@ Rails.application.routes.draw do
     resource(:stuck_dnp, controller: "stuck_dnp", only: %i[new create])
     resources(:destroyed_posts, only: %i[index show update])
     resources(:audit_logs, only: %i[index])
+    resources(:plugins, only: %i[index])
     resource(:config, only: %i[show update]) do
       put(:clear_cache, on: :collection)
     end
@@ -676,6 +677,8 @@ Rails.application.routes.draw do
   get("/up", to: "rails/health#show", as: "health_check")
   root(to: "static#home")
   get("/:file", to: "site_assets#file", as: "site_asset_file", format: false, constraints: { file: Regexp.union(SiteAsset::SLOTS.values.flat_map { |slot| slot.files.keys }) })
+
+  Fennec::Plugin.installed.filter_map(&:routes_file).each { |file| instance_eval(File.read(file), file) }
 
   get("*other", to: "static#not_found")
 end

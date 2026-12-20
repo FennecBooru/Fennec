@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# runs after an option in AdminConfig::UPDATE_JOB_OPTIONS changes, to act on its new value
+# runs after an option in AdminConfig::UPDATE_JOB_OPTIONS or a plugin option with on_change changes, to act on its new value
 class AdminConfigUpdateJob < ApplicationJob
   queue_as(:default)
   good_job_control_concurrency_with(perform_limit: 1, key: -> { "AdminConfigUpdateJob-#{arguments[0]}" })
@@ -16,6 +16,8 @@ class AdminConfigUpdateJob < ApplicationJob
       approve_pending_replacements unless value
     when :enable_post_appeals
       accept_pending_appeals unless value
+    else
+      AdminConfig.plugin_options[name.to_s]&.on_change&.call(value)
     end
   end
 

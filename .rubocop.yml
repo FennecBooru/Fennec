@@ -66,6 +66,7 @@ Metrics/BlockLength:
     - db/seeds.rb
     - db/seeds/*.rb
     - db/migrate/*.rb
+    - plugins/*/plugin.rb
     - "**/*.erb"
 
 Metrics/ClassLength:
@@ -306,6 +307,11 @@ YiffSpace/CurrentOutsideOfRequests:
     - app/logical/session_loader.rb
     - lib/cli/base.rb
     - test/unit/current_user_test.rb
+    - plugins/*/app/presenters/**/*.rb
+    - plugins/*/app/views/**/*.erb
+    - plugins/*/app/controllers/**/*.rb
+    - plugins/*/app/helpers/**/*.rb
+    - plugins/*/app/decorators/**/*.rb
 
 Rails/SquishedSQLHeredocs:
   Enabled: true
