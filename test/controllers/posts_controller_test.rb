@@ -305,6 +305,87 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
         assert_response(:success)
       end
 
+      context("with a json mode or compat") do
+        should("categorize tags by default") do
+          get(post_path(@post, format: :json))
+
+          assert_response(:success)
+          assert_equal(["aaaa"], response.parsed_body["tags"]["general"])
+          assert(response.parsed_body.key?("variants"))
+        end
+
+        should("list tags without categories for basic") do
+          get(post_path(@post, format: :json), params: { mode: "basic" })
+
+          assert_response(:success)
+          assert_equal(["aaaa"], response.parsed_body["tags"])
+          assert(response.parsed_body.key?("variants"))
+        end
+
+        should("use e621's format with compat") do
+          get(post_path(@post, format: :json), params: { mode: "basic", compat: "e621" })
+
+          assert_response(:success)
+          json = response.parsed_body
+
+          assert_equal(["aaaa"], json["tags"])
+          assert_equal(@post.md5, json["files"]["meta"]["md5"])
+          assert_equal(@post.file_url(User.anonymous), json["files"]["original"]["url"])
+          assert_equal({ "up" => 0, "down" => 0, "total" => 0 }, json["stats"]["score"])
+          assert_equal(%w[pending flagged note_locked status_locked rating_locked deleted], json["flags"].keys)
+          assert_equal(%w[parent children active_children notes sample], json["has"].keys)
+          assert_not(json.key?("variants"))
+        end
+
+        should("include video files with compat") do
+          post = create(:webm_post)
+          get(post_path(post, format: :json), params: { mode: "basic", compat: "e621" })
+
+          assert_response(:success)
+          video = response.parsed_body["files"]["video"]
+
+          assert_equal(%w[has original variants samples], video.keys)
+          assert_equal(post.file_url(User.anonymous), video["original"]["url"])
+          assert_equal(post.find_variant(:original, "mp4").file_url(user: User.anonymous), video["variants"]["mp4"]["url"])
+        end
+
+        should("list tags without categories with compat by default") do
+          get(post_path(@post, format: :json), params: { compat: "e621" })
+
+          assert_response(:success)
+          assert_equal(["aaaa"], response.parsed_body["tags"])
+        end
+
+        should("categorize tags with compat for extended") do
+          get(post_path(@post, format: :json), params: { mode: "extended", compat: "e621" })
+
+          assert_response(:success)
+          assert_equal(["aaaa"], response.parsed_body["tags"]["general"])
+          assert(response.parsed_body.key?("files"))
+        end
+
+        should("fall back to extended for an unknown mode") do
+          get(post_path(@post, format: :json), params: { mode: "nope" })
+
+          assert_response(:success)
+          assert_equal(["aaaa"], response.parsed_body["tags"]["general"])
+        end
+
+        should("ignore an unknown compat") do
+          get(post_path(@post, format: :json), params: { compat: "nope" })
+
+          assert_response(:success)
+          assert(response.parsed_body.key?("variants"))
+        end
+
+        should("use the mode for searches") do
+          with_sql_search { get(posts_path(format: :json), params: { tags: "aaaa", mode: "basic", compat: "e621" }) }
+
+          assert_response(:success)
+          assert_equal([["aaaa"]], response.parsed_body.pluck("tags"))
+        end
+      end
+
       should("escape dtext html in post descriptions") do
         @post.update_column(:description, %(<script>alert("xss")</script><img src=x onerror=alert("xss")>))
 

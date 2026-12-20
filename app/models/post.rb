@@ -2217,6 +2217,25 @@ class Post < ApplicationRecord
       }
       Post.without_disabled_attributes(attributes)
     end
+
+    # plugins add their fields in serializable_hash, so the other formats are built from its result here
+    def as_json(options = nil)
+      options = (options || {}).dup
+      compat = Post.api_compat(options.delete(:compat))
+      # basic is the default of other sites, like e621
+      mode = Post.api_mode(options.delete(:mode), default: compat ? "basic" : "extended")
+      return super if mode == "extended" && compat.nil?
+
+      options[:user] ||= CurrentUser.user || User.anonymous # rubocop:disable YiffSpace/CurrentOutsideOfRequests
+      hash = serializable_hash(options)
+      return hash.as_json unless hash.is_a?(Hash)
+
+      if compat
+        Post.api_compat_formats[compat].constantize.new(self, hash, options[:user]).as_json(extended: mode == "extended").as_json
+      else
+        hash.merge(tags: tag_string.split).as_json
+      end
+    end
   end
 
   module SearchMethods
@@ -2663,6 +2682,22 @@ class Post < ApplicationRecord
       ids = where(id: post_ids).order(:id).lock.pluck(:id)
       where(id: ids).update_all("public_comment_count = (SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id AND comments.is_hidden = FALSE)")
     end
+  end
+
+  API_MODES = %w[basic extended].freeze
+
+  # ?compat= formats for other sites' apis, plugins can add theirs
+  class_attribute(:api_compat_formats, instance_accessor: false, default: { "e621" => "E621PostFormat" })
+
+  # the ?mode= and ?compat= of the request when not given
+  def self.api_mode(mode = nil, default: "extended")
+    mode ||= RequestStore.store[:post_api_mode]
+    API_MODES.include?(mode) ? mode : default
+  end
+
+  def self.api_compat(compat = nil)
+    compat ||= RequestStore.store[:post_api_compat]
+    compat if api_compat_formats.key?(compat)
   end
 
   def self.without_disabled_attributes(attributes)

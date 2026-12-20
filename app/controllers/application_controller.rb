@@ -25,6 +25,7 @@ class ApplicationController < ActionController::Base
   before_action(:api_check)
   before_action(:enable_cors)
   before_action(:check_valid_username)
+  before_action(:set_post_api_mode)
   after_action(:reset_current_user)
   layout("default")
 
@@ -256,6 +257,12 @@ class ApplicationController < ActionController::Base
     timeout = 10_000 unless timeout.is_a?(Numeric) # jsonb has no schema - guard against a corrupt stored value
     return action.call unless timeout.finite?
     Timeout.timeout(timeout / 1000.0, RequestTimeoutError, &action)
+  end
+
+  # only for json, pages embed posts as json for their scripts
+  def set_post_api_mode
+    RequestStore.store[:post_api_mode] = (params[:mode] if request.format.json?)
+    RequestStore.store[:post_api_compat] = (params[:compat] if request.format.json?)
   end
 
   def reset_current_user
