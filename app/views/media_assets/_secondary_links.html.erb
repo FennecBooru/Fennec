@@ -17,4 +17,5 @@
   <li>|</li>
   <%= subnav_link_to_if(Feature.enabled?(:audio_tracks) && policy(AudioTrackMediaAsset).index?, "Audio Track Media Assets", audio_track_media_assets_path) %>
   <%= subnav_link_to_if(Feature.enabled?(:audio_tracks) && policy(AudioTrack).index?, "Audio Tracks", post_audio_tracks_path) %>
+  <%= render("staff_files/media_asset_links") if CurrentUser.user.is_staff? %>
 <% end %>

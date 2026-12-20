@@ -289,6 +289,7 @@ Rails.application.routes.draw do
     resource(:status, as: "media_asset_status", only: %i[show update])
     resources(:mascots, only: %i[index], as: "mascot_media_assets")
     resources(:site_assets, path: "site", only: %i[index], as: "site_media_assets")
+    resources(:staff_files, only: %i[index], as: "staff_file_media_assets")
     resources(:domain_icons, only: %i[index], as: "domain_icon_media_assets")
     resources(:post_replacements, only: %i[index], as: "post_replacement_media_assets") do
       member do
@@ -442,6 +443,22 @@ Rails.application.routes.draw do
   end
   resources(:qtags, path: "q", only: %i[show])
   resources(:staff_notes, only: %i[index])
+  resources(:staff_wikis, path: "staff_wiki") do
+    member do
+      put(:revert)
+      put(:claim)
+      put(:unclaim)
+    end
+    resources(:references, controller: "staff_wikis/references", only: %i[create destroy]) do
+      post(:bulk_create, on: :collection)
+    end
+    collection do
+      resources(:versions, controller: "staff_wikis/versions", as: "staff_wiki_versions", only: %i[index show]) do
+        get(:diff, on: :collection)
+      end
+    end
+  end
+  resources(:staff_files)
   resources(:rules, only: %i[index new create edit update destroy]) do
     collection do
       get(:order)

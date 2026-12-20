@@ -1,0 +1,8 @@
+<%= form_search(path: staff_files_path) do |f| %>
+  <%= f.input(:title, hint: "Use * for wildcard searches") %>
+  <%= f.input(:original_filename, label: "Filename", hint: "Use * for wildcard searches") %>
+  <%= f.input(:description_matches, label: "Description") %>
+  <%= f.input(:file_ext, label: "Type") %>
+  <%= f.user(:creator) %>
+  <%= f.input(:order, collection: [%w[Date created_at], %w[Filename original_filename]]) %>
+<% end %>

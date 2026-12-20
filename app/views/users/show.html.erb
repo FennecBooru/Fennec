@@ -1,6 +1,7 @@
 <div class="profile-container">
   <%= render("statistics", presenter: @presenter, user: @user) %>
   <%= render("staff_notes/partials/for_user", user: @user) %>
+  <%= render("staff_wikis/user_investigations", user: @user) if CurrentUser.user.is_staff? %>
 
   <div class="blacklist-section">
     <%= render("posts/partials/common/inline_blacklist") %>

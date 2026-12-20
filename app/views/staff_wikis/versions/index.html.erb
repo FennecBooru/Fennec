@@ -1,0 +1,15 @@
+<h1>Staff Wiki Versions</h1>
+
+<% if params.dig(:search, :staff_wiki_id).present? %>
+  <%= render("page_listing") %>
+<% else %>
+  <%= render("global_listing") %>
+<% end %>
+
+<%= numbered_paginator(@staff_wiki_versions) %>
+
+<%= render("staff_wikis/secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Staff Wiki Versions
+<% end %>

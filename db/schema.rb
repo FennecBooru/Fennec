@@ -228,6 +228,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
     t.jsonb "plugin_settings", default: {}, null: false
     t.jsonb "related_tag_limit", default: {"0" => 300}, null: false
     t.integer "wiki_page_max_featured_posts", default: 6, null: false
+    t.jsonb "max_staff_file_sizes", default: {"7z" => 100, "csv" => 100, "gif" => 100, "jpg" => 100, "log" => 100, "mp4" => 100, "png" => 100, "txt" => 100, "zip" => 100, "json" => 100, "webm" => 100, "webp" => 100}, null: false
   end
 
   create_table "api_keys", force: :cascade do |t|
@@ -1717,6 +1718,50 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
     t.index ["user_id"], name: "index_staff_audit_logs_on_user_id"
   end
 
+  create_table "staff_file_media_assets", force: :cascade do |t|
+    t.bigint "creator_id", null: false
+    t.bigint "media_metadata_id", null: false
+    t.inet "creator_ip_addr", null: false
+    t.string "checksum", limit: 32
+    t.string "md5", limit: 32
+    t.string "file_ext"
+    t.boolean "is_animated_png"
+    t.boolean "is_animated_gif"
+    t.boolean "is_animated_webp"
+    t.integer "file_size"
+    t.integer "image_width"
+    t.integer "image_height"
+    t.decimal "duration"
+    t.integer "framecount"
+    t.string "pixel_hash", limit: 32
+    t.string "status", default: "pending", null: false
+    t.string "status_message"
+    t.integer "last_chunk_id", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checksum"], name: "index_staff_file_media_assets_on_checksum"
+    t.index ["creator_id"], name: "index_staff_file_media_assets_on_creator_id"
+    t.index ["md5"], name: "index_staff_file_media_assets_on_md5", unique: true, where: "((status)::text = 'active'::text)"
+    t.index ["media_metadata_id"], name: "index_staff_file_media_assets_on_media_metadata_id"
+    t.index ["pixel_hash"], name: "index_staff_file_media_assets_on_pixel_hash"
+  end
+
+  create_table "staff_files", force: :cascade do |t|
+    t.bigint "creator_id", null: false
+    t.inet "creator_ip_addr", null: false
+    t.bigint "updater_id", null: false
+    t.inet "updater_ip_addr", null: false
+    t.bigint "staff_file_media_asset_id", null: false
+    t.string "original_filename", null: false
+    t.string "title", null: false
+    t.text "description", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_id"], name: "index_staff_files_on_creator_id"
+    t.index ["staff_file_media_asset_id"], name: "index_staff_files_on_staff_file_media_asset_id"
+    t.index ["updater_id"], name: "index_staff_files_on_updater_id"
+  end
+
   create_table "staff_notes", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1730,6 +1775,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
     t.index ["creator_id"], name: "index_staff_notes_on_creator_id"
     t.index ["updater_id"], name: "index_staff_notes_on_updater_id"
     t.index ["user_id"], name: "index_staff_notes_on_user_id"
+  end
+
+  create_table "staff_wiki_refs", force: :cascade do |t|
+    t.bigint "staff_wiki_id", null: false
+    t.string "related_type", null: false
+    t.bigint "related_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["related_type", "related_id"], name: "index_staff_wiki_refs_on_related"
+    t.index ["staff_wiki_id", "related_type", "related_id"], name: "idx_on_staff_wiki_id_related_type_related_id_358941dda0", unique: true
+  end
+
+  create_table "staff_wiki_versions", force: :cascade do |t|
+    t.bigint "staff_wiki_id", null: false
+    t.bigint "updater_id", null: false
+    t.inet "updater_ip_addr", null: false
+    t.string "title", null: false
+    t.text "body", default: "", null: false
+    t.string "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["staff_wiki_id"], name: "index_staff_wiki_versions_on_staff_wiki_id"
+    t.index ["updater_id"], name: "index_staff_wiki_versions_on_updater_id"
+  end
+
+  create_table "staff_wikis", force: :cascade do |t|
+    t.bigint "creator_id", null: false
+    t.inet "creator_ip_addr", null: false
+    t.bigint "updater_id", null: false
+    t.inet "updater_ip_addr", null: false
+    t.bigint "claimant_id"
+    t.string "title", null: false
+    t.text "body", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((title)::text)", name: "index_staff_wikis_on_lower_title", unique: true
+    t.index ["claimant_id"], name: "index_staff_wikis_on_claimant_id"
+    t.index ["creator_id"], name: "index_staff_wikis_on_creator_id"
+    t.index ["updater_id"], name: "index_staff_wikis_on_updater_id"
   end
 
   create_table "tag_aliases", force: :cascade do |t|
@@ -2418,9 +2502,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
   add_foreign_key "site_media_assets", "media_metadata", column: "media_metadata_id"
   add_foreign_key "site_media_assets", "users", column: "creator_id"
   add_foreign_key "staff_audit_logs", "users"
+  add_foreign_key "staff_file_media_assets", "media_metadata", column: "media_metadata_id"
+  add_foreign_key "staff_file_media_assets", "users", column: "creator_id"
+  add_foreign_key "staff_files", "staff_file_media_assets"
+  add_foreign_key "staff_files", "users", column: "creator_id"
+  add_foreign_key "staff_files", "users", column: "updater_id"
   add_foreign_key "staff_notes", "users"
   add_foreign_key "staff_notes", "users", column: "creator_id"
   add_foreign_key "staff_notes", "users", column: "updater_id"
+  add_foreign_key "staff_wiki_refs", "staff_wikis", on_delete: :cascade
+  add_foreign_key "staff_wiki_versions", "staff_wikis", on_delete: :cascade
+  add_foreign_key "staff_wiki_versions", "users", column: "updater_id"
+  add_foreign_key "staff_wikis", "users", column: "claimant_id"
+  add_foreign_key "staff_wikis", "users", column: "creator_id"
+  add_foreign_key "staff_wikis", "users", column: "updater_id"
   add_foreign_key "tag_aliases", "forum_posts", on_delete: :nullify
   add_foreign_key "tag_aliases", "forum_topics", on_delete: :nullify
   add_foreign_key "tag_aliases", "users", column: "approver_id"

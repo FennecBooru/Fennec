@@ -1,0 +1,68 @@
+#c-staff-wikis #a-show {
+  #sidebar section {
+    margin-bottom: 1em;
+  }
+
+  #staff-wiki-references {
+    .staff-wiki-reference-type {
+      color: var(--color-text-muted);
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25em;
+      margin-top: 0.5em;
+    }
+
+    input[type="number"] {
+      width: 5em;
+    }
+
+    textarea {
+      width: 100%;
+    }
+  }
+}
+
+#c-staff-wikis #a-show,
+#c-staff-wikis-versions {
+  .staff-wiki-edited-by, span.version {
+    color: var(--color-text-muted);
+  }
+
+  .staff-wiki-edited-by {
+    margin-bottom: 1em;
+  }
+}
+
+#staff-wiki-artist-notice {
+  margin: 0.5em 0;
+  padding: 0.5em;
+  border-left: 0.25em solid var(--color-text-muted);
+
+  ul li {
+    list-style-type: disc;
+    margin-left: 1em;
+  }
+}
+
+.staff-wiki-investigations ul li {
+  list-style-type: disc;
+  margin-left: 1em;
+}
+
+#c-staff-files #a-show {
+  .staff-file-preview {
+    margin-bottom: 1em;
+
+    img, video {
+      max-width: 100%;
+      max-height: 50rem;
+    }
+  }
+
+  .staff-file-details {
+    width: auto;
+  }
+}

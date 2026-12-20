@@ -194,8 +194,18 @@ class MediaAsset < ApplicationRecord
       FileValidator.new(self, file.path).validate
     end
 
+    # subclasses that take files other than media can use more than the file's header
+    def detect_file_ext(file_path)
+      self.class.file_header_to_file_ext(file_path)
+    end
+
+    # in bytes, file_ext is nil while the file is still being uploaded
+    def max_upload_size(file_ext)
+      AdminConfig.instance.max_file_sizes.fetch(file_ext, AdminConfig.instance.max_file_size) * 1.megabyte
+    end
+
     def set_file_attributes
-      self.file_ext = self.class.file_header_to_file_ext(file.path)
+      self.file_ext = detect_file_ext(file.path)
       self.file_size = file.size
       self.md5 = file_md5
       self.pixel_hash = file_pixel_hash
@@ -289,6 +299,8 @@ class MediaAsset < ApplicationRecord
         items += duplicates.includes(:post_replacement).map { |d| d.post_replacement.present? ? "post replacement ##{d.post_replacement.id}" : "post replacement media asset ##{d.id}" }
       when MascotMediaAsset
         items += duplicates.includes(:mascot).map { |d| d.mascot.present? ? "mascot ##{d.mascot.id}" : "mascot media asset ##{d.id}" }
+      when StaffFileMediaAsset
+        items += duplicates.includes(:staff_file).map { |d| d.staff_file.present? ? "staff file ##{d.staff_file.id}" : "staff file media asset ##{d.id}" }
       else
         items += duplicates.map { |d| "media asset ##{d.id}" }
       end

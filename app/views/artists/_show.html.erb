@@ -6,6 +6,7 @@
 </h1>
 
 <%= render("avoid_postings/notice", avoid_posting: @artist.avoid_posting, noun: "artist") %>
+<%= render("staff_wikis/artist_investigations", artist: @artist) if CurrentUser.user.is_staff? %>
 
 <% if @artist.notes.present? && @artist.visible?(CurrentUser.user) %>
   <div class="dtext-container">

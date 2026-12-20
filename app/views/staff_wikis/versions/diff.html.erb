@@ -1,0 +1,17 @@
+<h1>Staff Wiki: <%= link_to(@thispage.title, staff_wiki_path(@thispage.staff_wiki_id)) %></h1>
+
+<p>Showing differences between <%= compact_time(@otherpage.updated_at) %> (<%= link_to_user(@otherpage.updater) %>) and <%= compact_time(@thispage.updated_at) %> (<%= link_to_user(@thispage.updater) %>)</p>
+
+<% if @otherpage.title != @thispage.title %>
+  <p>Title changed from <%= @otherpage.title %> to <%= @thispage.title %>.</p>
+<% end %>
+
+<div>
+  <%= text_diff(@otherpage.body, @thispage.body) %>
+</div>
+
+<%= render("staff_wikis/secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Staff Wiki Versions Comparison - <%= @thispage.title %>
+<% end %>

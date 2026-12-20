@@ -224,6 +224,7 @@ class User < ApplicationRecord
   has_many(:oauth_applications, as: :owner, dependent: :destroy)
   has_many(:passkeys, -> { order(id: :asc) }, dependent: :destroy)
   has_many(:linked_accounts, dependent: :destroy)
+  has_many(:staff_wiki_refs, as: :related, dependent: :destroy)
   has_one(:dmail_filter)
   has_many(:sent_dmails, class_name: "Dmail", foreign_key: "from_id")
   has_many(:received_dmails, class_name: "Dmail", foreign_key: "to_id")

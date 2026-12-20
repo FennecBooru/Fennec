@@ -88,7 +88,7 @@ module ChunkedUpload
       add_error(InvalidChecksumError, :checksum, "mismatch") if checksum.present? && tempfile_checksum != checksum
       return if errors.any?
       self.file = File.open(tempfile_path)
-      return unless check_size!(MediaAsset.file_header_to_file_ext(file.path))
+      return unless check_size!(detect_file_ext(file.path))
       self.status = "active"
       run_callbacks(:finalize, :after)
       save! unless no_save
@@ -129,7 +129,7 @@ module ChunkedUpload
     end
 
     def check_size!(file_ext = nil)
-      too_large!(file_ext) if tempfile_size > AdminConfig.instance.max_file_sizes.fetch(file_ext, AdminConfig.instance.max_file_size) * 1.megabyte
+      too_large!(file_ext) if tempfile_size > max_upload_size(file_ext)
       return true unless failed? && status_message.starts_with?("File size is too large.")
       false
     end
@@ -137,7 +137,7 @@ module ChunkedUpload
     def too_large!(file_ext = nil)
       unsaved { cancel! }
       self.status = "failed"
-      self.status_message = "File size is too large. Maximum allowed for this file type is #{ApplicationController.helpers.number_to_human_size(AdminConfig.instance.max_file_sizes.fetch(file_ext, AdminConfig.instance.max_file_size) * 1.megabyte)}"
+      self.status_message = "File size is too large. Maximum allowed for this file type is #{ApplicationController.helpers.number_to_human_size(max_upload_size(file_ext))}"
       save! unless no_save
     end
 

@@ -1,0 +1,11 @@
+<h1 id="staff-wiki-title"><%= @staff_wiki_version.title %> <span class="version">(<%= time_ago_in_words_tagged(@staff_wiki_version.updated_at) %>)</span></h1>
+
+<div id="staff-wiki-body" class="dtext-container">
+  <%= format_text(@staff_wiki_version.body, allow_color: true) %>
+</div>
+
+<%= render("staff_wikis/secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Staff Wiki Version
+<% end %>

@@ -1,0 +1,25 @@
+<h1>Staff Wiki</h1>
+
+<%= render("search") %>
+<%= table_for(@staff_wikis) do |t| %>
+  <% t.column("Title") do |staff_wiki| %>
+    <%= link_to(staff_wiki.title, staff_wiki_path(staff_wiki)) %>
+  <% end %>
+  <% t.column("Claimed by") do |staff_wiki| %>
+    <%= link_to_user(staff_wiki.claimant) if staff_wiki.claimant %>
+  <% end %>
+  <% t.column("Last edited") do |staff_wiki| %>
+    <%= compact_time(staff_wiki.updated_at) %> by <%= link_to_user(staff_wiki.updater) %>
+  <% end %>
+  <% t.column("History") do |staff_wiki| %>
+    <%= link_to("History", staff_wiki_versions_path(search: { staff_wiki_id: staff_wiki.id })) %>
+  <% end %>
+<% end %>
+
+<%= numbered_paginator(@staff_wikis) %>
+
+<% content_for(:page_title) do %>
+  Staff Wiki
+<% end %>
+
+<%= render("secondary_links") %>
