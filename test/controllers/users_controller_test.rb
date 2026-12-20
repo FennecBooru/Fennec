@@ -132,7 +132,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
         assert_equal(0, response.parsed_body["favorite_count"])
 
-        @another.update_columns(bit_prefs: @another.bit_prefs | User::Preferences::ENABLE_PRIVACY_MODE)
+        @another.update_columns(bit_prefs: @another.bit_prefs | UserPreference.value(:enable_privacy_mode))
         get_auth(user_path(@another), @user, params: { format: :json })
 
         assert_not(response.parsed_body.key?("favorite_count"))

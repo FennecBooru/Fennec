@@ -2,8 +2,6 @@
 
 class Ban < ApplicationRecord
   # privileges a ban takes away, they aren't given back when it ends
-  REVOKED_USER_FLAGS = %i[can_approve_posts unrestricted_uploads can_upload_in_progress can_manage_aibur allow_dmail_api can_manage_oauth_applications].freeze
-
   MAX_DURATION_DAYS = 36_500
 
   attr_accessor(:is_permaban)
@@ -103,12 +101,11 @@ class Ban < ApplicationRecord
   end
 
   def revoke_user_flags
-    revoked = REVOKED_USER_FLAGS.select { |flag| user.send("#{flag}?") }
+    revoked = UserPreference.all.select { |pref| pref.revoke_on_ban && user.send("#{pref.name}?") }
     return if revoked.empty?
-    revoked.each { |flag| user.send("#{flag}=", false) }
+    user.bit_prefs &= ~UserPreference.mask(:revoke_on_ban)
     user.save(validate: false)
-    removed = UserAdminEdit::PREFERENCES.select { |pref| revoked.include?(pref.flag) }.map(&:description)
-    ModAction.log!(creator, :user_flags_change, user, user_id: user.id, added: [], removed: removed)
+    ModAction.log!(creator, :user_flags_change, user, user_id: user.id, added: [], removed: revoked.map(&:description))
   end
 
   def user_name

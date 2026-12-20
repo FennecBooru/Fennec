@@ -25,7 +25,7 @@ module CLI
     option(:email, desc: "Required when email verification is enabled")
     option(:verified, type: :boolean, default: false, desc: "Mark the email as verified instead of sending a confirmation")
     CREATE_FLAGS.each do |flag|
-      option(flag, type: :boolean, default: false, desc: "Give the #{UserAdminEdit::PREFERENCES.find { |p| p.flag == flag }.description} permission")
+      option(flag, type: :boolean, default: false, desc: "Give the #{UserPreference.find(flag).description} permission")
     end
     option(:backdate, type: :boolean, default: false, desc: "Make the account two weeks old, so the limits on new accounts don't apply")
     def create(name)

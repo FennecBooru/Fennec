@@ -105,7 +105,7 @@ class BanTest < ActiveSupport::TestCase
         create(:ban, user: @user, creator: @admin)
         @user.reload
 
-        Ban::REVOKED_USER_FLAGS.each { |flag| assert_not(@user.send("#{flag}?"), flag) }
+        UserPreference.names(:revoke_on_ban).each { |flag| assert_not(@user.send("#{flag}?"), flag) }
         log = ModAction.where(action: "user_flags_change").last
 
         assert_equal(@admin, log.creator)

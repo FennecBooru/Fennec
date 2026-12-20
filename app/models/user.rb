@@ -73,97 +73,7 @@ class User < ApplicationRecord
   Roles = Levels.constants.map(&:downcase) + %i[approver]
   VALID_LEVELS = (Levels.constants - %i[ANONYMOUS LOCKED]).map { |v| Levels.const_get(v) }.freeze
 
-  module Preferences
-    mattr_accessor(:settable, default: [])
-    mattr_accessor(:private, default: [])
-    mattr_accessor(:public, default: [])
-    mattr_accessor(:anonymous, default: [])
-
-    def self.pref(value, settable: true, private: true, public: false, anonymous: settable)
-      self.settable << value if settable
-      self.private << value if private
-      self.public << value if public
-      self.anonymous << value if anonymous
-      value
-    end
-
-    DESCRIPTION_COLLAPSED_INITIALLY  = pref(1 << 0)
-    HIDE_COMMENTS                    = pref(1 << 1)
-    SHOW_HIDDEN_COMMENTS             = pref(1 << 2)
-    RECEIVE_EMAIL_NOTIFICATIONS      = pref(1 << 3, anonymous: false)
-    ENABLE_KEYBOARD_NAVIGATION       = pref(1 << 4)
-    ENABLE_PRIVACY_MODE              = pref(1 << 5, anonymous: false)
-    STYLE_USERNAMES                  = pref(1 << 6)
-    ENABLE_AUTOCOMPLETE              = pref(1 << 7)
-    CAN_APPROVE_POSTS                = pref(1 << 8, settable: false, public: true)
-    UNRESTRICTED_UPLOADS             = pref(1 << 9, settable: false, public: true)
-    DISABLE_CROPPED_THUMBNAILS       = pref(1 << 10)
-    ENABLE_SAFE_MODE                 = pref(1 << 11)
-    DISABLE_RESPONSIVE_MODE          = pref(1 << 12)
-    NO_FLAGGING                      = pref(1 << 13, settable: false, private: false)
-    DISABLE_USER_DMAILS              = pref(1 << 14, public: true, anonymous: false)
-    ENABLE_COMPACT_UPLOADER          = pref(1 << 15, settable: false, anonymous: false)
-    NO_REPLACEMENTS                  = pref(1 << 16, settable: false, private: false)
-    MOVE_RELATED_THUMBNAILS          = pref(1 << 17)
-    ENABLE_HOVER_ZOOM                = pref(1 << 18)
-    HOVER_ZOOM_SHIFT                 = pref(1 << 19)
-    HOVER_ZOOM_STICKY_SHIFT          = pref(1 << 20)
-    HOVER_ZOOM_PLAY_AUDIO            = pref(1 << 21)
-    CAN_MANAGE_AIBUR                 = pref(1 << 22, settable: false, public: true)
-    FORCE_NAME_CHANGE                = pref(1 << 23, settable: false, private: false)
-    SHOW_POST_UPLOADER               = pref(1 << 24)
-    GO_TO_RECENT_FORUM_POST          = pref(1 << 25)
-    DISABLE_COLORS                   = pref(1 << 26)
-    NO_AIBUR_VOTING                  = pref(1 << 27, settable: false, private: false)
-    EMAIL_VERIFIED                   = pref(1 << 28, settable: false, public: true)
-    UNIQUE_VIEWS                     = pref(1 << 29)
-    FORUM_UNREAD_BUBBLE              = pref(1 << 30, private: false)
-    FORUM_UNREAD_ITALIC              = pref(1 << 31, private: false)
-    AGE_VERIFIED                     = pref(1 << 32, settable: false, private: false)
-    CAN_UPLOAD_IN_PROGRESS           = pref(1 << 33, settable: false, public: true)
-    DISABLE_CHARACTER_TAG_GROUPING   = pref(1 << 34)
-    ALLOW_DMAIL_API                  = pref(1 << 35, settable: false)
-    CAN_MANAGE_OAUTH_APPLICATIONS    = pref(1 << 36, settable: false)
-
-    def self.map
-      constants.to_h { |name| [name.to_s.downcase, const_get(name)] }
-    end
-
-    def self.list
-      map.keys.map(&:to_sym)
-    end
-
-    def self.settable_list
-      map.filter { |_name, value| settable.include?(value) }.keys.map(&:to_sym)
-    end
-
-    def self.private_list
-      map.filter { |_name, value| private.include?(value) }.keys.map(&:to_sym)
-    end
-
-    def self.public_list
-      map.filter { |_name, value| public.include?(value) }.keys.map(&:to_sym)
-    end
-
-    def self.anonymous_list
-      map.filter { |_name, value| anonymous.include?(value) }.keys.map(&:to_sym)
-    end
-
-    def self.index(value)
-      value = const_get(value) unless value.is_a?(Integer)
-      Math.log2(value).to_i
-    end
-
-    def self.to_list(prefs)
-      map.filter { |_name, value| prefs & value == value }.keys.map(&:to_sym)
-    end
-  end
-
-  has_bit_flags(Preferences.map, field: "bit_prefs")
-
-  def prefs_list
-    Preferences.to_list(bit_prefs)
-  end
+  has_bit_flags(UserPreference.map, field: "bit_prefs")
 
   def age_verified_blame
     Cache.fetch("avb:#{id}", expires_in: 1.hour) do
@@ -257,8 +167,8 @@ class User < ApplicationRecord
   has_many(:user_sessions, dependent: :destroy)
 
   scope(:has_blacklisted_tag, ->(name) { where.regex(blacklisted_tags: "(^| )[~-]?#{Regexp.escape(name)}( |$)", flags: "ni") })
-  scope(:email_verified, -> { where.has_bits(bit_prefs: Preferences::EMAIL_VERIFIED) })
-  scope(:email_not_verified, -> { where.not_has_bits(bit_prefs: Preferences::EMAIL_VERIFIED) })
+  scope(:email_verified, -> { where.has_bits(bit_prefs: UserPreference.value(:email_verified)) })
+  scope(:email_not_verified, -> { where.not_has_bits(bit_prefs: UserPreference.value(:email_verified)) })
 
   belongs_to(:avatar, class_name: "Post", optional: true)
   accepts_nested_attributes_for(:dmail_filter)
@@ -1186,7 +1096,7 @@ class User < ApplicationRecord
       include_bits = 0
       exclude_bits = 0
 
-      bit = Preferences.const_get(pref.upcase)
+      bit = UserPreference.value(pref)
       if value.to_s.truthy?
         include_bits |= bit
       elsif value.to_s.falsy?
@@ -1283,9 +1193,9 @@ class User < ApplicationRecord
       if bit_prefs != bit_prefs_before_last_save
         added = []
         removed = []
-        UserAdminEdit::PREFERENCES.select { |p| p.description.present? }.each do |pref|
-          next unless send("saved_change_to_#{pref.flag}?")
-          if send(pref.flag)
+        UserPreference.all.select(&:description).each do |pref|
+          next unless send("saved_change_to_#{pref.name}?")
+          if send(pref.name)
             added << pref.description
           else
             removed << pref.description

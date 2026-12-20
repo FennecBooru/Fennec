@@ -43,7 +43,7 @@ class TagsController < ApplicationController
     @tag = authorize(Tag.find(params[:id]))
     query = User.joins(:followed_tags)
     unless CurrentUser.user.is_moderator?
-      query = query.where.not_has_bits(bit_prefs: User::Preferences::ENABLE_PRIVACY_MODE).or(query.where("tag_followers.user_id": CurrentUser.user.id))
+      query = query.where.not_has_bits(bit_prefs: UserPreference.value(:enable_privacy_mode)).or(query.where("tag_followers.user_id": CurrentUser.user.id))
     end
     query = query.where("tag_followers.tag_id": @tag.id)
     query = query.order("users.name": :asc)

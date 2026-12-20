@@ -26,7 +26,7 @@ class UserPolicy < ApplicationPolicy
       password old_password password_confirmation
       comment_threshold default_image_size favorite_tags blacklisted_tags
       time_zone per_page custom_style
-    ] + User::Preferences.settable_list + [{ dmail_filter_attributes: %i[id words] }]
+    ] + UserPreference.names(:settable) + [{ dmail_filter_attributes: %i[id words] }]
   end
 
   def permitted_attributes_for_create
@@ -56,12 +56,12 @@ class UserPolicy < ApplicationPolicy
       forum_post_count comment_count
       positive_feedback_count neutral_feedback_count negative_feedback_count
       upload_limit profile_about profile_artinfo
-    ] + User::Preferences.public_list
+    ] + UserPreference.names(:public)
     # the profile doesn't show it either
     attr += %i[favorite_count] unless record.hide_favorites?(user)
 
     if record.id == user.id
-      attr += User::Preferences.private_list + %i[
+      attr += UserPreference.names(:private) + %i[
         updated_at email last_logged_in_at
         recent_tags comment_threshold default_image_size
         favorite_tags blacklisted_tags time_zone per_page
