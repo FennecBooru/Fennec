@@ -1,0 +1,43 @@
+<%= settings_group("login", "Login") %>
+
+<%= settings_entry("login", "Username", search: "name change", kind: "with-buttons") do %>
+  <input type="text" value="<%= @user.pretty_name %>" aria-label="Username" disabled><%= link_to("Change", new_user_name_change_request_path, class: "st-button") %>
+<% end %>
+
+<% if Fennec.config.enable_email? %>
+  <%= settings_entry("login", "Email", search: "e-mail address change", kind: "with-buttons") do %>
+    <input type="text" value="<%= @user.email.presence || "blank" %>" aria-label="Email" disabled><%= link_to("Change", new_users_email_change_path, class: "st-button") %>
+  <% end %>
+<% end %>
+
+<%= settings_entry("login", "Password", search: "change login", kind: "with-button") do %>
+  <%= link_to("Change Password", edit_user_password_path(user_id: @user.id), class: "st-button") %>
+<% end %>
+
+<%= settings_group("security", "Security") %>
+
+<%= settings_entry("security", "Two-Factor Authentication", hint: "Require a security code as well as your password when logging in.", search: "2fa mfa totp authenticator backup codes security", kind: "with-button") do %>
+  <%= link_to(@user.two_factor_enabled? ? "Manage 2FA (enabled)" : "Set Up 2FA", edit_user_mfa_path, class: "st-button") %>
+<% end %>
+
+<%= settings_entry("security", "Passkeys", hint: "Log in with your device instead of a password.", search: "webauthn security keys", kind: "with-button") do %>
+  <%= link_to("Manage Passkeys", user_passkeys_path, class: "st-button") %>
+<% end %>
+
+<%= settings_entry("security", "Sessions", hint: "Browsers logged in to your account. Log out any you don't recognize.", search: "devices logins log out security", kind: "with-button") do %>
+  <%= link_to("Manage Sessions", user_sessions_path(search: { is_active: true, user_id: (@user.id if CurrentUser.user.is_admin?) }.compact), class: "st-button") %>
+<% end %>
+
+<%= settings_entry("security", "Events", hint: "Events related to your account, such as logins, email changes and 2FA changes.", search: "history log security", kind: "with-button") do %>
+  <%= link_to("View Events", user_events_path(search: { user_id: @user.id }), class: "st-button") %>
+<% end %>
+
+<%= settings_entry("security", "Linked Accounts", hint: "Connect external accounts, like YiffSpace, to log in without a password.", search: "yiffspace login external", kind: "with-button") do %>
+  <%= link_to("Manage Linked Accounts", edit_user_linked_accounts_path, class: "st-button") %>
+<% end %>
+
+<%= settings_group("danger", "Danger Zone") %>
+
+<%= settings_entry("danger", "Delete Account", search: "remove close", kind: "with-button") do %>
+  <%= link_to("Delete Account", users_deletion_path, class: "st-button danger") %>
+<% end %>

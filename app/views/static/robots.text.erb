@@ -118,6 +118,7 @@ Disallow: <%= discord_get_path %>
 <% end %>
 Disallow: <%= toggle_mobile_mode_path %>
 Disallow: <%= theme_path %>
+Disallow: <%= settings_users_path %>
 Disallow: <%= qtag_path(id: "*") %>
 <% if Feature.enabled?(:rules) %>
 Disallow: <%= rules_path %>

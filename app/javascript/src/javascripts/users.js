@@ -45,25 +45,10 @@ User.initialize_permissions = function () {
   });
 };
 
-User.initialize_edit = function () {
-  $("#advanced-settings-section,#enhancement-settings-section,#security-settings-section").hide();
-  $("#edit-options a:not(#delete-account)").on("click", function (event) {
-    const $target = $(event.target);
-    $("h2 a").removeClass("active");
-    $("#basic-settings-section,#advanced-settings-section,#enhancement-settings-section,#security-settings-section").hide();
-    $target.addClass("active");
-    $($target.attr("href") + "-section").show();
-    event.preventDefault();
-  });
-};
-
 $(function () {
   if (page("users", "show")) {
     User.initialize_tabs();
     User.initialize_permissions();
-  }
-  if (page("users", "edit")) {
-    User.initialize_edit();
   }
 });
 

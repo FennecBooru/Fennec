@@ -9,7 +9,7 @@
   <% if @user && !@user.new_record? && !CurrentUser.user.is_anonymous? %>
     <li>|</li>
     <% if @user.id == CurrentUser.user.id %>
-      <%= subnav_link_to("Settings", edit_users_path) %>
+      <%= subnav_link_to("Settings", settings_users_path) %>
       <%= subnav_link_to("Profile", user_path(CurrentUser.user)) %>
       <%= subnav_link_to("Messages #{unread_dmails(CurrentUser.user)}", all_dmails_path) %>
       <%= subnav_link_to("Blocked Users", user_blocks_path(CurrentUser.user)) %>

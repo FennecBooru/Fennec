@@ -40,7 +40,9 @@ class StaticController < ApplicationController
     render(layout: "blank")
   end
 
+  # moved to the settings page
   def theme
+    redirect_to(settings_users_path(tab: "appearance"), status: :moved_permanently)
   end
 
   def toggle_mobile_mode

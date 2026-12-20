@@ -184,7 +184,7 @@ module SiteMap
   section("Account") do
     link("Home", visible: logged_in)                           { home_users_path }
     link("Profile", visible: logged_in)                        { |user| user_path(user) }
-    link("Settings", visible: logged_in)                       { edit_users_path }
+    link("Settings", visible: logged_in)                       { settings_users_path }
     link("Messages", policy: Dmail)                            { dmails_path }
     link("Notifications", policy: Notification)                { notifications_path }
     link("Followed Tags", policy: Tag, action: :followed?)     { followed_tags_path }
@@ -209,7 +209,7 @@ module SiteMap
     link("Staff")                                                               { static_page_path("staff") }
     link("Takedowns", feature: :takedowns)                                      { static_page_path("takedown") }
     link("Discord", feature: :discord, visible: ->(user) { user.can_discord? }) { discord_get_path }
-    link("Themes")                                                              { theme_path }
+    link("Themes")                                                              { settings_users_path(tab: "appearance") }
     link("Keyboard Shortcuts")                                                  { keyboard_shortcuts_path }
     link("Help Index")                                                          { help_pages_path }
   end

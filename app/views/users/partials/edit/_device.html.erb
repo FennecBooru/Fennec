@@ -1,0 +1,29 @@
+<%= settings_group("navigation", "Navigation") %>
+
+<%= settings_entry("navigation", tag.label("Navbar Location", for: "device-theme-navbar"), search: "navigation bar menu position top bottom") do %>
+  <select id="device-theme-navbar" data-local-setting="Theme.Navbar" disabled>
+    <option value="top">Top (default)</option>
+    <option value="bottom">Bottom</option>
+    <option value="both">Both</option>
+    <option value="none">Off (not recommended)</option>
+  </select>
+<% end %>
+
+<%= settings_entry("navigation", "Mobile Gestures", hint: "Swipe left for the next page or post, right for the previous one.", search: "swipe touch phone tablet", kind: "inline") do %>
+  <input type="checkbox" id="device-theme-gestures" class="st-toggle" data-local-setting="Theme.Gestures" disabled>
+  <label for="device-theme-gestures" class="st-toggle" role="switch">!</label>
+<% end %>
+
+<%= settings_group("video", "Video") %>
+
+<%= settings_entry("video", "Auto Play", hint: "Start playing videos when the post page loads, unless the post is blacklisted. Your browser may block this until you've interacted with the site.", search: "autoplay video start", kind: "inline") do %>
+  <input type="checkbox" id="device-posts-videoautoplay" class="st-toggle" data-local-setting="Posts.VideoAutoPlay" disabled>
+  <label for="device-posts-videoautoplay" class="st-toggle" role="switch">!</label>
+<% end %>
+
+<%= settings_group("other", "Other") %>
+
+<%= settings_entry("other", "Time Display Switch", hint: "Click a timestamp to switch all of them between relative and absolute times.", search: "timestamps dates relative absolute", kind: "inline") do %>
+  <input type="checkbox" id="device-site-timeswitch" class="st-toggle" data-local-setting="Site.TimeSwitch" disabled>
+  <label for="device-site-timeswitch" class="st-toggle" role="switch">!</label>
+<% end %>

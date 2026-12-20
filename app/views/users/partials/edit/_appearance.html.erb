@@ -1,0 +1,24 @@
+<%= settings_group("theme", "Theme") %>
+
+<%= settings_entry("theme", tag.label("Embellishments", for: "device-theme-extra"), search: "theme extra background decorations seasonal") do %>
+  <select id="device-theme-extra" data-local-setting="Theme.Extra" disabled>
+    <option value="none">(None)</option>
+    <option value="aurora">Aurora</option>
+    <option value="autumn">Autumn</option>
+    <option value="hexagon">Hexagon</option>
+    <option value="space">Space</option>
+    <option value="spring">Spring</option>
+    <option value="stars">Stars</option>
+    <option value="winter">Eternal Winter</option>
+  </select>
+<% end %>
+
+<%= settings_group("accessibility", "Accessibility") %>
+
+<%= settings_entry("accessibility", tag.label("Palette", for: "device-theme-palette"), hint: "Adjusts tag and rating colors for color vision deficiencies.", search: "colors colour blind protanopia deuteranopia tritanopia") do %>
+  <select id="device-theme-palette" data-local-setting="Theme.Palette" disabled>
+    <option value="default">Default</option>
+    <option value="deut">Protanopia &amp; Deuteranopia</option>
+    <option value="trit">Tritanopia</option>
+  </select>
+<% end %>

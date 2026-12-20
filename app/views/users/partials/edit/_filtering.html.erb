@@ -1,0 +1,11 @@
+<%= settings_group("ratings", "Ratings") %>
+
+<%= settings_entry("ratings", "Safe Mode", hint: "Show only safe posts.", search: "rating explicit questionable filter", kind: "inline") do %>
+  <%= settings_toggle(form, :enable_safe_mode) %>
+<% end %>
+
+<%= settings_group("blacklist", "Blacklist") %>
+
+<%= settings_entry("blacklist", "Blacklisted Tags", hint: safe_join(["Put any tag combinations you never want to see here. Each combination should go on a separate line. ", link_to("View help.", help_page_path(id: "blacklisting"))]), search: "filter hide blocked", kind: "bigtext") do %>
+  <%= form.input_field(:blacklisted_tags, autocomplete: "tag-query", rows: 8) %>
+<% end %>

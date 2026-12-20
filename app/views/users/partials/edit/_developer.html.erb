@@ -1,0 +1,27 @@
+<% if Feature.available?(:api_keys, CurrentUser.user) %>
+  <%= settings_group("api", "API") %>
+
+  <%= settings_entry("api", "API Keys", hint: "API access for scripts and other programs.", search: "developer automated access", kind: "with-button") do %>
+    <%= link_to("Manage API Keys", user_api_keys_path(CurrentUser.user), class: "st-button") %>
+  <% end %>
+<% end %>
+
+<% if Feature.available?(:oauth, CurrentUser.user) %>
+  <%= settings_group("oauth", "OAuth") %>
+
+  <%= settings_entry("oauth", "Connected Applications", hint: "Applications you've let use your account. Revoke any you no longer use.", search: "apps authorized clients tokens revoke", kind: "with-button") do %>
+    <%= link_to("Manage Connected Applications", oauth_authorized_applications_path, class: "st-button") %>
+  <% end %>
+
+  <% if CurrentUser.user.can_register_oauth_applications? %>
+    <%= settings_entry("oauth", "OAuth Applications", hint: "Your own applications that connect to the site.", search: "apps clients developer register", kind: "with-button") do %>
+      <%= link_to("Manage OAuth Applications", oauth_applications_path, class: "st-button") %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= settings_group("customization", "Customization") %>
+
+<%= settings_entry("customization", "Custom CSS", hint: safe_join(["Apply ", link_to("CSS", "https://en.wikipedia.org/wiki/CSS"), " styles to the whole site."]), search: "style customize", kind: "bigtext") do %>
+  <%= form.input_field(:custom_style, rows: 8) %>
+<% end %>

@@ -1,198 +1,45 @@
-<h1>Settings</h1>
+<% active_section = active_settings_section(params[:tab]) %>
+<div class="settings-layout">
+  <nav class="settings-nav" aria-label="Settings sections">
+    <h1><label for="settings-find">Settings</label></h1>
+    <input type="search" id="settings-find" name="find" value="<%= params[:find] %>" placeholder="Search settings">
 
-<%= custom_form_for(@user, url: update_users_path, method: :post) do |f| %>
-  <h2 id="edit-options">
-    <%= link_to("Basic", "#basic-settings", class: "active") %>
-    | <%= link_to("Advanced", "#advanced-settings") %>
-    | <%= link_to("Enhancements", "#enhancement-settings") %>
-    <% if CurrentUser.user.id == @user.id %>
-      | <%= link_to("Security", "#security-settings") %>
-      | <%= link_to("Delete account", users_deletion_path, id: "delete-account") %>
-    <% end %>
-  </h2>
-
-  <fieldset id="basic-settings-section">
-    <div class="input">
-      <label>Name</label>
-
-      <p><%= link_to("Request a name change", new_user_name_change_request_path) %></p>
-    </div>
-
-    <% if Fennec.config.enable_email? %>
-      <div class="input">
-        <label>Email</label>
-        <p>
-          <% if CurrentUser.user.email.present? %>
-            <%= CurrentUser.user.email %>
-          <% else %>
-            <em>blank</em>
+    <ul class="settings-nav-list">
+      <% settings_sections.each do |section| %>
+        <li>
+          <%= link_to(settings_users_path(tab: section.key), data: { section: section.key }, aria: { current: section == active_section ? "true" : nil }) do %>
+            <%= section.label %>
+            <% if section.device? %>
+              <span class="settings-nav-device" title="Saved in this browser only">browser</span>
+            <% end %>
           <% end %>
-          –
-          <%= link_to("Change your email", new_users_email_change_path) %>
-        </p>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= form_tag(settings_users_path, method: :get, class: "settings-nav-select") do %>
+      <%= select_tag(:tab, options_for_select(settings_sections.map { |section| [section.label, section.key] }, active_section.key), "aria-label": "Settings section") %>
+      <noscript><%= submit_tag("Go", name: nil) %></noscript>
+    <% end %>
+  </nav>
+
+  <% if CurrentUser.user.is_anonymous? %>
+    <div class="settings-content">
+      <p class="settings-login-notice">
+        You aren't logged in, so only the settings saved in this browser are shown.
+        <%= link_to("Log in", new_session_path) %> to change your account settings.
+      </p>
+      <%= render("users/partials/edit/sections", form: nil, active_section: active_section) %>
+    </div>
+  <% else %>
+    <%= custom_form_for(@user, url: update_users_path, method: :post, html: { class: "settings-content" }) do |f| %>
+      <%= render("users/partials/edit/sections", form: f, active_section: active_section) %>
+      <div class="settings-submit">
+        <%= f.button(:submit, "Save Settings") %>
       </div>
     <% end %>
-
-    <%= f.input(:avatar_id, as: :string, label: "Avatar Post ID") %>
-
-    <%= f.input(:profile_about, as: :dtext, label: "About Me", limit: AdminConfig.instance.user_about_max_size, allow_color: true) %>
-
-    <%= f.input(:profile_artinfo, as: :dtext, label: "Commission Info", limit: AdminConfig.instance.user_about_max_size, allow_color: true) %>
-
-    <%= f.input(:time_zone, include_blank: false) %>
-
-    <% if Fennec.config.enable_email? %>
-      <%= f.input(:receive_email_notifications, as: :select, include_blank: false, collection: [%w[No false], %w[Yes true]]) %>
-    <% end %>
-
-    <% if Feature.enabled?(:comments) %>
-      <%= f.input(:comment_threshold, hint: "Comments below this score will be hidden by default.") %>
-    <% end %>
-
-    <%= f.input(:default_image_size, hint: "Show original image size, scaled to fit, scaled to fit vertically, or show resized #{Fennec.config.image.large_width} pixel sample version.", label: "Default image width", collection: [%w[Original original], ["Fit (Horizontal)", "fit"], ["Fit (Vertical)", "fitv"], ["Sample (#{Fennec.config.large_image_width}px)", "large"]], include_blank: false) %>
-
-    <%= f.input(:per_page, label: "Posts per page", as: :select, collection: (25..250), include_blank: false) %>
-
-    <%= f.input(:enable_safe_mode, label: "Safe mode", hint: "Show only safe images. Hide questionable and explicit images.", as: :select, include_blank: false, collection: [%w[No false], %w[Yes true]]) %>
-
-    <%= f.input(:blacklisted_tags, hint: safe_join(["Put any tag combinations you never want to see here. Each combination should go on a separate line. ", link_to("View help.", help_page_path(id: "blacklisting"))]), autocomplete: "tag-query", input_html: { size: "40x5" }) %>
-  </fieldset>
-
-  <fieldset id="advanced-settings-section">
-    <%= f.input(:style_usernames, as: :select, label: "Colored usernames",
-                hint: safe_join(["Color each user's name depending on their level. See ", link_to("the legend", help_page_path(id: "accounts", anchor: "name-colors")), " for what the colors are."]),
-                include_blank: false, collection: [%w[No false], %w[Yes true]]) %>
-
-    <%= f.input(:enable_keyboard_navigation, as: :select, include_blank: false, label: "Enable keyboard shortcuts", collection: [%w[No false], %w[Yes true]],
-    hint: safe_join(["Enables the use of keyboard shortcuts for a majority of site actions related to posts. A list of keyboard shortcuts is available ", link_to("here", keyboard_shortcuts_path), "."])) %>
-
-    <%= f.input(:enable_autocomplete, as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-                hint: "Enables auto-completion on most tag and user entry fields.") %>
-
-    <%= f.input(:enable_privacy_mode, as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-    hint: "Prevent showing your favorites and followed tags to others users (except moderators).") %>
-
-    <%= f.input(:description_collapsed_initially, as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-    hint: "Don't expand post descriptions on page load.") %>
-
-    <% if Feature.enabled?(:comments) %>
-      <%= f.input(:hide_comments, as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-      hint: "Do not show the comments section on post pages.") %>
-    <% end %>
-
-    <%= f.input(:disable_colors, label: "Disable colors", as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-                hint: "If colors (in DText) should be disabled. Only applies to comments and forum posts. Does not apply to yourself.") %>
-
-    <%= f.input(:show_post_uploader, as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-    hint: "Show the uploader on posts.") %>
-
-    <% if Feature.enabled?(:character_groups) %>
-      <%= f.input(:disable_character_tag_grouping, label: "Group tags by character", as: :select, collection: [%w[Yes false], %w[No true]], include_blank: false,
-      hint: "Group a post's tags by character in the sidebar, with each character's tags further split by category. Tags not attributed to a character are still shown split by category as usual.") %>
-    <% end %>
-
-    <%= f.input(:unique_views, as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-    hint: "If the unique view count should be shown on posts. If no, the total view count will be shown.") %>
-
-    <%= f.input(:upload_notifications, as: :select, collection: User.upload_notifications_options.index_by(&:humanize), multiple: true,
-                hint: "Upload/post related events to receive notifications for. Hold control to select multiple.", include_blank: false) %>
-
-    <% unless CurrentUser.user.is_janitor? %>
-      <%= f.input(:disable_user_dmails, label: "Disable DMails", hint: "Prevent other users from sending you DMails. You will be prevented from sending DMails to non-staff members while this option is enabled. Staff are always allowed to send you DMails.",
-                  as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false) %>
-    <% end %>
-
-    <%= f.input(:disable_cropped_thumbnails, as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-    hint: "Disables displaying cropped thumbnails on the mobile layout of the site in favor of scaled thumbnails. Has no effect on the desktop site.") %>
-
-    <% if Feature.enabled?(:comments) %>
-      <%= f.input(:show_hidden_comments, label: "Show Own Hidden Comments", as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-                  hint: "Show your own hidden comments on comment pages.") %>
-    <% end %>
-
-    <% if @user.post_active_count >= AdminConfig.instance.compact_uploader_minimum_posts %>
-      <%= f.input(:enable_compact_uploader, label: "Enable Compact Uploader", as: :select,
-      collection: [%w[No false], %w[Yes true]], include_blank: false,
-      hint: "Enables a more compact and less guided post uploader.") %>
-    <% end %>
-
-    <div class="input text optional field_with_hint">
-      <label class="text optional" for="user_dmail_filter_attributes_words">Dmail filter</label>
-      <%= hidden_field_tag("user[dmail_filter_attributes][id]", @user.dmail_filter.try(:id)) %>
-      <%= text_field_tag("user[dmail_filter_attributes][words]", @user.dmail_filter.try(:words), id: "user_dmail_filter_attributes_words", class: "text optional", size: 40) %>
-      <span class="hint">A list of banned words (space delimited). Any dmail you receive with a banned word will automatically be deleted.</span>
-    </div>
-
-    <%= f.input(:favorite_tags, label: "Frequent tags", hint: "A list of tags that you use often. They will appear when using the list of Related Tags.", autocomplete: "tag-query", input_html: { rows: 5 }) %>
-
-    <%= f.input(:disable_responsive_mode, as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false, hint: "Disable alternative layout for mobile and tablet.") %>
-
-    <%= f.input(:custom_style, label: safe_join(["Custom ", link_to("CSS", "https://en.wikipedia.org/wiki/Cascading_Style_Sheets"), " style"]), hint: "Style to apply to the whole site.", input_html: { size: "40x5" }) %>
-  </fieldset>
-
-  <fieldset id="enhancement-settings-section">
-    <%= f.input(:move_related_thumbnails, label: "Move Related Thumbnails", as: :select, collection: [%w[Yes true], %w[No false]], include_blank: false,
-                hint: "Moves the parent/child thumbnails to the sidebar.") %>
-
-    <%= f.input(:enable_hover_zoom_form, label: "Enable Hover Zoom", as: :select, collection: [["Require Shift", "shift"], %w[Yes true], %w[No false]], include_blank: false,
-                hint: "Enables showing a larger preview of posts when hovering over them.") %>
-
-    <%= f.input(:hover_zoom_play_audio, label: "Hover Zoom: Play Audio", as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-                hint: "Enables playing audio when videos are hovered over, while Hover Zoom is enabled.") %>
-
-    <%= f.input(:hover_zoom_sticky_shift, label: "Hover Zoom: Sticky Shift", as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-                hint: "If enabled, shift does not need to continuously be held down while hovering over a post.") %>
-
-    <% if Feature.enabled?(:forums) %>
-      <%= f.input(:go_to_recent_forum_post, label: "Go To Recent Forum Post", as: :select, collection: [%w[No false], %w[Yes true]], include_blank: false,
-                  hint: "When enabled, clicking on a forum topic will take you to the most recent post.") %>
-
-      <%= f.input(:forum_unread_form, label: "Forum Unread Indicator", as: :select, collection: [%w[Bubble bubble], %w[Italic italic], %w[None false]], include_blank: false,
-                  hint: "When set to bubble, a red bubble will be shown near \"Forum\" when any topic is unread. When set to italic, \"Forum\" will be in italic.") %>
-    <% end %>
-  </fieldset>
-
-  <fieldset id="security-settings-section">
-    <div class="input">
-      <label>Password</label>
-
-      <p><%= link_to("Change your password", edit_user_password_path(user_id: @user.id)) %></p>
-    </div>
-
-    <div class="input">
-      <label>Events</label>
-      <span class="hint">Events related to your account, such as logins, email changes, 2FA changes, etc.</span>
-      <p><%= link_to("View", user_events_path(search: { user_id: @user.id })) %></p>
-    </div>
-
-    <div class="input">
-      <label>Sessions</label>
-      <span class="hint">Browsers logged in to your account. Log out any you don't recognize.</span>
-      <p><%= link_to("Manage", user_sessions_path(search: { is_active: true, user_id: (@user.id if CurrentUser.user.is_admin?) }.compact)) %></p>
-    </div>
-
-    <div class="input">
-      <label>Two-Factor Authentication</label>
-      <span class="hint">Protect your account by requiring both your password and a security code to login.</span>
-      <p>
-        <% if @user.two_factor_enabled? %>
-          <span class="text-green">Enabled</span>
-        <% else %>
-          <span class="text-red">Disabled</span>
-        <% end %>
-        (<%= link_to("Manage", edit_user_mfa_path) %> | <%= link_to("Passkeys", user_passkeys_path) %>)
-      </p>
-    </div>
-
-    <div class="input">
-      <label>Linked Accounts</label>
-      <span class="hint">Connect external accounts, like YiffSpace, to sign in without a password.</span>
-      <p><%= link_to("Manage", edit_user_linked_accounts_path) %></p>
-    </div>
-  </fieldset>
-
-  <%= f.button(:submit, "Submit") %>
-<% end %>
+  <% end %>
+</div>
 
 <% content_for(:page_title) do %>
   Settings

@@ -318,9 +318,77 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    context("settings action") do
+      setup do
+        @user = create(:user)
+      end
+
+      should("render every section") do
+        get_auth(settings_users_path, @user)
+
+        assert_response(:success)
+        %w[account profile posts filtering messages interface appearance device developer].each { |key| assert_select("#settings-#{key}", 1, key) }
+        assert_select("#settings-account:not([hidden])")
+        assert_select("#settings-posts[hidden]")
+        assert_select("form[action='#{update_users_path}'] input.st-toggle[name='user[enable_safe_mode]']")
+      end
+
+      should("show the section from the tab") do
+        get_auth(settings_users_path, @user, params: { tab: "filtering" })
+
+        assert_select("#settings-filtering:not([hidden])")
+        assert_select("#settings-account[hidden]")
+        assert_select(".settings-nav-list a[aria-current='true'][data-section='filtering']")
+      end
+
+      should("send old tabs to the closest section") do
+        get_auth(settings_users_path, @user, params: { tab: "enhancement" })
+
+        assert_select("#settings-posts:not([hidden])")
+      end
+
+      should("only show the browser settings when logged out") do
+        get(settings_users_path)
+
+        assert_response(:success)
+        assert_select(".settings-section", 2)
+        assert_select("#settings-appearance:not([hidden])")
+        assert_select("#settings-device")
+        assert_select("form.simple_form", 0)
+        assert_select(".settings-login-notice")
+      end
+
+      should("give the entries words to be searched by") do
+        get_auth(settings_users_path, @user)
+
+        assert_select("settings-entry[group='ratings'][search*='safe mode'][search*='explicit']")
+      end
+
+      should("have the browser settings") do
+        get(settings_users_path)
+
+        %w[Theme.Extra Theme.Palette Theme.Navbar Theme.Gestures Site.TimeSwitch Posts.VideoAutoPlay].each { |key| assert_select("[data-local-setting='#{key}'][disabled]", 1, key) }
+      end
+
+      should("redirect the old theme page") do
+        get("/static/theme")
+
+        assert_redirected_to(settings_users_path(tab: "appearance"))
+      end
+    end
+
     context("update action") do
       setup do
         @user = create(:user)
+      end
+
+      should("save the toggles") do
+        @user.update!(style_usernames: true)
+        post_auth(update_users_path, @user, params: { user: { enable_safe_mode: "1", style_usernames: "0" } })
+        @user.reload
+
+        assert_predicate(@user, :enable_safe_mode?)
+        assert_not_predicate(@user, :style_usernames?)
       end
 
       should("update a user") do

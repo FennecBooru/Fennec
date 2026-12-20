@@ -1,4 +1,3 @@
-import Page from "./utility/page";
 import LStorage from "./utility/storage";
 
 // Lets users click timestamps to switch between relative and absolute times
@@ -56,18 +55,6 @@ TimeSwitch.toggle = function () {
   for (const element of document.querySelectorAll("time.time-switchable")) TimeSwitch.swap(element);
 };
 
-TimeSwitch.initialize_selector = function () {
-  $("#site_timeswitch")
-    .val(LStorage.Site.TimeSwitch + "")
-    .on("change", (event) => {
-      LStorage.Site.TimeSwitch = event.target.value === "true";
-    });
-};
-
-$(() => {
-  TimeSwitch.initialize_all();
-  if (Page.matches("static", "theme"))
-    TimeSwitch.initialize_selector();
-});
+$(() => TimeSwitch.initialize_all());
 
 export default TimeSwitch;

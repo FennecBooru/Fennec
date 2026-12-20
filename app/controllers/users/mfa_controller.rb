@@ -31,7 +31,7 @@ module Users
       @user = authorize(CurrentUser.user, policy_class: MFAPolicy)
       @user.update_mfa_secret!(nil, request)
       notice("Two-factor authentication disabled")
-      respond_with(@mfa, location: edit_users_path)
+      respond_with(@mfa, location: settings_users_path)
     end
   end
 end

@@ -561,6 +561,7 @@ Rails.application.routes.draw do
 
     collection do
       get(:home)
+      get(:settings)
       get(:search)
       get(:upload_limit)
       get(:custom_style)

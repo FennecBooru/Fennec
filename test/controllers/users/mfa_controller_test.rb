@@ -48,7 +48,7 @@ module Users
           assert_difference("UserEvent.count", 3) do
             delete_auth(user_mfa_path, @user)
 
-            assert_redirected_to(edit_users_path)
+            assert_redirected_to(settings_users_path)
           end
           assert_nil(@user.reload.mfa_secret)
           assert_predicate(@user.user_events.mfa_disable, :exists?)

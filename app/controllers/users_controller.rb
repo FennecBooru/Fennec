@@ -32,6 +32,15 @@ class UsersController < ApplicationController
     respond_with(@user)
   end
 
+  # logged out users only get the settings saved in their browser
+  def settings
+    unless CurrentUser.user.is_anonymous?
+      @user = User.find(CurrentUser.user.id)
+      raise(User::PrivilegeError, "Must verify account email") unless @user.is_verified?
+    end
+    render(:edit)
+  end
+
   def home
     @user = CurrentUser.user
   end
@@ -101,7 +110,7 @@ class UsersController < ApplicationController
       flash[:notice] = "Settings updated"
     end
     respond_with(@user) do |format|
-      format.html { redirect_back_or_to(edit_users_path) }
+      format.html { redirect_back_or_to(settings_users_path) }
     end
   end
 

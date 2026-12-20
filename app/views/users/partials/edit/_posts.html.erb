@@ -1,0 +1,79 @@
+<%= settings_group("viewing", "Viewing") %>
+
+<%= settings_entry("viewing", form.label(:default_image_size, "Default Image Width"), hint: "Show the original image size, scaled to fit, scaled to fit vertically, or the #{Fennec.config.large_image_width} pixel sample version.", search: "size fit sample original scale") do %>
+  <%= form.input_field(:default_image_size, collection: [%w[Original original], ["Fit (Horizontal)", "fit"], ["Fit (Vertical)", "fitv"], ["Sample (#{Fennec.config.large_image_width}px)", "large"]], include_blank: false) %>
+<% end %>
+
+<%= settings_entry("viewing", "Collapse Descriptions", hint: "Don't expand post descriptions on page load.", kind: "inline") do %>
+  <%= settings_toggle(form, :description_collapsed_initially) %>
+<% end %>
+
+<%= settings_entry("viewing", "Show Uploader", hint: "Show the uploader on posts.", kind: "inline") do %>
+  <%= settings_toggle(form, :show_post_uploader) %>
+<% end %>
+
+<%= settings_entry("viewing", "Move Related Thumbnails", hint: "Move the parent and child thumbnails to the sidebar.", search: "parent children relationships", kind: "inline") do %>
+  <%= settings_toggle(form, :move_related_thumbnails) %>
+<% end %>
+
+<%= settings_group("results", "Search Results") %>
+
+<%= settings_entry("results", form.label(:per_page, "Posts Per Page"), search: "number search results") do %>
+  <%= form.input_field(:per_page, collection: (25..250), include_blank: false) %>
+<% end %>
+
+<%= settings_group("hover-zoom", "Hover Zoom") %>
+
+<%= settings_entry("hover-zoom", form.label(:enable_hover_zoom_form, "Hover Zoom"), hint: "Show a larger preview of posts when hovering over them.", search: "preview thumbnails") do %>
+  <%= form.input_field(:enable_hover_zoom_form, collection: [["Require Shift", "shift"], %w[Yes true], %w[No false]], include_blank: false) %>
+<% end %>
+
+<%= settings_entry("hover-zoom", "Play Audio", hint: "Play the audio of videos while hovering over them.", search: "hover zoom sound video", kind: "inline") do %>
+  <%= settings_toggle(form, :hover_zoom_play_audio) %>
+<% end %>
+
+<%= settings_entry("hover-zoom", "Sticky Shift", hint: "Shift doesn't need to be held down while hovering over a post.", search: "hover zoom", kind: "inline") do %>
+  <%= settings_toggle(form, :hover_zoom_sticky_shift) %>
+<% end %>
+
+<%= settings_group("tagging", "Tagging & Uploading") %>
+
+<%= settings_entry("tagging", "Frequent Tags", hint: "A list of tags that you use often. They will appear when using the list of Related Tags.", search: "favorite related", kind: "bigtext") do %>
+  <%= form.input_field(:favorite_tags, autocomplete: "tag-query", rows: 5) %>
+<% end %>
+
+<% if @user.post_active_count >= AdminConfig.instance.compact_uploader_minimum_posts %>
+  <%= settings_entry("tagging", "Compact Uploader", hint: "A more compact and less guided post uploader.", search: "upload", kind: "inline") do %>
+    <%= settings_toggle(form, :enable_compact_uploader) %>
+  <% end %>
+<% end %>
+
+<% if Feature.enabled?(:character_groups) %>
+  <%= settings_group("character-tags", "Tag Sidebar") %>
+
+  <%= settings_entry("character-tags", form.label(:disable_character_tag_grouping, "Group Tags by Character"), hint: "Group a post's tags by character in the sidebar, with each character's tags further split by category. Tags not attributed to a character are still shown split by category as usual.", search: "characters") do %>
+    <%= form.input_field(:disable_character_tag_grouping, collection: [%w[Yes false], %w[No true]], include_blank: false) %>
+  <% end %>
+<% end %>
+
+<% if Feature.enabled?(:comments) %>
+  <%= settings_group("comments", "Comments") %>
+
+  <%= settings_entry("comments", form.label(:comment_threshold, "Comment Threshold"), hint: "Comments below this score will be hidden by default.", search: "score hide") do %>
+    <%= form.input_field(:comment_threshold) %>
+  <% end %>
+
+  <%= settings_entry("comments", "Hide Comments", hint: "Don't show the comments section on post pages.", kind: "inline") do %>
+    <%= settings_toggle(form, :hide_comments) %>
+  <% end %>
+
+  <%= settings_entry("comments", "Show Own Hidden Comments", hint: "Show your own hidden comments on comment pages.", kind: "inline") do %>
+    <%= settings_toggle(form, :show_hidden_comments) %>
+  <% end %>
+<% end %>
+
+<%= settings_group("views", "Views") %>
+
+<%= settings_entry("views", "Unique Views", hint: "Show the unique view count on posts instead of the total.", search: "view count statistics", kind: "inline") do %>
+  <%= settings_toggle(form, :unique_views) %>
+<% end %>

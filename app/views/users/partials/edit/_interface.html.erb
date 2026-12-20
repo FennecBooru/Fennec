@@ -1,0 +1,33 @@
+<%= settings_group("general", "General") %>
+
+<%= settings_entry("general", form.label(:time_zone, "Time Zone"), search: "timezone dates") do %>
+  <%= form.input_field(:time_zone, include_blank: false) %>
+<% end %>
+
+<%= settings_entry("general", "Colored Usernames", hint: safe_join(["Color each user's name depending on their level. See ", link_to("the legend", help_page_path(id: "accounts", anchor: "name-colors")), " for what the colors are."]), search: "style names levels", kind: "inline") do %>
+  <%= settings_toggle(form, :style_usernames) %>
+<% end %>
+
+<%= settings_entry("general", "Disable Colors", hint: "Don't show colors in other users' comments and forum posts.", search: "dtext text", kind: "inline") do %>
+  <%= settings_toggle(form, :disable_colors) %>
+<% end %>
+
+<%= settings_group("input", "Input") %>
+
+<%= settings_entry("input", "Keyboard Shortcuts", hint: safe_join(["Use keyboard shortcuts for most post actions. See the ", link_to("list of shortcuts", keyboard_shortcuts_path), "."]), search: "hotkeys keys navigation", kind: "inline") do %>
+  <%= settings_toggle(form, :enable_keyboard_navigation) %>
+<% end %>
+
+<%= settings_entry("input", "Autocomplete", hint: "Suggest tags and usernames while typing.", search: "auto complete suggestions", kind: "inline") do %>
+  <%= settings_toggle(form, :enable_autocomplete) %>
+<% end %>
+
+<%= settings_group("mobile", "Mobile / Tablet") %>
+
+<%= settings_entry("mobile", "Disable Responsive Mode", hint: "Don't use the alternative layout for mobile and tablet.", search: "layout phone", kind: "inline") do %>
+  <%= settings_toggle(form, :disable_responsive_mode) %>
+<% end %>
+
+<%= settings_entry("mobile", "Disable Cropped Thumbnails", hint: "Show scaled thumbnails instead of cropped ones on the mobile layout.", search: "phone", kind: "inline") do %>
+  <%= settings_toggle(form, :disable_cropped_thumbnails) %>
+<% end %>

@@ -1,0 +1,38 @@
+<% if Fennec.config.enable_email? %>
+  <%= settings_group("email", "Email") %>
+
+  <%= settings_entry("email", "Email Notifications", hint: "Receive emails about things like new messages.", search: "e-mail notify", kind: "inline") do %>
+    <%= settings_toggle(form, :receive_email_notifications) %>
+  <% end %>
+<% end %>
+
+<%= settings_group("notifications", "Notifications") %>
+
+<%= settings_entry("notifications", form.label(:upload_notifications, "Upload Notifications"), hint: "Upload and post events to receive notifications for. Hold control to select multiple.", search: "notify posts") do %>
+  <%= form.input_field(:upload_notifications, collection: User.upload_notifications_options.index_by(&:humanize), multiple: true, include_blank: false) %>
+<% end %>
+
+<%= settings_group("dmails", "DMails") %>
+
+<% unless CurrentUser.user.is_janitor? %>
+  <%= settings_entry("dmails", "Disable DMails", hint: "Prevent other users from sending you DMails. You can't send DMails to non-staff members while this is on. Staff can always send you DMails.", search: "messages private block", kind: "inline") do %>
+    <%= settings_toggle(form, :disable_user_dmails) %>
+  <% end %>
+<% end %>
+
+<%= settings_entry("dmails", tag.label("DMail Filter", for: "user_dmail_filter_attributes_words"), hint: "A list of banned words (space delimited). Any DMail you receive with a banned word will automatically be deleted.", search: "messages private words block") do %>
+  <%= hidden_field_tag("user[dmail_filter_attributes][id]", @user.dmail_filter.try(:id)) %>
+  <%= text_field_tag("user[dmail_filter_attributes][words]", @user.dmail_filter.try(:words), id: "user_dmail_filter_attributes_words") %>
+<% end %>
+
+<% if Feature.enabled?(:forums) %>
+  <%= settings_group("forum", "Forum") %>
+
+  <%= settings_entry("forum", "Go To Recent Forum Post", hint: "Clicking on a forum topic takes you to its most recent post.", search: "topics latest", kind: "inline") do %>
+    <%= settings_toggle(form, :go_to_recent_forum_post) %>
+  <% end %>
+
+  <%= settings_entry("forum", form.label(:forum_unread_form, "Forum Unread Indicator"), hint: "Bubble shows a red bubble next to \"Forum\" when any topic is unread, italic puts \"Forum\" in italic.", search: "topics notify notification dot") do %>
+    <%= form.input_field(:forum_unread_form, collection: [%w[Bubble bubble], %w[Italic italic], %w[None false]], include_blank: false) %>
+  <% end %>
+<% end %>

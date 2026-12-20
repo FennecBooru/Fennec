@@ -1,0 +1,216 @@
+#c-users #a-edit, #c-users #a-settings {
+  // entries and groups set their own display, which would override [hidden]
+  [hidden] { display: none !important; }
+
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .settings-nav {
+    display: flex;
+    flex-flow: column;
+    gap: 0.75rem;
+
+    h1 { margin: 0; }
+
+    input[name="find"], select {
+      width: 100%;
+      max-width: unset;
+      box-sizing: border-box;
+      padding: 0.5rem;
+      border-radius: $border-radius-half;
+      font-size: 1rem;
+    }
+  }
+
+  .settings-nav-list {
+    display: none;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: $border-radius-half;
+
+      &[aria-current="true"] {
+        background: themed("color-section");
+        color: themed("color-text");
+      }
+    }
+  }
+
+  // marks the sections saved in the browser
+  .settings-nav-device {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: themed("color-text-muted");
+  }
+
+  .settings-nav-select { display: flex; }
+
+  .settings-content {
+    display: flex;
+    flex-flow: column;
+    margin: 0;
+    padding: 0;
+    background: none;
+
+    & > * { max-width: 50rem; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      max-width: unset;
+      box-sizing: border-box;
+      border-radius: $border-radius-half;
+      font-size: 1rem;
+      padding: 0.25rem;
+    }
+
+    textarea { resize: vertical; }
+  }
+
+  .settings-section {
+    display: flex;
+    flex-flow: column;
+  }
+
+  .settings-login-notice, .settings-device-notice {
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    border-radius: $border-radius-half;
+    background: themed("color-section");
+  }
+
+  .settings-device-notice {
+    color: themed("color-text-muted");
+    p { margin: 0; }
+    p + p { margin-top: 0.5rem; }
+  }
+
+  .settings-no-results {
+    padding: 0.5rem;
+    color: themed("color-text-muted");
+  }
+
+  settings-group {
+    display: flex;
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0 0;
+    font-weight: bold;
+    background: themed("color-section-lighten-5");
+    border-radius: $border-radius-half $border-radius-half 0 0;
+  }
+
+  settings-entry {
+    display: grid;
+    grid-template-areas: "head" "body" "hint";
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    background: themed("color-section");
+
+    settings-head {
+      grid-area: head;
+      margin-left: 0.25em;
+
+      label { font-weight: normal; }
+    }
+
+    // set for a moment after a browser setting is saved
+    &[data-status] settings-head::after {
+      content: attr(data-status);
+      margin-left: 0.5em;
+      color: themed("color-text-muted");
+    }
+
+    settings-body {
+      grid-area: body;
+
+      // the dtext inputs bring their own wrapper
+      div.input { margin: 0; }
+    }
+
+    settings-hint {
+      grid-area: hint;
+      font-size: 90%;
+      color: themed("color-text-muted");
+    }
+
+    select:disabled, input:disabled + label.st-toggle {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    &.inline {
+      grid-template-areas: "head body" "hint hint";
+      grid-template-columns: 1fr auto;
+    }
+
+    &.bigtext {
+      grid-template-areas: "head" "body" "hint";
+      grid-template-columns: 1fr;
+    }
+
+    &.with-button settings-body {
+      display: grid;
+      a.st-button { justify-content: center; }
+    }
+
+    &.with-buttons settings-body {
+      display: grid;
+      grid-template-columns: 1fr auto;
+
+      input[type="text"] { border-radius: $border-radius-half 0 0 $border-radius-half; cursor: not-allowed; }
+      a.st-button {
+        border-radius: 0 $border-radius-half $border-radius-half 0;
+        justify-content: center;
+      }
+    }
+  }
+
+  .settings-submit {
+    position: sticky;
+    bottom: 0;
+    width: min-content;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    background: themed("color-section");
+    border-radius: $border-radius-half;
+
+    input[type="submit"] {
+      font-size: 1.25rem;
+      padding: 0.25rem 1rem;
+    }
+  }
+
+  @include window-larger-than(800px) {
+    .settings-layout { grid-template-columns: 14rem minmax(0, 1fr); }
+
+    .settings-nav {
+      position: sticky;
+      top: 0.5rem;
+      align-self: start;
+    }
+
+    .settings-nav-list { display: flex; }
+    .settings-nav-select { display: none; }
+
+    settings-entry {
+      grid-template-areas: "head body" ". hint";
+      grid-template-columns: 1fr 1fr;
+
+      &.inline {
+        grid-template-areas: "head hint body";
+        grid-template-columns: 8fr 7fr auto;
+      }
+    }
+  }
+}

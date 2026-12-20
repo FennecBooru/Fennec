@@ -1,6 +1,63 @@
 # frozen_string_literal: true
 
 module UsersHelper
+  # device sections are stored in the browser, and are the only ones logged out users see
+  SettingsSection = Struct.new(:key, :label, :device) do
+    def device? = device == true
+  end
+
+  # the first one is the default, each renders users/partials/edit/_<key>
+  SETTINGS_SECTIONS = [
+    SettingsSection.new("account", "Account"),
+    SettingsSection.new("profile", "Profile"),
+    SettingsSection.new("posts", "Posts"),
+    SettingsSection.new("filtering", "Filtering"),
+    SettingsSection.new("messages", "Messages"),
+    SettingsSection.new("interface", "Interface"),
+    SettingsSection.new("appearance", "Appearance", true),
+    SettingsSection.new("device", "Device", true),
+    SettingsSection.new("developer", "Developer"),
+  ].freeze
+
+  # the tabs of the old layout, so old links still go somewhere close
+  LEGACY_SETTINGS_SECTIONS = {
+    "basic"       => "account",
+    "advanced"    => "posts",
+    "enhancement" => "posts",
+    "security"    => "account",
+  }.freeze
+
+  def settings_sections
+    return SETTINGS_SECTIONS.select(&:device?) if CurrentUser.user.is_anonymous?
+    SETTINGS_SECTIONS
+  end
+
+  def active_settings_section(key)
+    key = LEGACY_SETTINGS_SECTIONS.fetch(key, key)
+    settings_sections.find { |section| section.key == key } || settings_sections.first
+  end
+
+  # search: extra words to find it by, the label and hint are always searched
+  # kind: inline for toggles, bigtext for text areas, with-button for a single link
+  def settings_entry(group, label, hint: nil, search: nil, kind: nil, &)
+    body = capture(&)
+    words = [label, hint, search].map { |text| strip_tags(text.to_s) }.join(" ").downcase.squish
+    head = label.is_a?(String) ? ERB::Util.html_escape(label) : label
+    content_tag("settings-entry", group: group, class: kind, search: words) do
+      parts = [content_tag("settings-head", head), content_tag("settings-body", body)]
+      parts << content_tag("settings-hint", hint) if hint.present?
+      safe_join(parts)
+    end
+  end
+
+  def settings_group(name, label)
+    content_tag("settings-group", label, name: name)
+  end
+
+  def settings_toggle(form, attribute, **)
+    form.input_field(attribute, as: :boolean, class: "st-toggle", **) + form.label(attribute, "!", class: "st-toggle", role: "switch")
+  end
+
   def email_sig(user, purpose, expires = nil)
     EmailLinkValidator.generate(user.id.to_s, purpose, expires)
   end

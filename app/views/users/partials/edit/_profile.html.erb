@@ -1,0 +1,19 @@
+<%= settings_group("profile", "Profile") %>
+
+<%= settings_entry("profile", form.label(:avatar_id, "Avatar Post ID"), hint: "The post with this ID is used as your avatar.", search: "picture image pfp") do %>
+  <%= form.input_field(:avatar_id, as: :string) %>
+<% end %>
+
+<%= settings_entry("profile", "About Me", search: "profile bio", kind: "bigtext") do %>
+  <%= form.input_field(:profile_about, as: :dtext, limit: AdminConfig.instance.user_about_max_size, allow_color: true) %>
+<% end %>
+
+<%= settings_entry("profile", "Commission Info", search: "profile artist art info", kind: "bigtext") do %>
+  <%= form.input_field(:profile_artinfo, as: :dtext, limit: AdminConfig.instance.user_about_max_size, allow_color: true) %>
+<% end %>
+
+<%= settings_group("privacy", "Privacy") %>
+
+<%= settings_entry("privacy", "Privacy Mode", hint: "Hide your favorites and followed tags from other users, except moderators.", search: "private hide", kind: "inline") do %>
+  <%= settings_toggle(form, :enable_privacy_mode) %>
+<% end %>
