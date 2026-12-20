@@ -3,7 +3,7 @@
   "packageManager": "yarn@1.22.19",
   "private": true,
   "dependencies": {
-    "@fortawesome/fontawesome-free": "^6.2.1",
+    "@fortawesome/fontawesome-free": "^7.3.1",
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": "^8.0.23",
     "@rails/ujs": "^7.0.4",
@@ -44,6 +44,7 @@
     "glob": "^14.0.6",
     "serialize-javascript": "^7.1.4",
     "uuid": "^11.1.1",
-    "websocket-driver": "^0.8.3"
+    "websocket-driver": "^0.8.3",
+    "webpack-cli": "^6.0.1"
   }
 }
