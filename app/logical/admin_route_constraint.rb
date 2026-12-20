@@ -8,6 +8,8 @@ class AdminRouteConstraint
   end
 
   def matches?(request)
+    # local archives sign in without a session
+    return true if LocalArchive.allowed?(request) && LocalArchive.owner.present?
     session = request.session
     user = User.find_by(id: session[:user_id]) if session[:user_id]
     return false unless user&.is_admin? && !user.is_banned?

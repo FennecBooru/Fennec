@@ -23,8 +23,16 @@ Favorite.after_action = function (post_id, offset, vote = null) {
     $("#remove-fav-button").removeClass("animate");
   }, 3000);
   const count = $(`#favcount-for-post-${post_id}`);
-  const count_number = parseInt(count.text(), 10);
-  count.text(count_number + offset);
+  const labels = count.attr("data-labels");
+  if (labels) {
+    // shows whether it's favorited instead of the count
+    const count_number = parseInt(count.attr("data-count"), 10) + offset;
+    count.attr("data-count", count_number);
+    count.text(labels.split(",")[count_number > 0 ? 1 : 0]);
+  } else {
+    const count_number = parseInt(count.text(), 10);
+    count.text(count_number + offset);
+  }
   $(".fav-buttons").toggleClass("fav-buttons-false").toggleClass("fav-buttons-true");
 };
 

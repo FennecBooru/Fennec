@@ -86,14 +86,15 @@ module PostsHelper
     post_score_icon = "#{post_score_icon_positive if post.score > 0}#{post_score_icon_negative if post.score < 0}#{post_score_icon_neutral if post.score == 0}"
     score = tag.span(class: "post-score-score post-score-classes-#{post.id} #{score_class(post.score)}") do
       icon = tag.span(post_score_icon, class: "post-score-icon-#{post.id}", data: { "icon-positive": post_score_icon_positive, "icon-negative": post_score_icon_negative, "icon-neutral": post_score_icon_neutral })
-      amount = tag.span(post.score, class: "post-score-score-#{post.id}")
+      amount = tag.span(post.score, class: "post-score-score-#{post.id}", hidden: !PostPresenter.show_counts?)
       icon + amount
     end
     favs = ""
     if Feature.enabled?(:favorites)
-      favs = tag.span(class: "post-score-faves post-score-faves-classes-#{post.id}") do
-        icon = tag.span("♥", class: "post-score-faves-icon-#{post.id}")
-        amount = tag.span(post.fav_count, class: "post-score-faves-faves-#{post.id}")
+      unfaved = !PostPresenter.show_counts? && post.fav_count == 0
+      favs = tag.span(class: "post-score-faves post-score-faves-classes-#{post.id} #{'score-neutral' if unfaved}", title: (unfaved ? "Not favorited" : nil)) do
+        icon = tag.span(unfaved ? "♡" : "♥", class: "post-score-faves-icon-#{post.id}")
+        amount = tag.span(post.fav_count, class: "post-score-faves-faves-#{post.id}", hidden: !PostPresenter.show_counts?)
         icon + amount
       end
     end
@@ -145,17 +146,22 @@ module PostsHelper
   end
 
   def post_vote_block(post, vote, buttons: false)
-    post_score = post.score
-
     if buttons
       vote_score = vote || 0
       up_tag = link_to(tag.span("▲", class: "post-vote-up-#{post.id} " + confirm_score_class(vote_score, 1, buttons)), post_votes_path(post_id: post.id, score: 1, no_unvote: false), class: "post-vote-up-link", data: { turbo_method: "post" })
       down_tag = link_to(tag.span("▼", class: "post-vote-down-#{post.id} " + confirm_score_class(vote_score, -1, buttons)), post_votes_path(post_id: post.id, score: -1, no_unvote: false), class: "post-vote-down-link", data: { turbo_method: "post" })
-      score_tag = tag.span(post.score, class: "post-score-#{post.id} post-score #{score_class(post_score)}", title: "#{post.up_score} up/#{post.down_score} down")
+      # the buttons show the vote without a count
+      score_tag = PostPresenter.show_counts? ? post_score_tag(post) : " "
       CurrentUser.user.can_post_vote? ? up_tag + score_tag + down_tag : ""
     else
-      tag.span(post.score, class: "post-score-#{post.id} post-score #{score_class(post_score)}", title: "#{post.up_score} up/#{post.down_score} down")
+      post_score_tag(post)
     end
+  end
+
+  def post_score_tag(post)
+    return tag.span(post.score, class: "post-score-#{post.id} post-score #{score_class(post.score)}", title: "#{post.up_score} up/#{post.down_score} down") if PostPresenter.show_counts?
+    labels = [-1, 0, 1].map { |score| PostPresenter.vote_label(score) }.join(",")
+    tag.span(PostPresenter.vote_label(post.score), class: "post-score-#{post.id} post-score #{score_class(post.score)}", data: { labels: labels })
   end
 
   def score_class(score)

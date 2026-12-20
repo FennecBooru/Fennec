@@ -79,7 +79,7 @@ Minimum RAM is 4GB. You will need to adjust values in config files to match how 
 If you are targeting more than a hundred thousand posts and reasonable user volumes, you probably want to procure yourself a database server. See tuning guides for postgresql and elasticsearch for help planning these requirements.
 
 ### Personal Archive
-`docker/archive/compose.yaml` runs Fennec as an archive for one person, with only Postgres and Redis and none of the code next to it. Copy it somewhere, `mkdir import` next to it, and run `docker compose up -d`. It signs in everyone on your own network as the owner, so it shouldn't be reachable from the internet. Posts are imported from e621 or folders on the Import page. The options are at the top of the file.
+`docker/archive/compose.yaml` runs Fennec as an archive for one person, with only Postgres and Redis and none of the code next to it. Copy it somewhere, `mkdir import` next to it, and run `docker compose up -d`. It signs in everyone on your own network as the owner, so it shouldn't be reachable from the internet, except through a Cloudflare tunnel behind Cloudflare Access with `ARCHIVE_ACCESS_TEAM_DOMAIN` and `ARCHIVE_ACCESS_AUDIENCE` set, which signs in whoever passed Access instead. Posts are imported from e621 or folders on the Import page. The options are at the top of the file.
 
 ### Command Line
 Users, the admin config, and features can be managed from the command line, like `docker compose run --rm fennec users:create name --level admin`.

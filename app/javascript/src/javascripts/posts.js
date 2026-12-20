@@ -1175,7 +1175,11 @@ Post.after_vote = function (post_id, vote) {
   const voteUpSelector = $(`.post-vote-up-${post_id}`);
   const voteDownSelector = $(`.post-vote-down-${post_id}`);
   scoreSelector.removeClass(scoreClasses);
-  scoreSelector.text(vote.score);
+  scoreSelector.each(function () {
+    // labels are for downvoted, not voted, and upvoted, when counts aren't shown
+    const labels = $(this).attr("data-labels");
+    $(this).text(labels ? labels.split(",")[Math.sign(vote.score) + 1] : vote.score);
+  });
   scoreSelector.attr("title", `${vote.up} up/${vote.down} down`);
   scoreSelector.addClass(scoreToClass(vote.score));
   voteUpSelector.removeClass(scoreClasses);

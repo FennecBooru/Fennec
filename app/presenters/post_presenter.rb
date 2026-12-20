@@ -43,7 +43,7 @@ class PostPresenter < Presenter
       locals[:link_params]["post_set_id"] = options[:post_set_id]
     end
 
-    locals[:tooltip] = "#{"Rating: #{post.rating}\n" if Feature.enabled?(:ratings)}ID: #{post.id}\nDate: #{post.created_at}\nStatus: #{post.status}\nScore: #{post.score}\n\n#{post.tag_string}"
+    locals[:tooltip] = "#{"Rating: #{post.rating}\n" if Feature.enabled?(:ratings)}ID: #{post.id}\nDate: #{post.created_at}\nStatus: #{post.status}\nScore: #{show_counts? ? post.score : vote_label(post.score)}\n\n#{post.tag_string}"
 
     locals[:cropped_url] = if AdminConfig.instance.enable_image_cropping? && options[:show_cropped] && post.has_crop? && !CurrentUser.user.disable_cropped_thumbnails?
                              post.crop_file_url(CurrentUser.user)
@@ -117,6 +117,16 @@ class PostPresenter < Presenter
     end
     klass << "blacklistable" unless options[:no_blacklist]
     klass
+  end
+
+  # false shows whether posts are voted on and favorited instead of their numbers, for sites with one user
+  def self.show_counts?
+    !Fennec.config.local_archive?
+  end
+
+  def self.vote_label(score)
+    return "Not voted" if score == 0
+    score > 0 ? "Upvoted" : "Downvoted"
   end
 
   def self.data_attributes(post, include_post: false)

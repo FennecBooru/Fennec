@@ -70,6 +70,7 @@ class SessionLoader
     elsif has_remember_token?
       load_remember_token
     end
+    load_local_archive_owner if CurrentUser.user.is_anonymous?
 
     if CurrentUser.user.is_banned?
       raise(BannedError.new(CurrentUser.user.recent_ban, cookie_login: !api_login))
@@ -107,6 +108,13 @@ class SessionLoader
   end
 
   private
+
+  def load_local_archive_owner
+    owner = LocalArchive.owner if LocalArchive.allowed?(request)
+    return if owner.nil?
+    CurrentUser.user = owner
+    request.env[LocalArchive::ENV_KEY] = true
+  end
 
   def set_statement_timeout
     timeout = CurrentUser.user.statement_timeout

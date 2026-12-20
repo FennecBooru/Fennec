@@ -278,6 +278,8 @@ class ApplicationController < ActionController::Base
 
   def requires_reauthentication
     return if CurrentUser.user.is_anonymous?
+    # there's no password to confirm without signing in
+    return if request.env[LocalArchive::ENV_KEY]
 
     # the timestamp is for the cookie login, which might not be who api credentials on this request are for
     unless session[:user_id] == CurrentUser.id && SessionLoader.recently_authenticated?(session)

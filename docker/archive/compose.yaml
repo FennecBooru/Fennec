@@ -9,7 +9,8 @@
 #   ARCHIVE_DOMAIN            localhost:4100, the address you open it with
 #   ARCHIVE_IMPORT_FOLDER     ./import, folders to import go in here
 #   ARCHIVE_E621_USER and ARCHIVE_E621_API_KEY, without them e621 leaves out some posts
-#   ARCHIVE_PLUGINS           which plugins are loaded
+#   ARCHIVE_ACCESS_TEAM_DOMAIN and ARCHIVE_ACCESS_AUDIENCE, to also sign in requests that passed Cloudflare Access, when
+#                             it's reached through a Cloudflare tunnel. The audience is the Access application's AUD tag
 #   FENNEC_IMAGE              ghcr.io/fennecbooru/fennec:latest
 name: fennec-archive
 
@@ -28,10 +29,11 @@ x-environment: &environment
   FENNEC_ENABLE_EMAIL: "false"
   FENNEC_DISABLE_THROTTLES: 1
   FENNEC_LOCAL_ARCHIVE: 1
+  FENNEC_LOCAL_ARCHIVE_ACCESS_TEAM_DOMAIN: ${ARCHIVE_ACCESS_TEAM_DOMAIN:-}
+  FENNEC_LOCAL_ARCHIVE_ACCESS_AUDIENCE: ${ARCHIVE_ACCESS_AUDIENCE:-}
   FENNEC_ARCHIVE_IMPORT_PATH: /import
   FENNEC_ARCHIVE_IMPORT_E621_USER: ${ARCHIVE_E621_USER:-}
   FENNEC_ARCHIVE_IMPORT_E621_API_KEY: ${ARCHIVE_E621_API_KEY:-}
-  FENNEC_ENABLED_PLUGINS: ${ARCHIVE_PLUGINS:-archive_import,local_archive,ratings,pools,post_sets,notes,wiki,artists,characters,autotagging}
   VIPS_WARNING: "0"
 
 x-fennec: &fennec
