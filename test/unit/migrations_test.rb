@@ -6,31 +6,32 @@ require("test_helper")
 # resulting schema is byte-for-byte what db/structure.sql says it should be - i.e. nobody's `down`
 # (hand-written or auto-inverted from `change`) has quietly drifted from what `up` actually produces.
 #
-# Needs real, committed DDL: only a committed schema is visible to the `pg_dump` used for the
-# comparison, so transactional test wrapping (which would just roll the whole thing back invisibly)
-# has to be off. The `ensure` re-migrates to head regardless of outcome, so a failure here still
-# leaves this process's database usable for every test that runs after it.
+# Runs against its own throwaway clone of the test template, so the database every other test uses
+# is never touched. Transactional wrapping has to be off since pg_dump only sees committed DDL.
 class MigrationsTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   should("revert and reapply every migration with no schema drift") do
-    migration_context = ActiveRecord::Base.connection.pool.migration_context
-    versions = migration_context.migrations.map(&:version).sort
-
-    # `fixes` is a real table (see db/migrate/*_create_fixes.rb) - reverting every migration drops
-    # it along with everything else, and a requires_fix-guarded migration (see
-    # YiffSpace::Fixers::RequiresFix) checks its rows while reapplying. Capture what's already
-    # recorded as applied and restore it the moment the table exists again during the replay, so
-    # those checks see the same state a real database (which never lost this history) would.
-    applied_fixes = ActiveRecord::Base.connection.table_exists?(:fixes) ? YiffSpace::FixTracker.applied.to_a : []
-
+    original_config = ActiveRecord::Base.connection_db_config
+    name = "#{original_config.database}-migrations"
+    config = ActiveRecord::DatabaseConfigurations::HashConfig.new(original_config.env_name, original_config.name, original_config.configuration_hash.merge(database: name))
     # config_override! (lib/migrations/config_override.rb) swaps these constants for bare classes
     # while a migration runs, so make sure they're put back for the tests that run next
-    original_constants = %i[AdminConfig Config].filter_map { |name| [name, Object.const_get(name)] if Object.const_defined?(name) }
+    original_constants = %i[AdminConfig Config].filter_map { |const| [const, Object.const_get(const)] if Object.const_defined?(const) }
 
+    IsolatedDatabase.clone!(name)
     begin
-      # their tables reference the core ones
-      Fennec::Plugin.installed.each(&:uninstall)
+      ActiveRecord::Base.establish_connection(config)
+      migration_context = ActiveRecord::Base.connection.pool.migration_context
+      versions = migration_context.migrations.map(&:version).sort
+
+      # `fixes` is a real table (see db/migrate/*_create_fixes.rb) - reverting every migration drops
+      # it along with everything else, and a requires_fix-guarded migration (see
+      # YiffSpace::Fixers::RequiresFix) checks its rows while reapplying. Capture what's already
+      # recorded as applied and restore it the moment the table exists again during the replay, so
+      # those checks see the same state a real database (which never lost this history) would.
+      applied_fixes = YiffSpace::FixTracker.applied.to_a
+
       versions.reverse_each { |version| migration_context.run(:down, version) }
       versions.each do |version|
         migration_context.run(:up, version)
@@ -43,20 +44,18 @@ class MigrationsTest < ActiveSupport::TestCase
       end
 
       Tempfile.create(["migrations_test_structure", ".sql"]) do |file|
-        ActiveRecord::Tasks::DatabaseTasks.structure_dump(ActiveRecord::Base.connection_db_config, file.path)
+        ActiveRecord::Tasks::DatabaseTasks.structure_dump(config, file.path)
 
         assert_equal(normalized_structure_sql(Rails.root.join("db/structure.sql")), normalized_structure_sql(file.path))
       end
     ensure
-      migration_context.migrate
-      ActiveRecord::Base.connection.clear_cache!
-      Fennec::Plugin.migrate_all
-      original_constants.each do |name, klass|
-        Object.send(:remove_const, name) if Object.const_defined?(name, false)
-        Object.const_set(name, klass)
+      ActiveRecord::Base.establish_connection(original_config)
+      IsolatedDatabase.drop!(name)
+      original_constants.each do |const, klass|
+        Object.send(:remove_const, const) if Object.const_defined?(const, false)
+        Object.const_set(const, klass)
       end
-      # every table was recreated, so prepared statements and column info from before are stale
-      ActiveRecord::Base.connection.clear_cache!
+      # migrations can load models mid-way through, leaving them with an older table's columns
       ActiveRecord::Base.descendants.each(&:reset_column_information)
     end
   end
