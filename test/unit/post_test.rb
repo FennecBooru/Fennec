@@ -2099,6 +2099,50 @@ class PostTest < ActiveSupport::TestCase
     end
   end
 
+  context("Searching flags:") do
+    setup do
+      reset_post_index
+      @posts = create_list(:post, 4)
+      @reason = PostFlagReason.find_by!(name: "pay_content").reason.downcase
+      create(:post_flag, post: @posts[0], creator: @user, reason_name: "pay_content", note: "Found it on a paysite")
+      travel_to(1.hour.from_now) { create(:post_flag, post: @posts[1], creator: @janitor, reason_name: "uploading_guidelines") }
+      create(:post_flag, post: @posts[2], creator: @user).resolve!(@janitor)
+      @posts.each { |post| post.reload.document_store.update_index(refresh: "true") }
+    end
+
+    should("work the same with opensearch and sql") do
+      {
+        "flaggedby:#{@user.name}"          => [0],
+        "flaggedby:#{@janitor.name}"       => [1],
+        "flagger:any"                      => [1, 0],
+        "-flaggedby:#{@user.name}"         => [3, 2, 1],
+        "flagreason:\"#{@reason}\""        => [0],
+        "flagreason:#{@reason.first(4)}*"  => [0],
+        "-flagreason:#{@reason.first(4)}*" => [3, 2, 1],
+        "flagnote:paysite"                 => [0],
+        "flagged:<1day"                    => [],
+        "flagged:>=#{Date.current}"        => [1, 0],
+        "order:flagged"                    => [1, 0, 3, 2],
+        "order:flagged_asc"                => [0, 1, 2, 3],
+      }.each do |query, indexes|
+        expected = indexes.map { |index| @posts[index].id }
+
+        assert_equal(expected, Post.tag_match(query, @janitor).limit(10).map(&:id), query)
+        assert_equal(expected, with_sql_search { Post.tag_match(query, @janitor).limit(10).map(&:id) }, "#{query} with sql")
+      end
+    end
+
+    should("only let members search for their own flags") do
+      assert_equal([@posts[0].id], Post.tag_match("flaggedby:me", @user).map(&:id))
+      assert_equal([], Post.tag_match("flaggedby:#{@janitor.name}", @user).map(&:id))
+      assert_equal([@posts[1].id, @posts[0].id], Post.tag_match("flaggedby:any", @user).map(&:id))
+    end
+
+    should("only let staff search flag notes") do
+      assert_equal(@posts.reverse.map(&:id), Post.tag_match("flagnote:paysite", @user).map(&:id))
+    end
+  end
+
   context("Searching:") do
     should("return posts for user:me") do
       post = create(:post, uploader: @user)

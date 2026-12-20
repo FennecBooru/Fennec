@@ -33,6 +33,7 @@ module PostSearch
       "type"      => "filetype",
       "fav"       => "favoritedby",
       "comm"      => "commenter",
+      "flagger"   => "flaggedby",
       "votedup"   => "upvote",
       "voteddown" => "downvote",
     }.freeze

@@ -87,7 +87,7 @@ export function fieldToken (piece) {
 }
 
 export function autocompleteFor (metatag) {
-  if (["user", "approver", "disapprover", "commenter", "noter", "noteupdater", "favoritedby", "upvote", "downvote", "voted", "flagger", "deletedby"].includes(metatag))
+  if (["user", "approver", "disapprover", "commenter", "noter", "noteupdater", "favoritedby", "upvote", "downvote", "voted", "flaggedby", "flagger", "deletedby"].includes(metatag))
     return "user";
   if (metatag === "pool")
     return "pool";

@@ -202,6 +202,10 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
     add_array_relation(:rating, :rating)
     add_array_relation(:filetype, :file_ext)
     add_array_relation(:delreason, :del_reason, action: :wildcard)
+    add_array_relation(:flagger_ids, :flaggers, any_none_key: :flagger)
+    add_array_relation(:flagreason, :flag_reasons, action: :wildcard)
+    add_array_relation(:flagnote, :flag_notes, action: :match_phrase_prefix)
+    add_array_range_relation(:flagged, :flagged_at)
     add_array_relation(:description, :description, action: :match_phrase_prefix)
     add_array_relation(:note, :notes, action: :match_phrase_prefix)
     add_array_relation(:sources, :source, any_none_key: :source, action: :wildcard, cast: :downcase)
@@ -344,6 +348,12 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
 
     when "deleted_asc"
       order.push({ deleted_at: { order: :asc, missing: :_last } }, { id: :asc })
+
+    when "flagged"
+      order.push({ flagged_at: { order: :desc, missing: :_last } }, { id: :desc })
+
+    when "flagged_asc"
+      order.push({ flagged_at: { order: :asc, missing: :_last } }, { id: :asc })
 
     when "mpixels", "mpixels_desc"
       order.push({ mpixels: :desc })
