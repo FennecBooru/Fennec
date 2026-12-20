@@ -1,4 +1,4 @@
-<div class="dtext-formatter" data-editing="true" data-initialized="false" data-allow-color="<%= allow_color %>">
+<%= tag.div(class: "dtext-formatter", data: { editing: true, initialized: false, allow_color: allow_color, preview: local_assigns[:preview] }) do %>
   <div class="dtext-formatter-tabs">
     <a data-action="edit" role="tab">Write</a>
     <a data-action="show" role="tab">Preview</a>
@@ -17,5 +17,5 @@
   <%= textarea %>
   <div class="dtext-formatter-preview dtext-container"></div>
   <%= tag.div(class: "dtext-formatter-charcount", data: { limit: limit || 0, count: 0 }) %>
-</div>
+<% end %>
 <span class="hint">All text is formatted using <a href="/help/dtext" target="_blank" rel="noopener" tabindex="-1">DText</a></span>

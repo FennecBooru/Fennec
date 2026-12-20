@@ -4,7 +4,7 @@
   <div style="margin-bottom: 1em;">
     <h1><%= "Help: #{@help.pretty_title}" %></h1>
     <div class="dtext-container">
-      <%= format_text(wiki_content.body, allow_color: true) %>
+      <%= format_wiki_text(wiki_content.body, title: wiki_content.title) %>
     </div>
   </div>
 </section>

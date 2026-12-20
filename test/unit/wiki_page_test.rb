@@ -200,5 +200,23 @@ class WikiPageTest < ActiveSupport::TestCase
         assert_not_nil(WikiPage.find_by(id: @wiki.id))
       end
     end
+
+    context("strip_includes") do
+      should("remove include lines") do
+        assert_equal("Intro\nOutro", WikiPage.strip_includes("Intro\n[include=size_chart]\nOutro"))
+      end
+
+      should("remove an include on the last line") do
+        assert_equal("Intro\n", WikiPage.strip_includes("Intro\n  [INCLUDE=size_chart]  "))
+      end
+
+      should("leave inline includes") do
+        assert_equal("Use [include=x] to include", WikiPage.strip_includes("Use [include=x] to include"))
+      end
+
+      should("handle nil") do
+        assert_equal("", WikiPage.strip_includes(nil))
+      end
+    end
   end
 end

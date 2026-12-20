@@ -10,7 +10,7 @@
       <h1 id="wiki-page-title"><%= @wiki_page.pretty_title %></h1>
     <% end %>
 
-    <%= f.input(:body, as: :dtext, limit: AdminConfig.instance.wiki_page_max_size, allow_color: true) %>
+    <%= f.input(:body, as: :dtext, limit: AdminConfig.instance.wiki_page_max_size, allow_color: true, preview: { wiki_includes: true }) %>
     <%= f.input(:featured_posts_string, label: "Featured Posts", hint: "Up to #{AdminConfig.instance.wiki_page_max_featured_posts} post IDs to show at the top of the page, separated by spaces. A single post is shown larger.") %>
     <%= f.input(:parent, label: "Redirects to", autocomplete: "wiki-page") %>
     <%= f.input(:protection_level, label: "Protection Level", collection: user_levels_for_select, include_blank: false) %>

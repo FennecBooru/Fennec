@@ -33,6 +33,14 @@ class HelpControllerTest < ActionDispatch::IntegrationTest
         assert_response(:success)
       end
 
+      should("expand includes") do
+        create(:wiki_page, title: "help_chart", body: "Chart content")
+        @wiki.update_columns(body: "[include=help_chart]")
+        get(help_page_path(@help))
+
+        assert_select(".dtext-include", text: /Chart content/)
+      end
+
       should("render for name") do
         get(help_page_path(id: @help.name))
 

@@ -18,13 +18,19 @@ class DtextPreviewsController < ApplicationController
     body = "" unless body.is_a?(String)
     return render_expected_error(413, "Preview input is too long (max #{max_size} characters)") if body.length > max_size
 
-    dtext = helpers.format_text(body, **options)
+    dtext = format_preview(body)
     return render_expected_error(413, "Preview output is too large") if dtext.to_s.bytesize > MAX_OUTPUT_BYTES
 
     render(json: { html: dtext, posts: deferred_posts })
   end
 
   private
+
+  # the wiki form asks for includes to be expanded, like on the page
+  def format_preview(body)
+    return helpers.format_wiki_text(body) if params[:wiki_includes].to_s.truthy? && Feature.available?(:wiki, CurrentUser.user)
+    helpers.format_text(body, **options)
+  end
 
   def max_size
     @max_size ||= SIZE_SETTINGS.map { |setting| AdminConfig.instance.public_send(setting).to_i }.max

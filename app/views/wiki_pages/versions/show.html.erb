@@ -14,7 +14,7 @@
   <%= render("wiki_pages/featured_posts", posts: @wiki_page_version.featured_post_records) %>
 
   <div id="wiki-page-body" class="dtext dtext-container">
-    <%= format_text(@wiki_page_version.body) %>
+    <%= format_wiki_text(@wiki_page_version.body, title: @wiki_page_version.title, expand_includes: false) %>
   </div>
 </section>
 
