@@ -23,7 +23,7 @@ class AdminConfig
       end
 
       def all_fields
-        fields + plugin_fields
+        (fields + plugin_fields).group_by(&:category).values.flat_map { |list| Positioning.sort(list, &:attribute) }
       end
 
       def all_categories
@@ -31,10 +31,10 @@ class AdminConfig
       end
 
       def plugin_fields
-        AdminConfig.plugin_options.values.map do |option|
+        AdminConfig.plugin_options.values.reject(&:bypass_for).map do |option|
           raise(ArgumentError, "Plugin option #{option.name} is already a built in option") if AdminConfig.column_names.include?(option.name)
-          extra = option.type == :text ? { large?: false } : {}
-          build_field(PluginOptions::TYPES.fetch(option.type), option.name.to_sym, category: option.category, name: option.label, hint: option.hint, **extra)
+          extra = { text: { large?: false }, object: { keys: option.default.try(:keys) }, per_level: { minimum: option.minimum, maximum: User::Levels::OWNER } }.fetch(option.type, {})
+          build_field(PluginOptions::TYPES.fetch(option.type), option.name.to_sym, category: option.category, name: option.text(:label), hint: option.text(:hint), after: option.after, before: option.before, **extra)
         end
       end
 

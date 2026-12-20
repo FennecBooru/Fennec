@@ -112,16 +112,14 @@ module ConfigHelper
   def label_for_attribute(attribute, name: nil, disabled: false, env_overridden: false)
     label = label_tag("config[#{attribute}]", name)
     return label if attribute == :id
+    parts = [label]
     if env_overridden
-      return safe_join([label,
-                        raw("&nbsp;"), # rubocop:disable Rails/OutputSafety
-                        hint("(set via environment variable)"),])
+      parts += [raw("&nbsp;"), hint("(set via environment variable)")] # rubocop:disable Rails/OutputSafety
+    elsif disabled
+      parts += [raw("&nbsp;"), hint("(disabled)")] # rubocop:disable Rails/OutputSafety
     end
-    if disabled
-      return safe_join([label,
-                        raw("&nbsp;"), # rubocop:disable Rails/OutputSafety
-                        hint("(disabled)"),])
-    end
-    label
+    plugin = AdminConfig.plugin_options[attribute.to_s]&.plugin
+    parts << tag.div(safe_join(["Added by the ", tag.b(plugin.title), " plugin"]), class: "info") if plugin
+    safe_join(parts)
   end
 end

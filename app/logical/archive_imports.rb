@@ -37,7 +37,7 @@ module ArchiveImports
     Positioning.sort(readers.values, &:name)
   end
 
-  # Fields added to the form by a source or plugin, which are kept in the import's options
+  # Fields added to the form by a source or with the archive_import_form slot, which are kept in the import's options
   def self.add_options(*names)
     self.extra_options = (extra_options + names.map(&:to_s)).uniq
   end

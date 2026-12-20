@@ -69,7 +69,8 @@ class Ticket < ApplicationRecord
 
   module ValidationMethods
     def validate_model_type
-      return if TicketType.names.include?(model_type)
+      # existing tickets can be for a plugin that was removed
+      return if !model_type_changed? || TicketType.names.include?(model_type)
       errors.add(:model_type, "is not valid")
     end
 

@@ -37,6 +37,7 @@ require("jquery-ui/themes/base/theme.css");
 require("../src/styles/base.scss");
 
 importAll(require.context("../src/javascripts", true, /\.js(\.erb)?$/));
+importAll(require.context("../../../plugins", true, /^\.\/[^/]+\/app\/javascript\/index\.js$/));
 
 require.context("../../../public/images", true);
 

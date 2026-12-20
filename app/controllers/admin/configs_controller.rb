@@ -15,7 +15,7 @@ module Admin
       input.select! { |key,| attr.include?(key.to_sym) }
       values = input.to_h do |key, value|
         col = AdminConfig.config_options.find { |c| c.name == key }
-        if col&.type == :jsonb
+        if %i[jsonb object per_level].include?(col&.type)
           next [key, {}] unless value.is_a?(Hash)
           next [key, value.reject { |_k, v| v == "" }.transform_values(&:to_i)]
         end

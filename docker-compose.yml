@@ -35,6 +35,9 @@ x-environment: &common-env
    # Hide annoying output from libvips on corrupt files
   VIPS_WARNING: "0"
   EXPOSED_WEBPACKER_PORT: ${EXPOSED_WEBPACKER_PORT:-4003}
+  # these are only passed on if they are set
+  FENNEC_ENABLED_PLUGINS:
+  FENNEC_DISABLED_PLUGINS:
 
 x-depends-on: &common-depends-on
   elasticsearch:

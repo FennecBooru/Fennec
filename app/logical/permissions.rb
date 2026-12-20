@@ -6,7 +6,7 @@ module Permissions
   mattr_accessor(:names, default: {})
 
   IGNORED_CONTROLLERS = %w[
-    admin/dashboards admin/exceptions admin/danger_zone
+    admin/dashboards admin/plugins admin/exceptions admin/danger_zone
     moderator/dashboards moderator/ip_addrs moderator/user_text_versions
     users/email_notifications users/password_resets users/passwords users/login_reminders users/deletions users/email_changes
     static application sessions emails api_documentation

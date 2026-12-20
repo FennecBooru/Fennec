@@ -11,6 +11,7 @@
   <% if ArchiveImport.pools_available? %>
     <%= f.input(:import_pools, label: "Import pools", as: :boolean, hint: "Makes the e621 pools of the posts here, with the ones that were imported. This gets their names from e621, also for folder imports") %>
   <% end %>
+  <%= render_slot(:archive_import_form, f: f) %>
   <%= f.button(:submit, "Import") %>
 <% end %>
 

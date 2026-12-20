@@ -1,3 +1,7 @@
 @function border_color($color) {
   @return darken($color, 25%);
 }
+
+@function themed($key) {
+  @return var(--#{$key});
+}

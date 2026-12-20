@@ -45,6 +45,16 @@ WebMock.disable_net_connect!(allow: [
   Fennec.config.elasticsearch_host,
 ])
 
+plugin_factories = Fennec::Plugin.installed.map { |plugin| "#{plugin.root}/test/factories" }
+if plugin_factories.any?
+  FactoryBot.definition_file_paths += plugin_factories
+  FactoryBot.reload
+end
+
+# plugin tables aren't in structure.sql, so they're added to each test database
+ActiveRecord::Migration.verbose = false
+Fennec::Plugin.migrate_all
+
 FactoryBot::SyntaxRunner.class_eval do
   include(ActiveSupport::Testing::FileFixtures)
   include(ActionDispatch::TestProcess::FixtureFile)
@@ -248,6 +258,7 @@ if defined?(ActiveRecord::TestDatabases)
         ActiveRecord::Base.configurations.configs_for(env_name: env_name).each { |db_config| db_config._database = name }
         IsolatedDatabase.clone!(name)
         ActiveRecord::Base.establish_connection
+        Fennec::Plugin.migrate_all
         Rails.cache.clear
         %i[@system @owner].each { |ivar| User.remove_instance_variable(ivar) if User.instance_variable_defined?(ivar) }
         Rails.application.load_seed

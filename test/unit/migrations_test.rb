@@ -29,6 +29,8 @@ class MigrationsTest < ActiveSupport::TestCase
     original_constants = %i[AdminConfig Config].filter_map { |name| [name, Object.const_get(name)] if Object.const_defined?(name) }
 
     begin
+      # their tables reference the core ones
+      Fennec::Plugin.installed.each(&:uninstall)
       versions.reverse_each { |version| migration_context.run(:down, version) }
       versions.each do |version|
         migration_context.run(:up, version)
@@ -47,6 +49,8 @@ class MigrationsTest < ActiveSupport::TestCase
       end
     ensure
       migration_context.migrate
+      ActiveRecord::Base.connection.clear_cache!
+      Fennec::Plugin.migrate_all
       original_constants.each do |name, klass|
         Object.send(:remove_const, name) if Object.const_defined?(name, false)
         Object.const_set(name, klass)

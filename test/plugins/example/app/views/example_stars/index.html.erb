@@ -1,0 +1,8 @@
+<h1><%= t("example_stars.title") %></h1>
+
+<%= table_for(@stars) do |t| %>
+  <% t.column(:post_id) %>
+  <% t.column(:note) %>
+<% end %>
+
+<%= numbered_paginator(@stars) %>

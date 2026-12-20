@@ -25,6 +25,7 @@ Dir[File.expand_path("../config.d/*.rb", __dir__)].each { |file| require(file) }
 %w[middleware logging migrations].each do |name|
   Dir["#{__dir__}/../lib/#{name}/**/*.rb"].each { |f| require(f) }
 end
+require_relative("plugins")
 
 module Fennec
   # AdminConfig.ensure_required_set!
@@ -78,6 +79,12 @@ module Fennec
         secure_cookies: false,
         redirect:       { exclude: ->(_request) { true } },
       }
+    end
+
+    config.to_prepare { Fennec::Plugin.register_all }
+    # so they're reloaded when changed
+    initializer("plugins.routes", before: :set_routes_reloader_hook) do |app|
+      app.routes_reloader.external_routes.concat(Fennec::Plugin.installed.filter_map(&:routes_file).map { |file| File.dirname(file) })
     end
 
     config.after_initialize do

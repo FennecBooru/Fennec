@@ -60,7 +60,7 @@ class PostMetatagTest < ActiveSupport::TestCase
       Post.document_store.import
       bulk = Post.document_store.client.get(index: Post.document_store.index_name, id: @post1.id)["_source"]["plugin_metatags"]
 
-      assert_equal({ "desclength" => 14, "halfscore" => 1.5, "wordy" => true, "firstword" => "some" }, single)
+      assert_equal({ "desclength" => 14, "halfscore" => 1.5, "wordy" => true, "firstword" => "some" }, single.except("examplestars", "examplestarred"))
       assert_equal(single, bulk)
     end
   end
