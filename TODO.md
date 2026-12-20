@@ -1,8 +1,8 @@
 ### FIXMEs
 | Filename | line # | FIXME |
 |:------|:------:|:------|
-| [app/controllers/artists_controller.rb](app/controllers/artists_controller.rb#L64) | 64 | This is a hack on top of a hack to ensure all of the other attributes are set before url_string to ensure there are no race conditions |
-| [app/controllers/characters_controller.rb](app/controllers/characters_controller.rb#L64) | 64 | This is a hack on top of a hack to ensure all of the other attributes are set before url_string to ensure there are no race conditions |
+| [app/controllers/artists_controller.rb](app/controllers/artists_controller.rb#L89) | 89 | This is a hack on top of a hack to ensure all of the other attributes are set before url_string to ensure there are no race conditions |
+| [app/controllers/characters_controller.rb](app/controllers/characters_controller.rb#L90) | 90 | This is a hack on top of a hack to ensure all of the other attributes are set before url_string to ensure there are no race conditions |
 | [app/models/artist.rb](app/models/artist.rb#L54) | 54 | This is a hack on top of the hack below for setting url_string to ensure name is set first for validations |
 | [app/models/artist.rb](app/models/artist.rb#L219) | 219 | This is a hack. Setting an association directly immediately updates without regard for the parents validity. |
 | [app/models/character.rb](app/models/character.rb#L48) | 48 | This is a hack on top of the hack below for setting url_string to ensure name is set first for validations |
@@ -12,15 +12,15 @@
 ### TODOs
 | Filename | line # | TODO |
 |:------|:------:|:------|
-| [app/controllers/uploads_controller.rb](app/controllers/uploads_controller.rb#L12) | 12 | this route has many performance issues and needs to be revised |
+| [app/controllers/uploads_controller.rb](app/controllers/uploads_controller.rb#L16) | 16 | this route has many performance issues and needs to be revised |
 | [app/logical/favorite_manager.rb](app/logical/favorite_manager.rb#L53) | 53 | Much better and more intelligent logic can exist for this |
 | [app/models/forum_topic.rb](app/models/forum_topic.rb#L164) | 164 | revisit muting, it may need to be further optimized or removed due to performance issues |
 | [app/models/post_event.rb](app/models/post_event.rb#L103) | 103 | We need access control/blocks for associations |
-| [app/models/post_flag.rb](app/models/post_flag.rb#L48) | 48 | We need access control/blocks for associations |
+| [app/models/post_flag.rb](app/models/post_flag.rb#L52) | 52 | We need access control/blocks for associations |
 | [app/models/tag_alias.rb](app/models/tag_alias.rb#L175) | 175 | Race condition with indexing jobs here. |
 | [app/models/tag_implication.rb](app/models/tag_implication.rb#L207) | 207 | Race condition with indexing jobs here. |
-| [app/models/ticket.rb](app/models/ticket.rb#L138) | 138 | We need access control/blocks for associations |
-| [app/controllers/forums/topics_controller.rb](app/controllers/forums/topics_controller.rb#L21) | 21 | revisit muting, it may need to be further optimized or removed due to performance issues |
+| [app/models/ticket.rb](app/models/ticket.rb#L139) | 139 | We need access control/blocks for associations |
+| [app/controllers/forums/topics_controller.rb](app/controllers/forums/topics_controller.rb#L25) | 25 | revisit muting, it may need to be further optimized or removed due to performance issues |
 | [app/logical/vote_manager/posts.rb](app/logical/vote_manager/posts.rb#L90) | 90 | this can likely be optimized to just update post ids |
 | [app/views/posts/index.html.erb](app/views/posts/index.html.erb#L12) | 12 | Lock off these extra items? |
 | [app/views/posts/index.html.erb](app/views/posts/index.html.erb#L28) | 28 | Fix tag array with forced -status:deleted |
