@@ -146,18 +146,19 @@ class PostsController < ApplicationController
 
   def delete
     @post = authorize(Post.find(params[:id]))
-    @reason = @post.pending_flag&.reason || ""
-    @reason = "Inferior version/duplicate of post ##{@post.parent_id}" if @post.parent_id && @reason == ""
-    @reason = "" if @reason =~ /uploading_guidelines/
+    @reason = @post.suggested_deletion_reason
   end
 
   def destroy
     @post = authorize(Post.find(params[:id]))
     if params[:commit] != "Cancel"
-      @post.delete!(CurrentUser.user, params[:reason], move_favorites: params[:move_favorites]&.truthy?)
-      @post.copy_sources_to_parent if params[:copy_sources]&.truthy?
-      @post.copy_tags_to_parent if params[:copy_tags]&.truthy?
-      @post.parent.save if params[:copy_tags]&.truthy? || params[:copy_sources]&.truthy?
+      if @post.delete!(CurrentUser.user, params[:reason], move_favorites: params[:move_favorites]&.truthy?)
+        @post.copy_sources_to_parent if params[:copy_sources]&.truthy?
+        @post.copy_tags_to_parent if params[:copy_tags]&.truthy?
+        @post.parent.save if params[:copy_tags]&.truthy? || params[:copy_sources]&.truthy?
+      elsif request.format.html?
+        notice(@post.errors.full_messages.join("; "))
+      end
     end
     respond_with(@post) do |format|
       format.html { redirect_to(post_path(@post)) }

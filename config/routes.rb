@@ -357,7 +357,9 @@ Rails.application.routes.draw do
       get("search/definitions", to: "posts#search_definitions", as: :post_search_definitions, defaults: { format: :json })
       resources(:approvals, controller: "posts/approvals", as: "post_approvals", only: %i[index create destroy])
       resources(:appeals, controller: "posts/appeals", as: "post_appeals", only: %i[index show new create destroy])
-      resources(:deleted, controller: "posts/deleted", as: "deleted_posts", only: %i[index])
+      # old path
+      get(:deleted, to: redirect { |params, req| "/posts/deletions#{".#{params[:format]}" if params[:format]}#{"?#{{ search: { uploader_id: req.params[:user_id] } }.to_query}" if req.params[:user_id].present?}" }, as: nil)
+      resources(:deletions, controller: "posts/deletions", as: "post_deletions", only: %i[index show])
       resources(:deletion_reasons, controller: "posts/deletion_reasons", as: "post_deletion_reasons", only: %i[index new create edit update destroy]) do
         post(:reorder, on: :collection)
       end

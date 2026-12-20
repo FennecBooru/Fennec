@@ -1,0 +1,17 @@
+<%# locals: (deletions:) -%>
+<ul>
+  <% deletions.each do |deletion| %>
+    <li>
+      [DELETION]
+      <%= format_text(deletion.reason, inline: true) %>
+      - <%= link_to_user(deletion.deleter) %>
+      <% if policy(deletion).can_see_ip_addr? %>
+        (<%= link_to_ip(deletion.deleter_ip_addr) %>)
+      <% end %>
+      - <%= time_ago_in_words_tagged(deletion.created_at) %>
+      <% if deletion.is_undeleted? %>
+        <span class="resolved">UNDELETED</span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

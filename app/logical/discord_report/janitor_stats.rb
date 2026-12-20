@@ -28,7 +28,7 @@ module DiscordReport
     end
 
     def stats
-      deletions = PostFlag.where(is_deletion: true).where(created_at: 1.day.ago..)
+      deletions = PostDeletion.where(created_at: 1.day.ago..)
       {
         pending:   {
           posts:        Post.pending.count,
@@ -37,7 +37,7 @@ module DiscordReport
         },
         deletions: {
           total:     deletions.count,
-          automod:   deletions.where(creator_id: User.system.id).count,
+          automod:   deletions.where(deleter_id: User.system.id).count,
           takedowns: deletions.where("reason LIKE ?", "takedown #%").count,
         },
         approvals: PostApproval.where(created_at: 1.day.ago..).count,

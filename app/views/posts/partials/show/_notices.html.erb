@@ -47,7 +47,7 @@
       <div>
         <%= link_to("Approve", undelete_post_path(post), method: :put, class: "button btn-neutral") %> |
         <%= link_to("Reject", post_appeal_path(appeal), method: :delete, class: "button btn-neutral") %>
-        <% if !post.parent_id.nil? && post.pending_flag&.reason =~ %r{Inferior version/duplicate of post #\d+} %>
+        <% if !post.parent_id.nil? && post.current_deletion&.reason =~ %r{Inferior version/duplicate of post #\d+} %>
            | <%= tag.a("Move flag to parent", "href": "#", "data-pid": post.id, "data-parent-id": post.parent_id, "class": "move-flag-to-parent-link button btn-neutral") %>
         <% end %>
       </div>
@@ -55,11 +55,15 @@
   </div>
 <% elsif post.is_deleted? %>
   <div class="notice notice-deleted">
-    <% if post.flags.unresolved.deletion.any? %>
+    <% deletions = CurrentUser.user.is_staff? ? post.deletions.includes(:deleter).order(id: :desc) : [post.current_deletion].compact %>
+    <% if deletions.any? %>
       <p>This post was deleted for following reason: </p>
-      <%= render("posts/partials/show/flag_reasons", post: post) %>
+      <%= render("posts/deletions/reasons", deletions: deletions) %>
     <% else %>
       <p>This post was deleted</p>
+    <% end %>
+    <% if CurrentUser.user.is_staff? && post.flags.any? %>
+      <%= render("posts/partials/show/flag_reasons", post: post) %>
     <% end %>
 
     <%= render("posts/disapprovals/counts", disapprovals: post.disapprovals, post: post) %>
@@ -69,6 +73,9 @@
     <p>This post was flagged for review (<%= link_to("learn more", help_page_path(id: "flagging")) %>): </p>
 
     <%= render("posts/partials/show/flag_reasons", post: post) %>
+    <% if post.deletions.any? %>
+      <%= render("posts/deletions/reasons", deletions: post.deletions.includes(:deleter).order(id: :desc)) %>
+    <% end %>
 
     <% if CurrentUser.user.can_approve_posts? %>
       <div>

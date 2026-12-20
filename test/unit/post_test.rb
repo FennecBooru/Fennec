@@ -141,8 +141,8 @@ class PostTest < ActiveSupport::TestCase
           @post.delete!(@user, "test")
 
           assert_predicate(@post, :is_deleted?)
-          assert_equal(1, @post.flags.size)
-          assert_match(/test/, @post.flags.last.reason)
+          assert_equal(1, @post.deletions.size)
+          assert_equal("test", @post.current_deletion.reason)
         end
       end
 
@@ -154,8 +154,45 @@ class PostTest < ActiveSupport::TestCase
           flag.post.delete!(@user, "test deletion")
 
           assert(flag.post.is_deleted)
-          assert_equal(2, flag.post.flags.size)
+          assert_equal(1, flag.post.flags.size)
         end
+      end
+
+      context("that is flagged") do
+        should("use the flag's reason without one") do
+          flag = create(:post_flag)
+          post = flag.post.reload
+          post.delete!(@user, "")
+
+          assert_predicate(post.reload, :is_deleted?)
+          assert_not(post.is_flagged?)
+          assert_equal(flag.reason, post.current_deletion.reason)
+          assert_predicate(flag.reload, :is_resolved?)
+        end
+
+        should("suggest the flag's reason on the delete page") do
+          post = create(:post, parent: create(:post))
+
+          assert_equal("Inferior version/duplicate of post ##{post.parent_id}", post.suggested_deletion_reason)
+          flag = create(:post_flag, post: post)
+
+          assert_equal(flag.reason, post.reload.suggested_deletion_reason)
+        end
+      end
+
+      should("need a reason without a flag") do
+        post = create(:post)
+
+        assert_not(post.delete!(@user, ""))
+        assert_not(post.reload.is_deleted?)
+      end
+
+      should("be destroyable with flags") do
+        post = create(:post)
+        create(:post_flag, post: post)
+        post.destroy_with!(@user)
+
+        assert_empty(PostFlag.where(post_id: post.id))
       end
 
       should("toggle the is_deleted flag") do
@@ -469,6 +506,27 @@ class PostTest < ActiveSupport::TestCase
 
           assert_not(@post.reload.is_deleted?)
         end
+      end
+    end
+
+    context("A flagged post") do
+      should("resolve its flags when unflagged") do
+        post = create(:post)
+        flag = create(:post_flag, post: post)
+        post.reload.unflag!(@user)
+
+        assert_not(post.is_flagged?)
+        assert_nil(post.pending_flag)
+        assert_predicate(flag.reload, :is_resolved?)
+      end
+
+      should("still have its flag open when approved") do
+        post = create(:post, is_pending: true)
+        flag = create(:post_flag, post: post)
+        post.reload.approve!(@user)
+
+        assert_predicate(post.reload, :is_flagged?)
+        assert_equal(flag, post.pending_flag)
       end
     end
 

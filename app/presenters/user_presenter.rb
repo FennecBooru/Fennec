@@ -125,7 +125,7 @@ class UserPresenter < ApplicationPresenter
   end
 
   def deleted_upload_count
-    link_to(user.post_deleted_count, Routes.deleted_posts_path(user_id: user.id))
+    link_to(user.post_deleted_count, Routes.post_deletions_path(search: { uploader_id: user.id }))
   end
 
   def replaced_upload_count

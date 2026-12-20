@@ -62,7 +62,6 @@ module SiteMap
     link("Favorites", policy: Favorite, feature: :favorites)                      { favorites_path }
     link("Recommendations", visible: ->(_) { Recommender.enabled? })              { post_recommendations_path }
     link("Similar Images Search", visible: ->(_) { ErisProxy.enabled? })          { posts_eris_path }
-    link("Deleted Index")                                                         { deleted_posts_path }
     link("Audio Tracks", policy: AudioTrack, feature: :audio_tracks)              { post_audio_tracks_path }
     link("Uploaders", policy: Post, action: :uploaders?)                          { uploaders_posts_path }
     link("Upload Listing", policy: Upload)                                        { uploads_path }
@@ -80,6 +79,7 @@ module SiteMap
     link("Approvals", feature: :post_approvals) { post_approvals_path }
     link("Flags")                               { post_flags_path }
     link("Appeals")                             { post_appeals_path }
+    link("Deletions")                           { post_deletions_path }
     link("Replacements", feature: :post_replacements) { post_replacements_path }
   end
 

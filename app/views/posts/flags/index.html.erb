@@ -22,10 +22,6 @@
   <% t.column("Flags", width: "1%") do |post_flag| %>
     <%= link_to(post_flag.post.flags.size, post_flags_path(search: { post_id: post_flag.post_id })) %>
   <% end %>
-  <% t.column("Type", width: "5%") do |post_flag| %>
-    <%= post_flag.type.to_s.humanize %>
-    <%= link_to("»", post_flags_path(search: @search_params.merge(type: post_flag.type))) %>
-  <% end %>
   <% t.column("Resolved?", width: "1%") do |post_flag| %>
     <%= post_flag.is_resolved.to_s %>
     <%= link_to("»", post_flags_path(search: @search_params.merge(is_resolved: post_flag.is_resolved?))) %>

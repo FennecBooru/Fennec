@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_071214) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_122415) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1279,6 +1279,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_071214) do
     t.index ["updater_id"], name: "index_post_deletion_reasons_on_updater_id"
   end
 
+  create_table "post_deletions", force: :cascade do |t|
+    t.bigint "post_id", null: false
+    t.bigint "deleter_id", null: false
+    t.inet "deleter_ip_addr", null: false
+    t.bigint "undeleter_id"
+    t.inet "undeleter_ip_addr"
+    t.text "reason", null: false
+    t.boolean "is_undeleted", default: false, null: false
+    t.bigint "source_post_flag_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "undeleted_at"
+    t.index "to_tsvector('english'::regconfig, reason)", name: "index_post_deletions_on_reason_tsvector", using: :gin
+    t.index ["created_at"], name: "index_post_deletions_on_created_at"
+    t.index ["deleter_id"], name: "index_post_deletions_on_deleter_id"
+    t.index ["deleter_ip_addr"], name: "index_post_deletions_on_deleter_ip_addr"
+    t.index ["post_id"], name: "index_post_deletions_on_active_post_id", unique: true, where: "(is_undeleted = false)"
+    t.index ["post_id"], name: "index_post_deletions_on_post_id"
+    t.index ["source_post_flag_id"], name: "index_post_deletions_on_source_post_flag_id", unique: true
+    t.index ["undeleter_id"], name: "index_post_deletions_on_undeleter_id"
+  end
+
   create_table "post_disapprovals", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "post_id", null: false
@@ -1331,12 +1353,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_071214) do
     t.boolean "is_resolved", default: false, null: false
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.boolean "is_deletion", default: false, null: false
     t.string "note"
     t.index "to_tsvector('english'::regconfig, reason)", name: "index_post_flags_on_reason_tsvector", using: :gin
     t.index ["creator_id"], name: "index_post_flags_on_creator_id"
     t.index ["creator_ip_addr"], name: "index_post_flags_on_creator_ip_addr"
-    t.index ["post_id", "is_resolved", "is_deletion"], name: "index_post_flags_on_post_id_and_is_resolved_and_is_deletion"
     t.index ["post_id"], name: "index_post_flags_on_post_id"
   end
 
@@ -2342,6 +2362,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_071214) do
   add_foreign_key "post_approvals", "users"
   add_foreign_key "post_deletion_reasons", "users", column: "creator_id"
   add_foreign_key "post_deletion_reasons", "users", column: "updater_id"
+  add_foreign_key "post_deletions", "posts"
+  add_foreign_key "post_deletions", "users", column: "deleter_id"
+  add_foreign_key "post_deletions", "users", column: "undeleter_id"
   add_foreign_key "post_disapprovals", "posts"
   add_foreign_key "post_disapprovals", "users"
   add_foreign_key "post_events", "users", column: "creator_id"

@@ -135,7 +135,7 @@ class UploadTest < ActiveSupport::TestCase
         @post = @upload.post&.reload
 
         assert_not_nil(@post)
-        @flag = @post.flags.flag.by_system.unresolved.first
+        @flag = @post.flags.by_system.unresolved.first
 
         assert_not_nil(@flag)
         MediaAsset.is_ai_generated?(@post.file_path) => { score:, reason: }
@@ -152,7 +152,7 @@ class UploadTest < ActiveSupport::TestCase
         @post = @upload.post&.reload
 
         assert_not_nil(@post)
-        assert_empty(@post.flags.flag.by_system)
+        assert_empty(@post.flags.by_system)
       end
 
       should("be tagged") do

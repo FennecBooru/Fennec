@@ -174,7 +174,7 @@
 
           <% if user.post_deleted_count > 0 %>
             <span>Deleted</span>
-            <span><%= link_to(user.post_deleted_count, deleted_posts_path(user_id: user.id)) %></span>
+            <span><%= link_to(user.post_deleted_count, post_deletions_path(search: { uploader_id: user.id })) %></span>
           <% end %>
 
           <% if Feature.enabled?(:post_replacements) && user.own_post_replaced_count > 0 %>

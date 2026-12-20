@@ -77,11 +77,7 @@ class PostsDecorator < ApplicationDecorator
 
     tooltip = "#{"Rating: #{post.rating}\n" if Feature.enabled?(:ratings)}ID: #{post.id}\nDate: #{post.created_at}\nStatus: #{post.status}\nScore: #{post.score}"
     tooltip += "\nUploader: #{post.uploader_name}" if user.is_staff? || user.show_post_uploader?
-    if user.is_staff? && (post.is_flagged? || post.is_deleted?)
-      flag = post.flags.order(id: :desc).first
-      tooltip += "\nFlag Reason: #{flag&.reason}" if post.is_flagged?
-      tooltip += "\nDel Reason: #{flag&.reason}" if post.is_deleted?
-    end
+    post.moderation_details.each { |line| tooltip += "\n#{line}" } if user.is_staff?
     tooltip += "\n\n#{post.tag_string}"
 
     cropped_url = if AdminConfig.instance.enable_image_cropping? && options[:show_cropped] && post.has_crop? && !user.disable_cropped_thumbnails?
