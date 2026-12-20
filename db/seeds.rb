@@ -44,7 +44,11 @@ module Seeds
       return @resources
     end
     @resources = YAML.load_file(Rails.root.join("db/seeds.yml"))
-    @resources["tags"] << "randseed:#{Digest::MD5.hexdigest(Time.now.to_s)}" if @resources["tags"]&.include?("order:random")
+    if @resources["tags"]&.include?("order:random")
+      seed = ENV.fetch("SEED_RANDSEED", @resources["randseed"]).presence || SecureRandom.hex(16)
+      log("Using randseed #{seed}")
+      @resources["tags"] << "randseed:#{seed}"
+    end
     yield(@resources) if block_given?
     @resources
   end

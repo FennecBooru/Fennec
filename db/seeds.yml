@@ -1,4 +1,4 @@
-base_url: https://gayfur.city
+base_url: https://femboy.fan
 post_ids: []
 # fetch and restore parent/child chains
 fetch_related_posts: true
@@ -7,5 +7,7 @@ fetch_pools: true
 safe: true
 tags:
   - order:random
+# seed for order:random, SEED_RANDSEED overrides it; random when blank
+randseed:
 
 mascots: []
