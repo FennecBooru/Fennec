@@ -58,6 +58,7 @@ module SiteMap
     link("Listing")                                                               { posts_path }
     link("Advanced Search", policy: Post, action: :search?)                       { search_posts_path }
     link("Upload", policy: Upload, action: :create?)                              { new_upload_path }
+    link("Import", policy: ArchiveImport) { archive_imports_path }
     link("Random", policy: Post, action: :random?)                                { random_posts_path }
     link("Favorites", policy: Favorite, feature: :favorites)                      { favorites_path }
     link("Recommendations", visible: ->(_) { Recommender.enabled? })              { post_recommendations_path }

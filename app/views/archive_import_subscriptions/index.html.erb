@@ -1,0 +1,28 @@
+<h1>Archive Import Subscriptions</h1>
+
+<%= table_for(@subscriptions) do |t| %>
+  <% t.column(:query) %>
+  <% t.column("Every") do |subscription| %>
+    <%= pluralize(subscription.interval_hours, "hour") %>
+  <% end %>
+  <% t.column("Checked") do |subscription| %>
+    <%= subscription.last_checked_at ? compact_time(subscription.last_checked_at) : "Never" %>
+  <% end %>
+  <% t.column("Last Import") do |subscription| %>
+    <% import = subscription.last_import %>
+    <%= link_to("##{import.id} (#{import.status})", archive_import_path(import)) if import %>
+  <% end %>
+  <% t.column do |subscription| %>
+    <%= link_to("Check now", check_archive_import_subscription_path(subscription), method: :post) %> |
+    <%= link_to("Edit", edit_archive_import_subscription_path(subscription)) %> |
+    <%= link_to("Delete", archive_import_subscription_path(subscription), method: :delete, data: { confirm: "Delete the subscription to #{subscription.query}? Its imports are kept." }) %>
+  <% end %>
+<% end %>
+
+<%= numbered_paginator(@subscriptions) %>
+
+<%= render("archive_imports/secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Archive Import Subscriptions
+<% end %>

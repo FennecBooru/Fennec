@@ -371,6 +371,157 @@ CREATE TABLE public.ar_internal_metadata (
 
 
 --
+-- Name: archive_import_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.archive_import_items (
+    id bigint NOT NULL,
+    archive_import_id bigint NOT NULL,
+    path character varying NOT NULL,
+    status character varying DEFAULT 'pending'::character varying NOT NULL,
+    status_message text,
+    md5 character varying,
+    post_id bigint,
+    e621_id bigint,
+    parent_e621_id bigint,
+    e621_pool_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    data jsonb,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: archive_import_items_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.archive_import_items_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: archive_import_items_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.archive_import_items_id_seq OWNED BY public.archive_import_items.id;
+
+
+--
+-- Name: archive_import_pools; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.archive_import_pools (
+    id bigint NOT NULL,
+    e621_id bigint NOT NULL,
+    pool_id bigint NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: archive_import_pools_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.archive_import_pools_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: archive_import_pools_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.archive_import_pools_id_seq OWNED BY public.archive_import_pools.id;
+
+
+--
+-- Name: archive_import_subscriptions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.archive_import_subscriptions (
+    id bigint NOT NULL,
+    creator_id bigint NOT NULL,
+    creator_ip_addr inet NOT NULL,
+    query character varying NOT NULL,
+    import_pools boolean DEFAULT false NOT NULL,
+    interval_hours integer DEFAULT 24 NOT NULL,
+    last_e621_id bigint,
+    last_checked_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: archive_import_subscriptions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.archive_import_subscriptions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: archive_import_subscriptions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.archive_import_subscriptions_id_seq OWNED BY public.archive_import_subscriptions.id;
+
+
+--
+-- Name: archive_imports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.archive_imports (
+    id bigint NOT NULL,
+    creator_id bigint NOT NULL,
+    creator_ip_addr inet NOT NULL,
+    kind character varying DEFAULT 'folder'::character varying NOT NULL,
+    path character varying DEFAULT ''::character varying NOT NULL,
+    query character varying DEFAULT ''::character varying NOT NULL,
+    move_done boolean DEFAULT false NOT NULL,
+    import_pools boolean DEFAULT false NOT NULL,
+    status character varying DEFAULT 'pending'::character varying NOT NULL,
+    status_message text,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    subscription_id bigint,
+    merge_tags boolean DEFAULT false NOT NULL,
+    options jsonb DEFAULT '{}'::jsonb NOT NULL
+);
+
+
+--
+-- Name: archive_imports_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.archive_imports_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: archive_imports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.archive_imports_id_seq OWNED BY public.archive_imports.id;
+
+
+--
 -- Name: artist_urls; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4788,6 +4939,34 @@ ALTER TABLE ONLY public.api_keys ALTER COLUMN id SET DEFAULT nextval('public.api
 
 
 --
+-- Name: archive_import_items id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_items ALTER COLUMN id SET DEFAULT nextval('public.archive_import_items_id_seq'::regclass);
+
+
+--
+-- Name: archive_import_pools id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_pools ALTER COLUMN id SET DEFAULT nextval('public.archive_import_pools_id_seq'::regclass);
+
+
+--
+-- Name: archive_import_subscriptions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_subscriptions ALTER COLUMN id SET DEFAULT nextval('public.archive_import_subscriptions_id_seq'::regclass);
+
+
+--
+-- Name: archive_imports id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_imports ALTER COLUMN id SET DEFAULT nextval('public.archive_imports_id_seq'::regclass);
+
+
+--
 -- Name: artist_urls id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5565,6 +5744,38 @@ ALTER TABLE ONLY public.api_keys
 
 ALTER TABLE ONLY public.ar_internal_metadata
     ADD CONSTRAINT ar_internal_metadata_pkey PRIMARY KEY (key);
+
+
+--
+-- Name: archive_import_items archive_import_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_items
+    ADD CONSTRAINT archive_import_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: archive_import_pools archive_import_pools_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_pools
+    ADD CONSTRAINT archive_import_pools_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: archive_import_subscriptions archive_import_subscriptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_subscriptions
+    ADD CONSTRAINT archive_import_subscriptions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: archive_imports archive_imports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_imports
+    ADD CONSTRAINT archive_imports_pkey PRIMARY KEY (id);
 
 
 --
@@ -6516,6 +6727,69 @@ CREATE UNIQUE INDEX index_api_keys_on_key ON public.api_keys USING btree (key);
 --
 
 CREATE UNIQUE INDEX index_api_keys_on_name_and_user_id ON public.api_keys USING btree (name, user_id);
+
+
+--
+-- Name: index_archive_import_items_on_archive_import_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_archive_import_items_on_archive_import_id ON public.archive_import_items USING btree (archive_import_id);
+
+
+--
+-- Name: index_archive_import_items_on_archive_import_id_and_path; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_archive_import_items_on_archive_import_id_and_path ON public.archive_import_items USING btree (archive_import_id, path);
+
+
+--
+-- Name: index_archive_import_items_on_e621_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_archive_import_items_on_e621_id ON public.archive_import_items USING btree (e621_id);
+
+
+--
+-- Name: index_archive_import_items_on_parent_e621_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_archive_import_items_on_parent_e621_id ON public.archive_import_items USING btree (parent_e621_id);
+
+
+--
+-- Name: index_archive_import_items_on_post_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_archive_import_items_on_post_id ON public.archive_import_items USING btree (post_id);
+
+
+--
+-- Name: index_archive_import_pools_on_e621_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_archive_import_pools_on_e621_id ON public.archive_import_pools USING btree (e621_id);
+
+
+--
+-- Name: index_archive_import_subscriptions_on_creator_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_archive_import_subscriptions_on_creator_id ON public.archive_import_subscriptions USING btree (creator_id);
+
+
+--
+-- Name: index_archive_imports_on_creator_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_archive_imports_on_creator_id ON public.archive_imports USING btree (creator_id);
+
+
+--
+-- Name: index_archive_imports_on_subscription_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_archive_imports_on_subscription_id ON public.archive_imports USING btree (subscription_id);
 
 
 --
@@ -9809,6 +10083,14 @@ ALTER TABLE ONLY public.post_deletions
 
 
 --
+-- Name: archive_imports fk_rails_1b4b71c3b2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_imports
+    ADD CONSTRAINT fk_rails_1b4b71c3b2 FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
 -- Name: avoid_posting_versions fk_rails_1d1f54e17a; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10230,6 +10512,14 @@ ALTER TABLE ONLY public.staff_files
 
 ALTER TABLE ONLY public.artists
     ADD CONSTRAINT fk_rails_4e3f72966d FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
+-- Name: archive_imports fk_rails_4eb0026dd1; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_imports
+    ADD CONSTRAINT fk_rails_4eb0026dd1 FOREIGN KEY (subscription_id) REFERENCES public.archive_import_subscriptions(id) ON DELETE SET NULL;
 
 
 --
@@ -10673,6 +10963,14 @@ ALTER TABLE ONLY public.mascots
 
 
 --
+-- Name: archive_import_subscriptions fk_rails_9ac2949e5a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_subscriptions
+    ADD CONSTRAINT fk_rails_9ac2949e5a FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
 -- Name: post_sets fk_rails_9d358f9c61; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10921,6 +11219,14 @@ ALTER TABLE ONLY public.post_votes
 
 
 --
+-- Name: archive_import_items fk_rails_b59f9f6df8; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_items
+    ADD CONSTRAINT fk_rails_b59f9f6df8 FOREIGN KEY (archive_import_id) REFERENCES public.archive_imports(id);
+
+
+--
 -- Name: post_set_versions fk_rails_b6151840b1; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11006,6 +11312,14 @@ ALTER TABLE ONLY public.tag_aliases
 
 ALTER TABLE ONLY public.uploader_sections
     ADD CONSTRAINT fk_rails_c6c19e7d92 FOREIGN KEY (creator_id) REFERENCES public.users(id);
+
+
+--
+-- Name: archive_import_items fk_rails_c6d8f9bae2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.archive_import_items
+    ADD CONSTRAINT fk_rails_c6d8f9bae2 FOREIGN KEY (post_id) REFERENCES public.posts(id) ON DELETE SET NULL;
 
 
 --
@@ -11391,6 +11705,10 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261219221845'),
+('20261219213924'),
+('20261219213629'),
+('20261219211212'),
 ('20261219202138'),
 ('20261218123238'),
 ('20261217122726'),

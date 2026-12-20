@@ -1,0 +1,2 @@
+<%= f.input(:path, label: "Folder", as: :string, hint: safe_join(["For folder imports, from ", tag.code(ArchiveImports::FolderSource.root.to_s), ". Leave it empty for all of it. Tags are read from gallery-dl's metadata or a text file with the same name"])) %>
+<%= f.input(:move_done, label: "Move imported files", as: :boolean, hint: "For folder imports, moves them and their metadata to the done folder in the import folder") %>

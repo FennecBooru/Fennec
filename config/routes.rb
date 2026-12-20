@@ -459,6 +459,16 @@ Rails.application.routes.draw do
     end
   end
   resources(:staff_files)
+  resources(:archive_imports, only: %i[index show new create]) do
+    member do
+      post(:retry)
+    end
+  end
+  resources(:archive_import_subscriptions, except: %i[show]) do
+    member do
+      post(:check)
+    end
+  end
   resources(:rules, only: %i[index new create edit update destroy]) do
     collection do
       get(:order)

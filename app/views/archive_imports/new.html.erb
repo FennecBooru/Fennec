@@ -1,0 +1,21 @@
+<h1>New Archive Import</h1>
+
+<%= custom_form_for(@import) do |f| %>
+  <%= error_messages_for("import") %>
+
+  <%= f.input(:kind, label: "From", collection: ArchiveImports.sorted_sources.map { |source| [source.label, source.name] }, include_blank: false) %>
+  <% ArchiveImports.sorted_sources.each do |source| %>
+    <%= render(source.form, f: f) if source.form %>
+  <% end %>
+  <%= f.input(:merge_tags, label: "Merge tags", as: :boolean, hint: "Adds the tags and sources of posts that are already here to them") %>
+  <% if ArchiveImport.pools_available? %>
+    <%= f.input(:import_pools, label: "Import pools", as: :boolean, hint: "Makes the e621 pools of the posts here, with the ones that were imported. This gets their names from e621, also for folder imports") %>
+  <% end %>
+  <%= f.button(:submit, "Import") %>
+<% end %>
+
+<%= render("secondary_links") %>
+
+<% content_for(:page_title) do %>
+  New Archive Import
+<% end %>

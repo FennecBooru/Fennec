@@ -38,6 +38,7 @@ module Maintenance
   def hourly
     ignoring_exceptions { Post.document_store.import_views } unless DocumentStore.sql_search?
     ignoring_exceptions { MediaAsset.prune_expired! }
+    ignoring_exceptions { ArchiveImportSubscription.check_due! }
     run_registered(:hourly)
   end
 

@@ -1,0 +1,7 @@
+<% content_for(:secondary_links) do %>
+  <%= subnav_link_to("Listing", archive_imports_path) %>
+  <%= subnav_link_to_if(policy(ArchiveImport).create?, "New", new_archive_import_path) %>
+  <li>|</li>
+  <%= subnav_link_to_if(policy(ArchiveImportSubscription).index?, "Subscriptions", archive_import_subscriptions_path) %>
+  <%= subnav_link_to_if(policy(ArchiveImportSubscription).create?, "New Subscription", new_archive_import_subscription_path) %>
+<% end %>
