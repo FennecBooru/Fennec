@@ -2494,6 +2494,44 @@ components:
           type: string
           description: |
             Valid for: `replacement_deleted`
+    PostDeletion:
+      type: object
+      required:
+        - id
+        - post_id
+        - deleter_id
+        - undeleter_id
+        - reason
+        - is_undeleted
+        - source_post_flag_id
+        - created_at
+        - updated_at
+        - undeleted_at
+      properties:
+        id:
+          type: number
+        post_id:
+          type: number
+        deleter_id:
+          type: number
+        undeleter_id:
+          type: ["number", "null"]
+        reason:
+          type: string
+        is_undeleted:
+          type: boolean
+        source_post_flag_id:
+          type: ["number", "null"]
+          description: The ID of the flag this was copied from, for deletions from before they were separate from flags.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        undeleted_at:
+          type: ["string", "null"]
+          format: date-time
     PostFlag:
       type: object
       required:
@@ -2504,8 +2542,6 @@ components:
         - is_resolved
         - created_at
         - updated_at
-        - is_deletion
-        - type
       properties:
         id:
           type: number
@@ -2523,13 +2559,6 @@ components:
         updated_at:
           type: string
           format: date-time
-        is_deletion:
-          type: boolean
-        type:
-          type: string
-          enum:
-            - flag
-            - deletion
     PostRecommendation:
       type: object
       required:
@@ -10398,19 +10427,50 @@ paths:
           $ref: "#/components/responses/AccessDenied"
         404:
           $ref: "#/components/responses/NotFound"
-  # Deleted Posts
-  /posts/deleted.json:
+  # Post Deletions
+  /posts/deletions.json:
     get:
-      summary: Search Deleted Posts
+      summary: Search Post Deletions
+      description: Only includes posts that are still deleted unless id, post_id, is_undeleted, or undeleted_at is searched for.
       tags:
-        - Post Approvals
+        - Post Deletions
       parameters:
         - $ref: "#/components/parameters/limit"
         - $ref: "#/components/parameters/page"
-        - name: user_id
+        - $ref: "#/components/parameters/id"
+        - name: search[reason_matches]
+          in: query
+          schema:
+            type: string
+        - name: search[deleter_id]
           in: query
           schema:
             type: number
+        - name: search[deleter_name]
+          in: query
+          schema:
+            type: string
+        - name: search[uploader_id]
+          in: query
+          schema:
+            type: number
+        - name: search[uploader_name]
+          in: query
+          schema:
+            type: string
+        - name: search[post_id]
+          in: query
+          schema:
+            type: number
+        - name: search[post_tags_match]
+          in: query
+          schema:
+            type: string
+        - name: search[is_undeleted]
+          in: query
+          description: true, false, or any
+          schema:
+            type: string
       responses:
         200:
           description: Success
@@ -10419,7 +10479,28 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Post"
+                  $ref: "#/components/schemas/PostDeletion"
+  /posts/deletions/{id}.json:
+    get:
+      summary: Get Post Deletion
+      tags:
+        - Post Deletions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the post deletion.
+          schema:
+            type: number
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDeletion"
+        404:
+          $ref: "#/components/responses/NotFound"
   # Post Deletion Reasons
   /posts/deletion_reeasons.json:
     get:
@@ -10763,10 +10844,6 @@ paths:
             type: number
         - in: query
           name: search[post_tags_match]
-          schema:
-            type: string
-        - in: query
-          name: search[type]
           schema:
             type: string
         - in: query

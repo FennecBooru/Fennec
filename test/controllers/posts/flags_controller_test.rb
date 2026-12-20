@@ -55,7 +55,7 @@ module Posts
             @janitor = create(:janitor_user)
             @admin = create(:admin_user)
             @post = create(:post, tag_string: "foo")
-            @post_flag = create(:post_flag, post: @post, creator: @creator, creator_ip_addr: "127.0.0.2", is_deletion: false, reason_name: "uploading_guidelines", note: "bar", is_resolved: true)
+            @post_flag = create(:post_flag, post: @post, creator: @creator, creator_ip_addr: "127.0.0.2", reason_name: "uploading_guidelines", note: "bar", is_resolved: true)
           end
 
           asserts do
@@ -64,7 +64,6 @@ module Posts
             search(:is_resolved, "true").records { [@post_flag] }
             search(:post_id).value { @post.id }.records { [@post_flag] }
             search(:post_tags_match, "foo").records { [@post_flag] }
-            search(:type, "flag").records { [@post_flag] }
             search(:creator_id).value { @creator.id }.records { [@post_flag] }.user { @creator }
             search(:creator_name).value { @creator.name }.records { [@post_flag] }.user { @creator }
             search(:ip_addr, "127.0.0.2").records { [@post_flag] }.user { @admin }

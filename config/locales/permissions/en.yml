@@ -42,7 +42,7 @@ en:
       "pools/versions": "Pool Version"
       "post_sets/maintainers": "Post Set Maintainer"
       "posts/approvals": "Post Approval"
-      "posts/deleted": "Deleted Post"
+      "posts/deletions": "Post Deletion"
       "posts/deletion_reasons": "Post Deletion Reason"
       "posts/disapprovals": "Post Disapproval"
       "posts/events": "Post Event"

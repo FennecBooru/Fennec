@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
 class PostFlag < ApplicationRecord
-  class Error < StandardError
-  end
-
   COOLDOWN_PERIOD = 1.day
 
   belongs_to_user(:creator, ip: true, clones: :updater, counter_cache: "post_flag_count")
   resolvable(:updater)
   belongs_to(:post)
-  validate(:validate_creator_is_not_limited, on: :create)
-  validate(:validate_post)
-  validate(:validate_reason)
-  validate(:update_reason, on: :create)
-  validates(:reason, presence: true)
-  validates(:note, length: { maximum: -> { AdminConfig.post_flag_note_max_size } })
-  validate(:validate_note_required_for_reason)
-  before_save(:update_post)
+  # this has to be before the validations as it sets the reason
+  before_validation(:update_reason, on: :create)
+  with_options(on: :create) do
+    validate(:validate_creator_is_not_limited)
+    validate(:validate_post)
+    validate(:validate_reason)
+    validate(:validate_note_required_for_reason)
+    validates(:reason, presence: true)
+    validates(:note, length: { maximum: -> { AdminConfig.post_flag_note_max_size } })
+  end
+  before_create(:update_post)
   after_create(:create_post_event)
   after_commit(:index_post)
 
@@ -26,11 +26,9 @@ class PostFlag < ApplicationRecord
   scope(:pending, -> { by_users.where(is_resolved: false) })
   scope(:resolved, -> { where(is_resolved: true) })
   scope(:unresolved, -> { where(is_resolved: false) })
-  scope(:deletion, -> { where(is_deletion: true) })
-  scope(:flag, -> { where(is_deletion: false) })
   scope(:for_creator, ->(user) { where(creator_id: u2id(user)) })
 
-  attr_accessor(:parent_id, :reason_name, :force_flag)
+  attr_accessor(:parent_id, :reason_name)
 
   module SearchMethods
     def post_tags_match(query, user)
@@ -45,7 +43,6 @@ class PostFlag < ApplicationRecord
         .field(:post_id)
         .field(:ip_addr, :creator_ip_addr)
         .custom(:post_tags_match, ->(q, v, user) { q.post_tags_match(v, user) })
-        .custom(:type, ->(q, v) { { "flag" => q.flag, "deletion" => q.deletion }.fetch(v, q.none) })
         .custom(:creator_id, method(:creator_id_query).to_proc)
         .custom(:creator_name, method(:creator_name_query).to_proc)
         # TODO: We need access control/blocks for associations
@@ -69,22 +66,20 @@ class PostFlag < ApplicationRecord
 
   extend(SearchMethods)
 
-  def type
-    return :deletion if is_deletion
-    :flag
+  def index_post
+    post.update_index
+  end
+
+  def validate_post
+    errors.add(:post, "is locked and cannot be flagged") if post.is_status_locked? && !creator.is_admin?
+    errors.add(:post, "is deleted") if post.is_deleted?
   end
 
   def update_post
     post.update_column(:is_flagged, true) unless post.is_flagged?
   end
 
-  def index_post
-    post.update_index
-  end
-
   def validate_creator_is_not_limited
-    return if is_deletion
-
     if creator.no_flagging?
       errors.add(:creator, "cannot flag posts")
     end
@@ -103,24 +98,13 @@ class PostFlag < ApplicationRecord
     end
   end
 
-  def validate_post
-    errors.add(:post, "is locked and cannot be flagged") if post.is_status_locked? && !(creator.is_admin? || force_flag)
-    errors.add(:post, "is deleted") if post.is_deleted?
-  end
-
   def flag_reason
-    return if reason_name.blank? || reason_name == "deletion"
+    return if reason_name.blank?
     return @flag_reason if @flag_reason&.name == reason_name
     @flag_reason = PostFlagReason.find_by(name: reason_name)
   end
 
   def validate_reason
-    if reason_name == "deletion"
-      # You're probably looking at this line as you get this validation failure
-      errors.add(:reason, "is not one of the available choices") unless is_deletion
-      return
-    end
-
     if flag_reason.nil?
       errors.add(:reason, "is not one of the available choices")
       return
@@ -164,10 +148,6 @@ class PostFlag < ApplicationRecord
     end
   end
 
-  def resolve!(user)
-    update(is_resolved: true, updater: user)
-  end
-
   def parent_post
     @parent_post ||= begin
       Post.where("id = ?", parent_id).first
@@ -177,8 +157,11 @@ class PostFlag < ApplicationRecord
   end
 
   def create_post_event
-    # Deletions also create flags, but they create a deletion event instead
-    PostEvent.add!(post.id, creator, :flag_created, reason: reason, post_flag_id: id) unless is_deletion
+    PostEvent.add!(post.id, creator, :flag_created, reason: reason, post_flag_id: id)
+  end
+
+  def resolve!(user)
+    update!(is_resolved: true, updater: user)
   end
 
   def can_see_note?(user)

@@ -55,7 +55,7 @@ class Notification < ApplicationRecord
       val += "e" unless val.ends_with?("e")
       "@#{User.id_to_name(data_user_id)} #{val}d a #{record_type} on your account: record ##{record_id}"
     when "post_delete"
-      reason = Post.find_by(id: post_id)&.deletion_flag&.reason
+      reason = PostDeletion.where(post_id: post_id).order(id: :desc).first&.reason
       "Your post ##{post_id} was deleted#{": #{reason}" if reason}"
     when "post_undelete", "post_approve", "post_unapprove"
       "Your post ##{post_id} was #{category[5..]}d"

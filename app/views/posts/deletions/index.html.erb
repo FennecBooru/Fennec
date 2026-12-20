@@ -1,0 +1,39 @@
+<h1>Deletions</h1>
+<%= render("search") %>
+<%= render("posts/partials/common/inline_blacklist") %>
+
+<%= table_for(@post_deletions) do |t| %>
+  <% t.column("Post", width: "1%") do |post_deletion| %>
+    <%= PostPresenter.preview(post_deletion.post, show_deleted: true) %>
+  <% end %>
+  <% t.column("Reason") do |post_deletion| %>
+    <div class="dtext-container"><%= format_text(post_deletion.reason) %></div>
+  <% end %>
+  <% t.column("Deletions", width: "1%") do |post_deletion| %>
+    <%= link_to(post_deletion.post.deletions.size, post_deletions_path(search: { post_id: post_deletion.post_id })) %>
+  <% end %>
+  <% t.column("Uploader", width: "15%") do |post_deletion| %>
+    <%= link_to_user(post_deletion.post.uploader) %>
+    <%= link_to("»", post_deletions_path(search: @search_params.merge(uploader_id: post_deletion.post.uploader_id))) %>
+    <p><%= compact_time(post_deletion.post.created_at) %></p>
+  <% end %>
+  <% t.column("Deleted", width: "15%") do |post_deletion| %>
+    <%= link_to_user(post_deletion.deleter) %>
+    <%= link_to("»", post_deletions_path(search: @search_params.merge(deleter_id: post_deletion.deleter_id))) %>
+    <p><%= compact_time(post_deletion.created_at) %></p>
+  <% end %>
+  <% t.column("Undeleted", width: "15%") do |post_deletion| %>
+    <% if post_deletion.is_undeleted? %>
+      <%= post_deletion.undeleter ? link_to_user(post_deletion.undeleter) : "Yes" %>
+      <p><%= compact_time(post_deletion.undeleted_at) if post_deletion.undeleted_at %></p>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= numbered_paginator(@post_deletions) %>
+
+<%= render("secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Deletions
+<% end %>

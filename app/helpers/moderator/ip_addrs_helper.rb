@@ -29,6 +29,8 @@ module Moderator
         comments_path(group_by: "comment", search: { ip_addr: ip_addr })
       when :post_flag
         post_flags_path(search: { ip_addr: ip_addr })
+      when :post_deletion
+        post_deletions_path(search: { ip_addr: ip_addr, is_undeleted: "any" })
       when :users
         users_path(search: { ip_addr: ip_addr })
       when :artist_version
@@ -48,6 +50,8 @@ module Moderator
         comments_path(group_by: "comment", search: { creator_id: user_id })
       when :post_flag
         post_flags_path(search: { creator_id: user_id })
+      when :post_deletion
+        post_deletions_path(search: { deleter_id: user_id, is_undeleted: "any" })
       when :posts
         posts_path(tags: "user_id:#{user_id}")
       when :last_login

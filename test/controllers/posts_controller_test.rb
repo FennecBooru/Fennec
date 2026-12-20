@@ -270,6 +270,20 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
         assert_not_includes(@response.body, %{<img src=x onerror=alert("xss")>})
       end
 
+      should("show the deletion, and the flags to staff, once a flagged post is deleted") do
+        create(:post_flag, post: @post)
+        @post.reload.delete!(@admin, "test")
+        get_auth(post_path(@post), @user)
+
+        assert_select(".notice-flagged", 0)
+        assert_select(".notice-deleted li", 1)
+        assert_select(".notice-deleted li", text: /\[DELETION\]\s+test/)
+        get_auth(post_path(@post), @admin)
+
+        assert_select(".notice-deleted li", 2)
+        assert_select(".notice-deleted li", text: /\[FLAG\]/, count: 1)
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::ANONYMOUS).get { post_path(@post) }
@@ -781,21 +795,6 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       context("access control") do
         asserts do
           access.gte(User::Levels::JANITOR).get(uploaders_posts_path)
-        end
-      end
-    end
-
-    context("deleted action") do
-      should("render") do
-        get(deleted_posts_path)
-
-        assert_response(:success)
-      end
-
-      context("access control") do
-        asserts do
-          access.gte(User::Levels::ANONYMOUS).get(deleted_posts_path)
-          access.gte(User::Levels::ANONYMOUS).json.get(deleted_posts_path)
         end
       end
     end

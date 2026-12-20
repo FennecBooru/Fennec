@@ -91,6 +91,7 @@ class Post < ApplicationRecord
   belongs_to(:media_asset, class_name: "UploadMediaAsset", foreign_key: :upload_media_asset_id)
   has_one(:upload, dependent: :destroy)
   has_many(:flags, class_name: "PostFlag", dependent: :destroy)
+  has_many(:deletions, class_name: "PostDeletion", dependent: :destroy)
   has_many(:votes, class_name: "PostVote", dependent: :destroy)
   has_many(:notes, dependent: :destroy)
   has_many(:note_versions)
@@ -519,8 +520,8 @@ class Post < ApplicationRecord
         approvals.create(user: user)
         update(approver: user, is_pending: false, updater: user)
         uploader.notify_for_upload(self, :post_approve)
+        # posts stay flagged when they're approved
         appeals.pending.each { |a| a.accept!(user) }
-        flags.pending.each { |f| f.resolve!(user) }
       end
     end
   end
@@ -1864,27 +1865,24 @@ class Post < ApplicationRecord
         return false
       end
 
-      if reason.blank?
-        if pending_flag.blank?
-          errors.add(:base, "Cannot delete with given reason when no active flag exists.")
-          return
-        end
-        if pending_flag.reason =~ /uploading_guidelines/
-          errors.add(:base, "Cannot delete with given reason when the flag is for uploading guidelines.")
-          return
-        end
-        reason = pending_flag.reason
+      if is_deleted?
+        errors.add(:base, "Post is already deleted")
+        return false
       end
 
-      force_flag = options.fetch(:force, false)
+      reason = default_deletion_reason if reason.blank?
+      return false if reason.blank?
+
+      deleted = false
       Post.with_timeout(30_000) do
         transaction do
-          flag = flags.create(reason: reason, reason_name: "deletion", is_resolved: false, is_deletion: true, force_flag: force_flag, creator: user)
-
-          if flag.errors.any? && !force_flag
-            raise(PostFlag::Error, flag.errors.full_messages.join("; "))
+          # it could have been deleted by something else since it was loaded
+          if Post.lock.where(id: id).pick(:is_deleted)
+            errors.add(:base, "Post is already deleted")
+            raise(ActiveRecord::Rollback)
           end
 
+          deletions.create!(deleter: user, reason: reason)
           self.is_deleted = true
           self.is_pending = false
           self.is_flagged = false
@@ -1895,9 +1893,14 @@ class Post < ApplicationRecord
           move_files_on_delete(user)
           PostEvent.add!(id, user, :deleted, reason: reason)
           appeals.pending.each { |a| a.reject!(user) }
-          flags.pending.each { |f| f.resolve!(user) }
+          flags.unresolved.each { |f| f.resolve!(user) }
           uploader.notify_for_upload(self, :post_delete) if uploader_id != user.id
+          deleted = true
         end
+      end
+      unless deleted
+        errors.add(:base, "Post could not be deleted, please try again") if errors.empty?
+        return false
       end
 
       # XXX This must happen *after* the `is_deleted` flag is set to true (issue #3419).
@@ -1909,6 +1912,7 @@ class Post < ApplicationRecord
         give_post_sets_to_parent(user)
       end
       reject_pending_replacements(user)
+      true
     end
 
     def reject_pending_replacements(user)
@@ -1941,25 +1945,51 @@ class Post < ApplicationRecord
         self.is_appealed = false
         self.is_taken_down = false
         self.approver = user
-        flags.each { |f| f.resolve!(user) }
+        current_deletion&.mark_undeleted!(user)
         increment_tag_post_counts
         save
         approvals.create(user: user)
         PostEvent.add!(id, user, :undeleted)
         appeals.pending.each { |a| a.accept!(user) }
-        flags.pending.each { |f| f.resolve!(user) }
+        flags.unresolved.each { |f| f.resolve!(user) }
         uploader.notify_for_upload(self, :post_undelete) if uploader_id != user.id
       end
       move_files_on_undelete(user)
       User.where(id: uploader_id).update_all("post_deleted_count = post_deleted_count - 1")
     end
 
-    def deletion_flag
-      flags.order(id: :desc).first
+    def current_deletion
+      deletions.loaded? ? deletions.detect { |deletion| !deletion.is_undeleted? } : deletions.active.first
     end
 
     def pending_flag
       flags.unresolved.order(id: :desc).first
+    end
+
+    # used when deleting without a reason
+    def default_deletion_reason
+      if pending_flag.blank?
+        errors.add(:base, "Cannot delete with given reason when no active flag exists.")
+      elsif pending_flag.reason =~ /uploading_guidelines/
+        errors.add(:base, "Cannot delete with given reason when the flag is for uploading guidelines.")
+      else
+        return pending_flag.reason
+      end
+      nil
+    end
+
+    # what the reason starts out as on the delete page
+    def suggested_deletion_reason
+      return pending_flag.reason =~ /uploading_guidelines/ ? "" : pending_flag.reason if pending_flag.present?
+      parent_id ? "Inferior version/duplicate of post ##{parent_id}" : ""
+    end
+
+    # extra lines for staff on thumbnail tooltips
+    def moderation_details
+      details = []
+      details << "Flag Reason: #{pending_flag&.reason}" if is_flagged?
+      details << "Del Reason: #{current_deletion&.reason}" if is_deleted?
+      details
     end
   end
 

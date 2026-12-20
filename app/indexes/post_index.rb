@@ -110,7 +110,7 @@ module PostIndex
     }
 
     # the same values as_indexed_json gives each field, see DocumentStore::SQLQuery
-    last_deletion = "SELECT %s FROM post_flags WHERE post_flags.post_id = posts.id AND post_flags.is_resolved = FALSE AND post_flags.is_deletion = TRUE ORDER BY post_flags.id DESC LIMIT 1"
+    deletion = "SELECT %s FROM post_deletions WHERE post_deletions.post_id = posts.id AND post_deletions.is_undeleted = FALSE"
     width = "upload_media_assets.image_width"
     height = "upload_media_assets.image_height"
     base.document_store.sql = {
@@ -144,8 +144,8 @@ module PostIndex
         "uploader"                 => { type: :integer, sql: "posts.uploader_id" },
         "approver"                 => { type: :integer, sql: "posts.approver_id" },
         "disapprovers"             => { type: :integer, array: "ARRAY(SELECT post_disapprovals.user_id FROM post_disapprovals WHERE post_disapprovals.post_id = posts.id)", term: "posts.id IN (SELECT post_disapprovals.post_id FROM post_disapprovals WHERE post_disapprovals.user_id = %<value>s)" },
-        "deleter"                  => { type: :integer, sql: "(#{format(last_deletion, 'post_flags.creator_id')})" },
-        "del_reason"               => { type: :keyword, sql: "(#{format(last_deletion, 'lower(post_flags.reason)')})" },
+        "deleter"                  => { type: :integer, sql: "(#{format(deletion, 'post_deletions.deleter_id')})" },
+        "del_reason"               => { type: :keyword, sql: "(#{format(deletion, 'lower(post_deletions.reason)')})" },
         "width"                    => { type: :integer, sql: width },
         "height"                   => { type: :integer, sql: height },
         "mpixels"                  => { type: :float, sql: "CASE WHEN #{width} IS NULL OR #{height} IS NULL THEN 0 ELSE ROUND(#{width}::numeric * #{height} / 1000000, 2) END" },
@@ -293,7 +293,7 @@ module PostIndex
                     "post_votes_agg.upvote_user_ids", "post_votes_agg.downvote_user_ids",
                     "child_posts_agg.child_post_ids",
                     "post_disapprovals_agg.disapprover_ids", "post_disapprovals_agg.disapproval_count",
-                    "last_flag.deleter_id, last_flag.deletion_reason",
+                    "active_deletion.deleter_id, active_deletion.deletion_reason",
                     "post_replacements_agg.has_pending_replacements",
                     "audio_tracks_agg.has_pending_audio",
                     "audio_tracks_agg.audiocount",
@@ -313,7 +313,7 @@ module PostIndex
             .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(post_votes.user_id) FILTER (WHERE post_votes.score > 0) as upvote_user_ids, ARRAY_AGG(post_votes.user_id) FILTER (WHERE post_votes.score < 0) AS downvote_user_ids FROM post_votes WHERE post_votes.post_id = posts.id) post_votes_agg ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(child_posts.id) AS child_post_ids FROM posts AS child_posts WHERE child_posts.parent_id = posts.id) child_posts_agg ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(post_disapprovals.user_id) AS disapprover_ids, COUNT(post_disapprovals.user_id) AS disapproval_count FROM post_disapprovals WHERE post_disapprovals.post_id = posts.id) post_disapprovals_agg ON TRUE")
-            .joins("LEFT JOIN LATERAL (SELECT creator_id as deleter_id, reason as deletion_reason FROM post_flags WHERE post_flags.post_id = posts.id AND post_flags.is_resolved = FALSE and post_flags.is_deletion = TRUE ORDER BY id DESC LIMIT 1) last_flag ON TRUE")
+            .joins("LEFT JOIN LATERAL (SELECT post_deletions.deleter_id, LOWER(post_deletions.reason) AS deletion_reason FROM post_deletions WHERE post_deletions.post_id = posts.id AND post_deletions.is_undeleted = FALSE) active_deletion ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT EXISTS(SELECT 1 FROM post_replacements WHERE post_replacements.post_id = posts.id AND post_replacements.status = 'pending') as has_pending_replacements) post_replacements_agg ON TRUE")
             .joins("LEFT JOIN linked_artists ON linked_artists.linked_user_id = posts.uploader_id")
             .joins("LEFT JOIN LATERAL (SELECT EXISTS(SELECT 1 FROM unnest(string_to_array(posts.tag_string, ' ')) AS tag WHERE tag = ANY(linked_artists.artist_names)) AS has_verified_artist) verified_artist_agg ON TRUE")
@@ -393,8 +393,8 @@ module PostIndex
       uploader:                 uploader_id,
       approver:                 approver_id,
       disapprovers:             options_or_get.call(:disapprovers, -> { ::PostDisapproval.where(post_id: id).pluck(:user_id) }),
-      deleter:                  options_or_get.call(:deleter, -> { ::PostFlag.where(post_id: id, is_resolved: false, is_deletion: true).order(id: :desc).first&.creator_id }),
-      del_reason:               options_or_get.call(:del_reason, -> { ::PostFlag.where(post_id: id, is_resolved: false, is_deletion: true).order(id: :desc).first&.reason&.downcase }),
+      deleter:                  options_or_get.call(:deleter, -> { current_deletion&.deleter_id }),
+      del_reason:               options_or_get.call(:del_reason, -> { current_deletion&.reason&.downcase }),
       width:                    width,
       height:                   height,
       mpixels:                  width && height ? (width.to_f * height / 1_000_000).round(2) : 0.0,

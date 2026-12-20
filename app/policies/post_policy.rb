@@ -85,10 +85,6 @@ class PostPolicy < ApplicationPolicy
     Feature.enabled?(:favorites) && unbanned?
   end
 
-  def deleted?
-    true
-  end
-
   def ai_check?
     approver?
   end
