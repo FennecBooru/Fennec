@@ -126,4 +126,22 @@ class SQLSearchTest < ActiveSupport::TestCase
       end
     end
   end
+
+  # missing: "_last" can drop hits from a page when most posts lack the sorted field, so these use
+  # explicit out of range values instead
+  should("not sort with missing _last or _first") do
+    user = create(:admin_user)
+    %w[comment comment_asc comment_bumped comment_bumped_asc note note_asc deleted deleted_asc flagged flagged_asc disapprovals disapprovals_asc].each do |order|
+      sort = Post.tag_match("order:#{order}", user).search.definition[:body][:sort]
+
+      assert_not_empty(sort, "order:#{order}")
+      sort.each do |clause|
+        clause.each_value do |options|
+          next unless options.is_a?(Hash)
+
+          assert_kind_of(Numeric, options[:missing], "order:#{order}")
+        end
+      end
+    end
+  end
 end

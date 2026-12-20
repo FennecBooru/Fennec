@@ -69,7 +69,25 @@ class ElasticQueryBuilder
     { bool: { must_not: args } }
   end
 
-  delegate(:range_relation, to: :class)
+  delegate(:range_relation, :order_missing, to: :class)
+
+  MISSING_LIMITS = {
+    long:    [-(2**63), (2**63) - 1],
+    date:    [-(2**63), (2**63) - 1],
+    integer: [-(2**31), (2**31) - 1],
+    float:   [-Float::MAX, Float::MAX],
+  }.freeze
+
+  # sorts documents without a value last (or first) using a value past the field's range, since
+  # missing: "_last" can drop hits from the top results when most documents lack the field
+  def self.order_missing(field, direction, type, first: false, **)
+    low, high = MISSING_LIMITS.fetch(type)
+    { field => { order: direction, missing: (direction.to_sym == :desc) ^ first ? low : high, ** } }
+  end
+
+  def self.missing_limit?(value)
+    MISSING_LIMITS.values.flatten.include?(value)
+  end
 
   def self.range_relation(arr, field)
     return if arr.nil?

@@ -320,40 +320,40 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
       order.push({ updated_at: :asc }, { id: :asc })
 
     when "comment", "comm"
-      order.push({ commented_at: { order: :desc, missing: :_last } })
+      order.push(order_missing(:commented_at, :desc, :date))
       order.push({ id: :desc })
 
     when "comment_bumped"
       must.push({ exists: { field: "comment_bumped_at" } })
-      order.push({ comment_bumped_at: { order: :desc, missing: :_last } })
+      order.push(order_missing(:comment_bumped_at, :desc, :date))
       order.push({ id: :desc })
 
     when "comment_bumped_asc"
       must.push({ exists: { field: "comment_bumped_at" } })
-      order.push({ comment_bumped_at: { order: :asc, missing: :_last } })
+      order.push(order_missing(:comment_bumped_at, :asc, :date))
       order.push({ id: :desc })
 
     when "comment_asc", "comm_asc"
-      order.push({ commented_at: { order: :asc, missing: :_last } })
+      order.push(order_missing(:commented_at, :asc, :date))
       order.push({ id: :asc })
 
     when "note"
-      order.push({ noted_at: { order: :desc, missing: :_last } })
+      order.push(order_missing(:noted_at, :desc, :date))
 
     when "note_asc"
-      order.push({ noted_at: { order: :asc, missing: :_first } })
+      order.push(order_missing(:noted_at, :asc, :date, first: true))
 
     when "deleted", "deleted_desc"
-      order.push({ deleted_at: { order: :desc, missing: :_last } }, { id: :desc })
+      order.push(order_missing(:deleted_at, :desc, :date), { id: :desc })
 
     when "deleted_asc"
-      order.push({ deleted_at: { order: :asc, missing: :_last } }, { id: :asc })
+      order.push(order_missing(:deleted_at, :asc, :date), { id: :asc })
 
     when "flagged"
-      order.push({ flagged_at: { order: :desc, missing: :_last } }, { id: :desc })
+      order.push(order_missing(:flagged_at, :desc, :date), { id: :desc })
 
     when "flagged_asc"
-      order.push({ flagged_at: { order: :asc, missing: :_last } }, { id: :asc })
+      order.push(order_missing(:flagged_at, :asc, :date), { id: :asc })
 
     when "mpixels", "mpixels_desc"
       order.push({ mpixels: :desc })
@@ -392,12 +392,12 @@ class ElasticPostQueryBuilder < ElasticQueryBuilder
 
     when "disapprovals", "disapprovals_desc"
       if user.can_approve_posts?
-        order.push({ disapproval_count: { order: :desc, missing: :_last } })
+        order.push(order_missing(:disapproval_count, :desc, :integer))
       end
 
     when "disapprovals_asc"
       if user.can_approve_posts?
-        order.push({ disapproval_count: { order: :asc, missing: :_last } })
+        order.push(order_missing(:disapproval_count, :asc, :integer))
       end
 
     when "rank"

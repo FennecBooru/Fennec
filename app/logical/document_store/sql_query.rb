@@ -42,8 +42,14 @@ module DocumentStore
         definition = field(field)
         next if definition.nil?
         expression = sort_expression(definition, direction)
-        expression = "COALESCE(#{expression}, #{Float(options[:missing])})" if options[:missing].is_a?(Numeric)
-        "#{expression} #{direction} NULLS #{options[:missing].to_s == '_first' ? 'FIRST' : 'LAST'}"
+        missing = options[:missing]
+        if ElasticQueryBuilder.missing_limit?(missing)
+          nulls_first = (missing < 0) == (direction == "ASC")
+        else
+          expression = "COALESCE(#{expression}, #{Float(missing)})" if missing.is_a?(Numeric)
+          nulls_first = missing.to_s == "_first"
+        end
+        "#{expression} #{direction} NULLS #{nulls_first ? 'FIRST' : 'LAST'}"
       end.join(", ")
     end
 

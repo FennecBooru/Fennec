@@ -33,7 +33,9 @@ class PostMetatag
     end
 
     def order_clause(direction)
-      { field => { order: direction, missing: :_last, unmapped_type: ELASTIC_TYPES.fetch(type) } }
+      elastic_type = ELASTIC_TYPES.fetch(type)
+      return { field => { order: direction, missing: :_last, unmapped_type: elastic_type } } unless %i[integer float].include?(type)
+      ElasticQueryBuilder.order_missing(field, direction, elastic_type.to_sym, unmapped_type: elastic_type)
     end
 
     private
