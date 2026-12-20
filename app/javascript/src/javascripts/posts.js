@@ -386,7 +386,7 @@ Post.initialize_gestures = function () {
 };
 
 Post.nav_prev = function (e) {
-  var href = "";
+  var href;
 
   if ($(".search-seq-nav").length) {
     href = $(".search-seq-nav a[rel~=prev]").attr("href");
@@ -406,7 +406,7 @@ Post.nav_prev = function (e) {
 };
 
 Post.nav_next = function (e) {
-  var href = "";
+  var href;
 
   if ($(".search-seq-nav").length) {
     href = $(".search-seq-nav a[rel~=next]").attr("href");
@@ -644,7 +644,7 @@ Post.resize_image = function (post, target_size) {
     $percentage.text(`${scaled_percentage}%`);
   };
   $notice.hide();
-  let desired_url = "";
+  let desired_url;
   let desired_classes = [];
   let variant;
   switch (target_size) {

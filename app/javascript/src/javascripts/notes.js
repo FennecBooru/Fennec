@@ -262,10 +262,10 @@ let Note = {
       var w = $note_body.width();
       var h = $note_body.height();
       var golden_ratio = 1.6180339887;
-      var last = 0;
-      var x = 0;
-      var lo = 0;
-      var hi = 0;
+      var last;
+      var x;
+      var lo;
+      var hi;
 
       if ((w / h) < golden_ratio) {
         lo = 140;
@@ -434,7 +434,7 @@ let Note = {
     },
 
     success_handler: function (data) {
-      var $note_box = null;
+      var $note_box;
 
       if (data.html_id) { // new note
         var $note_body = Note.Body.find(data.html_id);
