@@ -155,6 +155,7 @@ module PostSearch
     category("Dates") do
       add_text_field(:date, negatable: true, hint: "e.g. 2024-01-01, 2024-01-01..2024-02-01")
       add_text_field(:age, negatable: true, hint: "e.g. <1week, >3months")
+      add_text_field(:flagged, negatable: true, name: "Flagged Date", hint: "e.g. 2024-01-01, <1week")
     end
 
     category("Users") do
@@ -168,7 +169,7 @@ module PostSearch
       add_text_field(:upvote, negatable: true, name: "Upvoted By")
       add_text_field(:downvote, negatable: true, name: "Downvoted By")
       add_text_field(:voted, negatable: true, name: "Voted On By")
-      add_text_field(:flagger, negatable: true, hint: "username, or any/none")
+      add_text_field(:flaggedby, negatable: true, name: "Flagged By", hint: "username, or any/none")
       add_text_field(:deletedby, negatable: true, name: "Deleted By", hint: "username, or any/none")
       add_range_field(:disapprovals, negatable: true, name: "Disapproval Count")
     end
@@ -186,6 +187,8 @@ module PostSearch
       add_text_field(:description, negatable: true)
       add_text_field(:note, negatable: true)
       add_text_field(:delreason, negatable: true, name: "Deletion Reason")
+      add_text_field(:flagreason, negatable: true, name: "Flag Reason", hint: "supports * wildcards")
+      add_text_field(:flagnote, negatable: true, name: "Flag Note")
       add_text_field(:qtags, negatable: true, name: "Question Tags")
       add_boolean_field(:hassource, name: "Has Source")
       add_boolean_field(:hasdescription, name: "Has Description")

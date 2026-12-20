@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module PostIndex
-  PostData = Struct.new(:id, :pool_ids, :post_set_ids, :commenter_ids, :comment_count, :noter_ids, :note_bodies, :fav_user_ids, :upvote_user_ids, :downvote_user_ids, :child_post_ids, :disapprover_ids, :disapproval_count, :deleter_id, :deletion_reason, :deleted_at, :has_pending_replacements, :has_pending_audio, :audiocount, :has_verified_artist, :file_size, :image_width, :image_height, :duration, :framecount, :md5, :file_ext, keyword_init: true) do
+  PostData = Struct.new(:id, :pool_ids, :post_set_ids, :commenter_ids, :comment_count, :noter_ids, :note_bodies, :fav_user_ids, :upvote_user_ids, :downvote_user_ids, :child_post_ids, :disapprover_ids, :disapproval_count, :deleter_id, :deletion_reason, :deleted_at, :flagger_ids, :flag_reasons, :flag_notes, :flagged_at, :has_pending_replacements, :has_pending_audio, :audiocount, :has_verified_artist, :file_size, :image_width, :image_height, :duration, :framecount, :md5, :file_ext, keyword_init: true) do
     def initialize(**options)
-      %i[pool_ids post_set_ids commenter_ids noter_ids note_bodies fav_user_ids upvote_user_ids downvote_user_ids child_post_ids disapprover_ids].each do |key|
+      %i[pool_ids post_set_ids commenter_ids noter_ids note_bodies fav_user_ids upvote_user_ids downvote_user_ids child_post_ids disapprover_ids flagger_ids flag_reasons flag_notes].each do |key|
         next unless options.key?(key)
         value = parse_pg_array(options[key])
         if key.to_s.ends_with?("_ids") && !value.nil?
@@ -12,7 +12,9 @@ module PostIndex
           options[key] = value
         end
       end
-      options[:deleted_at] = Post.type_for_attribute(:created_at).deserialize(options[:deleted_at]) if options.key?(:deleted_at)
+      %i[deleted_at flagged_at].each do |key|
+        options[key] = Post.type_for_attribute(:created_at).deserialize(options[key]) if options.key?(key)
+      end
       super
     end
 
@@ -47,6 +49,7 @@ module PostIndex
           comment_bumped_at:        { type: "date" },
           noted_at:                 { type: "date" },
           deleted_at:               { type: "date" },
+          flagged_at:               { type: "date" },
           id:                       { type: "integer" },
           up_score:                 { type: "integer" },
           down_score:               { type: "integer" },
@@ -90,6 +93,9 @@ module PostIndex
           source:                   { type: "keyword" },
           description:              { type: "text" },
           notes:                    { type: "text" },
+          flaggers:                 { type: "integer" },
+          flag_reasons:             { type: "keyword" },
+          flag_notes:               { type: "text" },
           del_reason:               { type: "keyword" },
           qtags:                    { type: "keyword" },
 
@@ -113,6 +119,7 @@ module PostIndex
 
     # the same values as_indexed_json gives each field, see DocumentStore::SQLQuery
     deletion = "SELECT %s FROM post_deletions WHERE post_deletions.post_id = posts.id AND post_deletions.is_undeleted = FALSE"
+    unresolved_flags = "FROM post_flags WHERE post_flags.post_id = posts.id AND post_flags.is_resolved = FALSE"
     width = "upload_media_assets.image_width"
     height = "upload_media_assets.image_height"
     base.document_store.sql = {
@@ -124,6 +131,7 @@ module PostIndex
         "comment_bumped_at"        => { type: :date, sql: "posts.last_comment_bumped_at" },
         "noted_at"                 => { type: :date, sql: "posts.last_noted_at" },
         "deleted_at"               => { type: :date, sql: "(#{format(deletion, 'post_deletions.created_at')})" },
+        "flagged_at"               => { type: :date, sql: "(SELECT MAX(post_flags.created_at) #{unresolved_flags})" },
         "id"                       => { type: :integer, sql: "posts.id" },
         "up_score"                 => { type: :integer, sql: "posts.up_score" },
         "down_score"               => { type: :integer, sql: "posts.down_score" },
@@ -140,6 +148,9 @@ module PostIndex
         "commenters"               => { type: :integer, array: "ARRAY(SELECT comments.creator_id FROM comments WHERE comments.post_id = posts.id AND comments.is_hidden = FALSE)", term: "posts.id IN (SELECT comments.post_id FROM comments WHERE comments.creator_id = %<value>s AND comments.is_hidden = FALSE)" },
         "noters"                   => { type: :integer, array: "ARRAY(SELECT notes.creator_id FROM notes WHERE notes.post_id = posts.id AND notes.is_active = TRUE)", term: "posts.id IN (SELECT notes.post_id FROM notes WHERE notes.creator_id = %<value>s AND notes.is_active = TRUE)" },
         "notes"                    => { type: :text, array: "ARRAY(SELECT notes.body FROM notes WHERE notes.post_id = posts.id AND notes.is_active = TRUE)" },
+        "flaggers"                 => { type: :integer, array: "ARRAY(SELECT DISTINCT post_flags.creator_id #{unresolved_flags})", term: "posts.id IN (SELECT post_flags.post_id FROM post_flags WHERE post_flags.creator_id = %<value>s AND post_flags.is_resolved = FALSE)" },
+        "flag_reasons"             => { type: :keyword, array: "ARRAY(SELECT DISTINCT lower(post_flags.reason) #{unresolved_flags})" },
+        "flag_notes"               => { type: :text, array: "ARRAY(SELECT post_flags.note #{unresolved_flags} AND post_flags.note <> '')" },
         "faves"                    => { type: :integer, array: "ARRAY(SELECT favorites.user_id FROM favorites WHERE favorites.post_id = posts.id)", term: "posts.id IN (SELECT favorites.post_id FROM favorites WHERE favorites.user_id = %<value>s)" },
         "upvotes"                  => { type: :integer, array: "ARRAY(SELECT post_votes.user_id FROM post_votes WHERE post_votes.post_id = posts.id AND post_votes.score > 0)", term: "posts.id IN (SELECT post_votes.post_id FROM post_votes WHERE post_votes.user_id = %<value>s AND post_votes.score > 0)" },
         "downvotes"                => { type: :integer, array: "ARRAY(SELECT post_votes.user_id FROM post_votes WHERE post_votes.post_id = posts.id AND post_votes.score < 0)", term: "posts.id IN (SELECT post_votes.post_id FROM post_votes WHERE post_votes.user_id = %<value>s AND post_votes.score < 0)" },
@@ -223,6 +234,10 @@ module PostIndex
         deleter_ids              = data.to_h { |d| [d.id, d.deleter_id] }
         deletion_reasons         = data.to_h { |d| [d.id, d.deletion_reason] }
         deletion_dates           = data.to_h { |d| [d.id, d.deleted_at] }
+        flagger_ids              = data.to_h { |d| [d.id, d.flagger_ids] }
+        flag_reasons             = data.to_h { |d| [d.id, d.flag_reasons] }
+        flag_notes               = data.to_h { |d| [d.id, d.flag_notes] }
+        flag_dates               = data.to_h { |d| [d.id, d.flagged_at] }
         has_pending_replacements = data.to_h { |d| [d.id, d.has_pending_replacements] }
         has_pending_audio        = data.to_h { |d| [d.id, d.has_pending_audio] }
         audiocounts              = data.to_h { |d| [d.id, d.audiocount] }
@@ -254,6 +269,10 @@ module PostIndex
             disapprovers:             disapprover_ids[p.id] || empty,
             del_reason:               deletion_reasons[p.id],
             deleted_at:               deletion_dates[p.id],
+            flaggers:                 flagger_ids[p.id] || empty,
+            flag_reasons:             flag_reasons[p.id] || empty,
+            flag_notes:               flag_notes[p.id] || empty,
+            flagged_at:               flag_dates[p.id],
             has_pending_replacements: has_pending_replacements[p.id] || false,
             has_pending_audio:        has_pending_audio[p.id] || false,
             audiocount:               audiocounts[p.id] || 0,
@@ -299,6 +318,7 @@ module PostIndex
                     "child_posts_agg.child_post_ids",
                     "post_disapprovals_agg.disapprover_ids", "post_disapprovals_agg.disapproval_count",
                     "active_deletion.deleter_id, active_deletion.deletion_reason, active_deletion.deleted_at",
+                    "unresolved_flags_agg.flagger_ids, unresolved_flags_agg.flag_reasons, unresolved_flags_agg.flag_notes, unresolved_flags_agg.flagged_at",
                     "post_replacements_agg.has_pending_replacements",
                     "audio_tracks_agg.has_pending_audio",
                     "audio_tracks_agg.audiocount",
@@ -319,6 +339,7 @@ module PostIndex
             .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(child_posts.id) AS child_post_ids FROM posts AS child_posts WHERE child_posts.parent_id = posts.id) child_posts_agg ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(post_disapprovals.user_id) AS disapprover_ids, COUNT(post_disapprovals.user_id) AS disapproval_count FROM post_disapprovals WHERE post_disapprovals.post_id = posts.id) post_disapprovals_agg ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT post_deletions.deleter_id, LOWER(post_deletions.reason) AS deletion_reason, post_deletions.created_at AS deleted_at FROM post_deletions WHERE post_deletions.post_id = posts.id AND post_deletions.is_undeleted = FALSE) active_deletion ON TRUE")
+            .joins("LEFT JOIN LATERAL (SELECT ARRAY_AGG(DISTINCT post_flags.creator_id) AS flagger_ids, ARRAY_AGG(DISTINCT LOWER(post_flags.reason)) AS flag_reasons, ARRAY_AGG(post_flags.note) FILTER (WHERE post_flags.note <> '') AS flag_notes, MAX(post_flags.created_at) AS flagged_at FROM post_flags WHERE post_flags.post_id = posts.id AND post_flags.is_resolved = FALSE) unresolved_flags_agg ON TRUE")
             .joins("LEFT JOIN LATERAL (SELECT EXISTS(SELECT 1 FROM post_replacements WHERE post_replacements.post_id = posts.id AND post_replacements.status = 'pending') as has_pending_replacements) post_replacements_agg ON TRUE")
             .joins("LEFT JOIN linked_artists ON linked_artists.linked_user_id = posts.uploader_id")
             .joins("LEFT JOIN LATERAL (SELECT EXISTS(SELECT 1 FROM unnest(string_to_array(posts.tag_string, ' ')) AS tag WHERE tag = ANY(linked_artists.artist_names)) AS has_verified_artist) verified_artist_agg ON TRUE")
@@ -372,6 +393,7 @@ module PostIndex
       comment_bumped_at:        last_comment_bumped_at,
       noted_at:                 last_noted_at,
       deleted_at:               options_or_get.call(:deleted_at, -> { current_deletion&.created_at }),
+      flagged_at:               options_or_get.call(:flagged_at, -> { flags.unresolved.maximum(:created_at) }),
       id:                       id,
       up_score:                 up_score,
       down_score:               down_score,
@@ -396,6 +418,9 @@ module PostIndex
       downvotes:                options_or_get.call(:downvotes, -> { ::PostVote.where(post_id: id).where("score < 0").pluck(:user_id) }),
       children:                 options_or_get.call(:children, -> { ::Post.where(parent_id: id).pluck(:id) }),
       notes:                    options_or_get.call(:notes, -> { ::Note.active.where(post_id: id).pluck(:body) }),
+      flaggers:                 options_or_get.call(:flaggers, -> { flags.unresolved.distinct.pluck(:creator_id) }),
+      flag_reasons:             options_or_get.call(:flag_reasons, -> { flags.unresolved.distinct.pluck(Arel.sql("lower(reason)")) }),
+      flag_notes:               options_or_get.call(:flag_notes, -> { flags.unresolved.where.not(note: [nil, ""]).pluck(:note) }),
       uploader:                 uploader_id,
       approver:                 approver_id,
       disapprovers:             options_or_get.call(:disapprovers, -> { ::PostDisapproval.where(post_id: id).pluck(:user_id) }),

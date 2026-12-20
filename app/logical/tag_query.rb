@@ -65,11 +65,11 @@ class TagQuery
   ].freeze
 
   UNIQUE_METATAGS = %w[
-    flagger set fav favoritedby upvote votedup downvote voteddown voted disapprovals
+    flaggedby flagger set fav favoritedby upvote votedup downvote voteddown voted disapprovals
   ].freeze
 
   NEGATABLE_METATAGS = %w[
-    id filetype type rating description parent user user_id approver disapprover flagger deletedby delreason
+    id filetype type rating description parent user user_id approver disapprover flaggedby flagger flagreason flagnote flagged deletedby delreason
     source status pool set fav favoritedby note locked upvote votedup downvote voteddown voted
     width height mpixels ratio filesize duration score favcount framecount views date age change tagcount
     commenter comm noter noteupdater disapprovals qtags
@@ -89,6 +89,7 @@ class TagQuery
     comment_bumped comment_bumped_asc
     note note_asc
     deleted deleted_desc deleted_asc
+    flagged flagged_asc
     mpixels mpixels_asc
     portrait landscape
     filesize filesize_asc
@@ -515,6 +516,22 @@ class TagQuery
 
       when "note", "-note", "~note"
         add_to_query(type, :note) { g2 }
+
+      when "flaggedby", "-flaggedby", "~flaggedby", "flagger", "-flagger", "~flagger"
+        add_to_query(type, :flagger_ids, any_none_key: :flagger, value: g2) do
+          # only staff can search for other people's flags
+          flagger_id = TagQuery.user_id(g2, user)
+          flagger_id && user.can_view_flagger?(flagger_id) ? flagger_id : -1
+        end
+
+      when "flagreason", "-flagreason", "~flagreason"
+        add_to_query(type, :flagreason, wildcard: true) { g2.downcase }
+
+      when "flagnote", "-flagnote", "~flagnote"
+        add_to_query(type, :flagnote) { g2 } if user.is_staff?
+
+      when "flagged", "-flagged", "~flagged"
+        add_to_query(type, :flagged) { ParseValue.date_range(g2) }
 
       when "delreason", "-delreason", "~delreason"
         q[:status] ||= "any"
