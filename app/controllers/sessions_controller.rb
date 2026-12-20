@@ -21,7 +21,7 @@ class SessionsController < ApplicationController
     @type = sparams[:type].presence || "login"
     if (@user = session_creator.authenticate(@type))
       account_limiter&.reset!
-      @url = (sparams[:url] if sparams[:url]&.start_with?("/") && !sparams[:url].start_with?("//")) || posts_path
+      @url = url_from(sparams[:url]) || posts_path
       if @user&.two_factor_enabled?
         @remember = sparams[:remember]
         prepare_confirm_mfa(@user)
@@ -56,7 +56,7 @@ class SessionsController < ApplicationController
     session_creator = SessionCreator.new(session, cookies, nil, nil, request.remote_ip, request, remember: params.dig(:mfa, :remember), secure: request.ssl?)
 
     if session_creator.verify_mfa(@user, params.dig(:mfa, :code), @type)
-      @url = posts_path unless @url.start_with?("/") && !@url.start_with?("//")
+      @url = url_from(@url) || posts_path
       redirect_to(@url)
     else
       (@user.mfa || @user).errors.add(:code, "is incorrect")
@@ -74,7 +74,7 @@ class SessionsController < ApplicationController
     credential = JSON.parse(params.dig(:passkey, :credential).presence || "null")
 
     if credential && session_creator.verify_passkey(@user, credential, params.dig(:passkey, :signed_challenge), @type)
-      @url = posts_path unless @url.start_with?("/") && !@url.start_with?("//")
+      @url = url_from(@url) || posts_path
       redirect_to(@url)
     else
       @user.errors.add(:base, "Passkey verification failed")

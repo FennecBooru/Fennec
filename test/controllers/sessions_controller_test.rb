@@ -269,6 +269,24 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
 
     context("verify_mfa action") do
+      should("redirect to a local url") do
+        @user = create(:user_with_mfa)
+
+        post(verify_mfa_session_path, params: { mfa: { user_id: @user.signed_id(purpose: :verify_mfa), code: @user.mfa.code, url: "/wiki_pages" } })
+
+        assert_redirected_to("/wiki_pages")
+      end
+
+      should("not redirect to another site") do
+        ["//evil.example", "/\\evil.example", "/\t/evil.example", "https://evil.example/"].each do |url|
+          @user = create(:user_with_mfa)
+
+          post(verify_mfa_session_path, params: { mfa: { user_id: @user.signed_id(purpose: :verify_mfa), code: @user.mfa.code, url: url } })
+
+          assert_redirected_to(posts_path, "for #{url.inspect}")
+        end
+      end
+
       should("log the user in if they enter the correct 2FA code") do
         @user = create(:user_with_mfa)
 
