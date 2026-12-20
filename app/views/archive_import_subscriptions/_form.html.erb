@@ -1,0 +1,10 @@
+<%= custom_form_for(@subscription) do |f| %>
+  <%= error_messages_for("subscription") %>
+
+  <%= f.input(:query, label: "e621 Search", as: :string) %>
+  <%= f.input(:interval_hours, label: "Check every", as: :integer, hint: "Hours") %>
+  <% if ArchiveImport.pools_available? %>
+    <%= f.input(:import_pools, label: "Import pools", as: :boolean, hint: "Makes the e621 pools of the posts here, with the ones that were imported") %>
+  <% end %>
+  <%= f.button(:submit, "Save") %>
+<% end %>

@@ -1,0 +1,28 @@
+<h1>Archive Imports</h1>
+
+<%= table_for(@imports) do |t| %>
+  <% t.column("ID") do |import| %>
+    <%= link_to(import.id, archive_import_path(import)) %>
+  <% end %>
+  <% t.column("From") do |import| %>
+    <%= import.description %>
+  <% end %>
+  <% t.column(:status) %>
+  <% t.column("Files") do |import| %>
+    <%= import.counts.map { |status, count| "#{count} #{status}" }.join(", ") %>
+  <% end %>
+  <% t.column("Created") do |import| %>
+    <%= compact_time(import.created_at) %>
+  <% end %>
+  <% t.column("Message") do |import| %>
+    <%= truncate(import.status_message, length: 200) %>
+  <% end %>
+<% end %>
+
+<%= numbered_paginator(@imports) %>
+
+<%= render("secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Archive Imports
+<% end %>

@@ -64,6 +64,11 @@ module Fennec
     config(:site_asset_path_prefix) { "site/" }
     config(:domain_icon_path_prefix) { "domain_icons/" }
     config(:staff_file_path_prefix) { "staff_files/" }
+    # archive imports can only import folders from inside this one
+    config(:archive_import_path) { Rails.root.join("tmp/import").to_s }
+    # without these, e621 leaves out some posts and files in archive imports
+    config(:archive_import_e621_user) { nil }
+    config(:archive_import_e621_api_key) { nil }
 
     # Deleted and replacement file urls are signed for nginx's secure_link. When disabled they aren't, so the
     # secure_link blocks need to be removed from the server config, and the secrets aren't needed

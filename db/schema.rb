@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_221845) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -244,6 +244,66 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
     t.inet "last_ip_address"
     t.index ["key"], name: "index_api_keys_on_key", unique: true
     t.index ["name", "user_id"], name: "index_api_keys_on_name_and_user_id", unique: true
+  end
+
+  create_table "archive_import_items", force: :cascade do |t|
+    t.bigint "archive_import_id", null: false
+    t.string "path", null: false
+    t.string "status", default: "pending", null: false
+    t.text "status_message"
+    t.string "md5"
+    t.bigint "post_id"
+    t.bigint "e621_id"
+    t.bigint "parent_e621_id"
+    t.bigint "e621_pool_ids", default: [], null: false, array: true
+    t.jsonb "data"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["archive_import_id", "path"], name: "index_archive_import_items_on_archive_import_id_and_path", unique: true
+    t.index ["archive_import_id"], name: "index_archive_import_items_on_archive_import_id"
+    t.index ["e621_id"], name: "index_archive_import_items_on_e621_id"
+    t.index ["parent_e621_id"], name: "index_archive_import_items_on_parent_e621_id"
+    t.index ["post_id"], name: "index_archive_import_items_on_post_id"
+  end
+
+  create_table "archive_import_pools", force: :cascade do |t|
+    t.bigint "e621_id", null: false
+    t.bigint "pool_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["e621_id"], name: "index_archive_import_pools_on_e621_id", unique: true
+  end
+
+  create_table "archive_import_subscriptions", force: :cascade do |t|
+    t.bigint "creator_id", null: false
+    t.inet "creator_ip_addr", null: false
+    t.string "query", null: false
+    t.boolean "import_pools", default: false, null: false
+    t.integer "interval_hours", default: 24, null: false
+    t.bigint "last_e621_id"
+    t.datetime "last_checked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["creator_id"], name: "index_archive_import_subscriptions_on_creator_id"
+  end
+
+  create_table "archive_imports", force: :cascade do |t|
+    t.bigint "creator_id", null: false
+    t.inet "creator_ip_addr", null: false
+    t.string "kind", default: "folder", null: false
+    t.string "path", default: "", null: false
+    t.string "query", default: "", null: false
+    t.boolean "move_done", default: false, null: false
+    t.boolean "import_pools", default: false, null: false
+    t.string "status", default: "pending", null: false
+    t.text "status_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "subscription_id"
+    t.boolean "merge_tags", default: false, null: false
+    t.jsonb "options", default: {}, null: false
+    t.index ["creator_id"], name: "index_archive_imports_on_creator_id"
+    t.index ["subscription_id"], name: "index_archive_imports_on_subscription_id"
   end
 
   create_table "artist_urls", force: :cascade do |t|
@@ -2345,6 +2405,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_202138) do
   end
 
   add_foreign_key "api_keys", "users"
+  add_foreign_key "archive_import_items", "archive_imports"
+  add_foreign_key "archive_import_items", "posts", on_delete: :nullify
+  add_foreign_key "archive_import_subscriptions", "users", column: "creator_id"
+  add_foreign_key "archive_imports", "archive_import_subscriptions", column: "subscription_id", on_delete: :nullify
+  add_foreign_key "archive_imports", "users", column: "creator_id"
   add_foreign_key "artist_urls", "artists"
   add_foreign_key "artist_versions", "artists"
   add_foreign_key "artist_versions", "users", column: "linked_user_id"

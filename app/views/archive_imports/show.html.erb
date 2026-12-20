@@ -1,0 +1,37 @@
+<h1>Archive Import #<%= @import.id %></h1>
+
+<ul>
+  <li>From: <%= @import.description %></li>
+  <li>Status: <%= @import.status %><%= ", #{@import.status_message}" if @import.status_message.present? %></li>
+  <li>
+    Files:
+    <% @import.counts.each do |status, count| %>
+      <%= link_to("#{count} #{status}", archive_import_path(@import, search: { status: status })) %>
+    <% end %>
+  </li>
+</ul>
+
+<% if policy(@import).retry? && !@import.processing? %>
+  <%= link_to("Import failed and new posts again", retry_archive_import_path(@import), method: :post) %>
+<% end %>
+
+<%= table_for(@items) do |t| %>
+  <% t.column("File") do |item| %>
+    <%= item.url ? link_to(item.path, item.url) : item.path %>
+  <% end %>
+  <% t.column(:status) %>
+  <% t.column("Post") do |item| %>
+    <%= link_to("post ##{item.post_id}", post_path(item.post_id)) if item.post_id %>
+  <% end %>
+  <% t.column("Message") do |item| %>
+    <%= item.status_message %>
+  <% end %>
+<% end %>
+
+<%= numbered_paginator(@items) %>
+
+<%= render("secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Archive Import #<%= @import.id %>
+<% end %>
