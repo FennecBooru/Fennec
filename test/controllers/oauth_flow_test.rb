@@ -165,7 +165,7 @@ class OauthFlowTest < ActionDispatch::IntegrationTest
 
       should("reject tokens after the owner loses the permission") do
         tokens = obtain_tokens
-        @app.owner.update_columns(bit_prefs: 0)
+        @app.owner.update_columns(preferences: {})
         get(posts_path(format: :json), headers: bearer(tokens["access_token"]))
 
         assert_response(:unauthorized)

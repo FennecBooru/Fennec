@@ -29,10 +29,10 @@ SELECT users.id,
        users.post_update_count,
        users.note_update_count,
        users.avatar_id,
-       (users.bit_prefs::bit(64) & (1 << 8)::bit(64) = (1 << 8)::bit(64)) as can_approve_posts,
-       (users.bit_prefs::bit(64) & (1 << 9)::bit(64) = (1 << 9)::bit(64)) as unrestricted_uploads,
-       (users.bit_prefs::bit(64) & (1 << 14)::bit(64) = (1 << 14)::bit(64)) as disable_user_dmails,
-       (users.bit_prefs::bit(64) & (1 << 22)::bit(64) = (1 << 22)::bit(64)) as can_manage_aibur
+       (users.preferences @> '{"can_approve_posts": true}') as can_approve_posts,
+       (users.preferences @> '{"unrestricted_uploads": true}') as unrestricted_uploads,
+       (users.preferences @> '{"disable_user_dmails": true}') as disable_user_dmails,
+       (users.preferences @> '{"can_manage_aibur": true}') as can_manage_aibur
 FROM public.users
 LEFT JOIN feedback_counts ON feedback_counts.user_id = users.id
 ORDER BY users.id ASC

@@ -61,7 +61,7 @@ class UserDeletion
       backup_codes:           [],
       webauthn_id:            nil,
       # restrictions stay, and privacy mode hides favorites while UserDeletionJob removes them
-      bit_prefs:              (user.bit_prefs & UserPreference.mask(:keep_on_deletion)) | UserPreference.value(:enable_privacy_mode),
+      preferences:            user.preferences.slice(*UserPreference.names(:keep_on_deletion).map(&:to_s)).merge("enable_privacy_mode" => true),
     )
   end
 

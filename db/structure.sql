@@ -4792,7 +4792,6 @@ CREATE TABLE public.users (
     bcrypt_password_hash text,
     per_page integer DEFAULT 100 NOT NULL,
     custom_style text DEFAULT ''::text NOT NULL,
-    bit_prefs bigint DEFAULT 0 NOT NULL,
     last_ip_addr inet,
     unread_dmail_count integer DEFAULT 0 NOT NULL,
     profile_about text DEFAULT ''::text NOT NULL,
@@ -4828,7 +4827,8 @@ CREATE TABLE public.users (
     character_update_count integer DEFAULT 0 NOT NULL,
     set_update_count integer DEFAULT 0 NOT NULL,
     webauthn_id character varying,
-    email_verification_key character varying
+    email_verification_key character varying,
+    preferences jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 
@@ -9622,62 +9622,6 @@ CREATE INDEX index_user_text_versions_on_user_id ON public.user_text_versions US
 
 
 --
--- Name: index_users_on_bit_prefs_can_approve_posts_false; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_users_on_bit_prefs_can_approve_posts_false ON public.users USING btree (id) WHERE ((bit_prefs & (256)::bigint) = 0);
-
-
---
--- Name: index_users_on_bit_prefs_can_approve_posts_true; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_users_on_bit_prefs_can_approve_posts_true ON public.users USING btree (id) WHERE ((bit_prefs & (256)::bigint) = 256);
-
-
---
--- Name: index_users_on_bit_prefs_can_manage_aibur_false; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_users_on_bit_prefs_can_manage_aibur_false ON public.users USING btree (id) WHERE ((bit_prefs & (4194304)::bigint) = 0);
-
-
---
--- Name: index_users_on_bit_prefs_can_manage_aibur_true; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_users_on_bit_prefs_can_manage_aibur_true ON public.users USING btree (id) WHERE ((bit_prefs & (4194304)::bigint) = 4194304);
-
-
---
--- Name: index_users_on_bit_prefs_enable_privacy_mode_false; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_users_on_bit_prefs_enable_privacy_mode_false ON public.users USING btree (id) WHERE ((bit_prefs & (32)::bigint) = 0);
-
-
---
--- Name: index_users_on_bit_prefs_enable_privacy_mode_true; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_users_on_bit_prefs_enable_privacy_mode_true ON public.users USING btree (id) WHERE ((bit_prefs & (32)::bigint) = 32);
-
-
---
--- Name: index_users_on_bit_prefs_unrestricted_uploads_false; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_users_on_bit_prefs_unrestricted_uploads_false ON public.users USING btree (id) WHERE ((bit_prefs & (512)::bigint) = 0);
-
-
---
--- Name: index_users_on_bit_prefs_unrestricted_uploads_true; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_users_on_bit_prefs_unrestricted_uploads_true ON public.users USING btree (id) WHERE ((bit_prefs & (512)::bigint) = 512);
-
-
---
 -- Name: index_users_on_email; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -9710,6 +9654,13 @@ CREATE INDEX index_users_on_lower_profile_artinfo_trgm ON public.users USING gin
 --
 
 CREATE UNIQUE INDEX index_users_on_name ON public.users USING btree (lower((name)::text));
+
+
+--
+-- Name: index_users_on_preferences; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_users_on_preferences ON public.users USING gin (preferences jsonb_path_ops);
 
 
 --
@@ -11705,6 +11656,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261220204226'),
 ('20261219221845'),
 ('20261219213924'),
 ('20261219213629'),

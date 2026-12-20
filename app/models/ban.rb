@@ -103,7 +103,7 @@ class Ban < ApplicationRecord
   def revoke_user_flags
     revoked = UserPreference.all.select { |pref| pref.revoke_on_ban && user.send("#{pref.name}?") }
     return if revoked.empty?
-    user.bit_prefs &= ~UserPreference.mask(:revoke_on_ban)
+    user.preferences = user.preferences.except(*UserPreference.names(:revoke_on_ban).map(&:to_s))
     user.save(validate: false)
     ModAction.log!(creator, :user_flags_change, user, user_id: user.id, added: [], removed: revoked.map(&:description))
   end

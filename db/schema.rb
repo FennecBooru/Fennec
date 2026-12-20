@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_221845) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_204226) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -2309,7 +2309,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_221845) do
     t.text "bcrypt_password_hash"
     t.integer "per_page", default: 100, null: false
     t.text "custom_style", default: "", null: false
-    t.bigint "bit_prefs", default: 0, null: false
     t.inet "last_ip_addr"
     t.integer "unread_dmail_count", default: 0, null: false
     t.text "profile_about", default: "", null: false
@@ -2346,6 +2345,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_221845) do
     t.integer "set_update_count", default: 0, null: false
     t.string "webauthn_id"
     t.string "email_verification_key"
+    t.jsonb "preferences", default: {}, null: false
     t.index "lower((email)::text)", name: "index_user_lower_email"
     t.index "lower((name)::text)", name: "index_users_on_name", unique: true
     t.index "lower(profile_about) gin_trgm_ops", name: "index_users_on_lower_profile_about_trgm", using: :gin
@@ -2353,15 +2353,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_221845) do
     t.index "to_tsvector('english'::regconfig, profile_about)", name: "index_users_on_to_tsvector_english_profile_about", using: :gin
     t.index "to_tsvector('english'::regconfig, profile_artinfo)", name: "index_users_on_to_tsvector_english_profile_artinfo", using: :gin
     t.index ["email"], name: "index_users_on_email"
-    t.index ["id"], name: "index_users_on_bit_prefs_can_approve_posts_false", where: "((bit_prefs & (256)::bigint) = 0)"
-    t.index ["id"], name: "index_users_on_bit_prefs_can_approve_posts_true", where: "((bit_prefs & (256)::bigint) = 256)"
-    t.index ["id"], name: "index_users_on_bit_prefs_can_manage_aibur_false", where: "((bit_prefs & (4194304)::bigint) = 0)"
-    t.index ["id"], name: "index_users_on_bit_prefs_can_manage_aibur_true", where: "((bit_prefs & (4194304)::bigint) = 4194304)"
-    t.index ["id"], name: "index_users_on_bit_prefs_enable_privacy_mode_false", where: "((bit_prefs & (32)::bigint) = 0)"
-    t.index ["id"], name: "index_users_on_bit_prefs_enable_privacy_mode_true", where: "((bit_prefs & (32)::bigint) = 32)"
-    t.index ["id"], name: "index_users_on_bit_prefs_unrestricted_uploads_false", where: "((bit_prefs & (512)::bigint) = 0)"
-    t.index ["id"], name: "index_users_on_bit_prefs_unrestricted_uploads_true", where: "((bit_prefs & (512)::bigint) = 512)"
     t.index ["last_ip_addr"], name: "index_users_on_last_ip_addr", where: "(last_ip_addr IS NOT NULL)"
+    t.index ["preferences"], name: "index_users_on_preferences", opclass: :jsonb_path_ops, using: :gin
   end
 
   create_table "wiki_page_versions", force: :cascade do |t|

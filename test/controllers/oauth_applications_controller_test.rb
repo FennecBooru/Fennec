@@ -115,7 +115,7 @@ class OauthApplicationsControllerTest < ActionDispatch::IntegrationTest
     context("update action") do
       should("not let the owner edit after losing the permission") do
         app = create(:oauth_application, owner: @user)
-        @user.update_columns(bit_prefs: 0)
+        @user.update_columns(preferences: {})
         put_auth(oauth_application_path(app), @user, params: { oauth_application: { name: "Renamed" } })
 
         assert_response(:forbidden)

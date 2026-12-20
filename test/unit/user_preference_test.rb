@@ -12,19 +12,41 @@ class UserPreferenceTest < ActiveSupport::TestCase
   teardown { UserPreference.all = @all }
 
   should("need an unused name and bit") do
-    { [:no_flagging, 50] => /already exists/, [:test_preference, 13] => /already used by no_flagging/, [:test_preference, 63] => /have to be in/, [:test_preference, -1] => /have to be in/ }.each do |args, message|
-      error = assert_raises(ArgumentError) { UserPreference.define(*args) }
+    { "no_flagging": /already exists/, "Bad Name": /Invalid/, "a-b": /Invalid/ }.each do |name, message|
+      error = assert_raises(ArgumentError) { UserPreference.define(name) }
 
       assert_match(message, error.message)
     end
-    assert_raises(ArgumentError) { UserPreference.value(:nonexistent) }
+    assert_raises(ArgumentError) { UserPreference.find(:nonexistent) }
     assert_equal(@all, UserPreference.all)
   end
 
-  should("keep the bits it had before") do
-    assert_equal(1 << 13, UserPreference.value(:no_flagging))
-    assert_equal(1 << 36, UserPreference.value(:can_manage_oauth_applications))
-    assert_equal([@user.id], User.where(id: @user.id).no_flagging.ids)
+  should("only store the true ones") do
+    assert_equal({ "no_flagging" => true, "can_approve_posts" => true, "style_usernames" => true }, @user.reload.preferences.slice("no_flagging", "can_approve_posts", "style_usernames"))
+    assert_not_includes(@user.preferences.values, false)
+    @user.update!(no_flagging: "0", hide_comments: "1")
+
+    assert_not(@user.reload.no_flagging?)
+    assert_predicate(@user, :hide_comments?)
+    assert_not(@user.preferences.key?("no_flagging"))
+  end
+
+  should("be searchable") do
+    other = create(:user)
+
+    assert_includes(User.no_flagging.ids, @user.id)
+    assert_not_includes(User.no_flagging.ids, other.id)
+    assert_includes(User.without_preference(:no_flagging).ids, other.id)
+    assert_not_includes(User.without_preference(:no_flagging).ids, @user.id)
+  end
+
+  should("log staff changes") do
+    UserAdminEdit.new(@user, @admin, "127.0.0.1", no_flagging: false, can_approve_posts: true).apply!
+
+    log = ModAction.where(action: "user_flags_change").last
+
+    assert_equal(["flagging ban"], log.removed)
+    assert_empty(log.added)
   end
 
   should("only be editable by the right staff") do
@@ -46,6 +68,6 @@ class UserPreferenceTest < ActiveSupport::TestCase
 
     UserDeletion.new(@user, nil, nil, deleter: @admin).delete!
 
-    assert_equal(UserPreference.value(:no_flagging) | UserPreference.value(:enable_privacy_mode), @user.reload.bit_prefs)
+    assert_equal({ "no_flagging" => true, "enable_privacy_mode" => true }, @user.reload.preferences)
   end
 end

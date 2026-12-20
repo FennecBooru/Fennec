@@ -47,7 +47,7 @@ class UserDeletionTest < ActiveSupport::TestCase
       @tag.follow!(@user)
 
       @user.update_with(@user, email: "gay@gayfur.city")
-      @user.update_columns(bit_prefs: UserPreference.value(:can_approve_posts) | UserPreference.value(:unrestricted_uploads) | UserPreference.value(:no_flagging))
+      @user.update_columns(preferences: { can_approve_posts: true, unrestricted_uploads: true, no_flagging: true })
       @api_key = create(:api_key, user: @user)
       @oauth_token = Doorkeeper::AccessToken.create!(resource_owner_id: @user.id, application: create(:oauth_application), scopes: "openid", expires_in: 900)
       @reset_nonce = create(:user_password_reset_nonce, user: @user)

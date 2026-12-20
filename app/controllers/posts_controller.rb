@@ -285,7 +285,7 @@ class PostsController < ApplicationController
     @post = authorize(Post.find(params[:id]))
     query = User.joins(:favorites)
     unless CurrentUser.user.is_moderator?
-      query = query.where("bit_prefs & :value != :value", { value: User.flag_value_for("enable_privacy_mode") }).or(query.where(favorites: { user_id: CurrentUser.user.id }))
+      query = query.without_preference(:enable_privacy_mode).or(query.where(favorites: { user_id: CurrentUser.user.id }))
     end
     query = query.where(favorites: { post_id: @post.id })
     query = query.order("users.name asc")

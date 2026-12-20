@@ -73,7 +73,21 @@ class User < ApplicationRecord
   Roles = Levels.constants.map(&:downcase) + %i[approver]
   VALID_LEVELS = (Levels.constants - %i[ANONYMOUS LOCKED]).map { |v| Levels.const_get(v) }.freeze
 
-  has_bit_flags(UserPreference.map, field: "bit_prefs")
+  scope(:with_preference, ->(name) { where("users.preferences @> jsonb_build_object(?::text, true)", name.to_s) })
+  scope(:without_preference, ->(name) { where.not("users.preferences @> jsonb_build_object(?::text, true)", name.to_s) })
+
+  UserPreference.all.each do |pref|
+    name = pref.name.to_s
+    scope(pref.name, -> { with_preference(name) })
+    define_method(name) { preferences[name] == true }
+    alias_method("#{name}?", name)
+    define_method("#{name}=") do |value|
+      self.preferences = ActiveModel::Type::Boolean.new.cast(value) ? preferences.merge(name => true) : preferences.except(name)
+    end
+    define_method("#{name}_was") { preferences_was[name] == true }
+    define_method("#{name}_changed?") { send("#{name}_was") != send(name) }
+    define_method("saved_change_to_#{name}?") { (preferences_before_last_save || {})[name] == true ? !send(name) : send(name) }
+  end
 
   def age_verified_blame
     Cache.fetch("avb:#{id}", expires_in: 1.hour) do
@@ -103,7 +117,7 @@ class User < ApplicationRecord
   validates(:password_confirmation, presence: { if: ->(rec) { rec.new_record? || rec.old_password.present? } }, unless: :is_system?)
   validate(:validate_ip_addr_is_not_banned, on: :create)
   validate(:validate_sock_puppets, on: :create, if: -> { AdminConfig.instance.enable_sock_puppet_validation && !is_system? })
-  validate(:validate_prefs, if: :will_save_change_to_bit_prefs?)
+  validate(:validate_prefs, if: :will_save_change_to_preferences?)
   before_validation(:normalize_blacklisted_tags, if: ->(rec) { rec.blacklisted_tags_changed? })
   before_validation(:staff_cant_disable_dmail)
   before_validation(:blank_out_nonexistent_avatars)
@@ -167,8 +181,7 @@ class User < ApplicationRecord
   has_many(:user_sessions, dependent: :destroy)
 
   scope(:has_blacklisted_tag, ->(name) { where.regex(blacklisted_tags: "(^| )[~-]?#{Regexp.escape(name)}( |$)", flags: "ni") })
-  scope(:email_verified, -> { where.has_bits(bit_prefs: UserPreference.value(:email_verified)) })
-  scope(:email_not_verified, -> { where.not_has_bits(bit_prefs: UserPreference.value(:email_verified)) })
+  scope(:email_not_verified, -> { without_preference(:email_verified) })
 
   belongs_to(:avatar, class_name: "Post", optional: true)
   accepts_nested_attributes_for(:dmail_filter)
@@ -1086,25 +1099,15 @@ class User < ApplicationRecord
         .custom(:about_me, ->(q, v) { q.attribute_matches(:profile_about, v).or(q.attribute_matches(:profile_artinfo, v)) })
         .custom(:min_level, ->(q, v) { q.where.gteq(level: v) })
         .custom(:max_level, ->(q, v) { q.where.lteq(level: v) })
-        .custom(:can_approve_posts, ->(q, v) { bitprefs_query(q, v, :can_approve_posts) })
-        .custom(:unrestricted_uploads, ->(q, v) { bitprefs_query(q, v, :unrestricted_uploads) })
-        .custom(:can_manage_aibur, ->(q, v) { bitprefs_query(q, v, :can_manage_aibur) })
-        .custom(:can_upload_in_progress, ->(q, v) { bitprefs_query(q, v, :can_upload_in_progress) })
+        .custom(:can_approve_posts, ->(q, v) { preference_query(q, v, :can_approve_posts) })
+        .custom(:unrestricted_uploads, ->(q, v) { preference_query(q, v, :unrestricted_uploads) })
+        .custom(:can_manage_aibur, ->(q, v) { preference_query(q, v, :can_manage_aibur) })
+        .custom(:can_upload_in_progress, ->(q, v) { preference_query(q, v, :can_upload_in_progress) })
     end
 
-    def bitprefs_query(q, value, pref)
-      include_bits = 0
-      exclude_bits = 0
-
-      bit = UserPreference.value(pref)
-      if value.to_s.truthy?
-        include_bits |= bit
-      elsif value.to_s.falsy?
-        exclude_bits |= bit
-      end
-
-      q = q.where("(bit_prefs & :mask) = :mask", mask: include_bits) if include_bits > 0
-      q = q.where("(bit_prefs & :mask) = 0", mask: exclude_bits) if exclude_bits > 0
+    def preference_query(q, value, pref)
+      return q.with_preference(pref) if value.to_s.truthy?
+      return q.without_preference(pref) if value.to_s.falsy?
       q
     end
 
@@ -1190,7 +1193,7 @@ class User < ApplicationRecord
         StaffAuditLog.log!(updater, age_verified? ? :age_verified : :age_unverified, target_id: id)
       end
 
-      if bit_prefs != bit_prefs_before_last_save
+      if saved_change_to_preferences?
         added = []
         removed = []
         UserPreference.all.select(&:description).each do |pref|
