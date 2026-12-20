@@ -51,7 +51,13 @@ class GitHelper
     else
       branch = `git rev-parse --abbrev-ref HEAD`.strip
       remote = `git config branch.#{branch}.remote`.strip
-      @origin = Ref.new(remote, branch, Fennec.config.source_code_url)
+      begin
+        @origin = Ref.new(remote, branch, Fennec.config.source_code_url)
+      rescue StandardError => e
+        # local branches that haven't been pushed
+        Rails.logger.warn("git: #{e.message}, using the local commit for origin")
+        @origin = RevisionRef.new(@local.commit, Fennec.config.source_code_url, branch: branch)
+      end
       @upstream = nil
     end
   end
