@@ -17,8 +17,8 @@
     "leasot": "^14.4.0",
     "mini-css-extract-plugin": "^2.3.0",
     "rails-erb-loader": "^5.5.2",
-    "sass": "^1.42.1",
-    "sass-loader": "^14.0.0",
+    "sass": "^1.109.0",
+    "sass-loader": "^17.1.1",
     "script-loader": "^0.7.2",
     "spark-md5": "^3.0.2",
     "style-loader": "^4.0.0",
@@ -29,14 +29,21 @@
   },
   "version": "0.1.0",
   "devDependencies": {
-    "@eslint/js": "^9.7.0",
+    "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin-js": "^2.3.0",
-    "eslint": "9.x",
+    "eslint": "^10.17.0",
     "globals": "^17.15.0",
-    "webpack-dev-server": "4.15.2"
+    "webpack-dev-server": "^5.2.6"
   },
   "scripts": {
     "lint": "yarn run eslint ./app/javascript/src/**/*.js './plugins/*/app/javascript/**/*.js' --no-error-on-unmatched-pattern --no-fix --max-warnings 0",
     "todo": "leasot {app,bin,config,db,lib,test}/**/*.{rb,erb,js,scss} -x --reporter markdown --tags XXX,HACK > TODO.md"
+  },
+  "resolutions": {
+    "css-what": "^8.1.0",
+    "glob": "^14.0.6",
+    "serialize-javascript": "^7.1.4",
+    "uuid": "^11.1.1",
+    "websocket-driver": "^0.8.3"
   }
 }
