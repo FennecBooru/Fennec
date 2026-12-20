@@ -3,7 +3,7 @@
 module Seeds
   class Posts
     MAX_PER_PAGE = 500
-    Pool = Struct.new(:id, :name, :created_at, :updated_at, :creator_id, :description, :is_active, :category, :post_ids, :creator_name, :post_count, :artist_names, :cover_post_id)
+    Pool = Struct.new(:id, :name, :created_at, :updated_at, :creator_id, :description, :is_active, :is_ongoing, :category, :post_ids, :creator_name, :post_count, :artist_names, :cover_post_id)
 
     def self.run!(user = User.system, limit = ENV.fetch("SEED_POST_COUNT", 100).to_i)
       new(user).run!(limit)
@@ -145,11 +145,7 @@ module Seeds
       return post["file"]["url"] unless post["file"]["url"].nil?
       Seeds.log("post #{post['id']} returned a nil url, attempting to reconstruct url.")
       return "https://static1.e621.net/data/#{post['file']['md5'][0..1]}/#{post['file']['md5'][2..3]}/#{post['file']['md5']}.#{post['file']['ext']}" if e621?
-      "https://static.gayfur.city/posts/#{post['file']['md5'][0..1]}/#{post['file']['md5'][2..3]}/#{post['file']['md5']}.#{post['file']['ext']}"
-    end
-
-    def randseed
-      @randseed ||= SecureRandom.hex(16)
+      "https://static.femboy.fan/posts/#{post['file']['md5'][0..1]}/#{post['file']['md5'][2..3]}/#{post['file']['md5']}.#{post['file']['ext']}"
     end
 
     def per_page_limit
@@ -198,7 +194,7 @@ module Seeds
 
     def fetch_pool(id)
       pool = Seeds.api_request("/pools/#{id}.json")
-      Seeds::Posts::Pool.new(**pool.transform_keys(&:to_sym))
+      Seeds::Posts::Pool.new(**pool.symbolize_keys.slice(*Seeds::Posts::Pool.members))
     end
 
     def process_post_pools(ogpost, text: nil)
@@ -236,13 +232,14 @@ module Seeds
     end
 
     def create_pool(ogpool, posts)
+      is_ongoing = [ogpool.is_ongoing, ogpool.is_active, true].compact.first
       pool = ::Pool.find_by(name: ogpool.name)
       if pool
         Seeds.log("Updating pool #{ogpool.name} for #{posts.count} posts")
-        pool.update!(description: ogpool.description, is_active: ogpool.is_active, post_ids: posts.map(&:id))
+        pool.update!(updater: user, description: ogpool.description, is_ongoing: is_ongoing, post_ids: posts.map(&:id))
       else
         Seeds.log("Creating pool #{ogpool.name} for #{posts.count} posts")
-        pool = ::Pool.create!(name: ogpool.name, description: ogpool.description, is_active: ogpool.is_active, post_ids: posts.map(&:id))
+        pool = ::Pool.create!(creator: user, name: ogpool.name, description: ogpool.description, is_ongoing: is_ongoing, post_ids: posts.map(&:id))
       end
       pool
     end
