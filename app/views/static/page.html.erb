@@ -1,0 +1,9 @@
+<div class="dtext-container">
+  <%= format_wiki_text(@wiki.body, title: @wiki.title) %>
+  <%= render(@static_page.partial) if @static_page.partial %>
+</div>
+
+<%= render(partial: "static/wiki_edit_link", locals: { wiki: @wiki }) %>
+<% content_for(:page_title) do %>
+  <%= @static_page.title %>
+<% end %>

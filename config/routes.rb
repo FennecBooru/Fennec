@@ -658,16 +658,12 @@ Rails.application.routes.draw do
 
   get("/static/keyboard_shortcuts", to: "static#keyboard_shortcuts", as: "keyboard_shortcuts")
   get("/static/site_map", to: "static#site_map", as: "site_map")
-  get("/static/privacy", to: "static#privacy", as: "privacy_policy")
-  get("/static/takedown", to: "static#takedown", as: "takedown_static")
-  get("/static/terms_of_service", to: "static#terms_of_service", as: "terms_of_service")
-  get("/static/contact", to: "static#contact", as: "contact")
   get("/static/discord", to: "static#discord", as: "discord_get")
   post("/static/discord", to: "static#discord", as: "discord_post")
   get("/static/toggle_mobile_mode", to: "static#toggle_mobile_mode", as: "toggle_mobile_mode")
   get("/static/theme", to: "static#theme", as: "theme")
-  get("/static/staff", to: "static#staff", as: "staff")
-  get("/static/avoid_posting", to: "static#avoid_posting", as: "avoid_posting_static")
+  # after the ones with their own action
+  get("/static/:name", to: "static#page", as: "static_page")
   get("/robots", to: "static#robots", as: "robots")
   get("/manifest", to: "static#manifest", as: "web_manifest", defaults: { format: :json })
   get("/browserconfig", to: "static#browserconfig", as: "browserconfig", defaults: { format: :xml })

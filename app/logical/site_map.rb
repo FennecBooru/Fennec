@@ -116,7 +116,7 @@ module SiteMap
     link("Changes", feature: :artist_pages)                { artist_versions_path }
     link("Avoid Posting Entries", feature: :avoid_posting) { avoid_postings_path }
     link("Avoid Posting Changes", feature: :avoid_posting) { avoid_posting_versions_path }
-    link("Avoid Posting List", feature: :avoid_posting)    { avoid_posting_static_path }
+    link("Avoid Posting List", feature: :avoid_posting)    { static_page_path("avoid_posting") }
     link("Help", feature: :artist_pages)                   { help_page_path(id: "artists") }
   end
 
@@ -203,11 +203,11 @@ module SiteMap
 
   section("Site") do
     link("Rules", feature: :rules)                                              { rules_path }
-    link("Terms of Service")                                                    { terms_of_service_path }
-    link("Privacy Policy")                                                      { privacy_policy_path }
-    link("Contact")                                                             { contact_path }
-    link("Staff")                                                               { staff_path }
-    link("Takedowns", feature: :takedowns)                                      { takedown_static_path }
+    link("Terms of Service")                                                    { static_page_path("terms_of_service") }
+    link("Privacy Policy")                                                      { static_page_path("privacy") }
+    link("Contact")                                                             { static_page_path("contact") }
+    link("Staff")                                                               { static_page_path("staff") }
+    link("Takedowns", feature: :takedowns)                                      { static_page_path("takedown") }
     link("Discord", feature: :discord, visible: ->(user) { user.can_discord? }) { discord_get_path }
     link("Themes")                                                              { theme_path }
     link("Keyboard Shortcuts")                                                  { keyboard_shortcuts_path }

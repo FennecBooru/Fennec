@@ -8,10 +8,10 @@
       – <%= link_to("Rules", rules_path) %>
     <% end %>
     <% if Feature.enabled?(:takedowns) %>
-      – <%= link_to("Takedowns", takedown_static_path) %>
+      – <%= link_to("Takedowns", static_page_path("takedown")) %>
     <% end %>
-    – <%= link_to("Privacy", privacy_policy_path) %>
-    – <%= link_to("Contact", contact_path) %>
+    – <%= link_to("Privacy", static_page_path("privacy")) %>
+    – <%= link_to("Contact", static_page_path("contact")) %>
     – <%= link_to("Status", status_path) %>
   </span>
   <span class="logo-container">

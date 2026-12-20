@@ -4,7 +4,7 @@ const GuestWarning = {
   init () {
     const hider = $(".guest-warning");
     const gw = Cookie.get("gw");
-    if (gw === "seen" || $("#a-terms-of-service").length > 0) {
+    if (gw === "seen" || $("body.p-terms-of-service").length > 0) {
       return;
     }
     hider.show();

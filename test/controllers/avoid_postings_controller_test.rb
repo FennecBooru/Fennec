@@ -326,7 +326,7 @@ class AvoidPostingsControllerTest < ActionDispatch::IntegrationTest
 
         assert_select("#avoid-posting-notice li", count: 2)
 
-        get_auth(avoid_posting_static_path, @user)
+        get_auth(static_page_path("avoid_posting"), @user)
 
         assert_response(:success)
         assert_match(/character details/, response.body)
@@ -361,7 +361,7 @@ class AvoidPostingsControllerTest < ActionDispatch::IntegrationTest
       end
 
       should("hide the list from non-staff") do
-        get_auth(avoid_posting_static_path, @user)
+        get_auth(static_page_path("avoid_posting"), @user)
 
         assert_response(:not_found)
       end

@@ -4,33 +4,15 @@ class StaticController < ApplicationController
   respond_to(:text, only: %i[robots])
   respond_to(:xml, only: %i[site_map])
   before_action(:ensure_lockdown_disabled, only: %i[discord])
-  requires_feature(:takedowns, hidden: true, only: %i[takedown])
-  requires_feature(:avoid_posting, hidden: true, only: %i[avoid_posting])
   requires_feature(:discord, hidden: true, only: %i[discord])
   respond_to(:html)
 
-  def privacy
-    @page = view_context.safe_wiki(AdminConfig.instance.privacy_policy_wiki_page)
-  end
-
-  def terms_of_service
-    @page = view_context.safe_wiki(AdminConfig.instance.terms_of_service_wiki_page)
-  end
-
-  def contact
-    @page = view_context.safe_wiki(AdminConfig.instance.contact_wiki_page)
-  end
-
-  def takedown
-    @page = view_context.safe_wiki(AdminConfig.instance.takedown_wiki_page)
-  end
-
-  def staff
-    @page = view_context.safe_wiki(AdminConfig.instance.staff_wiki_page)
-  end
-
-  def avoid_posting
-    @page = view_context.safe_wiki(AdminConfig.instance.avoid_posting_notice_wiki_page)
+  # see StaticPage
+  def page
+    @static_page = StaticPage.find(params[:name])
+    return render404 if @static_page.nil?
+    return feature_unavailable!(hidden: true) unless @static_page.available?(CurrentUser.user)
+    @wiki = @static_page.wiki
   end
 
   def not_found
@@ -116,12 +98,6 @@ class StaticController < ApplicationController
   end
 
   private
-
-  def format_wiki_page(name)
-    wiki = WikiPage.titled(name)
-    return WikiPage.new(body: "Wiki page \"#{name}\" not found.") if wiki.blank?
-    wiki
-  end
 
   def ensure_lockdown_disabled
     access_denied("Discord is disabled") if Security::Lockdown.discord_disabled? && !CurrentUser.user.is_staff?

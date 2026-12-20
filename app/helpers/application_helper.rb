@@ -173,10 +173,11 @@ module ApplicationHelper
 
     controller_param = params[:controller].parameterize.dasherize
     action_param = params[:action].parameterize.dasherize
+    static_page = StaticPage.find(params[:name]) if params[:controller] == "static" && params[:action] == "page"
 
     {
       lang:  "en",
-      class: "c-#{controller_param} a-#{action_param} #{'resp' unless disable_mobile_mode?}",
+      class: class_names("c-#{controller_param}", "a-#{action_param}", ("p-#{static_page.name.dasherize}" if static_page), resp: !disable_mobile_mode?),
       data:  {
         controller: controller_param,
         action:     action_param,

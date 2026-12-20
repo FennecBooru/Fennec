@@ -51,11 +51,11 @@
     <p>
       Serving <%= number_with_delimiter(Post.fast_count(CurrentUser.user)) %> posts<br/>
       <% if Feature.enabled?(:takedowns) %>
-        <%= link_to("Takedown Policy and Process", takedown_static_path, title: "Takedown Information") %> |
+        <%= link_to("Takedown Policy and Process", static_page_path("takedown"), title: "Takedown Information") %> |
       <% end %>
-      <%= link_to("Contact Us", contact_path, title: "Contact Us") %>
-      | <%= link_to("Terms of Service", terms_of_service_path, title: "Terms of Service") %>
-      | <%= link_to("Privacy", privacy_policy_path, title: "Privacy Policy") %>
+      <%= link_to("Contact Us", static_page_path("contact"), title: "Contact Us") %>
+      | <%= link_to("Terms of Service", static_page_path("terms_of_service"), title: "Terms of Service") %>
+      | <%= link_to("Privacy", static_page_path("privacy"), title: "Privacy Policy") %>
     </p>
   </div>
 

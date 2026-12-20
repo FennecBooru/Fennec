@@ -1,8 +1,0 @@
-<div class="dtext-container">
-  <%= format_wiki_text(@page.body, title: @page.title) %>
-</div>
-
-<%= render(partial: "static/wiki_edit_link", locals: { wiki: @page }) %>
-<% content_for(:page_title) do %>
-  Takedown Policy
-<% end %>
