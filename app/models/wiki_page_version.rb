@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class WikiPageVersion < ApplicationRecord
+  include(WikiFeaturedPosts)
+
   belongs_to(:wiki_page)
   belongs_to_user(:updater, ip: true, counter_cache: "wiki_update_count")
 

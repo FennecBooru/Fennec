@@ -100,6 +100,74 @@ class WikiPageTest < ActiveSupport::TestCase
       end
     end
 
+    context("with featured posts") do
+      setup do
+        @user = create(:user)
+        @posts = create_list(:post, 2)
+        @wiki_page = create(:wiki_page, featured_posts: [@posts.second.id, @posts.first.id])
+      end
+
+      should("parse them from a string") do
+        @wiki_page.update_with!(@user, featured_posts_string: "#{@posts.first.id}, ##{@posts.second.id}")
+
+        assert_equal(@posts.map(&:id), @wiki_page.reload.featured_posts)
+      end
+
+      should("keep their order") do
+        assert_equal(@posts.reverse, @wiki_page.featured_post_records)
+      end
+
+      should("save them in versions") do
+        assert_difference("@wiki_page.versions.count", 1) do
+          @wiki_page.update_with!(@user, featured_posts: [@posts.first.id])
+        end
+        assert_equal([@posts.first.id], @wiki_page.versions.last.featured_posts)
+      end
+
+      should("not allow duplicate, nonexistent, or too many posts") do
+        @wiki_page.update_with(@user, featured_posts: [@posts.first.id, @posts.first.id])
+
+        assert_equal(["Featured posts cannot have duplicates"], @wiki_page.errors.full_messages)
+
+        @wiki_page.update_with(@user, featured_posts: [0])
+
+        assert_equal(["Featured posts don't exist: 0"], @wiki_page.errors.full_messages)
+
+        stub_admin_config(:wiki_page_max_featured_posts, 1)
+        @wiki_page.update_with(@user, featured_posts: @posts.map(&:id))
+
+        assert_equal(["Featured posts cannot have more than 1 post"], @wiki_page.errors.full_messages)
+      end
+
+      should("not have expunged posts") do
+        @admin = create(:admin_user)
+        @wiki_page.update_columns(protection_level: User::Levels::OWNER)
+        assert_difference("@wiki_page.versions.count", 1) do
+          @posts.first.expunge!(@admin)
+        end
+
+        assert_equal([@posts.second.id], @wiki_page.reload.featured_posts)
+        version = @wiki_page.versions.last
+
+        assert_equal([@posts.second.id], version.featured_posts)
+        assert_equal(@admin.id, version.updater_id)
+        assert_equal("Post ##{@posts.first.id} was expunged", version.reason)
+      end
+
+      should("still be editable and revertible when one is destroyed") do
+        version = @wiki_page.versions.first
+        @posts.first.versions.delete_all
+        @posts.first.delete
+        @wiki_page.update_with(@user, body: "new", featured_posts_string: @wiki_page.featured_posts_string)
+
+        assert_equal([], @wiki_page.errors.full_messages)
+
+        @wiki_page.revert_to!(version, @user)
+
+        assert_equal([@posts.second.id], @wiki_page.reload.featured_posts)
+      end
+    end
+
     context("for a help page") do
       setup do
         @janitor = create(:janitor_user)

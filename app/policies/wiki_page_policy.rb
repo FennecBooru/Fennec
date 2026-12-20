@@ -22,7 +22,7 @@ class WikiPagePolicy < ApplicationPolicy
   end
 
   def permitted_attributes
-    attr = %i[body edit_reason]
+    attr = [:body, :edit_reason, :featured_posts_string, { featured_posts: [] }]
     attr += %i[parent] if user.is_trusted?
     attr += %i[protection_level] if user.is_janitor?
     attr

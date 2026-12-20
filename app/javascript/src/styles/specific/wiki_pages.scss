@@ -9,7 +9,7 @@
     }
   }
 
-  .wiki-page-redirect-history, .wiki-page-protection, .wiki-page-protection-history, .wiki-page-merge-from-history, .wiki-page-edited-by {
+  .wiki-page-redirect-history, .wiki-page-protection, .wiki-page-protection-history, .wiki-page-merge-from-history, .wiki-page-featured-posts-history, .wiki-page-edited-by {
     color: var(--color-text-muted);
     margin-bottom: 1em;
   }
@@ -39,5 +39,49 @@
 
   p {
     margin: 0;
+  }
+}
+
+#c-wiki-pages {
+  #copy-wiki-title {
+    padding: 0 0.25rem;
+    border: 0;
+    background: transparent;
+    color: themed("color-link");
+    font-size: 1rem;
+    cursor: pointer;
+
+    &:hover {
+      color: themed("color-link-hover");
+    }
+  }
+
+  #wiki-page-toc {
+    li {
+      padding-left: calc(var(--toc-depth, 0) * 0.75rem);
+    }
+
+    a {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+#wiki-featured-posts {
+  margin: 0.5rem 0 1rem;
+
+  &.wiki-featured-single article.post-preview {
+    width: fit-content;
+    max-width: 100%;
+
+    img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 24rem;
+    }
   }
 }

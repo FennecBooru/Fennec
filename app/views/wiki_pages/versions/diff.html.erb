@@ -24,6 +24,14 @@
     </div>
   <% end %>
 
+  <% if @otherpage.featured_posts != @thispage.featured_posts %>
+    <div class="wiki-page-featured-posts-history">
+      Featured posts changed
+      from <%= wiki_page_featured_post_links(@otherpage) %>
+      to <%= wiki_page_featured_post_links(@thispage) %>.
+    </div>
+  <% end %>
+
   <div>
     <%= text_diff(@otherpage.body, @thispage.body) %>
   </div>

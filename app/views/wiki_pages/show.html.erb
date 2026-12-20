@@ -1,9 +1,11 @@
 <% wiki_content = @wiki_redirect.presence || @wiki_page %>
-<%= render("sidebar") %>
+<% contents = WikiTableOfContents.new(format_text(wiki_content.body, allow_color: true, max_thumbs: 75)) %>
+<%= render("sidebar", contents: contents) %>
 
 <section id="content">
   <h1 id="wiki-page-title">
     <%= link_to(wiki_content.pretty_title_with_category, posts_path(tags: wiki_content.title), class: "tag-type-#{wiki_content.category_id}") %>
+    <%= render("copy_title", wiki_page: wiki_content) %>
   </h1>
   <div class="wiki-page-edited-by">Lasted edited by <%= link_to_user(@wiki_page.updater) %> at <%= compact_time(@wiki_page.updated_at) %></div>
   <% if @wiki_redirect.present? %>
@@ -21,8 +23,10 @@
     </p>
   <% end %>
 
+  <%= render("featured_posts", posts: wiki_content.featured_post_records) %>
+
   <div id="wiki-page-body" class="dtext-container">
-    <%= format_text(wiki_content.body, allow_color: true, max_thumbs: 75) %>
+    <%= contents.html %>
 
     <% if wiki_content.artist && Feature.enabled?(:artist_pages) %>
       <p><%= link_to("View artist", wiki_content.artist) %></p>

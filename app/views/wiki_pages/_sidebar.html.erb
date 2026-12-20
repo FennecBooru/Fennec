@@ -1,5 +1,6 @@
 <aside id="sidebar">
   <%= render("posts/partials/index/blacklist") %>
+  <%= render("wiki_pages/table_of_contents", entries: local_assigns[:contents].entries) if local_assigns[:contents] %>
   <%= render("wiki_pages/recent_changes") %>
   <% if @wiki_page.present? && @wiki_page.title.present? %>
     <%= render("wiki_pages/options") %>

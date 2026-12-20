@@ -182,6 +182,7 @@ class AdminConfig
       add_number_field(:blacklisted_tags_max_size)
       add_number_field(:custom_style_max_size)
       add_number_field(:wiki_page_max_size)
+      add_number_field(:wiki_page_max_featured_posts, hint: "How many posts can be featured at the top of a wiki page")
       add_number_field(:user_feedback_max_size)
       add_number_field(:news_update_max_size)
       add_number_field(:disapproval_message_max_size)

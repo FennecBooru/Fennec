@@ -1852,6 +1852,7 @@ class Post < ApplicationRecord
         remove_from_all_pools(user)
         remove_from_post_sets
         remove_from_favorites
+        WikiPage.where("? = ANY(featured_posts)", id).find_each { |wiki_page| wiki_page.remove_featured_post!(self, user) }
         destroy
         update_parent_on_destroy
       end

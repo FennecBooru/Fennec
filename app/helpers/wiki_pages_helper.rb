@@ -20,6 +20,11 @@ module WikiPagesHelper
     render("tags/alias_and_implication_list", tag: wiki_page.tag || Tag.new(name: wiki_page.title))
   end
 
+  def wiki_page_featured_post_links(version)
+    return "none" if version.featured_posts.empty?
+    safe_join(version.featured_posts.map { |id| link_to("##{id}", post_path(id)) }, " ")
+  end
+
   def wiki_page_post_previews(wiki_page)
     tag.div(id: "wiki-page-posts") do
       if Post.system_count(wiki_page.title) > 0
