@@ -17,7 +17,7 @@ class UploadTest < ActiveSupport::TestCase
     context("from a user that is limited") do
       setup do
         User.any_instance.stubs(:upload_limit).returns(0)
-        Fennec.config.stubs(:disable_throttles).returns(false)
+        stub_env_config(:disable_throttles, false)
       end
 
       should("fail creation") do
@@ -30,7 +30,7 @@ class UploadTest < ActiveSupport::TestCase
 
     context("From a user that has too many pending uploads") do
       setup do
-        AdminConfig.any_instance.stubs(:pending_uploads_limit).returns(0)
+        stub_admin_config(:pending_uploads_limit, 0)
       end
 
       should("fail creation") do
@@ -128,8 +128,8 @@ class UploadTest < ActiveSupport::TestCase
 
     context("That is AI") do
       should("be flagged") do
-        AdminConfig.any_instance.stubs(:ai_confidence_threshold).returns(50)
-        AdminConfig.any_instance.stubs(:flag_ai_posts).returns(true)
+        stub_admin_config(:ai_confidence_threshold, 50)
+        stub_admin_config(:flag_ai_posts, true)
         @upload = create(:ai_upload, uploader: @user)
         perform_enqueued_jobs(only: AiCheckJob)
         @post = @upload.post&.reload
@@ -144,8 +144,8 @@ class UploadTest < ActiveSupport::TestCase
       end
 
       should("not be flagged when flags are disabled") do
-        AdminConfig.any_instance.stubs(:ai_confidence_threshold).returns(50)
-        AdminConfig.any_instance.stubs(:flag_ai_posts).returns(true)
+        stub_admin_config(:ai_confidence_threshold, 50)
+        stub_admin_config(:flag_ai_posts, true)
         stub_admin_config(:enable_post_flags, false)
         @upload = create(:ai_upload, uploader: @user)
         perform_enqueued_jobs(only: AiCheckJob)
@@ -156,8 +156,8 @@ class UploadTest < ActiveSupport::TestCase
       end
 
       should("be tagged") do
-        AdminConfig.any_instance.stubs(:ai_confidence_threshold).returns(50)
-        AdminConfig.any_instance.stubs(:tag_ai_posts).returns(true)
+        stub_admin_config(:ai_confidence_threshold, 50)
+        stub_admin_config(:tag_ai_posts, true)
         @upload = create(:ai_upload, uploader: @user)
         perform_enqueued_jobs(only: AiCheckJob)
         @post = @upload.post&.reload
@@ -168,9 +168,9 @@ class UploadTest < ActiveSupport::TestCase
       end
 
       should("keep the correct uploader and editor") do
-        AdminConfig.any_instance.stubs(:ai_confidence_threshold).returns(50)
-        AdminConfig.any_instance.stubs(:flag_ai_posts).returns(true)
-        AdminConfig.any_instance.stubs(:tag_ai_posts).returns(true)
+        stub_admin_config(:ai_confidence_threshold, 50)
+        stub_admin_config(:flag_ai_posts, true)
+        stub_admin_config(:tag_ai_posts, true)
         @upload = create(:ai_upload, uploader: @user)
         perform_enqueued_jobs(only: AiCheckJob)
         @post = @upload.post&.reload

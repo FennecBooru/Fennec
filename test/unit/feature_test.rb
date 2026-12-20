@@ -94,7 +94,7 @@ class FeatureTest < ActiveSupport::TestCase
         end
 
         should("not export its data") do
-          Fennec.config.stubs(:eris_database_url).returns(nil)
+          stub_env_config(:eris_database_url, nil)
           stub_admin_config(:enable_db_exports, true)
 
           assert_empty(@owned[:exports] - DbExportJob::EXPORTS.keys)

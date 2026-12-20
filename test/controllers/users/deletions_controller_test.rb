@@ -32,7 +32,7 @@ module Users
         end
 
         context("access control") do
-          setup { Fennec.config.stubs(:disable_age_checks).returns(true) }
+          setup { stub_env_config(:disable_age_checks, true) }
           asserts do
             access.between(User::Levels::REJECTED, User::Levels::SYSTEM).delete(users_deletion_path).params({ password: "password" }).success(:redirect).fail(:bad_request).anonymous(:redirect)
           end

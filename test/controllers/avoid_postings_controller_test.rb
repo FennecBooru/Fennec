@@ -353,7 +353,7 @@ class AvoidPostingsControllerTest < ActionDispatch::IntegrationTest
 
     context("when disabled") do
       setup do
-        AdminConfig.any_instance.stubs(:enable_avoid_posting).returns(false)
+        stub_admin_config(:enable_avoid_posting, false)
       end
 
       should("not be available") do

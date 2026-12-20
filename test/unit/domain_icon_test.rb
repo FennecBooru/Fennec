@@ -38,7 +38,7 @@ class DomainIconTest < ActiveSupport::TestCase
     end
 
     should("use the size limits from the config") do
-      AdminConfig.any_instance.stubs(:domain_icon_size).returns({ "min" => 64, "max" => 256 }.with_indifferent_access)
+      stub_admin_config(:domain_icon_size, { "min" => 64, "max" => 256 }.with_indifferent_access)
       icon = build(:domain_icon, creator: @admin)
 
       assert_not(icon.save)

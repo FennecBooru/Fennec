@@ -47,7 +47,7 @@ class ExceptionLogTest < ActiveSupport::TestCase
 
     context("discord webhook") do
       setup do
-        Fennec.config.stubs(:discord_exceptions_webhook_url).returns("https://discord.test/webhook")
+        stub_env_config(:discord_exceptions_webhook_url, "https://discord.test/webhook")
         Rails.cache.clear
       end
 
@@ -65,7 +65,7 @@ class ExceptionLogTest < ActiveSupport::TestCase
       end
 
       should("not enqueue without a webhook") do
-        Fennec.config.stubs(:discord_exceptions_webhook_url).returns(nil)
+        stub_env_config(:discord_exceptions_webhook_url, nil)
 
         assert_no_enqueued_jobs(only: ExceptionWebhookJob) do
           ExceptionLog.add!(ArgumentError.new("bad"), source: "test")

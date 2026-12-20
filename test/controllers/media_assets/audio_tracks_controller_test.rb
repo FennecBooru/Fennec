@@ -93,8 +93,8 @@ module MediaAssets
         end
 
         should("not allow files that are too large") do
-          AdminConfig.any_instance.stubs(:max_file_size).returns(0)
-          AdminConfig.any_instance.stubs(:max_file_sizes).returns({ "mp4" => 0 })
+          stub_admin_config(:max_file_size, 0)
+          stub_admin_config(:max_file_sizes, { "mp4" => 0 })
           put_auth(append_audio_track_media_asset_path(@media_asset), @user, params: { audio_track_media_asset: { chunk_id: 1, data: file_fixture_upload(@combined) }, format: :json })
 
           assert_response(:unprocessable_entity)

@@ -10,14 +10,14 @@ class SessionLoaderTest < ActiveSupport::TestCase
 
     context(".safe_mode?") do
       should("return true if the config has safe mode enabled") do
-        AdminConfig.any_instance.stubs(:safe_mode).returns(true)
+        stub_admin_config(:safe_mode, true)
         SessionLoader.new(@request).load
 
         assert_predicate(CurrentUser, :safe_mode?) # rubocop:disable YiffSpace/CurrentOutsideOfRequests
       end
 
       should("return false if the config has safe mode disabled") do
-        AdminConfig.any_instance.stubs(:safe_mode).returns(false)
+        stub_admin_config(:safe_mode, false)
         SessionLoader.new(@request).load
 
         assert_not(CurrentUser.safe_mode?) # rubocop:disable YiffSpace/CurrentOutsideOfRequests

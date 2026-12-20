@@ -311,7 +311,7 @@ class TagImplicationTest < ActiveSupport::TestCase
     end
 
     should("ignore tag count limits on approve") do
-      AdminConfig.any_instance.stubs(:max_tags_per_post).returns(5)
+      stub_admin_config(:max_tags_per_post, 5)
       ti = create(:tag_implication, antecedent_name: "5", consequent_name: "6", status: "pending")
       post = create(:post, tag_string: "1 2 3 4 5")
       with_inline_jobs { ti.approve!(@admin) }

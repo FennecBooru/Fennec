@@ -53,7 +53,7 @@ module Forums
         end
 
         should("have the correct page number") do
-          AdminConfig.any_instance.stubs(:records_per_page).returns(2)
+          stub_admin_config(:records_per_page, 2)
 
           assert_equal(1, @forum_topic.last_page)
           @forum_posts = create_list(:forum_post, 3, topic: @forum_topic, creator: @user)

@@ -5,9 +5,9 @@ require("test_helper")
 class EmailDisabledTest < ActionDispatch::IntegrationTest
   context("With email disabled") do
     setup do
-      Fennec.config.stubs(:enable_email?).returns(false)
-      AdminConfig.any_instance.stubs(:enable_email_verification).returns(true)
-      AdminConfig.any_instance.stubs(:enable_email_verification?).returns(true)
+      stub_env_config(:enable_email?, false)
+      stub_admin_config(:enable_email_verification, true)
+      stub_admin_config(:enable_email_verification?, true)
       ActionMailer::Base.perform_deliveries = true
       ActionMailer::Base.deliveries = []
       @user = create(:user, email_verified: false)
@@ -62,7 +62,7 @@ class EmailDisabledTest < ActionDispatch::IntegrationTest
     end
 
     should("not need the email key") do
-      Fennec.config.stubs(:env).returns(nil)
+      stub_env_config(:env, nil)
 
       assert_nil(Fennec.config.email_key)
     end

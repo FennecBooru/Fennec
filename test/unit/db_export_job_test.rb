@@ -12,7 +12,7 @@ class DbExportJobTest < ActiveSupport::TestCase
 
   context("#perform") do
     should("do nothing when disabled") do
-      AdminConfig.any_instance.stubs(:enable_db_exports).returns(false)
+      stub_admin_config(:enable_db_exports, false)
 
       assert_no_difference(-> { DbExport.count }) do
         DbExportJob.perform_now
@@ -21,8 +21,8 @@ class DbExportJobTest < ActiveSupport::TestCase
 
     context("when enabled") do
       setup do
-        AdminConfig.any_instance.stubs(:enable_db_exports).returns(true)
-        Fennec.config.stubs(:eris_database_url).returns(nil)
+        stub_admin_config(:enable_db_exports, true)
+        stub_env_config(:eris_database_url, nil)
       end
 
       should("record a DbExport row for each configured export") do
@@ -88,7 +88,7 @@ class DbExportJobTest < ActiveSupport::TestCase
         setup do
           # eris' database doesn't exist in tests, so point it at the test database instead
           config = ActiveRecord::Base.connection_db_config.configuration_hash
-          Fennec.config.stubs(:eris_database_url).returns("postgres://#{config[:username]}@#{config[:host]}/#{config[:database]}")
+          stub_env_config(:eris_database_url, "postgres://#{config[:username]}@#{config[:host]}/#{config[:database]}")
           DbExportJob.any_instance.stubs(:eris_exports).returns({ "eris_test" => "SELECT 1 AS one" })
         end
 
@@ -100,7 +100,7 @@ class DbExportJobTest < ActiveSupport::TestCase
         end
 
         should("skip eris exports when the eris database is unreachable") do
-          Fennec.config.stubs(:eris_database_url).returns("postgres://nobody@127.0.0.1:1/eris")
+          stub_env_config(:eris_database_url, "postgres://nobody@127.0.0.1:1/eris")
 
           assert_difference(-> { DbExport.count }, DbExportJob::EXPORTS.size) do
             DbExportJob.perform_now

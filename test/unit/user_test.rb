@@ -6,7 +6,7 @@ class UserTest < ActiveSupport::TestCase
   context("A user") do
     setup do
       # stubbed to true in test_helper.rb
-      Fennec.config.stubs(:disable_throttles).returns(false)
+      stub_env_config(:disable_throttles, false)
       @user = create(:user)
       @admin = create(:admin_user)
     end
@@ -52,8 +52,8 @@ class UserTest < ActiveSupport::TestCase
 
     should("limit comment votes") do
       # allow creating one more comment than votes so creating a vote can fail later on
-      AdminConfig.any_instance.stubs(:comment_vote_limit).returns(1)
-      AdminConfig.any_instance.stubs(:comment_limit).returns(AdminConfig.instance.comment_vote_limit + 1)
+      stub_admin_config(:comment_vote_limit, 1)
+      stub_admin_config(:comment_limit, AdminConfig.instance.comment_vote_limit + 1)
 
       assert_equal(:REJ_NEWBIE, @user.can_comment_vote_with_reason)
       @user.update_column(:created_at, 1.year.ago)
@@ -75,7 +75,7 @@ class UserTest < ActiveSupport::TestCase
     end
 
     should("limit comments") do
-      AdminConfig.any_instance.stubs(:comment_limit).returns(2)
+      stub_admin_config(:comment_limit, 2)
 
       assert_equal(:REJ_NEWBIE, @user.can_comment_with_reason)
       @user.update_column(:level, User::Levels::TRUSTED)
@@ -270,7 +270,7 @@ class UserTest < ActiveSupport::TestCase
     context("that might be a sock puppet") do
       setup do
         @user = create(:user, last_ip_addr: "127.0.0.2")
-        AdminConfig.any_instance.stubs(:enable_sock_puppet_validation).returns(true)
+        stub_admin_config(:enable_sock_puppet_validation, true)
       end
 
       should("not validate") do

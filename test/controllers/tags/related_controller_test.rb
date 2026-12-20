@@ -22,7 +22,7 @@ module Tags
 
       context("throttling") do
         setup do
-          Fennec.config.stubs(:disable_throttles).returns(false)
+          stub_env_config(:disable_throttles, false)
           @user = create(:user)
           @tags = (1..25).map { |n| "tag_#{n}" }.join(" ")
         end

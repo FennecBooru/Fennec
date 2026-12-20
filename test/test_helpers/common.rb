@@ -5,10 +5,9 @@ module TestHelpers
     extend(ActiveSupport::Concern)
 
     def disable_image_size_checks!
-      AdminConfig.any_instance.stubs(:image_width).returns({ "max" => Float::INFINITY, "min" => 0 }.with_open_access)
-      AdminConfig.any_instance.stubs(:image_height).returns({ "max" => Float::INFINITY, "min" => 0 }.with_open_access)
-      AdminConfig.any_instance.stubs(:mascot_width).returns({ "max" => Float::INFINITY, "min" => 0 }.with_open_access)
-      AdminConfig.any_instance.stubs(:mascot_height).returns({ "max" => Float::INFINITY, "min" => 0 }.with_open_access)
+      %i[image_width image_height mascot_width mascot_height].each do |option|
+        stub_admin_config(option, { "max" => Float::INFINITY, "min" => 0 }.with_open_access)
+      end
     end
 
     # a png whose header claims more pixels than the limits allow, without the data behind it
@@ -20,8 +19,20 @@ module TestHelpers
       file
     end
 
+    # with a block, it's only stubbed while the block runs
     def stub_env_config(name, value)
       Fennec::Config.any_instance.stubs(name).returns(value)
+      return unless block_given?
+
+      begin
+        yield
+      ensure
+        unstub_env_config(name)
+      end
+    end
+
+    def unstub_env_config(name)
+      Fennec::Config.any_instance.unstub(name)
     end
 
     def stub_admin_config(option, value, user: nil)

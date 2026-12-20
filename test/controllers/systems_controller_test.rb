@@ -10,7 +10,7 @@ class SystemsControllerTest < ActionDispatch::IntegrationTest
 
     context("show action") do
       setup do
-        Fennec.config.stubs(:eris_server).returns("http://eris:5588")
+        stub_env_config(:eris_server, "http://eris:5588")
         stub_request(:get, "http://eris:5588/status").to_return(body: { version: "1.0.1", ready: true, images: 2, chunks: 1, tombstones: 1, tombstone_ratio: 0.5, index_heap_bytes: 1024, cursor: 3, lag_seconds: 0.0, bootstrap_seconds: 0.01, uptime_seconds: 60 }.to_json)
         stub_request(:get, "http://eris:5588/metrics").to_return(body: <<~METRICS)
           # TYPE eris_http_requests_total counter
@@ -42,7 +42,7 @@ class SystemsControllerTest < ActionDispatch::IntegrationTest
       end
 
       should("render without eris when it is not configured") do
-        Fennec.config.stubs(:eris_server).returns(nil)
+        stub_env_config(:eris_server, nil)
         get_auth(system_path, @user)
 
         assert_response(:success)
@@ -72,8 +72,8 @@ class SystemsControllerTest < ActionDispatch::IntegrationTest
 
     context("config_options action") do
       should("render with secrets hidden") do
-        Fennec.config.stubs(:remember_key).returns("supersecret")
-        Fennec.config.stubs(:redis_url).returns("redis://user:hunter2@redis:6379/0")
+        stub_env_config(:remember_key, "supersecret")
+        stub_env_config(:redis_url, "redis://user:hunter2@redis:6379/0")
         get_auth(config_system_path, @user)
 
         assert_response(:success)

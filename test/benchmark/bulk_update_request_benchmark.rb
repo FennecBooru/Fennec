@@ -185,8 +185,8 @@ class BulkUpdateRequestBenchmark < ActiveSupport::TestCase
   should("measure bulk update request throughput") do
     @admin = create(:admin_user)
     @uploader = create(:user, created_at: 2.weeks.ago)
-    AdminConfig.any_instance.stubs(:bur_entry_limit).returns(-1)
-    AdminConfig.any_instance.stubs(:bur_nuke).returns(User::Levels::ANONYMOUS)
+    stub_admin_config(:bur_entry_limit, -1)
+    stub_admin_config(:bur_nuke, User::Levels::ANONYMOUS)
     Post.any_instance.stubs(:skip_index_update).returns(false) if ENV["BUR_BENCH_INDEX"].to_s.truthy?
     @background = ENV.fetch("BUR_BENCH_BACKGROUND", "0").to_i
     insert_background_posts(@background)

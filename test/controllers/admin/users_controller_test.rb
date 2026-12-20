@@ -54,7 +54,7 @@ module Admin
         context("on an user with a blank email") do
           setup do
             @user = create(:user, email: "")
-            AdminConfig.any_instance.stubs(:enable_email_verification).returns(true)
+            stub_admin_config(:enable_email_verification, true)
           end
 
           should("succeed") do
@@ -78,7 +78,7 @@ module Admin
           setup do
             @user1 = create(:user, email: "test@gayfur.city")
             @user2 = create(:user, email: "test@gayfur.city")
-            AdminConfig.any_instance.stubs(:enable_email_verification).returns(true)
+            stub_admin_config(:enable_email_verification, true)
           end
 
           should("allow editing if the email is not changed") do

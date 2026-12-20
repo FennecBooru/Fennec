@@ -346,8 +346,8 @@ class ArtistTest < ActiveSupport::TestCase
 
         assert_equal("https://gayfur.city", @artist.url_string)
 
-        Fennec.config.stubs(:disable_throttles).returns(false)
-        AdminConfig.any_instance.stubs(:artist_edit_limit).returns(0)
+        stub_env_config(:disable_throttles, false)
+        stub_admin_config(:artist_edit_limit, 0)
 
         assert_no_difference("ArtistVersion.count") do
           @artist.update_with(@user, url_string: "")

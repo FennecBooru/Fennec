@@ -90,7 +90,7 @@ class StorageManagerTest < ActiveSupport::TestCase
         end
 
         should("not sign the url when protecting files is disabled") do
-          Fennec.config.stubs(:protect_files?).returns(false)
+          stub_env_config(:protect_files?, false)
 
           assert_equal("#{@base_url}/data/posts/deleted/#{@md5}.png", @url.call)
         end

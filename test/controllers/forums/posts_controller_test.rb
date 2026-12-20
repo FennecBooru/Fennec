@@ -308,8 +308,8 @@ module Forums
 
         should("not create a new forum post if topic is stale") do
           create(:forum_post, topic: @forum_topic, creator: @mod) # if the topic doesn't have any posts it will never be stale
-          AdminConfig.any_instance.stubs(:enable_stale_forum_topics).returns(true)
-          AdminConfig.any_instance.stubs(:forum_topic_stale_window).returns(60)
+          stub_admin_config(:enable_stale_forum_topics, true)
+          stub_admin_config(:forum_topic_stale_window, 60)
 
           travel_to(1.year.from_now) do
             assert_no_difference("ForumPost.count") do
@@ -322,8 +322,8 @@ module Forums
         end
 
         should("work even if the topic is stale if it has no posts") do
-          AdminConfig.any_instance.stubs(:enable_stale_forum_topics).returns(true)
-          AdminConfig.any_instance.stubs(:forum_topic_stale_window).returns(60)
+          stub_admin_config(:enable_stale_forum_topics, true)
+          stub_admin_config(:forum_topic_stale_window, 60)
 
           travel_to(1.year.from_now) do
             assert_difference("ForumPost.count", 1) do
@@ -336,8 +336,8 @@ module Forums
 
         should("still create a new forum post if topic is stale for moderators") do
           create(:forum_post, topic: @forum_topic, creator: @mod) # if the topic doesn't have any posts it will never be stale
-          AdminConfig.any_instance.stubs(:enable_stale_forum_topics).returns(true)
-          AdminConfig.any_instance.stubs(:forum_topic_stale_window).returns(60)
+          stub_admin_config(:enable_stale_forum_topics, true)
+          stub_admin_config(:forum_topic_stale_window, 60)
 
           travel_to(1.year.from_now) do
             assert_difference("ForumPost.count", 1) do

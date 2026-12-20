@@ -157,14 +157,14 @@ class ActiveSupport::TestCase # rubocop:disable Style/ClassAndModuleChildren
     Time.zone = Rails.application.config.time_zone
     host = "example.com"
     Socket.stubs(:gethostname).returns(host)
-    AdminConfig.any_instance.stubs(:enable_sock_puppet_validation).returns(false)
-    Fennec.config.stubs(:disable_throttles).returns(true)
-    Fennec.config.stubs(:reports_enabled).returns(false)
-    Fennec.config.stubs(:telemetry_enabled).returns(false)
-    Fennec.config.stubs(:cdn_domain).returns(host)
-    Fennec.config.stubs(:domain).returns(host)
-    Fennec.config.stubs(:hostname).returns("https://#{host}")
-    Fennec.config.stubs(:cdn_hostname).returns("https://#{host}")
+    stub_admin_config(:enable_sock_puppet_validation, false)
+    stub_env_config(:disable_throttles, true)
+    stub_env_config(:reports_enabled, false)
+    stub_env_config(:telemetry_enabled, false)
+    stub_env_config(:cdn_domain, host)
+    stub_env_config(:domain, host)
+    stub_env_config(:hostname, "https://#{host}")
+    stub_env_config(:cdn_hostname, "https://#{host}")
     Rails.application.routes.default_url_options = {
       host: host,
     }
@@ -174,11 +174,11 @@ class ActiveSupport::TestCase # rubocop:disable Style/ClassAndModuleChildren
       FileUtils.mkdir_p(File.join(self.class.storage_root, dir))
     end
     storage_manager = StorageManager::Local.new(base_dir: self.class.storage_root)
-    Fennec.config.stubs(:storage_manager_instance).returns(storage_manager)
-    Fennec.config.stubs(:backup_storage_manager_instance).returns(StorageManager::Null.new)
-    AdminConfig.any_instance.stubs(:flag_ai_posts).returns(false)
-    AdminConfig.any_instance.stubs(:tag_ai_posts).returns(false)
-    AdminConfig.any_instance.stubs(:enable_email_verification).returns(false)
+    stub_env_config(:storage_manager_instance, storage_manager)
+    stub_env_config(:backup_storage_manager_instance, StorageManager::Null.new)
+    stub_admin_config(:flag_ai_posts, false)
+    stub_admin_config(:tag_ai_posts, false)
+    stub_admin_config(:enable_email_verification, false)
 
     # categories are data, so every test starts from the defaults
     TagCategory.delete_all

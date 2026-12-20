@@ -205,7 +205,7 @@ module Posts
         context("access control") do
           setup do
             disable_image_size_checks!
-            Fennec.config.stubs(:disable_age_checks).returns(true)
+            stub_env_config(:disable_age_checks, true)
           end
 
           asserts do

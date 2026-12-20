@@ -13,8 +13,8 @@ class PostFlagTest < ActiveSupport::TestCase
     end
 
     should("respect the throttle limit") do
-      Fennec.config.stubs(:disable_throttles).returns(false)
-      AdminConfig.any_instance.stubs(:post_flag_limit).returns(0)
+      stub_env_config(:disable_throttles, false)
+      stub_admin_config(:post_flag_limit, 0)
 
       error = assert_raises(ActiveRecord::RecordInvalid) do
         @post_flag = create(:post_flag, post: @post, creator: @bob)

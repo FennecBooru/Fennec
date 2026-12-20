@@ -1848,7 +1848,7 @@ class PostTest < ActiveSupport::TestCase
         end
 
         should("error if the tagcount is above the limit") do
-          AdminConfig.any_instance.stubs(:max_tags_per_post).returns(5)
+          stub_admin_config(:max_tags_per_post, 5)
           post = create(:post, tag_string: "1 2 3 4 5")
           post.add_tag("6")
           post.save
@@ -1857,7 +1857,7 @@ class PostTest < ActiveSupport::TestCase
         end
 
         should("error if the tagcount via implications is above the limit") do
-          AdminConfig.any_instance.stubs(:max_tags_per_post).returns(2)
+          stub_admin_config(:max_tags_per_post, 2)
           create(:tag_implication, antecedent_name: "2", consequent_name: "3")
           post = create(:post, tag_string: "1")
           post.add_tag("2")
@@ -1868,7 +1868,7 @@ class PostTest < ActiveSupport::TestCase
         end
 
         should("allow removing tags when the post is above the limit") do
-          AdminConfig.any_instance.stubs(:max_tags_per_post).returns(2)
+          stub_admin_config(:max_tags_per_post, 2)
           post = build(:post, tag_string: "1 2 3", uploader: @user)
           post.save(validate: false)
           post.remove_tag("3")
@@ -3043,7 +3043,7 @@ class PostTest < ActiveSupport::TestCase
 
     context("Moving votes to a parent post") do
       setup do
-        Fennec.config.stubs(:disable_age_checks).returns(true)
+        stub_env_config(:disable_age_checks, true)
         @parent = create(:post)
         @child = create(:post, parent: @parent)
 

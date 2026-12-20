@@ -17,11 +17,8 @@ module TestHelpers
     end
 
     # searches with sql instead of opensearch for the block
-    def with_sql_search
-      Fennec.config.stubs(:sql_search?).returns(true)
-      yield
-    ensure
-      Fennec.config.unstub(:sql_search?)
+    def with_sql_search(&)
+      stub_env_config(:sql_search?, true, &)
     end
 
     # perform_enqueued_jobs(&block) runs each job the instant it's enqueued - including mid-callback,

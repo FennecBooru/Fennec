@@ -371,8 +371,8 @@ class CharacterTest < ActiveSupport::TestCase
 
         assert_equal("https://gayfur.city", @character.url_string)
 
-        Fennec.config.stubs(:disable_throttles).returns(false)
-        AdminConfig.any_instance.stubs(:character_edit_limit).returns(0)
+        stub_env_config(:disable_throttles, false)
+        stub_admin_config(:character_edit_limit, 0)
 
         assert_no_difference("CharacterVersion.count") do
           @character.update_with(@user, url_string: "")

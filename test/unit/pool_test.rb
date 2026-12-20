@@ -231,7 +231,7 @@ class PoolTest < ActiveSupport::TestCase
 
       context("by changing the category") do
         setup do
-          AdminConfig.any_instance.stubs(:pool_category_change_cutoff).returns(1)
+          stub_admin_config(:pool_category_change_cutoff, 1)
           @pool.add!(@p1, @user)
           @pool.add!(@p2, @user)
         end

@@ -25,7 +25,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
         end
 
         should("reject an anonymous search over the hard tag limit before it reaches TagQuery") do
-          AdminConfig.any_instance.stubs(:anonymous_hard_tag_limit).returns(2)
+          stub_admin_config(:anonymous_hard_tag_limit, 2)
           TagQuery.expects(:new).never
 
           get(posts_path, params: { tags: "a b c" })
@@ -34,7 +34,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
         end
 
         should("not apply the anonymous hard tag limit to logged-in users") do
-          AdminConfig.any_instance.stubs(:anonymous_hard_tag_limit).returns(2)
+          stub_admin_config(:anonymous_hard_tag_limit, 2)
 
           get_auth(posts_path, @user, params: { tags: "a b c" })
 

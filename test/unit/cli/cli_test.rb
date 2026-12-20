@@ -84,8 +84,8 @@ class CLITest < ActiveSupport::TestCase
 
       context("with email verification enabled") do
         setup do
-          AdminConfig.any_instance.stubs(:enable_email_verification).returns(true)
-          AdminConfig.any_instance.stubs(:enable_email_verification?).returns(true)
+          stub_admin_config(:enable_email_verification, true)
+          stub_admin_config(:enable_email_verification?, true)
           ActionMailer::Base.perform_deliveries = true
           ActionMailer::Base.deliveries = []
         end

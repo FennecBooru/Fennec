@@ -6,7 +6,7 @@ module Users
   class EmailChangesControllerTest < ActionDispatch::IntegrationTest
     context("in all cases") do
       setup do
-        AdminConfig.any_instance.stubs(:enable_email_verification).returns(true)
+        stub_admin_config(:enable_email_verification, true)
         @user = create(:user, email: "bob@ogres.net")
       end
 

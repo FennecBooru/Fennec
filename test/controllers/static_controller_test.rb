@@ -40,7 +40,7 @@ class StaticControllerTest < ActionDispatch::IntegrationTest
 
     context("the manifest action") do
       should("use the configured app name") do
-        AdminConfig.any_instance.stubs(:app_name).returns("Test Site")
+        stub_admin_config(:app_name, "Test Site")
         get("/manifest.json")
 
         assert_response(:success)

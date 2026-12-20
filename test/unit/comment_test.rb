@@ -11,7 +11,7 @@ class CommentTest < ActiveSupport::TestCase
 
     context("created by a limited user") do
       setup do
-        Fennec.config.stubs(:disable_throttles).returns(false)
+        stub_env_config(:disable_throttles, false)
       end
 
       should("fail creation") do
@@ -24,7 +24,7 @@ class CommentTest < ActiveSupport::TestCase
 
     context("created by an unlimited user") do
       setup do
-        AdminConfig.any_instance.stubs(:comment_limit).returns(100)
+        stub_admin_config(:comment_limit, 100)
       end
 
       context("that is then deleted") do
@@ -68,7 +68,7 @@ class CommentTest < ActiveSupport::TestCase
       end
 
       should("not bump the post after exceeding the threshold") do
-        AdminConfig.any_instance.stubs(:comment_bump_threshold).returns(1)
+        stub_admin_config(:comment_bump_threshold, 1)
         p = create(:post)
         c1 = create(:comment, post: p)
         travel_to(2.seconds.from_now) do
@@ -81,7 +81,7 @@ class CommentTest < ActiveSupport::TestCase
 
       should("always record the last_commented_at properly") do
         post = create(:post)
-        AdminConfig.any_instance.stubs(:comment_bump_threshold).returns(1)
+        stub_admin_config(:comment_bump_threshold, 1)
 
         c1 = create(:comment, do_not_bump_post: true, post: post)
         post.reload

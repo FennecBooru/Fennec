@@ -6,7 +6,7 @@ module Posts
   class RecommendationsControllerTest < ActionDispatch::IntegrationTest
     context("The recommendations controller") do
       setup do
-        Fennec.config.stubs(:recommender_server).returns("http://recommender:5000")
+        stub_env_config(:recommender_server, "http://recommender:5000")
         @user = create(:user)
         @post = create(:post)
       end
@@ -20,7 +20,7 @@ module Posts
         end
 
         should("not be available when disabled in the config") do
-          AdminConfig.any_instance.stubs(:enable_recommendations).returns(false)
+          stub_admin_config(:enable_recommendations, false)
           Recommender.expects(:recommend_for_post).never
           get_auth(post_recommendations_path, @user, params: { search: { post_id: @post.id } })
 
@@ -40,7 +40,7 @@ module Posts
         end
 
         should("not be available without a recommender server") do
-          Fennec.config.stubs(:recommender_server).returns(nil)
+          stub_env_config(:recommender_server, nil)
           get_auth(post_recommendations_path, @user)
 
           assert_response(:not_implemented)
@@ -53,7 +53,7 @@ module Posts
 
           assert_select("a[href^='#{post_recommendations_path}']")
 
-          AdminConfig.any_instance.stubs(:enable_recommendations).returns(false)
+          stub_admin_config(:enable_recommendations, false)
           get_auth(post_path(@post), @user)
 
           assert_select("a[href^='#{post_recommendations_path}']", count: 0)

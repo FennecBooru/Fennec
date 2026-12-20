@@ -14,21 +14,21 @@ class AudioTrackTest < ActiveSupport::TestCase
 
   context("User Limits:") do
     should("fail on too many per post in one day") do
-      AdminConfig.any_instance.stubs(:audio_track_per_day_limit).returns(-1)
+      stub_admin_config(:audio_track_per_day_limit, -1)
       @track = @post.audio_tracks.create(attributes_for(:audio_track).merge(creator: @user))
 
       assert_equal(["Creator has already suggested too many audio tracks for this post today"], @track.errors.full_messages)
     end
 
     should("fail on too many per post total") do
-      AdminConfig.any_instance.stubs(:audio_track_per_post_limit).returns(-1)
+      stub_admin_config(:audio_track_per_post_limit, -1)
       @track = @post.audio_tracks.create(attributes_for(:audio_track).merge(creator: @user))
 
       assert_equal(["Creator already has too many pending audio track suggestions for this post"], @track.errors.full_messages)
     end
 
     should("not rate limit or require a reason for a system-generated track") do
-      AdminConfig.any_instance.stubs(:audio_track_per_day_limit).returns(-1)
+      stub_admin_config(:audio_track_per_day_limit, -1)
       @track = @post.audio_tracks.create(attributes_for(:audio_track).merge(creator: @user, reason: nil, is_system_generated: true))
 
       assert_equal(0, @track.errors.size)

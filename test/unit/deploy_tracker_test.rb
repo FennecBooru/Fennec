@@ -17,7 +17,7 @@ class DeployTrackerTest < ActiveSupport::TestCase
     end
 
     should("log the version once per version") do
-      Fennec.config.stubs(:version).returns("aaaaaaaa")
+      stub_env_config(:version, "aaaaaaaa")
       DeployTracker.version!
       DeployTracker.version!
 
@@ -27,7 +27,7 @@ class DeployTrackerTest < ActiveSupport::TestCase
       assert_equal(User.system.id, log.user_id)
       assert_equal({ "old_version" => nil, "new_version" => "aaaaaaaa" }, log.data)
 
-      Fennec.config.stubs(:version).returns("bbbbbbbb")
+      stub_env_config(:version, "bbbbbbbb")
       DeployTracker.version!
 
       assert_equal({ "old_version" => "aaaaaaaa", "new_version" => "bbbbbbbb" }, last_log("version_bump").data)

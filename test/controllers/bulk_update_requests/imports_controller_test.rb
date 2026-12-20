@@ -197,7 +197,7 @@ module BulkUpdateRequests
         end
 
         context("access control") do
-          setup { AdminConfig.any_instance.stubs(:bur_entry_limit).returns({ User::Levels::ANONYMOUS => 1 }) }
+          setup { stub_admin_config(:bur_entry_limit, { User::Levels::ANONYMOUS => 1 }) }
 
           asserts do
             access.gte(User::Levels::OWNER).patch do |user|

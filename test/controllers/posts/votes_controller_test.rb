@@ -29,7 +29,7 @@ module Posts
           end
 
           should("only list own votes") do
-            Fennec.config.stubs(:disable_age_checks).returns(true)
+            stub_env_config(:disable_age_checks, true)
             create(:post_vote, post: @post, user: @user2, score: -1)
             create(:post_vote, post: @post, user: @admin, score: 1)
 

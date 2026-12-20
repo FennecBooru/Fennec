@@ -9,12 +9,12 @@ class TelemetryTest < ActiveSupport::TestCase
   setup { Cache.redis.del(Telemetry::QUEUE_KEY) }
 
   def stub_config(enabled:)
-    Fennec.config.stubs(:telemetry_enabled).returns(enabled)
-    Fennec.config.stubs(:telemetry_endpoint).returns("https://telemetry.example.com")
-    Fennec.config.stubs(:telemetry_organization).returns("default")
-    Fennec.config.stubs(:telemetry_stream).returns("fennec")
-    Fennec.config.stubs(:telemetry_username).returns("root@example.com")
-    Fennec.config.stubs(:telemetry_password).returns("password")
+    stub_env_config(:telemetry_enabled, enabled)
+    stub_env_config(:telemetry_endpoint, "https://telemetry.example.com")
+    stub_env_config(:telemetry_organization, "default")
+    stub_env_config(:telemetry_stream, "fennec")
+    stub_env_config(:telemetry_username, "root@example.com")
+    stub_env_config(:telemetry_password, "password")
   end
 
   context("report!") do

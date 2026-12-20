@@ -7,7 +7,7 @@ class DbExportsControllerTest < ActionDispatch::IntegrationTest
     context("index action") do
       context("when disabled") do
         setup do
-          AdminConfig.any_instance.stubs(:enable_db_exports).returns(false)
+          stub_admin_config(:enable_db_exports, false)
         end
 
         should("respond with 501") do
@@ -19,7 +19,7 @@ class DbExportsControllerTest < ActionDispatch::IntegrationTest
 
       context("when enabled") do
         setup do
-          AdminConfig.any_instance.stubs(:enable_db_exports).returns(true)
+          stub_admin_config(:enable_db_exports, true)
         end
 
         should("render for anonymous users") do

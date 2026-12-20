@@ -15,7 +15,7 @@ module ModActions
       end
 
       should("format set_change_visibility correctly") do
-        Fennec.config.stubs(:disable_age_checks).returns(true)
+        stub_env_config(:disable_age_checks, true)
         @set.update_with!(@admin, is_public: true)
 
         assert_matches(

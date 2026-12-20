@@ -154,7 +154,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
     context("new action") do
       setup do
-        Fennec.config.stubs(:turnstile_enabled).returns(false)
+        stub_env_config(:turnstile_enabled, false)
       end
 
       should("redirect to the sign in page") do
@@ -192,9 +192,9 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
       context("with turnstile enabled") do
         setup do
-          Fennec.config.stubs(:turnstile_enabled).returns(true)
-          Fennec.config.stubs(:turnstile_site_key).returns("test-sitekey")
-          Fennec.config.stubs(:turnstile_secret_key).returns("test-secret")
+          stub_env_config(:turnstile_enabled, true)
+          stub_env_config(:turnstile_site_key, "test-sitekey")
+          stub_env_config(:turnstile_secret_key, "test-secret")
           @params = { "user": { name: "turnstile_user", password: "xxxxx1", password_confirmation: "xxxxx1" }, "cf-turnstile-response": "token" }
         end
 
@@ -247,7 +247,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
       context("with sockpuppet validation enabled") do
         setup do
-          AdminConfig.any_instance.stubs(:enable_sock_puppet_validation).returns(true)
+          stub_admin_config(:enable_sock_puppet_validation, true)
           @user.update_columns(last_ip_addr: "127.0.0.1")
         end
 
@@ -274,7 +274,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
       context("with email validation") do
         setup do
-          AdminConfig.any_instance.stubs(:enable_email_verification).returns(true)
+          stub_admin_config(:enable_email_verification, true)
         end
 
         should("reject invalid emails") do
@@ -346,7 +346,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       context("for a user with blank email") do
         setup do
           @user = create(:user, email: "")
-          AdminConfig.any_instance.stubs(:enable_email_verification).returns(true)
+          stub_admin_config(:enable_email_verification, true)
         end
 
         should("force them to update their email") do

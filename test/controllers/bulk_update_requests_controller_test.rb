@@ -46,7 +46,7 @@ class BulkUpdateRequestsControllerTest < ActionDispatch::IntegrationTest
       end
 
       context("access control") do
-        setup { AdminConfig.any_instance.stubs(:bur_entry_limit).returns({ User::Levels::ANONYMOUS => 1 }) }
+        setup { stub_admin_config(:bur_entry_limit, { User::Levels::ANONYMOUS => 1 }) }
 
         asserts do
           access.gte(User::Levels::MEMBER).get { |user| edit_bulk_update_request_path(create(:bulk_update_request, creator: user, skip_forum: true)) }
@@ -161,7 +161,7 @@ class BulkUpdateRequestsControllerTest < ActionDispatch::IntegrationTest
       end
 
       context("access control") do
-        setup { AdminConfig.any_instance.stubs(:bur_entry_limit).returns({ User::Levels::ANONYMOUS => 1 }) }
+        setup { stub_admin_config(:bur_entry_limit, { User::Levels::ANONYMOUS => 1 }) }
 
         asserts do
           access.gte(User::Levels::MEMBER).put { |user| bulk_update_request_path(create(:bulk_update_request, creator: user, skip_forum: true)) }.params { { bulk_update_request: { script: "alias xxx -> 333" } } }.success(:redirect)
@@ -264,7 +264,7 @@ class BulkUpdateRequestsControllerTest < ActionDispatch::IntegrationTest
       end
 
       context("access control") do
-        setup { AdminConfig.any_instance.stubs(:bur_entry_limit).returns({ User::Levels::ANONYMOUS => 1 }) }
+        setup { stub_admin_config(:bur_entry_limit, { User::Levels::ANONYMOUS => 1 }) }
 
         asserts do
           access.gte(User::Levels::MEMBER).delete { |user| bulk_update_request_path(create(:bulk_update_request, creator: user, skip_forum: true)) }.success(:redirect)
@@ -356,7 +356,7 @@ class BulkUpdateRequestsControllerTest < ActionDispatch::IntegrationTest
       end
 
       context("access control") do
-        setup { AdminConfig.any_instance.stubs(:bur_entry_limit).returns({ User::Levels::ANONYMOUS => 1 }) }
+        setup { stub_admin_config(:bur_entry_limit, { User::Levels::ANONYMOUS => 1 }) }
 
         asserts do
           access do |builder|
