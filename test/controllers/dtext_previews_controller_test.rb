@@ -67,3 +67,38 @@ class DtextPreviewsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 end
+
+class WikiDtextPreviewsControllerTest < ActionDispatch::IntegrationTest
+  context("The dtext previews controller") do
+    setup do
+      @user = create(:user)
+      create(:wiki_page, title: "preview_chart", body: "Chart content")
+    end
+
+    should("expand wiki includes when asked to") do
+      post_auth(dtext_preview_path(format: :json), @user, params: { body: "[include=preview_chart]", wiki_includes: "true" })
+
+      assert_includes(response.parsed_body["html"], "Chart content")
+    end
+
+    should("not expand wiki includes otherwise") do
+      post_auth(dtext_preview_path(format: :json), @user, params: { body: "[include=preview_chart]" })
+
+      assert_includes(response.parsed_body["html"], "[include=preview_chart]")
+      assert_not_includes(response.parsed_body["html"], "Chart content")
+    end
+
+    should("not expand wiki includes when the wiki is off") do
+      stub_admin_config(:enable_wiki, false)
+      post_auth(dtext_preview_path(format: :json), @user, params: { body: "[include=preview_chart]", wiki_includes: "true" })
+
+      assert_not_includes(response.parsed_body["html"], "Chart content")
+    end
+
+    should("ask for includes from the wiki form") do
+      get_auth(new_wiki_page_path, @user)
+
+      assert_select(".dtext-formatter[data-preview='#{{ wiki_includes: true }.to_json}']")
+    end
+  end
+end

@@ -1,6 +1,6 @@
 <div class="content">
   <div class="dtext-container">
-    <%= format_text(@page.body, allow_color: true) %>
+    <%= format_wiki_text(@page.body, title: @page.title) %>
   </div>
   <%= form_tag(discord_post_path) do %>
     <%= submit_tag("Join the server.") %>

@@ -76,6 +76,32 @@ class WikiPagesControllerTest < ActionDispatch::IntegrationTest
         assert_select("#wiki-page-body h2#dtext-some-header")
       end
 
+      context("with an include") do
+        setup do
+          @chart = create(:wiki_page, title: "size_chart", body: "h2. Size Examples\n\nChart content")
+          @wiki_page.update_columns(body: "Intro\n\n[include=size_chart]")
+        end
+
+        should("show the included page") do
+          get(wiki_page_path(@wiki_page))
+
+          assert_select("#wiki-page-body .dtext-include", text: /Chart content/)
+          assert_select("#wiki-page-toc a[href='#dtext-size-examples']", text: "Size Examples")
+        end
+
+        should("leave the include out of the description") do
+          get(wiki_page_path(@wiki_page))
+
+          assert_select("meta[name='description']") { |meta| assert_not_includes(meta.first["content"], "[include=") }
+        end
+
+        should("link to the pages it's included in") do
+          get(wiki_page_path(@chart))
+
+          assert_select("a[href*='#{CGI.escape('[include=size_chart]')}']", text: "Included In")
+        end
+      end
+
       should("show featured posts") do
         posts = create_list(:post, 2)
         @wiki_page.update_columns(featured_posts: posts.map(&:id))

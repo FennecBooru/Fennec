@@ -7,6 +7,8 @@ DText.initialze_input = function ($element) {
   const $textarea = $(".dtext-formatter-input", $element);
   const $charcount = $(".dtext-formatter-charcount", $element);
   const allowColor = $element.attr("data-allow-color") === "true";
+  // extra params for the preview, like wiki_includes
+  const previewParams = $element.data("preview") || {};
 
   // Tab switching
   $(".dtext-formatter-tabs a", $element).on("click", event => {
@@ -14,7 +16,7 @@ DText.initialze_input = function ($element) {
     if ($element.attr("data-editing") == "true") {
       $preview.css("min-height", $textarea.outerHeight());
       $element.attr("data-editing", "false");
-      update_preview($textarea, $preview, allowColor);
+      update_preview($textarea, $preview, allowColor, previewParams);
     } else {
       $element.attr("data-editing", "true");
       $preview.attr("loading", "false");
@@ -48,7 +50,7 @@ DText.initialize_formatting_buttons = function (element) {
 };
 
 /** Refreshes the preview field to match the provided input */
-function update_preview (input, preview, allowColor = false) {
+function update_preview (input, preview, allowColor = false, previewParams = {}) {
   const currentText = input.val().trim();
 
   // The input is empty, reset everything
@@ -70,7 +72,7 @@ function update_preview (input, preview, allowColor = false) {
       type: "post",
       url: "/dtext_preview.json",
       dataType: "json",
-      data: { body: currentText, allow_color: allowColor },
+      data: { ...previewParams, body: currentText, allow_color: allowColor },
       success: (response) => {
 
         // The loading was cancelled, since the user toggled back

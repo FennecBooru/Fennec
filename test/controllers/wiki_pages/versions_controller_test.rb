@@ -62,6 +62,15 @@ module WikiPages
           assert_response(:success)
         end
 
+        should("show includes as links") do
+          create(:wiki_page, title: "size_chart", body: "Chart content")
+          @wiki_page.update_with(@user, body: "[include=size_chart]")
+          get(wiki_page_version_path(@wiki_page.versions.last))
+
+          assert_select("#wiki-page-body .dtext-include-link")
+          assert_select("#wiki-page-body", text: /Chart content/, count: 0)
+        end
+
         context("access control") do
           asserts do
             access.gte(User::Levels::ANONYMOUS).get { wiki_page_version_path(@wiki_page.versions.first) }

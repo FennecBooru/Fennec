@@ -239,6 +239,13 @@ class WikiPage < ApplicationRecord
     title.downcase.tr(" ", "_")
   end
 
+  INCLUDE_LINE = /^[ \t]*\[include=[^\]\n]*\][ \t]*(?:\n|\z)/i
+
+  # for places that show the body as text, like embed descriptions
+  def self.strip_includes(text)
+    text.to_s.gsub(INCLUDE_LINE, "")
+  end
+
   def self.normalize_other_name(name)
     name.unicode_normalize(:nfkc).gsub(/[[:space:]]+/, " ").strip.tr(" ", "_")
   end

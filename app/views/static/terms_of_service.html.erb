@@ -1,5 +1,5 @@
 <div class="dtext-container">
-<%= format_text(@page.body, allow_color: true) %>
+<%= format_wiki_text(@page.body, title: @page.title) %>
 </div>
 
 <%= render(partial: "static/wiki_edit_link", locals: { wiki: @page }) %>

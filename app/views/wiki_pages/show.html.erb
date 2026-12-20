@@ -1,5 +1,5 @@
 <% wiki_content = @wiki_redirect.presence || @wiki_page %>
-<% contents = WikiTableOfContents.new(format_text(wiki_content.body, allow_color: true, max_thumbs: 75)) %>
+<% contents = WikiTableOfContents.new(format_wiki_text(wiki_content.body, title: wiki_content.title)) %>
 <%= render("sidebar", contents: contents) %>
 
 <section id="content">
@@ -38,7 +38,7 @@
     <%= wiki_page_post_previews(wiki_content) %>
 </section>
 
-<% render(partial: "static/embed", locals: { record: wiki_content, name: wiki_content.pretty_title, description: wiki_content.body, post: nil }) %>
+<% render(partial: "static/embed", locals: { record: wiki_content, name: wiki_content.pretty_title, description: WikiPage.strip_includes(wiki_content.body), post: nil }) %>
 
 <% content_for(:page_title) do %>
   Wiki - <%= wiki_content.pretty_title %>

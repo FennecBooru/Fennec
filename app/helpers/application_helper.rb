@@ -38,12 +38,17 @@ module ApplicationHelper
   end
 
   def dtext_ragel(text, **)
+    raw(parse_dtext(text, **)[0]) # rubocop:disable Rails/OutputSafety
+  end
+
+  # [html, post_ids], with the thumbnails added to the deferred posts
+  def parse_dtext(text, **)
     parsed = DTextHelper.parse(text, **)
-    return raw("") if parsed.nil? # rubocop:disable Rails/OutputSafety
+    return ["", []] if parsed.nil?
     deferred_post_ids.merge(parsed[:post_ids]) if parsed[:post_ids].present?
-    raw(parsed[:dtext]) # rubocop:disable Rails/OutputSafety
+    [parsed[:dtext], parsed[:post_ids] || []]
   rescue DText::Error
-    raw("") # rubocop:disable Rails/OutputSafety
+    ["", []]
   end
 
   def bulk_dtext_ragel(texts, **)
