@@ -5,7 +5,7 @@ module Sources
     class Base
       attr_reader(:url, :gallery_url, :submission_url, :direct_url, :additional_urls, :parsed_url)
 
-      SECURE_DOMAINS = %w[weasyl.com e-hentai.org hentai-foundry.com paheal.net imgur.com].freeze
+      SECURE_DOMAINS = %w[weasyl.com e-hentai.org hentai-foundry.com paheal.net].freeze
 
       def initialize(url)
         @url = url

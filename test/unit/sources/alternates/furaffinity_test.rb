@@ -55,6 +55,14 @@ module Sources
           "https://furaffinity.net/view/27836238",
         )
       end
+
+      context("An FA SFW link") do
+        alternate_should_work(
+          "https://sfw.furaffinity.net/view/61758609",
+          Sources::Alternates::Furaffinity,
+          "https://furaffinity.net/view/61758609",
+        )
+      end
     end
   end
 end

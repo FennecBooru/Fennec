@@ -23,6 +23,8 @@ module Sources
       def original_url
         id = id_from_submission
         return submission_url_from_id(id) if id
+        id = id_from_profile
+        return "https://www.pixiv.net/users/#{id}" if id
         @url
       end
 
@@ -48,6 +50,22 @@ module Sources
         # https://www.pixiv.net/artworks/80169645
         elsif (match = parsed_url.path.match(%r{\A/(?:i|(?:en/)?artworks)/(?<illust_id>\d+)\z}i))
           id = match[:illust_id].to_i
+          return id if id > 0
+        end
+
+        nil
+      end
+
+      def id_from_profile
+        return nil unless parsed_url&.host == "www.pixiv.net"
+
+        # https://www.pixiv.net/member.php?id=923628
+        # https://www.pixiv.net/en/users/107143906
+        if parsed_url.path == "/member.php" && parsed_url.query_values.present? && parsed_url.query_values["id"].present?
+          id = parsed_url.query_values["id"].to_i
+          return id if id > 0
+        elsif (match = parsed_url.path.match(%r{\A/(?:en/)?users/(?<user_id>\d+)/?\z}i))
+          id = match[:user_id].to_i
           return id if id > 0
         end
 

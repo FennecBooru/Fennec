@@ -196,6 +196,22 @@ module Sources
           assert_nil(@pixiv.submission_url)
         end
       end
+
+      context("An /en/users/ URL") do
+        alternate_should_work(
+          "https://www.pixiv.net/en/users/107143906",
+          Sources::Alternates::Pixiv,
+          "https://www.pixiv.net/users/107143906",
+        )
+      end
+
+      context("A member.php URL") do
+        alternate_should_work(
+          "https://www.pixiv.net/member.php?id=923628",
+          Sources::Alternates::Pixiv,
+          "https://www.pixiv.net/users/923628",
+        )
+      end
     end
   end
 end

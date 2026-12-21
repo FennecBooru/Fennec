@@ -15,14 +15,6 @@ module Sources
           "http://oremuhax.x0.com/yoro1603.jpg",
         )
       end
-
-      context("A source from imgur") do
-        alternate_should_work(
-          "http://imgur.com/gallery/qFKojyz",
-          Sources::Alternates::Null,
-          "https://imgur.com/gallery/qFKojyz",
-        )
-      end
     end
   end
 end

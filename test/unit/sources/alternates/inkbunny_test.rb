@@ -39,6 +39,30 @@ module Sources
           "https://inkbunny.net/s/237847384-p3",
         )
       end
+
+      context("An Inkbunny submissionview.php source") do
+        alternate_should_work(
+          "https://inkbunny.net/submissionview.php?id=2582678",
+          Sources::Alternates::Inkbunny,
+          "https://inkbunny.net/s/2582678",
+        )
+      end
+
+      context("An Inkbunny submissionview.php source with a page") do
+        alternate_should_work(
+          "https://inkbunny.net/submissionview.php?id=2582678&page=2",
+          Sources::Alternates::Inkbunny,
+          "https://inkbunny.net/s/2582678-p2",
+        )
+      end
+
+      context("An Inkbunny submissionview.php source on the first page") do
+        alternate_should_work(
+          "https://inkbunny.net/submissionview.php?id=2582678&page=1",
+          Sources::Alternates::Inkbunny,
+          "https://inkbunny.net/s/2582678",
+        )
+      end
     end
   end
 end
