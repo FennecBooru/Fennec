@@ -331,7 +331,7 @@ class Post < ApplicationRecord
       if image_height > 720 && has_720p?
         return file_url_720p_mp4(user)
       end
-      variant_url("original", "mp4")
+      variant_url("original", user, "mp4")
     end
 
     def open_graph_image_url(user)
