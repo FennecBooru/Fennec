@@ -94,6 +94,28 @@ module Sources
         end
       end
 
+      context("A pximg.net image URL with a hashed filename") do
+        setup do
+          @pixiv = Sources::Alternates::Pixiv.new("https://i.pximg.net/img-original/img/2026/11/21/19/46/52/152322172-bb173302fa04d2b37ee449254844602d_p0.png")
+          @pixiv.parse
+        end
+
+        should("add submission URL") do
+          assert_equal("https://www.pixiv.net/artworks/152322172", @pixiv.submission_url)
+        end
+      end
+
+      context("A pximg.net master image URL with a hashed filename") do
+        setup do
+          @pixiv = Sources::Alternates::Pixiv.new("https://i.pximg.net/img-master/img/2012/02/04/00/07/06/24810450-306f8e2c568e491a81af9a881eb999cf_p0_master1200.jpg")
+          @pixiv.parse
+        end
+
+        should("add submission URL") do
+          assert_equal("https://www.pixiv.net/artworks/24810450", @pixiv.submission_url)
+        end
+      end
+
       context("A new pximg.net master image URL") do
         setup do
           @pixiv = Sources::Alternates::Pixiv.new("https://i.pximg.net/img-master/img/2014/10/03/18/10/20/46324488_p0_master1200.jpg")

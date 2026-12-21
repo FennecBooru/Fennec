@@ -56,6 +56,30 @@ module Sources
         )
       end
 
+      context("A www.twitter.com to x.com conversion") do
+        alternate_should_work(
+          "https://www.twitter.com/FalseKnees",
+          Sources::Alternates::Twitter,
+          "https://x.com/FalseKnees",
+        )
+      end
+
+      context("A www.x.com to x.com conversion") do
+        alternate_should_work(
+          "https://www.x.com/FalseKnees/status/1555698764622737408",
+          Sources::Alternates::Twitter,
+          "https://x.com/FalseKnees/status/1555698764622737408",
+        )
+      end
+
+      context("A twitfix link with www.") do
+        alternate_should_work(
+          "https://www.fxtwitter.com/FalseKnees/status/1555698764622737408",
+          Sources::Alternates::Twitter,
+          "https://x.com/FalseKnees/status/1555698764622737408",
+        )
+      end
+
       context("A mobile.twitter.com to x.com conversion") do
         alternate_should_work(
           "https://mobile.twitter.com/FalseKnees/status/1555698764622737408",
