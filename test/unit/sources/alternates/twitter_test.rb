@@ -80,6 +80,46 @@ module Sources
         )
       end
 
+      context("An x.com link with the a tracking param") do
+        alternate_should_work(
+          "https://x.com/Idolomantises/status/1554175127855673344?a=1bO9MXNv_b73dBccgzg",
+          Sources::Alternates::Twitter,
+          "https://x.com/Idolomantises/status/1554175127855673344",
+        )
+      end
+
+      context("An x.com link with the #m anchor") do
+        alternate_should_work(
+          "https://x.com/FalseKnees/status/1555698764622737408#m",
+          Sources::Alternates::Twitter,
+          "https://x.com/FalseKnees/status/1555698764622737408",
+        )
+      end
+
+      context("A nitter link with the #m anchor") do
+        alternate_should_work(
+          "https://xcancel.com/FalseKnees/status/1555698764622737408#m",
+          Sources::Alternates::Twitter,
+          "https://x.com/FalseKnees/status/1555698764622737408",
+        )
+      end
+
+      context("An x.com link with tracking and the #m anchor") do
+        alternate_should_work(
+          "https://x.com/FalseKnees/status/1555698764622737408?s=20#m",
+          Sources::Alternates::Twitter,
+          "https://x.com/FalseKnees/status/1555698764622737408",
+        )
+      end
+
+      context("An x.com link with another anchor") do
+        alternate_should_work(
+          "https://x.com/FalseKnees/status/1555698764622737408#foo",
+          Sources::Alternates::Twitter,
+          "https://x.com/FalseKnees/status/1555698764622737408#foo",
+        )
+      end
+
       context("A twitter.com profile link with tracking") do
         alternate_should_work(
           "https://twitter.com/Idolomantises?s=09",
