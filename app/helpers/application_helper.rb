@@ -309,4 +309,45 @@ module ApplicationHelper
   def page?(controller, action = "")
     params[:controller].downcase.to_s == controller.downcase.to_s && (action.blank? || params[:action].downcase.to_s == action.downcase.to_s)
   end
+
+  def ld_json_data
+    root_id = root_url(anchor: "root")
+    page_url = url_for(only_path: false)
+    root = {
+      "@type"       => "WebSite",
+      "@id"         => root_id,
+      "url"         => root_url,
+      "name"        => AdminConfig.instance.app_name,
+      "description" => AdminConfig.instance.app_description,
+      "logo"        => {
+        "@type" => "ImageObject",
+        "url"   => URI.join(Fennec.config.hostname, site_logo_url).to_s,
+      },
+    }
+    page = {
+      "@type"       => "WebPage",
+      "@id"         => "#{page_url}#page",
+      "url"         => page_url,
+      "name"        => content_for_text(:page_title),
+      "description" => get_description,
+      "isPartOf"    => { "@id" => root_id },
+    }.merge(ld_json_page_data).compact
+    ld_json_script(root, page)
+  end
+
+  # extra fields for the page node, set from views
+  def ld_json_page(attributes)
+    ld_json_page_data.merge!(attributes)
+    nil
+  end
+
+  def ld_json_page_data
+    @ld_json_page_data ||= {}
+  end
+
+  def ld_json_script(*attributes)
+    # to_json escapes <, > and &, so this can't break out of the script tag
+    json = { "@context" => "https://schema.org", "@graph" => attributes }.to_json
+    tag.script(json.html_safe, type: "application/ld+json") # rubocop:disable Rails/OutputSafety
+  end
 end

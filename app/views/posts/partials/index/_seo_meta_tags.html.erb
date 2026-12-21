@@ -11,11 +11,7 @@
 
 <%= tag.meta(name: "canonical", content: posts_url(tags: params[:tags], host: Fennec.config.hostname, protocol: "https")) %>
 
-<% AdminConfig.instance.app_description.tap do |desc| %>
-  <%= tag.meta(name: "description", content: desc) %>
-  <%= tag.meta(name: "og:description", content: desc) %>
-  <%= tag.meta(name: "twitter:description", content: desc) %>
-<% end %>
+<% content_for(:page_description, AdminConfig.instance.app_description) %>
 
 <%= tag.meta(name: "og:type", content: "website") %>
 <%= tag.meta(name: "og:site", content: AdminConfig.instance.app_name) %>

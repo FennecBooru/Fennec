@@ -35,6 +35,8 @@
 
 <% render(partial: "static/embed", locals: { record: @pool, name: @pool.pretty_name, description: @pool.description, post: @pool.cover_post }) %>
 
+<% ld_json_page("@type" => "CollectionPage") %>
+
 <% content_for(:page_title) do %>
   Pool - <%= @pool.pretty_name %>
 <% end %>

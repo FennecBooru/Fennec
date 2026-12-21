@@ -19,6 +19,8 @@
 
 <% render(partial: "static/embed", locals: { record: @user, name: @user.pretty_name, description: @user.title.presence || @user.level_string, post: @user.avatar }) %>
 
+<% ld_json_page("@type" => "ProfilePage", "dateCreated" => @user.created_at.iso8601, "mainEntity" => user_ld_json(@user)) %>
+
 <%= render("secondary_links") %>
 
 <% content_for(:page_title) do %>

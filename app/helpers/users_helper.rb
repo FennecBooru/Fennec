@@ -102,4 +102,19 @@ module UsersHelper
     options = user_levels_for_select(min_level).to_a
     select(object, field, options)
   end
+
+  def user_ld_json(user, viewer = CurrentUser.user)
+    {
+      "@type"                     => "Person",
+      "name"                      => user.pretty_name,
+      "identifier"                => user.id.to_s,
+      "url"                       => user_url(user),
+      "image"                     => (user.avatar.open_graph_image_url(viewer) if user.avatar&.visible?(viewer)),
+      "agentInteractionStatistic" => {
+        "@type"                => "InteractionCounter",
+        "interactionType"      => "https://schema.org/WriteAction",
+        "userInteractionCount" => user.post_upload_count,
+      },
+    }.compact
+  end
 end

@@ -1,4 +1,8 @@
 <title><%= get_title %></title>
+<% if (description = get_description) %>
+  <%= tag.meta(name: "description", content: description) %>
+  <%= tag.meta(property: "og:description", content: description) %>
+<% end %>
 <link rel="shortcut icon" href="<%= site_asset_url("favicon.ico") %>" type="image/x-icon">
 <link rel="apple-touch-icon" sizes="180x180" href="<%= site_asset_url("apple-icon.png") %>">
 <link rel="icon" type="image/png" sizes="32x32" href="<%= site_asset_url("favicon-32x32.png") %>">
@@ -47,28 +51,7 @@
 <%= stylesheet_pack_tag("application", nonce: true) %>
 <%= stylesheet_link_tag(styles_tag_categories_path(format: :css, v: TagCategory.version), nonce: true) %>
 <%= javascript_pack_tag("application", nonce: true, defer: false) %>
-
-<script type="application/ld+json">
-{
-  "@context": "http://schema.org",
-  "@type": "WebSite",
-  "url" : "<%= root_url %>",
-  "potentialAction": [{
-    "@type": "SearchAction",
-    "target": "<%= posts_url %>?tags={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "http://schema.org",
-  "@type": "WebSite",
-  "name": "<%= AdminConfig.instance.app_name %>",
-  "alternateName": "<%= AdminConfig.instance.app_description %>",
-  "url" : "<%= root_url %>"
-}
-</script>
+<%= ld_json_data %>
 
 
 <%= raw(Fennec.config.custom_html_header_content) # rubocop:disable Rails/OutputSafety

@@ -284,4 +284,30 @@ module PostsHelper
       tag.span(class: "post-favorite-#{post.id} score-neutral#{' is-favorited' if post.is_favorited?(user)}")
     end
   end
+
+  def post_ld_json(post, name, user = CurrentUser.user)
+    excluded = TagCategory.get("artist")&.format_exclusion || []
+    {
+      "@type"                => post.is_video? ? "VideoObject" : "ImageObject",
+      "name"                 => name,
+      "contentUrl"           => post.file_url(user),
+      "thumbnailUrl"         => post.open_graph_image_url(user),
+      "encodingFormat"       => Mime::Type.lookup_by_extension(post.file_ext)&.to_s,
+      "width"                => post.image_width,
+      "height"               => post.image_height,
+      "duration"             => (ActiveSupport::Duration.build(post.duration.round).iso8601 if post.duration.present?),
+      "uploadDate"           => post.created_at.iso8601,
+      "keywords"             => post.tag_array.join(", "),
+      "isFamilyFriendly"     => post.rating == "s",
+      "creator"              => (post.artist_tag_array - excluded).map { |artist| { "@type" => "Person", "name" => artist, "url" => show_or_new_artists_url(name: artist) } }.presence,
+      "isBasedOn"            => post.source_array.grep(%r{\Ahttps?://}i).presence,
+      "interactionStatistic" => {
+        "BookmarkAction"                                => post.fav_count,
+        "LikeAction"                                    => post.up_score,
+        "DislikeAction"                                 => post.down_score.abs,
+        (post.is_video? ? "WatchAction" : "ViewAction") => post.total_views,
+        "CommentAction"                                 => post.public_comment_count,
+      }.filter_map { |type, count| { "@type" => "InteractionCounter", "interactionType" => "https://schema.org/#{type}", "userInteractionCount" => count } unless count.nil? },
+    }.compact
+  end
 end

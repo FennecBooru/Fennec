@@ -62,9 +62,10 @@
   <%= render_slot(:home) %>
 </div>
 
+<% content_for(:page_description, AdminConfig.instance.app_description) %>
+
 <% content_for(:html_header) do %>
   <meta name="enable-autocomplete" content="<%= CurrentUser.user.enable_autocomplete %>">
-  <%= tag.meta(name: "description", content: AdminConfig.instance.app_description) %>
   <%= tag.meta(property: "og:site", content: AdminConfig.instance.app_name) %>
   <%= tag.meta(property: "og:title", content: AdminConfig.instance.app_name) %>
   <%= tag.meta(property: "og:url", content: root_url(host: Fennec.config.hostname, protocol: "https")) %>
@@ -78,6 +79,5 @@
   <%# Twitter properties %>
   <meta name="twitter:card" content="summary">
   <%= tag.meta(name: "twitter:title", content: AdminConfig.instance.app_name) %>
-  <%= tag.meta(name: "twitter:description", content: AdminConfig.instance.app_description) %>
   <%= tag.meta(property: "twitter:image", content: URI.join(Fennec.config.hostname, site_logo_url).to_s) %>
 <% end %>
