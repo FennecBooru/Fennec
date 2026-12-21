@@ -87,11 +87,19 @@ module OpenApi
 
     def value_schemas
       {
-        NumericSearch: { type: "string", description: "A number (`5`), a list (`1,2,3`), or a range (`>5`, `>=5`, `<5`, `<=5`, `1..5`).", examples: %w[5 1,2,3 >=5 1..5] },
-        DateSearch:    { type: "string", description: "A date (`2026-01-31`), an age (`3_days_ago`), or a range of either (`>2026-01-31`, `2026-01-01..2026-01-31`).", examples: %w[2026-01-31 >3_days_ago 2026-01-01..2026-01-31] },
-        DTextResponse: Fields.new(self) do
+        NumericSearch:     { type: "string", description: "A number (`5`), a list (`1,2,3`), or a range (`>5`, `>=5`, `<5`, `<=5`, `1..5`).", examples: %w[5 1,2,3 >=5 1..5] },
+        DateSearch:        { type: "string", description: "A date (`2026-01-31`), an age (`3_days_ago`), or a range of either (`>2026-01-31`, `2026-01-01..2026-01-31`).", examples: %w[2026-01-31 >3_days_ago 2026-01-01..2026-01-31] },
+        DTextResponse:     Fields.new(self) do
           field(:html, :string)
           field(:posts, :object, "The posts in the html, by their ID.")
+        end.to_h,
+        BlacklistResponse: Fields.new(self) do
+          field(:blacklisted_tags, :string)
+          field(:filters, [:object], "The blacklist's lines, without comments. Matches are their indexes.") do
+            field(:text, :string)
+            field(:key, :string, "Identifies the line in the blacklist_disabled cookie.")
+          end
+          field(:matches, :object, "The indexes of the filters each post matches, by the post's ID.", additionalProperties: { type: "array", items: { type: "integer" } })
         end.to_h,
       }
     end

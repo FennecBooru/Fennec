@@ -106,6 +106,7 @@ Rails.application.routes.draw do
     end
   end
   namespace(:users) do
+    resource(:blacklist, only: %i[show update])
     resource(:count_fixes, only: %i[new create])
     resource(:email_notification, only: %i[show destroy])
     resource(:password_reset, only: %i[new create edit update])

@@ -17,6 +17,33 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
         assert_response(:success)
       end
 
+      context("with a blacklist") do
+        should("hide matching posts without loading their images") do
+          @user.update!(blacklisted_tags: "aaaa")
+          with_sql_search { get_auth(posts_path, @user) }
+
+          assert_response(:success)
+          assert_select("#post_#{@post.id}.blacklisted[data-blacklist='0']")
+          assert_select("#post_#{@post.id} img[src^='data:'][data-src]")
+        end
+
+        should("leave posts visible when their filters are disabled") do
+          @user.update!(blacklisted_tags: "aaaa")
+          cookies[PostBlacklist::DISABLED_COOKIE] = PostBlacklist.new("aaaa", @user).lines.first.key
+          with_sql_search { get_auth(posts_path, @user) }
+
+          assert_select("#post_#{@post.id}.filter-matches[data-blacklist='0']")
+          assert_select("#post_#{@post.id}.blacklisted", count: 0)
+        end
+
+        should("use the anonymous blacklist cookie") do
+          cookies[PostBlacklist::ANONYMOUS_COOKIE] = "aaaa"
+          with_sql_search { get(posts_path) }
+
+          assert_select("#post_#{@post.id}.blacklisted")
+        end
+      end
+
       context("with a search") do
         should("render") do
           get(posts_path, params: { tags: "aaaa" })

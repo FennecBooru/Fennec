@@ -1,34 +1,23 @@
-import Filter from "./models/Filter";
-import PostCache from "./models/PostCache";
+import Cookie from "./cookie";
 import Utility from "./utility";
 import LStorage from "./utility/storage";
 
+// Matching is done on the server, thumbnails list the indexes of the filters they match
+// in data-blacklist. This handles the toggles, and asks the server again when the blacklist changes.
 let Blacklist = {};
 
 Blacklist.isAnonymous = false;
-Blacklist.filters = {};
 
+/** @type {{text: string, key: string, enabled: boolean, matchIDs: Set<number>}[]} */
+Blacklist.filters = [];
+
+/** @type {Object<number, JQuery<HTMLElement>[]>} All blacklistable posts on the page */
+Blacklist.elements = {};
 Blacklist.hiddenPosts = new Set();
-Blacklist.matchedPosts = new Set();
 
 Blacklist.ui = [];
 
-/** Import the anonymous blacklist from the LocalStorage */
-Blacklist.init_anonymous_blacklist = function () {
-  let metaTag = $("meta[name=blacklisted-tags]");
-  if (metaTag.length == 0)
-    metaTag = $("<meta>")
-      .attr({
-        name: "blacklisted-tags",
-        content: "[]",
-      })
-      .appendTo("head");
-
-  if ($("body").data("user-is-anonymous")) {
-    Blacklist.isAnonymous = true;
-    metaTag.attr("content", LStorage.Blacklist.AnonymousBlacklist);
-  }
-};
+const DISABLED_COOKIE = "blacklist_disabled";
 
 /** Set up the modal dialogue with the blacklist editor */
 Blacklist.init_blacklist_editor = function () {
@@ -44,31 +33,11 @@ Blacklist.init_blacklist_editor = function () {
     $("#blacklist-edit-dialog").dialog("close");
   });
 
-  $("#blacklist-save").on("click", function () {
-    const blacklist_content = $("#blacklist-edit").val();
-    const blacklist_json = JSON.stringify(blacklist_content.split(/\n\r?/));
-    if (Blacklist.isAnonymous) {
-      LStorage.Blacklist.AnonymousBlacklist = blacklist_json;
-    } else {
-      $.ajax("/users/update.json", {
-        method: "POST",
-        data: {
-          "user[blacklisted_tags]": blacklist_content,
-        },
-      }).done(function () {
-        Utility.notice("Blacklist updated");
-      }).fail(function () {
-        Utility.error("Failed to update blacklist");
-      });
+  $("#blacklist-save").on("click", async function () {
+    if (await Blacklist.save($("#blacklist-edit").val())) {
+      Utility.notice("Blacklist updated");
+      $("#blacklist-edit-dialog").dialog("close");
     }
-
-    $("#blacklist-edit-dialog").dialog("close");
-    $("meta[name=blacklisted-tags]").attr("content", blacklist_json);
-
-    // Start from scratch
-    Blacklist.regenerate_filters();
-    Blacklist.add_posts(PostCache.sample());
-    Blacklist.update_visibility();
   });
 
   $("#blacklist-edit-link").on("click", function (event) {
@@ -87,60 +56,106 @@ Blacklist.init_reveal_on_click = function () {
   });
 };
 
-/** Import the blacklist from the meta tag */
-Blacklist.regenerate_filters = function () {
-  Blacklist.filters = {};
-
-  // Attempt to create filters from text
-  let blacklistText;
+/** Load the filters from the meta tag, and their state from the cookie */
+Blacklist.load_filters = function () {
+  let entries;
   try {
-    blacklistText = JSON.parse(Utility.meta("blacklisted-tags") || "[]");
+    entries = JSON.parse(Utility.meta("blacklist-filters") || "[]");
   } catch (error) {
     console.error(error);
-    blacklistText = [];
+    entries = [];
   }
 
-  for (let entry of blacklistText) {
-    const line = Filter.create(entry);
-    if (line) Blacklist.filters[line.text] = line;
-  }
+  // either the disabled keys, or with a leading ! the only enabled ones
+  const state = Cookie.get(DISABLED_COOKIE);
+  const inverted = state.startsWith("!");
+  const keys = new Set(state.replace(/^!/, "").split(".").filter((key) => key));
 
-  // Clear any FilterState entries that don't have a matching filter
-  const keys = Object.keys(Blacklist.filters);
-  for (const filterState of LStorage.Blacklist.FilterState) {
-    if (keys.includes(filterState)) continue;
-    LStorage.Blacklist.FilterState.delete(filterState);
-  }
+  Blacklist.filters = entries.map(({text, key}) => ({
+    text: text,
+    key: key,
+    enabled: keys.has(key) === inverted,
+    matchIDs: new Set(),
+  }));
 };
 
-/** Hides all comments created by blacklisted users */
-Blacklist.init_comment_blacklist = function () {
-  if (Utility.meta("blacklist-users") !== "true") return;
-
-  // This is extraordinarily silly
-  // We need a proper user ignoring system
-  for (const filter of Object.values(Blacklist.filters)) {
-
-    // Only the first token is accepted
-    // If the user is trying something wackier, that's their fault
-    if (!filter.tokens.length) continue;
-    const token = filter.tokens[0];
-
-    switch (token.type) {
-      case "uploader": {
-        if (token.uploaderID !== undefined) {
-          $(`article[data-uploader-id="${token.uploaderID}"]`).hide();
-          break;
-        }
-        $(`article[data-uploader="${token.value}"]`).hide();
-        break;
-      }
-      case "uploaderid": {
-        $(`article[data-uploader-id="${token.value}"]`).hide();
-        break;
-      }
-    }
+/**
+ * Save a new blacklist, and update the posts on the page with what they match now
+ * @param {string} text Blacklist contents
+ * @returns {Promise<boolean>} Whether it was saved
+ */
+Blacklist.save = async function (text) {
+  let data;
+  try {
+    data = await $.ajax("/users/blacklist.json", {
+      method: "PUT",
+      data: {
+        blacklisted_tags: text,
+        post_ids: Object.keys(Blacklist.elements).join(","),
+      },
+    });
+  } catch (xhr) {
+    Utility.error(xhr.responseJSON?.message || "Failed to update blacklist");
+    return false;
   }
+
+  Blacklist.apply(data);
+  return true;
+};
+
+/**
+ * Replace the filters and matches with the ones from the server
+ * @param {{blacklisted_tags: string, filters: {text: string, key: string}[], matches: Object<number, number[]>}} data
+ */
+Blacklist.apply = function (data) {
+  $("meta[name=blacklisted-tags]").attr("content", JSON.stringify(data.blacklisted_tags.split(/(?:\r|\n)+/)));
+  $("meta[name=blacklist-filters]").attr("content", JSON.stringify(data.filters));
+
+  // keep the state of filters that are still there, new ones start enabled
+  const previous = new Map(Blacklist.filters.map((filter) => [filter.key, filter.enabled]));
+  Blacklist.filters = data.filters.map(({text, key}) => ({
+    text: text,
+    key: key,
+    enabled: previous.get(key) ?? true,
+    matchIDs: new Set(),
+  }));
+  Blacklist.save_state();
+
+  for (const [id, $elements] of Object.entries(Blacklist.elements)) {
+    const indexes = (data.matches[id] || []).join(" ");
+    for (const $element of $elements) $element[0].dataset.blacklist = indexes;
+  }
+  Blacklist.update_matches();
+  Blacklist.update_visibility();
+};
+
+/** Save the filter state to the cookie, so the server renders the posts the same way */
+Blacklist.save_state = function () {
+  const enabled = [], disabled = [];
+  for (const filter of Blacklist.filters)
+    (filter.enabled ? enabled : disabled).push(filter.key);
+
+  if (!disabled.length) Cookie.remove(DISABLED_COOKIE);
+  else if (enabled.length < disabled.length) Cookie.put(DISABLED_COOKIE, "!" + enabled.join("."));
+  else Cookie.put(DISABLED_COOKIE, disabled.join("."));
+};
+
+/**
+ * @param {number} index Filter index
+ * @param {boolean} value New state
+ */
+Blacklist.set_enabled = function (index, value) {
+  Blacklist.filters[index].enabled = value;
+  Blacklist.save_state();
+  Blacklist.update_visibility();
+};
+
+/**
+ * @param {string} indexes Space separated filter indexes, from data-blacklist
+ * @returns {boolean} Whether any of the filters are enabled
+ */
+Blacklist.is_hidden = function (indexes) {
+  return (indexes || "").split(" ").some((index) => index && Blacklist.filters[index]?.enabled);
 };
 
 /** Build the sidebar and inline blacklist toggles */
@@ -153,79 +168,82 @@ Blacklist.init_blacklist_toggles = function () {
 };
 
 /**
- * Register posts in the system, and calculate which filters apply to them
+ * Register posts, along with the filters they matched on the server
  * @param {JQuery<HTMLElement> | JQuery<HTMLElement>[]} $posts Posts to register
  */
 Blacklist.add_posts = function ($posts) {
-  PostCache.register($posts);
-
-  for (const filter of Object.values(Blacklist.filters))
-    filter.update($posts);
+  for (let $post of $posts) {
+    $post = $($post);
+    const id = parseInt($post[0].dataset.id);
+    if (!id) continue;
+    if (!Blacklist.elements[id]) Blacklist.elements[id] = [];
+    Blacklist.elements[id].push($post);
+  }
+  Blacklist.update_matches();
 };
 
-/**
- * Recalculate hidden posts based on the current filters.
- * Also applies or removed `blacklist` class wherever necessary.
- */
-Blacklist.update_visibility = function () {
-  const oldPosts = this.hiddenPosts;
-  let newPosts = [];
+/** Rebuild the filters' matches from the posts' data-blacklist */
+Blacklist.update_matches = function () {
+  for (const filter of Blacklist.filters) filter.matchIDs.clear();
 
-  // Tally up the new blacklisted posts
-  for (const filter of Object.values(Blacklist.filters)) {
+  for (const [id, $elements] of Object.entries(Blacklist.elements)) {
+    for (const $element of $elements) {
+      const indexes = ($element[0].dataset.blacklist || "").split(" ").filter((index) => index);
+      $element.toggleClass("filter-matches", indexes.length > 0);
+      for (const index of indexes)
+        Blacklist.filters[index]?.matchIDs.add(parseInt(id));
+    }
+  }
+};
+
+/** Recalculate hidden posts based on the current filters, and update the thumbnails to match */
+Blacklist.update_visibility = function () {
+  Blacklist.hiddenPosts = new Set();
+  for (const filter of Blacklist.filters) {
     if (!filter.enabled) continue;
-    newPosts = newPosts.concat(Array.from(filter.matchIDs));
+    for (const id of filter.matchIDs) Blacklist.hiddenPosts.add(id);
   }
 
-  // Calculate diffs with sets so we don't rescan the full list for every post.
-  this.hiddenPosts = new Set(newPosts.filter((n) => n));
-  const added = [...this.hiddenPosts].filter((n) => !oldPosts.has(n));
-  const removed = [...oldPosts].filter((n) => !this.hiddenPosts.has(n));
-
-  // Update the UI
   for (const ui of Blacklist.ui) ui.rebuildFilters();
 
-  // Apply / remove classes using the cached thumbnail elements in PostCache.
-  for (const postID of added)
-    PostCache.apply(postID, ($element) => {
-      $element.addClass("blacklisted").trigger("blk:hide");
-    });
-  for (const postID of removed)
-    PostCache.apply(postID, ($element) => {
-      $element.removeClass("blacklisted").trigger("blk:show");
-    });
+  for (const [id, $elements] of Object.entries(Blacklist.elements)) {
+    const hidden = Blacklist.hiddenPosts.has(parseInt(id));
+    for (const $element of $elements) {
+      if ($element.hasClass("blacklisted") === hidden) continue;
+      if (hidden) {
+        $element.addClass("blacklisted").trigger("blk:hide");
+      } else {
+        load_images($element);
+        $element.removeClass("blacklisted").trigger("blk:show");
+      }
+    }
+  }
 };
 
 /**
- * Adds a `filter-matches` class to any thumbnails that match any of the filters,
- * including disabled ones. Only needs to run after new posts get added to the page.
+ * Blacklisted thumbnails are rendered without their image urls
+ * @param {JQuery<HTMLElement>} $element Thumbnail
  */
-Blacklist.update_styles = function () {
-  let allPosts = [];
-  for (const filter of Object.values(Blacklist.filters))
-    allPosts = allPosts.concat(Array.from(filter.matchIDs));
-  Blacklist.matchedPosts = new Set(allPosts);
-
-  $(".filter-matches").removeClass("filter-matches");
-  for (const postID of Blacklist.matchedPosts)
-    PostCache.apply(postID, ($element) => {
-      $element.addClass("filter-matches");
-    });
-};
+function load_images ($element) {
+  $element.find("source[data-srcset]").each((_index, source) => {
+    source.srcset = source.dataset.srcset;
+    delete source.dataset.srcset;
+  });
+  $element.find("img[data-src]").each((_index, img) => {
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+  });
+}
 
 $(() => {
-  Blacklist.init_anonymous_blacklist();
+  Blacklist.isAnonymous = !!$("body").data("user-is-anonymous");
   Blacklist.init_blacklist_editor();
   Blacklist.init_reveal_on_click();
 
-  Blacklist.regenerate_filters();
-  Blacklist.add_posts($(".blacklistable"));
-  Blacklist.update_styles();
-  Blacklist.update_visibility();
-  $("#blacklisted-hider").remove();
-
-  Blacklist.init_comment_blacklist();
+  Blacklist.load_filters();
+  Blacklist.add_posts($("[data-blacklist]"));
   Blacklist.init_blacklist_toggles();
+  Blacklist.update_visibility();
 
   // Pause videos when blacklisting
   // This seems extraordinarily uncommon, so it's here
@@ -270,20 +288,9 @@ class BlacklistUI {
       .find(".blacklist-toggle-all")
       .text("Disable All Filters")
       .on("click", () => {
-        if (this.$toggle.attr("is-enabling") == "true") {
-          for (const filter of Object.values(Blacklist.filters))
-            filter._enabled = true;
-          LStorage.Blacklist.FilterState.clear();
-        } else {
-          const filterList = new Set();
-          for (const filter of Object.values(Blacklist.filters)) {
-            filter._enabled = false;
-            filterList.add(filter.text);
-          }
-          LStorage.Blacklist.FilterState = filterList;
-        }
-
-        for (const element of Blacklist.ui) element.rebuildFilters();
+        const enabling = this.$toggle.attr("is-enabling") == "true";
+        for (const filter of Blacklist.filters) filter.enabled = enabling;
+        Blacklist.save_state();
         Blacklist.update_visibility();
       });
 
@@ -302,12 +309,11 @@ class BlacklistUI {
 
     let activeFilters = 0,
       inactiveFilters = 0;
-    for (const [name, filter] of Object.entries(Blacklist.filters)) {
-      if (filter.matchIDs.size === 0) continue;
+    Blacklist.filters.forEach((filter, index) => {
+      if (filter.matchIDs.size === 0) return;
 
       // Special case for the posts/show page sidebar
-      if (this.hasPost && !filter.matchIDs.has(this.post))
-        continue;
+      if (this.hasPost && !filter.matchIDs.has(this.post)) return;
 
       activeFilters++;
       if (!filter.enabled) inactiveFilters++;
@@ -315,14 +321,13 @@ class BlacklistUI {
       const entry = $("<li>")
         .attr("enabled", filter.enabled)
         .on("click", () => {
-          // Actual toggling done elsewhere
-          filter.enabled = !filter.enabled;
+          Blacklist.set_enabled(index, !filter.enabled);
         })
         .appendTo(this.$container);
 
       const link = $("<a>")
-        .attr("href", "/posts?tags=" + encodeURIComponent(name))
-        .html(name
+        .attr("href", "/posts?tags=" + encodeURIComponent(filter.text))
+        .html($("<div>").text(filter.text).html()
           .replace(/_/g, "&#8203;_") // Allow tags to linebreak on underscores
           .replace(/ -/, " &#8209;"), // Prevent linebreaking on negated tags
         )
@@ -333,7 +338,7 @@ class BlacklistUI {
         .appendTo(entry);
 
       $("<span>").text(filter.matchIDs.size).appendTo(link);
-    }
+    });
 
     // Update the total blacklist size
     this.$element.attr("filters", activeFilters);

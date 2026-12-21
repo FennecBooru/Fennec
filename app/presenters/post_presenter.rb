@@ -28,7 +28,8 @@ class PostPresenter < Presenter
     locals[:article_attrs] = {
       "id"    => "post_#{post.id}",
       "class" => preview_class(post, **options).join(" "),
-    }.merge(data_attributes(post))
+    }.merge(data_attributes(post, blacklist: !options[:no_blacklist]))
+    locals[:blacklisted] = !options[:no_blacklist] && PostBlacklist.current(CurrentUser.user).hidden?(post)
 
     locals[:link_target] = options[:link_target] || post
 
@@ -115,7 +116,7 @@ class PostPresenter < Presenter
       klass << "post-rating-questionable" if post.rating == "q"
       klass << "post-rating-explicit" if post.rating == "e"
     end
-    klass << "blacklistable" unless options[:no_blacklist]
+    klass.concat(PostBlacklist.current(CurrentUser.user).thumbnail_classes(post)) unless options[:no_blacklist]
     klass
   end
 
@@ -129,8 +130,9 @@ class PostPresenter < Presenter
     score > 0 ? "Upvoted" : "Downvoted"
   end
 
-  def self.data_attributes(post, include_post: false)
+  def self.data_attributes(post, include_post: false, blacklist: true)
     attributes = post.thumbnail_attributes(CurrentUser.user)
+    attributes[:blacklist] = PostBlacklist.current(CurrentUser.user).data_attribute(post) if blacklist
     attributes[:post] = post_attribute_attribute(post).to_json if include_post
     { data: attributes }
   end

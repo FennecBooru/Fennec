@@ -21,12 +21,14 @@ class PostsDecorator < ApplicationDecorator
       klass << "post-rating-questionable" if post.rating == "q"
       klass << "post-rating-explicit" if post.rating == "e"
     end
-    klass << "blacklistable" unless options[:no_blacklist]
+    klass.concat(PostBlacklist.current(user).thumbnail_classes(post)) unless options[:no_blacklist]
     klass
   end
 
-  def data_attributes(user: CurrentUser.user)
-    { data: post.thumbnail_attributes(user) }
+  def data_attributes(user: CurrentUser.user, blacklist: true)
+    attributes = post.thumbnail_attributes(user)
+    attributes[:blacklist] = PostBlacklist.current(user).data_attribute(post) if blacklist
+    { data: attributes }
   end
 
   def cropped_url(options, user: CurrentUser.user)
@@ -60,7 +62,7 @@ class PostsDecorator < ApplicationDecorator
     article_attrs = {
       id:    "post_#{post.id}",
       class: preview_class(options, user: user).join(" "),
-    }.merge(data_attributes(user: user))
+    }.merge(data_attributes(user: user, blacklist: !options[:no_blacklist]))
 
     link_target = options[:link_target] || post
 
@@ -110,11 +112,8 @@ class PostsDecorator < ApplicationDecorator
     # inside the post-preview frame, so it would otherwise load the post into the frame
     img_contents = link_to(r.polymorphic_path(link_target, link_params), data: { turbo: false }) do
       tag.picture do
-        safe_join([
-          tag.source(media: "(max-width: 800px)", srcset: cropped_url),
-          tag.source(media: "(min-width: 800px)", srcset: preview_url),
-          tag.img(class: "has-cropped-#{has_cropped}", src: preview_url, title: tooltip, alt: alt_text),
-        ])
+        blacklisted = !options[:no_blacklist] && PostBlacklist.current(user).hidden?(post)
+        h.blacklistable_picture_contents(cropped_url: cropped_url, preview_url: preview_url, blacklisted: blacklisted, class: "has-cropped-#{has_cropped}", title: tooltip, alt: alt_text)
       end
     end
     desc_contents = if options[:stats] || pool || similarity || size

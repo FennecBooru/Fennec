@@ -204,6 +204,23 @@ module PostsHelper
     render(partial: "posts/partials/common/report_js", locals: { sig: sig, url: "/searches" })
   end
 
+  # blacklisted thumbnails get their urls in data attributes, so they aren't loaded unless revealed
+  def blacklistable_picture_contents(cropped_url:, preview_url:, blacklisted:, **img_options)
+    if blacklisted
+      return safe_join([
+        tag.source(media: "(max-width: 800px)", data: { srcset: cropped_url }),
+        tag.source(media: "(min-width: 800px)", data: { srcset: preview_url }),
+        tag.img(src: PostBlacklist::PLACEHOLDER_SRC, data: { src: preview_url }, **img_options),
+      ])
+    end
+
+    safe_join([
+      tag.source(media: "(max-width: 800px)", srcset: cropped_url),
+      tag.source(media: "(min-width: 800px)", srcset: preview_url),
+      tag.img(src: preview_url, **img_options),
+    ])
+  end
+
   def post_ribbons(post, user = CurrentUser.user)
     tag.div(class: "ribbons") do
       safe_join([if post.parent_id.present?

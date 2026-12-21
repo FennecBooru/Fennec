@@ -1,3 +1,4 @@
+import Blacklist from "./blacklists";
 import Utility from "./utility";
 import ZingTouch from "zingtouch";
 import Note from "./notes";
@@ -5,7 +6,6 @@ import { SendQueue } from "./send_queue";
 import Shortcuts from "./shortcuts";
 import LStorage from "./utility/storage";
 import PostSet from "./post_sets";
-import Blacklist from "./blacklists";
 import Uploader from "./uploader";
 import CurrentUser from "./models/CurrentUser";
 
@@ -72,35 +72,16 @@ Post.initialize_tag_actions = function () {
   $(".blacklist-tag-toggle").on("click", async function (event) {
     event.preventDefault();
     const tag = $(event.currentTarget).closest(".tag-actions").data("tag");
-    const blacklist = JSON.parse(Utility.meta("blacklisted-tags") || "[]");
-    const idx = blacklist.indexOf(tag);
 
-    if (idx === -1) {
-      blacklist.push(tag);
-    } else {
-      blacklist.splice(idx, 1);
-    }
+    // read when it's sent, so earlier toggles in the queue are included
+    SendQueue.add(async function () {
+      const blacklist = JSON.parse(Utility.meta("blacklisted-tags") || "[]");
+      const idx = blacklist.indexOf(tag);
+      if (idx === -1) blacklist.push(tag);
+      else blacklist.splice(idx, 1);
 
-    SendQueue.add(function () {
-      $.ajax({
-        method: "POST",
-        url: "/users/update.json",
-        data: {
-          "user[blacklisted_tags]": blacklist.join("\n"),
-        },
-        success: function () {
-          if (idx === -1) {
-            Utility.notice(`Added tag "${tag}" to blacklist`);
-          } else {
-            Utility.notice(`Removed tag "${tag}" from blacklist`);
-          }
-          $("meta[name=blacklisted-tags]").attr("content", JSON.stringify(blacklist));
-          Blacklist.initialize_all();
-        },
-        error: function (data) {
-          Utility.error("Error:" + data);
-        },
-      });
+      if (await Blacklist.save(blacklist.join("\n")))
+        Utility.notice(idx === -1 ? `Added tag "${tag}" to blacklist` : `Removed tag "${tag}" from blacklist`);
     });
   });
 

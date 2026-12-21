@@ -1,9 +1,10 @@
 import Blacklist from "./blacklists";
-import PostCache from "./models/PostCache";
 import Utility from "./utility";
 import {DeferredPosts} from "../../packs/application";
 
 const Thumbnails = {};
+
+const PLACEHOLDER_SRC = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 Thumbnails.initialize = function () {
   const posts = $(".post-thumb.placeholder, .thumb-placeholder-link");
@@ -26,17 +27,10 @@ Thumbnails.initialize = function () {
       continue;
     }
 
-    // Add data to cache right away, instead of
-    // getting it from data-attributes later
-    PostCache.fromDeferredPosts(postID, postData);
-
     // Building the element
     const thumbnail = $("<div>")
       .addClass("post-thumbnail")
       .toggleClass("dtext", $post.hasClass("thumb-placeholder-link"));
-
-    if (Blacklist.hiddenPosts.has(postID))
-      thumbnail.addClass("blacklisted");
 
     for (const key in postData)
       thumbnail.attr("data-" + key.replace(/_/g, "-"), postData[key]);
@@ -45,14 +39,18 @@ Thumbnails.initialize = function () {
       .attr("href", `/posts/${postData.id}`)
       .appendTo(thumbnail);
 
+    // blacklisted images aren't loaded unless they get revealed
+    const src = postData["preview_url"] || "/images/deleted-preview.png";
+    const hidden = Blacklist.is_hidden(postData.blacklist);
     $("<img>")
       .attr({
-        src: postData["preview_url"] || "/images/deleted-preview.png",
-        height: postData["preview_url"] ? postData["preview_height"] : 150,
-        width: postData["preview_url"] ? postData["preview_width"] : 150,
-        title: `${Utility.meta("enable-ratings") === "false" ? "" : `Rating: ${postData.rating}\r\n`}ID: ${postData.id}\r\nStatus: ${postData.flags}\r\nDate: ${postData["created_at"]}\r\n\r\n${postData.tags}`,
-        alt: postData.tags,
-        class: "post-thumbnail-img",
+        "src": hidden ? PLACEHOLDER_SRC : src,
+        "data-src": hidden ? src : null,
+        "height": postData["preview_url"] ? postData["preview_height"] : 150,
+        "width": postData["preview_url"] ? postData["preview_width"] : 150,
+        "title": `${Utility.meta("enable-ratings") === "false" ? "" : `Rating: ${postData.rating}\r\n`}ID: ${postData.id}\r\nStatus: ${postData.flags}\r\nDate: ${postData["created_at"]}\r\n\r\n${postData.tags}`,
+        "alt": postData.tags,
+        "class": "post-thumbnail-img",
       })
       .appendTo(link);
 
@@ -62,7 +60,6 @@ Thumbnails.initialize = function () {
 
   if (replacedPosts.length > 0) {
     Blacklist.add_posts(replacedPosts);
-    Blacklist.update_styles();
     Blacklist.update_visibility();
   }
 

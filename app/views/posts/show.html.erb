@@ -77,7 +77,7 @@
       <% end %>
     </div>
 
-    <%= tag.section(id: "image-container", class: "blacklistable", **PostPresenter.data_attributes(@post, include_post: true)) do -%>
+    <%= tag.section(id: "image-container", class: PostBlacklist.current(CurrentUser.user).thumbnail_classes(@post), **PostPresenter.data_attributes(@post, include_post: true)) do -%>
       <% if Feature.enabled?(:notes) %>
         <div id="note-container"></div>
         <div id="note-preview"></div>

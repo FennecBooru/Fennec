@@ -28,6 +28,7 @@ class ApplicationController < ActionController::Base
   before_action(:enable_cors)
   before_action(:check_valid_username)
   before_action(:set_post_api_mode)
+  before_action(-> { PostBlacklist.store_cookies(cookies) })
   after_action(:reset_current_user)
   layout("default")
 

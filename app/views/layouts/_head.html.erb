@@ -20,7 +20,8 @@
 <meta name="current-user-id" content="<%= CurrentUser.user.id %>">
 <meta name="current-user-can-approve-posts" content="<%= CurrentUser.can_approve_posts? %>">
 <meta name="user-comment-threshold" content="<%= CurrentUser.comment_threshold %>">
-<meta name="blacklisted-tags" content="<%= CurrentUser.user.blacklisted_tags.split(/(?:\r|\n)+/).to_json %>">
+<meta name="blacklisted-tags" content="<%= PostBlacklist.current(CurrentUser.user).raw_lines.to_json %>">
+<meta name="blacklist-filters" content="<%= PostBlacklist.current(CurrentUser.user).filters.to_json %>">
 <meta name="user-blocks" content="<%= CurrentUser.user.blocks.to_json %>">
 <meta name="enable-js-navigation" content="<%= CurrentUser.user.enable_keyboard_navigation %>">
 <meta name="enable-autocomplete" content="<%= CurrentUser.user.enable_autocomplete %>">
@@ -69,18 +70,6 @@
 }
 </script>
 
-<style id="blacklisted-hider">
-  .post-preview, #image-container, #c-comments .post, .post-thumbnail {
-    visibility: hidden !important;
-  }
-</style>
-<noscript>
-  <style>
-    .post-preview, #image-container, #c-comments .post, .post-thumbnail {
-      visibility: visible !important;
-    }
-  </style>
-</noscript>
 
 <%= raw(Fennec.config.custom_html_header_content) # rubocop:disable Rails/OutputSafety
 %>

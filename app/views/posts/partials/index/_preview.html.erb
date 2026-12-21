@@ -1,11 +1,9 @@
-<%# locals: (post:, views: :daily, article_attrs: {}, link_target:, link_params: {}, tooltip: "", cropped_url:, preview_url:, alt_text: "", has_cropped: false, pool: nil, width: 0, height: 0, similarity: nil, size: nil, file_ext: nil, stats: false) -%>
+<%# locals: (post:, views: :daily, article_attrs: {}, link_target:, link_params: {}, tooltip: "", cropped_url:, preview_url:, alt_text: "", has_cropped: false, pool: nil, width: 0, height: 0, similarity: nil, size: nil, file_ext: nil, stats: false, blacklisted: false) -%>
 
 <%= tag.article(**article_attrs) do -%>
   <%= link_to(polymorphic_path(link_target, link_params)) do -%>
     <%= tag.picture do -%>
-      <%= tag.source(media: "(max-width: 800px)", srcset: cropped_url) -%>
-      <%= tag.source(media: "(min-width: 800px)", srcset: preview_url) -%>
-      <%= tag.img(class: "has-cropped-#{has_cropped}", src: preview_url, title: tooltip, alt: alt_text) -%>
+      <%= blacklistable_picture_contents(cropped_url: cropped_url, preview_url: preview_url, blacklisted: blacklisted, class: "has-cropped-#{has_cropped}", title: tooltip, alt: alt_text) -%>
     <% end -%>
   <% end -%>
   <%= post_ribbons(post) %>
