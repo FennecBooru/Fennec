@@ -9,6 +9,10 @@ class UploadTest < ActiveSupport::TestCase
     create(:upload, uploader: @user, tag_string: "tagme", file: fixture_file_upload(name), upload_media_asset: build(:upload_media_asset, checksum: nil, creator: @user))
   end
 
+  def upload_tagged(*tags)
+    create(:jpg_upload, uploader: @user, tag_string: tags.map(&:name).join(" ")).post
+  end
+
   context("An upload") do
     setup do
       @user = create(:user, created_at: 2.weeks.ago)
@@ -123,6 +127,56 @@ class UploadTest < ActiveSupport::TestCase
         @upload = create(:jpg_upload, uploader: @user, as_in_progress: true)
 
         assert_not(@upload.post.is_in_progress?)
+      end
+    end
+
+    context("with avoid posting entries") do
+      setup do
+        @user = create(:user, created_at: 2.weeks.ago, unrestricted_uploads: true)
+        @artist = create(:artist, linked_user_id: @user.id)
+        create(:avoid_posting, artist: @artist)
+      end
+
+      should("not be pending if the uploader is the only linked artist") do
+        assert_not(upload_tagged(@artist).is_pending?)
+      end
+
+      should("not be pending with other artists that aren't avoid posting") do
+        assert_not(upload_tagged(@artist, create(:artist)).is_pending?)
+      end
+
+      should("not be pending if every entry is linked to the uploader") do
+        other = create(:artist, linked_user_id: @user.id)
+        create(:avoid_posting, artist: other)
+
+        assert_not(upload_tagged(@artist, other).is_pending?)
+      end
+
+      should("be pending if another entry is linked to someone else") do
+        other = create(:artist, linked_user_id: create(:user).id)
+        create(:avoid_posting, artist: other)
+
+        assert_predicate(upload_tagged(@artist, other), :is_pending?)
+      end
+
+      should("be pending if another entry isn't linked") do
+        other = create(:artist)
+        create(:avoid_posting, artist: other)
+
+        assert_predicate(upload_tagged(@artist, other), :is_pending?)
+      end
+
+      should("be pending if the only entry is linked to someone else") do
+        other = create(:artist, linked_user_id: create(:user).id)
+        create(:avoid_posting, artist: other)
+
+        assert_predicate(upload_tagged(other), :is_pending?)
+      end
+
+      should("be pending if a character entry isn't linked to the uploader") do
+        character = create(:character_avoid_posting).tag
+
+        assert_predicate(upload_tagged(@artist, character), :is_pending?)
       end
     end
 

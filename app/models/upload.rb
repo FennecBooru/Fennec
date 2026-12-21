@@ -177,10 +177,15 @@ class Upload < ApplicationRecord
 
       if upload_as_in_progress? && uploader.can_upload_in_progress?
         p.is_in_progress = true
-      elsif Feature.enabled?(:post_approvals) && (!uploader.unrestricted_uploads? || (!uploader.can_approve_posts? && p.avoid_postings.any?) || upload_as_pending?)
+      elsif Feature.enabled?(:post_approvals) && (!uploader.unrestricted_uploads? || (!uploader.can_approve_posts? && others_avoid_posting?(p)) || upload_as_pending?)
         p.is_pending = true
       end
     end
+  end
+
+  # a verified artist can post their own work, as long as every entry on the post is theirs
+  def others_avoid_posting?(post)
+    post.avoid_postings.includes(:artist).any? { |dnp| dnp.linked_user_id != uploader_id }
   end
 
   # this overrides a rails method, but we should never need it
