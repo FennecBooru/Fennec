@@ -254,12 +254,6 @@
       <%= render("post_sets/add_dialog") %>
     </div>
   <% end %>
-<% if @fixup_post_url %>
-  <%= javascript_tag(nonce: true) do -%>
-    // This just fixes up the history path for this page so you don't end up getting the wrong url when navigating.
-    history.replaceState({}, "", "<%= post_path(@post, q: params[:q]) %>");
-  <% end -%>
-<% end %>
 
 <% ld_json_page("@type" => "ItemPage") %>
 
@@ -270,7 +264,10 @@
 <% content_for(:html_header) do %>
   <% if @post.hide_from_search_engines? %><meta name="robots" content="noindex" /><% end %>
   <% if @post.force_original_size? %><meta name="image-override-size" content="original"/><% end %>
-  <meta name="default-image-size" content="<%= @post.presenter.default_image_size(CurrentUser.user) %>"/>
+  <%= tag.meta(name: "default-image-size", content: @post.presenter.default_image_size(CurrentUser.user)) %>
+  <% if @fixup_post_url %>
+    <%= tag.meta(name: "replace-history-state", content: post_path(@post, q: params[:q])) %>
+  <% end %>
 <% end %>
 <% render(partial: "static/embed", locals: { record: @post, name: @post.presenter.humanized_essential_tag_string, description: "View this #{@post.image_width}x#{@post.image_height} #{number_to_human_size(@post.file_size)} image", post: @post }) %>
 

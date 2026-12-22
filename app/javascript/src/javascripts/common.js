@@ -29,19 +29,26 @@ function initMarkAllAsRead () {
   });
 }
 
-$(function () {
+function initReplaceHistoryState () {
+  const content = Utility.meta("replace-history-state");
+  if (content) {
+    history.replaceState({}, "", content);
+  }
+}
+
+function initThemeSwitcher () {
   $("#theme-switcher").change(function () {
     let theme = $(this).val();
     LStorage.put("theme", theme);
     $("body").attr("data-th-main", theme);
   });
 
-  {
-    let theme = LStorage.get("theme") || "none";
-    $("body").attr("data-th-main", theme);
-    $("#theme-switcher").val(theme);
-  }
+  let theme = LStorage.get("theme") || "none";
+  $("body").attr("data-th-main", theme);
+  $("#theme-switcher").val(theme);
+}
 
+function initNotices () {
   // Account notices
   $("#hide-private-message-notice").on("click.fennec", function (e) {
     e.preventDefault();
@@ -63,7 +70,9 @@ $(function () {
     $("#notice").fadeOut("fast");
     e.preventDefault();
   });
+}
 
+function initRevert () {
   $(".revert-item-link").on("click", e => {
     e.preventDefault();
     const target = $(e.target);
@@ -81,7 +90,13 @@ $(function () {
       Utility.error("Failed to revert to specified version.");
     });
   });
+}
 
+$(function () {
   initMarkAllAsRead();
   initSearch();
+  initReplaceHistoryState();
+  initThemeSwitcher();
+  initNotices();
+  initRevert();
 });
