@@ -27,6 +27,10 @@ Utility.chunk = function (array, chunk_size) {
   return chunks;
 };
 
+Utility.escapeHTML = function (text) {
+  return $("<div>").text(text).html();
+};
+
 Utility.notice_timeout_id = undefined;
 
 Utility.notice = function (msg, permanent) {

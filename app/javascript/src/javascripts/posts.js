@@ -80,8 +80,10 @@ Post.initialize_tag_actions = function () {
       if (idx === -1) blacklist.push(tag);
       else blacklist.splice(idx, 1);
 
-      if (await Blacklist.save(blacklist.join("\n")))
-        Utility.notice(idx === -1 ? `Added tag "${tag}" to blacklist` : `Removed tag "${tag}" from blacklist`);
+      if (await Blacklist.save(blacklist.join("\n"))) {
+        const escaped = Utility.escapeHTML(tag);
+        Utility.notice(idx === -1 ? `Added tag "${escaped}" to blacklist` : `Removed tag "${escaped}" from blacklist`);
+      }
     });
   });
 
@@ -98,10 +100,10 @@ Post.initialize_tag_actions = function () {
         dataType: "json",
         success: function () {
           if (followed) {
-            Utility.notice(`Removed follow for "${tag}"`);
+            Utility.notice(`Removed follow for "${Utility.escapeHTML(tag)}"`);
             $link.attr("data-followed", false);
           } else {
-            Utility.notice(`Added follow for "${tag}"`);
+            Utility.notice(`Added follow for "${Utility.escapeHTML(tag)}"`);
             $link.attr("data-followed", true);
           }
         },
