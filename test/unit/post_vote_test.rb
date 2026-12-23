@@ -48,6 +48,21 @@ class PostVoteTest < ActiveSupport::TestCase
       assert_equal(0, @post.score)
       assert_equal(0, @post.up_score)
     end
+
+    should("not drop votes made through a stale post") do
+      user2 = create(:user, created_at: 1.month.ago)
+      stale = Post.find(@post.id)
+      VoteManager::Posts.vote!(user: @user, ip_addr: "127.0.0.1", post: @post, score: 1)
+      VoteManager::Posts.vote!(user: user2, ip_addr: "127.0.0.1", post: stale, score: 1)
+
+      assert_equal("up:#{@user.id} up:#{user2.id}", @post.reload.vote_string)
+      assert_equal(2, @post.score)
+
+      VoteManager::Posts.unvote!(user: @user, post: stale)
+
+      assert_equal("up:#{user2.id}", @post.reload.vote_string)
+      assert_equal(1, @post.score)
+    end
   end
 
   context("Searching user votes") do

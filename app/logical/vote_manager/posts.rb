@@ -14,6 +14,7 @@ module VoteManager
         raise(UserVote::Error, "You do not have permission to downvote") if user.is_pending? && score == -1
         PostVote.transaction(**ISOLATION) do
           PostVote.uncached do
+            post.reload(lock: true)
             vote = post.votes.where(user: user).first
             if vote
               raise(UserVote::Error, "Vote is locked") if vote.is_locked?
@@ -44,6 +45,7 @@ module VoteManager
       begin
         PostVote.transaction(**ISOLATION) do
           PostVote.uncached do
+            post.reload(lock: true)
             votes = post.votes.where(user: user)
             raise(VoteManager::NoVoteError) unless votes.any?
             raise(UserVote::Error, "You can't remove locked votes") if votes.any?(&:is_locked?) && !force
@@ -70,6 +72,7 @@ module VoteManager
         raise(VoteManager::NoVoteError) unless vote
         StaffAuditLog.log!(user, :post_vote_lock, post_id: vote.post_id, vote: vote.score, voter_id: vote.user_id)
         post = vote.post
+        post.lock!
         post.append_user_to_vote_string(vote.user_id, "locked")
         post.do_not_version_changes = true
         post.save

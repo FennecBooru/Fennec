@@ -49,6 +49,19 @@ class FavoriteTest < ActiveSupport::TestCase
       assert_equal(1, @user1.favorite_count)
     end
 
+    should("not drop favorites made through a stale post") do
+      stale = Post.find(@p1.id)
+      FavoriteManager.add!(user: @user1, post: @p1)
+      FavoriteManager.add!(user: @user2, post: stale)
+
+      assert_equal("fav:#{@user1.id} fav:#{@user2.id}", @p1.reload.fav_string)
+      assert_equal(2, @p1.fav_count)
+
+      FavoriteManager.remove!(user: @user1, post: stale)
+
+      assert_equal("fav:#{@user2.id}", @p1.reload.fav_string)
+    end
+
     should("not allow exceeding the user's favorite limit") do
       @user1.stubs(:favorite_limit).returns(0)
       error = assert_raises(Favorite::Error) { FavoriteManager.add!(user: @user1, post: @p1) }

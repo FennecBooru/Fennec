@@ -7,6 +7,7 @@ class FavoriteManager
     retries = 5
     begin
       Favorite.transaction(**ISOLATION) do
+        post.reload(lock: true)
         if !force && (user.favorite_count >= user.favorite_limit)
           raise(Favorite::Error, "You can only keep up to #{user.favorite_limit} favorites.")
         end
@@ -31,6 +32,7 @@ class FavoriteManager
     begin
       return unless Favorite.for_user(user.id).exists?(user_id: user.id, post_id: post.id)
       Favorite.transaction(**ISOLATION) do
+        post.reload(lock: true)
         Favorite.for_user(user.id).where(post_id: post.id).destroy_all
         post.delete_user_from_fav_string(user.id)
         post.do_not_version_changes = true
