@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class StaticController < ApplicationController
-  respond_to(:text, only: %i[robots])
+  respond_to(:text, only: %i[robots security])
   respond_to(:xml, only: %i[site_map])
   before_action(:ensure_lockdown_disabled, only: %i[discord])
   requires_feature(:discord, hidden: true, only: %i[discord])
@@ -74,6 +74,10 @@ class StaticController < ApplicationController
   end
 
   def robots
+    expires_in(1.day, public: true)
+  end
+
+  def security
     expires_in(1.day, public: true)
   end
 

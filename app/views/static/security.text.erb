@@ -1,0 +1,9 @@
+# security.txt - https://www.rfc-editor.org/rfc/rfc9116
+# Testing is not authorized by default, and there is no bug bounty. See the policy.
+
+Contact: mailto:<%= AdminConfig.instance.contact_email %>
+Contact: <%= Fennec.config.source_code_url %>/security/advisories/new
+Policy: <%= Fennec.config.source_code_url %>/security/policy
+Expires: <%= 180.days.from_now.utc.beginning_of_day.iso8601 %>
+Preferred-Languages: en
+Canonical: <%= Fennec.config.hostname %>/.well-known/security.txt

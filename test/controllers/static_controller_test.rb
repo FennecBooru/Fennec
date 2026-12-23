@@ -10,6 +10,18 @@ class StaticControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    context("the security action") do
+      should("list the contact email") do
+        stub_admin_config(:contact_email, "security@example.com")
+        get("/.well-known/security.txt")
+
+        assert_response(:success)
+        assert_equal("text/plain", response.media_type)
+        assert_includes(response.body, "Contact: mailto:security@example.com\n")
+        assert_match(/^Expires: \d{4}-\d{2}-\d{2}T/, response.body)
+      end
+    end
+
     context("the site map action") do
       should("render for anonymous users") do
         get(site_map_path)

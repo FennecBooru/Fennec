@@ -671,6 +671,7 @@ Rails.application.routes.draw do
   # after the ones with their own action
   get("/static/:name", to: "static#page", as: "static_page")
   get("/robots", to: "static#robots", as: "robots")
+  get("/.well-known/security", to: "static#security", as: "security_txt", defaults: { format: :text })
   get("/manifest", to: "static#manifest", as: "web_manifest", defaults: { format: :json })
   get("/browserconfig", to: "static#browserconfig", as: "browserconfig", defaults: { format: :xml })
   get("/sitemap", to: "static#site_map", as: "sitemap_root")
