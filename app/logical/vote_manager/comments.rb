@@ -6,7 +6,7 @@ module VoteManager
 
     def vote!(user:, ip_addr:, comment:, score:)
       retries = 5
-      @vote = nil
+      vote = nil
       score = score.to_i
       begin
         raise(UserVote::Error, "Invalid vote") unless [1, -1].include?(score)
@@ -16,14 +16,14 @@ module VoteManager
         CommentVote.transaction(**ISOLATION) do
           CommentVote.uncached do
             score_modifier = score
-            @vote = comment.votes.where(user: user).first
-            if @vote
-              raise(UserVote::Error, "Vote is locked") if @vote.is_locked?
-              raise(VoteManager::NeedUnvoteError) if @vote.score == score
+            vote = comment.votes.where(user: user).first
+            if vote
+              raise(UserVote::Error, "Vote is locked") if vote.is_locked?
+              raise(VoteManager::NeedUnvoteError) if vote.score == score
               score_modifier *= 2
-              @vote.destroy
+              vote.destroy
             end
-            @vote = comment.votes.create!(user: user, user_ip_addr: ip_addr, score: score)
+            vote = comment.votes.create!(user: user, user_ip_addr: ip_addr, score: score)
             Comment.where(id: comment.id).update_all("score = score + #{score_modifier}")
           end
         end
@@ -34,9 +34,9 @@ module VoteManager
       rescue ActiveRecord::RecordNotUnique
         raise(UserVote::Error, "You have already voted for this comment")
       rescue VoteManager::NeedUnvoteError
-        return [@vote, :need_unvote]
+        return [vote, :need_unvote]
       end
-      [@vote, nil]
+      [vote, nil]
     end
 
     def unvote!(user:, comment:, force: false)

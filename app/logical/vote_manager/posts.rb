@@ -5,7 +5,7 @@ module VoteManager
     module_function
 
     def vote!(user:, ip_addr:, post:, score:)
-      @vote = nil
+      vote = nil
       retries = 5
       score = score.to_i
       begin
@@ -14,13 +14,13 @@ module VoteManager
         raise(UserVote::Error, "You do not have permission to downvote") if user.is_pending? && score == -1
         PostVote.transaction(**ISOLATION) do
           PostVote.uncached do
-            @vote = post.votes.where(user: user).first
-            if @vote
-              raise(UserVote::Error, "Vote is locked") if @vote.is_locked?
-              raise(VoteManager::NeedUnvoteError) if @vote.score == score
-              @vote.destroy
+            vote = post.votes.where(user: user).first
+            if vote
+              raise(UserVote::Error, "Vote is locked") if vote.is_locked?
+              raise(VoteManager::NeedUnvoteError) if vote.score == score
+              vote.destroy
             end
-            @vote = post.votes.create!(user: user, user_ip_addr: ip_addr, score: score)
+            vote = post.votes.create!(user: user, user_ip_addr: ip_addr, score: score)
             post.append_user_to_vote_string(user.id, %w[down locked up].fetch(score + 1))
             post.do_not_version_changes = true
             post.save
@@ -33,10 +33,10 @@ module VoteManager
       rescue ActiveRecord::RecordNotUnique
         raise(UserVote::Error, "You have already voted for this post")
       rescue VoteManager::NeedUnvoteError
-        return [@vote, :need_unvote]
+        return [vote, :need_unvote]
       end
       post.update_index
-      [@vote, nil]
+      [vote, nil]
     end
 
     def unvote!(user:, post:, force: false)
