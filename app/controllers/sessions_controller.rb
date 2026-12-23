@@ -14,7 +14,7 @@ class SessionsController < ApplicationController
       return redirect_to(new_session_path, notice: "Username/Password was incorrect")
     end
     account_limiter = account_limiter_for(sparams[:name])
-    return if account_limiter&.throttled? && !known_ip?(sparams[:name]) && reject_throttled_account?(sparams[:url])
+    return if account_limiter&.throttled? && !known_ip?(User.find_by_normalized_name(sparams[:name])) && reject_throttled_account?(sparams[:url])
 
     session_creator = SessionCreator.new(session, cookies, sparams[:name], sparams[:password], request.remote_ip, request, remember: sparams[:remember], secure: request.ssl?)
 
@@ -52,13 +52,17 @@ class SessionsController < ApplicationController
     @user = User.find_signed!(params.dig(:mfa, :user_id), purpose: :verify_mfa)
     @url = params.dig(:mfa, :url).presence || posts_path
     @type = params.dig(:mfa, :type).presence || "login"
+    limiter = mfa_limiter_for(@user)
+    return render_mfa_throttled if limiter.throttled? && !known_ip?(@user)
 
     session_creator = SessionCreator.new(session, cookies, nil, nil, request.remote_ip, request, remember: params.dig(:mfa, :remember), secure: request.ssl?)
 
     if session_creator.verify_mfa(@user, params.dig(:mfa, :code), @type)
+      limiter.reset!
       @url = url_from(@url) || posts_path
       redirect_to(@url)
     else
+      limiter.hit!
       (@user.mfa || @user).errors.add(:code, "is incorrect")
       prepare_confirm_mfa(@user)
       render(:confirm_mfa)
@@ -69,19 +73,24 @@ class SessionsController < ApplicationController
     @user = User.find_signed!(params.dig(:passkey, :user_id), purpose: :verify_mfa)
     @url = params.dig(:passkey, :url).presence || posts_path
     @type = params.dig(:passkey, :type).presence || "login"
+    limiter = mfa_limiter_for(@user)
+    return render_mfa_throttled if limiter.throttled? && !known_ip?(@user)
 
     session_creator = SessionCreator.new(session, cookies, nil, nil, request.remote_ip, request, remember: params.dig(:passkey, :remember), secure: request.ssl?)
     credential = JSON.parse(params.dig(:passkey, :credential).presence || "null")
 
     if credential && session_creator.verify_passkey(@user, credential, params.dig(:passkey, :signed_challenge), @type)
+      limiter.reset!
       @url = url_from(@url) || posts_path
       redirect_to(@url)
     else
+      limiter.hit!
       @user.errors.add(:base, "Passkey verification failed")
       prepare_confirm_mfa(@user)
       render(:confirm_mfa)
     end
   rescue JSON::ParserError
+    limiter.hit!
     @user.errors.add(:base, "Passkey verification failed")
     prepare_confirm_mfa(@user)
     render(:confirm_mfa)
@@ -97,9 +106,20 @@ class SessionsController < ApplicationController
     RateLimiter.new("login:account:#{normalized}", limit: 20, period: 1.hour)
   end
 
+  # per account, since a password login hands out a new signed user_id each time
+  def mfa_limiter_for(user)
+    RateLimiter.new("mfa:#{user.id}", limit: 10, period: 1.hour)
+  end
+
+  def render_mfa_throttled
+    Fennec::Logger.add_attributes("user.login" => "mfa_rate_limited")
+    @user.errors.add(:base, "Too many failed attempts. Try again later.")
+    prepare_confirm_mfa(@user)
+    render(:confirm_mfa)
+  end
+
   # so someone else failing logins can't lock the owner out from where they usually log in
-  def known_ip?(name)
-    user = User.find_by_normalized_name(name)
+  def known_ip?(user)
     return false if user.nil?
     ip = IPAddr.new(request.remote_ip).native.to_s
     user.last_ip_addr.to_s == ip || UserSession.where(user_id: user.id).where(created_ip: ip).or(UserSession.where(user_id: user.id, last_ip: ip)).exists?

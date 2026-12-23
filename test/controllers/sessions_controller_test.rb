@@ -446,6 +446,44 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    context("with too many failed 2FA attempts") do
+      setup do
+        @user = create(:user_with_mfa)
+        10.times { post(verify_mfa_session_path, params: { mfa: { user_id: @user.signed_id(purpose: :verify_mfa), code: "000000" } }) }
+      end
+
+      should("refuse a correct code") do
+        post(verify_mfa_session_path, params: { mfa: { user_id: @user.signed_id(purpose: :verify_mfa), code: @user.mfa.code } })
+
+        assert_response(:success)
+        assert_nil(session[:user_id])
+        assert_includes(response.body, "Too many failed attempts")
+      end
+
+      should("refuse passkeys") do
+        SessionCreator.any_instance.expects(:verify_passkey).never
+        post(verify_passkey_session_path, params: { passkey: { user_id: @user.signed_id(purpose: :verify_mfa), credential: "{}", signed_challenge: "x" } })
+
+        assert_response(:success)
+        assert_nil(session[:user_id])
+      end
+
+      should("allow a correct code from an ip the user has logged in from") do
+        @user.update_columns(last_ip_addr: "127.0.0.1")
+        post(verify_mfa_session_path, params: { mfa: { user_id: @user.signed_id(purpose: :verify_mfa), code: @user.mfa.code } })
+
+        assert_equal(@user.id, session[:user_id])
+      end
+
+      should("allow a correct code after the window") do
+        travel(61.minutes) do
+          post(verify_mfa_session_path, params: { mfa: { user_id: @user.signed_id(purpose: :verify_mfa), code: @user.mfa.code } })
+        end
+
+        assert_equal(@user.id, session[:user_id])
+      end
+    end
+
     context("verify_passkey action") do
       should("log the user in if they authenticate with a registered passkey") do
         @user = create(:user)
