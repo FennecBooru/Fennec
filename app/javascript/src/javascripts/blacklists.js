@@ -95,7 +95,7 @@ Blacklist.save = async function (text) {
       },
     });
   } catch (xhr) {
-    Utility.error(xhr.responseJSON?.message || "Failed to update blacklist");
+    Utility.error(Utility.escapeHTML(xhr.responseJSON?.message || "Failed to update blacklist"));
     return false;
   }
 

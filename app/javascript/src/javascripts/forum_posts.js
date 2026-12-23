@@ -66,7 +66,7 @@ ${stripped_body}
       $("#topic-response")[0].scrollIntoView();
     }, 15);
   }).fail(function (data) {
-    Utility.error(data.responseText);
+    Utility.error(Utility.escapeHTML(data.responseText));
   });
 };
 
@@ -85,7 +85,7 @@ ForumPost.hide = function (e) {
     $(`.forum-post[data-forum-post-id="${fpid}"]`).attr("data-is-hidden", "true");
   }).fail(function (data) {
     const message = Object.values(data.responseJSON.errors).join("; ");
-    Utility.error(`Failed to hide post: ${message}`);
+    Utility.error(`Failed to hide post: ${Utility.escapeHTML(message)}`);
   });
 };
 

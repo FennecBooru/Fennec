@@ -45,7 +45,7 @@ Pool.initialize_simple_edit = function () {
     }).done(() => {
       window.location.href = e.target.action;
     }).fail((data) => {
-      Utility.error(`Error: ${data.responseText}`);
+      Utility.error(`Error: ${Utility.escapeHTML(data.responseText)}`);
     });
   });
 };

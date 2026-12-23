@@ -430,7 +430,7 @@ let Note = {
     },
 
     error_handler: function (xhr) {
-      Utility.error("Error: " + (xhr.responseJSON.reason || xhr.responseJSON.message));
+      Utility.error("Error: " + Utility.escapeHTML(xhr.responseJSON.reason || xhr.responseJSON.message));
     },
 
     success_handler: function (data) {

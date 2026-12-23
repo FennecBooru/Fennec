@@ -987,7 +987,7 @@ Post.regenerate_image_variants = function (post_id) {
     url: `/posts/${post_id}/regenerate_thumbnails.json`,
   })
     .fail(data => {
-      Utility.error("Error: " + data.responseJSON.reason);
+      Utility.error("Error: " + Utility.escapeHTML(data.responseJSON.reason));
     }).done(() => {
       Utility.notice("Image variants regenerated.");
     });
@@ -999,7 +999,7 @@ Post.regenerate_video_variants = function (post_id) {
     url: `/posts/${post_id}/regenerate_videos.json`,
   })
     .fail(data => {
-      Utility.error("Error: " + data.responseJSON.reason);
+      Utility.error("Error: " + Utility.escapeHTML(data.responseJSON.reason));
     }).done(() => {
       Utility.notice("Video variants will be regenerated in a few minutes.");
     });
@@ -1011,7 +1011,7 @@ Post.regenerate_audio_track = function (post_id) {
     url: `/posts/${post_id}/regenerate_audio_track.json`,
   })
     .fail(data => {
-      Utility.error("Error: " + data.responseJSON.reason);
+      Utility.error("Error: " + Utility.escapeHTML(data.responseJSON.reason));
     }).done(() => {
       Utility.notice("Default audio track will be regenerated in a few minutes.");
     });
@@ -1120,7 +1120,7 @@ Post.vote = function (id, score, prevent_unvote) {
     }).always(function () {
       Post.notice_update("dec");
     }).fail(function (data) {
-      Utility.error("Error: " + data.responseJSON.message);
+      Utility.error("Error: " + Utility.escapeHTML(data.responseJSON.message));
     });
   });
 };

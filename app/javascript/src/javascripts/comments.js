@@ -75,7 +75,7 @@ Comment.vote = function (commentID, action) {
       return num > 0 ? "positive" : "negative";
     }
   }).fail(function (data) {
-    Utility.error(data.responseJSON.message ? data.responseJSON.message : "Unable to save the vote.");
+    Utility.error(Utility.escapeHTML(data.responseJSON.message || "Unable to save the vote."));
   });
 };
 
@@ -113,7 +113,7 @@ ${stripped_body}
     $textarea.val(msg);
     $textarea.selectEnd();
   }).fail(function (data) {
-    Utility.error(data.responseText);
+    Utility.error(Utility.escapeHTML(data.responseText));
   });
 };
 

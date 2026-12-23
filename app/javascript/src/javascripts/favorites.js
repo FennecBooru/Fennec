@@ -59,7 +59,7 @@ Favorite.create = function (post_id) {
       });
       Utility.notice("Favorite added");
     }).fail(function (data) {
-      Utility.error("Error: " + data.responseJSON.message);
+      Utility.error("Error: " + Utility.escapeHTML(data.responseJSON.message));
     });
   });
 };
@@ -90,7 +90,7 @@ Favorite.destroy = function (post_id) {
       });
       Utility.notice("Favorite removed");
     }).fail(function (data) {
-      Utility.error("Error: " + data.responseJSON.message);
+      Utility.error("Error: " + Utility.escapeHTML(data.responseJSON.message));
     });
   });
 };

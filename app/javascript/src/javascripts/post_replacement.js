@@ -75,7 +75,7 @@ PostReplacement.approve = function (id, penalize_current_uploader) {
       $forceLabel.removeClass("is-hidden");
       Utility.error("The post's original file is missing from storage. Check \"Force\" below Approve to back it up from its recorded metadata instead, then try again.");
     } else {
-      Utility.error(data.responseText?.trim() || "Failed to approve the replacement.");
+      Utility.error(Utility.escapeHTML(data.responseText?.trim() || "Failed to approve the replacement."));
     }
     revert_processing($row);
   });
@@ -97,7 +97,7 @@ PostReplacement.reject = function (id) {
     Utility.notice("Replacement rejected.");
     replace_row($row, html);
   }).fail(function (data) {
-    Utility.error(data.responseText?.trim() || "Failed to reject the replacement.");
+    Utility.error(Utility.escapeHTML(data.responseText?.trim() || "Failed to reject the replacement."));
     revert_processing($row);
   });
 };
@@ -118,7 +118,7 @@ PostReplacement.promote = function (id) {
     Utility.notice("Replacement promoted to a new post.");
     replace_row($row, html);
   }).fail(function (data) {
-    Utility.error(data.responseText?.trim() || "Failed to promote the replacement.");
+    Utility.error(Utility.escapeHTML(data.responseText?.trim() || "Failed to promote the replacement."));
     revert_processing($row);
   });
 };
@@ -138,7 +138,7 @@ PostReplacement.toggle_penalize = function ($target) {
     Utility.notice("Penalization toggled.");
     replace_row($row, html);
   }).fail(function (data) {
-    Utility.error(data.responseText?.trim() || "Failed to toggle penalization.");
+    Utility.error(Utility.escapeHTML(data.responseText?.trim() || "Failed to toggle penalization."));
     $target.removeClass("disabled-link");
   });
 };
@@ -156,7 +156,7 @@ PostReplacement.destroy = function (id) {
     Utility.notice("Replacement destroyed.");
     $row.remove();
   }).fail(function (data) {
-    Utility.error(data.responseText?.trim() || "Failed to destroy the replacement.");
+    Utility.error(Utility.escapeHTML(data.responseText?.trim() || "Failed to destroy the replacement."));
     revert_processing($row);
   });
 };
@@ -191,7 +191,7 @@ PostReplacement.transfer = function (id) {
       replace_row($row, html); // global list - re-render in place with the new post link
     }
   }).fail(function (data) {
-    Utility.error(data.responseText?.trim() || "Failed to transfer the replacement.");
+    Utility.error(Utility.escapeHTML(data.responseText?.trim() || "Failed to transfer the replacement."));
     revert_processing($row);
   });
 };

@@ -23,7 +23,7 @@ Takedown.add_posts_by_tags_preview = function (id) {
     $("#takedown-add-posts-tags-confirm").show();
     $("#takedown-add-posts-tags-cancel").show();
   }).fail(function (data) {
-    Utility.error(data.responseText);
+    Utility.error(Utility.escapeHTML(data.responseText));
   });
 };
 
@@ -63,7 +63,7 @@ Takedown.add_posts_by_tags = function (id) {
     $("#takedown-add-posts-tags-submit").prop("disabled", true);
     Takedown.add_posts_by_tags_cancel();
   }).fail(function (data) {
-    Utility.error(data.responseText);
+    Utility.error(Utility.escapeHTML(data.responseText));
   });
 };
 
@@ -93,7 +93,7 @@ Takedown.add_posts_by_ids = function (id) {
     $("#takedown-add-posts-ids").val("");
     $("#takedown-add-posts-ids-submit").prop("disabled", true);
   }).fail(function (data) {
-    Utility.error(data.responseText);
+    Utility.error(Utility.escapeHTML(data.responseText));
   });
 };
 
@@ -113,7 +113,7 @@ Takedown.remove_post = function (id, post_id) {
     Utility.notice("Post #" + post_id + " removed from takedown");
     $("#takedown-post-" + post_id).remove();
   }).fail(function (data) {
-    Utility.error(data.responseText);
+    Utility.error(Utility.escapeHTML(data.responseText));
   });
 };
 

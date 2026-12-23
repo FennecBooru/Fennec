@@ -82,7 +82,7 @@ class SortableTable {
         },
         error (xhr) {
           const message = xhr.responseJSON?.message;
-          Utility.error(`Failed to update order${message ? `: ${message}` : "."}`);
+          Utility.error(`Failed to update order${message ? `: ${Utility.escapeHTML(message)}` : "."}`);
           startEditing();
         },
       });
