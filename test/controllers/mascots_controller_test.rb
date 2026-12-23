@@ -17,6 +17,28 @@ class MascotsControllerTest < ActionDispatch::IntegrationTest
       assert_select("#change-mascot")
     end
 
+    should("update the search offset") do
+      put_auth(mascot_path(@mascot), @admin, params: { mascot: { search_offset: 300 } })
+
+      assert_equal(300, @mascot.reload.search_offset)
+      get(root_path)
+
+      assert_select("meta[name='active-mascots'][content*='\"search_offset\":300']")
+    end
+
+    should("link to the home page preview from the edit page") do
+      get_auth(edit_mascot_path(@mascot), @admin)
+
+      assert_response(:success)
+      assert_select("#mascot-preview-link[href='#{root_path(mascot_preview: 1)}'][data-file-url]")
+    end
+
+    should("not allow a negative search offset") do
+      put_auth(mascot_path(@mascot), @admin, params: { mascot: { search_offset: -1 } })
+
+      assert_nil(@mascot.reload.search_offset)
+    end
+
     context("when mascots are disabled") do
       setup do
         stub_admin_config(:enable_mascots, false)

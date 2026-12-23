@@ -5,6 +5,10 @@
   <%= f.input(:background_color) %>
   <%= f.input(:artist_url) %>
   <%= f.input(:artist_name) %>
+  <%= f.input(:search_offset, hint: "Pixels from the top of the image to the home page search box. Leave blank for the default") %>
+  <div class="input">
+    <%= link_to("Preview on home page", root_path(mascot_preview: 1), id: "mascot-preview-link", data: { file_url: (mascot.file_url(user: CurrentUser.user) if mascot.persisted?) }) %>
+  </div>
   <%= f.input(:available_on_string, label: "Available on", hint: "Separated by a comma, don't include spaces before/after") %>
   <%= f.input(:active) %>
   <%= f.input(:hide_anonymous, label: "Hide From Anonymous") %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_205959) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_005731) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1067,6 +1067,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_205959) do
     t.inet "creator_ip_addr", null: false
     t.bigint "updater_id", null: false
     t.inet "updater_ip_addr", null: false
+    t.integer "search_offset"
     t.index "lower((display_name)::text)", name: "index_mascots_on_lower_display_name", unique: true
     t.index ["creator_id"], name: "index_mascots_on_creator_id"
     t.index ["mascot_media_asset_id"], name: "index_mascots_on_mascot_media_asset_id"

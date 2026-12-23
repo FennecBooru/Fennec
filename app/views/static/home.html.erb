@@ -1,11 +1,7 @@
-<% content_for(:html_header) do %>
-  <meta name="active-mascots" content="<%= Mascot.active_for_user(CurrentUser.user).to_json %>">
-<% end %>
-
-<div id="main">
-  <div id="searchbox" class="mascotbox">
-    <div id="static-index">
-      <h1 style="font-size: 4em;"><%= link_to(AdminConfig.instance.app_name, "/") %></h1>
+<div id="home-mascot">
+  <div id="home-boxes">
+    <div id="searchbox" class="home-section">
+      <h1><%= link_to(AdminConfig.instance.app_name, "/") %></h1>
       <div id="links">
         <% if CurrentUser.user.is_anonymous? %>
           <%= link_to("Login/Signup", new_session_path, title: "Login or sign up") %>
@@ -19,53 +15,41 @@
         <%= link_to("Forum", forums_path, title: "Forum") if Feature.enabled?(:forums) %>
         <%= link_to("»", site_map_path, title: "A site map") %>
       </div>
-      <div>
-        <%= form_tag(posts_path, method: "get") do %>
-          <div>
-            <%= text_field_tag("tags", "", "size": 30, "autofocus": "autofocus", "data-autocomplete": "tag-query") %><br>
-            <input type="submit" value="Search">
-            <% if Feature.enabled?(:mascots) %>
-              <input type="button" value="Change Mascot" id="change-mascot">
-            <% end %>
-          </div>
-        <% end %>
-      </div>
+      <%= form_tag(posts_path, method: "get") do %>
+        <%= text_field_tag("tags", "", "size": 30, "autofocus": "autofocus", "data-autocomplete": "tag-query") %>
+        <div>
+          <input type="submit" value="Search">
+          <% if Feature.enabled?(:mascots) %>
+            <input type="button" value="Change Mascot" id="change-mascot">
+          <% end %>
+        </div>
+      <% end %>
+      <div id="mascot_artist"></div>
     </div>
-    <div id="mascot_artist"></div>
-  </div>
 
-  <div id="searchbox2" class="mascotbox">
-    <% Post.fast_count(CurrentUser.user).to_s.each_char do |x| %>
-      <%= image_tag("counter/#{x}.png") %>
-    <% end %>
-  </div>
-
-  <% if (news_update = NewsUpdate.recent) %>
-    <div id="news-excerpt-box" class="mascotbox">
-      <div class="news-excerpt dtext-container"><%= format_text(news_update.message.lines.first, inline: true) %></div>
-      <div class="previous-news-link"><%= link_to("Click here for previous news", news_updates_path) %></div>
+    <div id="searchbox2" class="home-section">
+      <% Post.fast_count(CurrentUser.user).to_s.each_char do |x| %>
+        <%= image_tag("counter/#{x}.png") %>
+      <% end %>
     </div>
-  <% end %>
 
-  <div id="searchbox3" class="mascotbox">
-    <p>
-      Serving <%= number_with_delimiter(Post.fast_count(CurrentUser.user)) %> posts<br/>
+    <div id="searchbox3" class="home-section">
+      Serving <%= number_with_delimiter(Post.fast_count(CurrentUser.user)) %> posts<br>
       <% if Feature.enabled?(:takedowns) %>
         <%= link_to("Takedown Policy and Process", static_page_path("takedown"), title: "Takedown Information") %> |
       <% end %>
       <%= link_to("Contact Us", static_page_path("contact"), title: "Contact Us") %>
       | <%= link_to("Terms of Service", static_page_path("terms_of_service"), title: "Terms of Service") %>
       | <%= link_to("Privacy", static_page_path("privacy"), title: "Privacy Policy") %>
-    </p>
+    </div>
   </div>
-
-  <%= render_slot(:home) %>
 </div>
+
+<%= render_slot(:home) %>
 
 <% content_for(:page_description, AdminConfig.instance.app_description) %>
 
 <% content_for(:html_header) do %>
-  <meta name="enable-autocomplete" content="<%= CurrentUser.user.enable_autocomplete %>">
   <%= tag.meta(property: "og:site", content: AdminConfig.instance.app_name) %>
   <%= tag.meta(property: "og:title", content: AdminConfig.instance.app_name) %>
   <%= tag.meta(property: "og:url", content: root_url(host: Fennec.config.hostname, protocol: "https")) %>

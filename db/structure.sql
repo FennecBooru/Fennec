@@ -2083,7 +2083,8 @@ CREATE TABLE public.mascots (
     mascot_media_asset_id bigint,
     creator_ip_addr inet NOT NULL,
     updater_id bigint NOT NULL,
-    updater_ip_addr inet NOT NULL
+    updater_ip_addr inet NOT NULL,
+    search_offset integer
 );
 
 
@@ -11658,6 +11659,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261222005731'),
 ('20261220205959'),
 ('20261220204226'),
 ('20261219221845'),

@@ -1,86 +1,90 @@
-body.c-static.a-home {
-  font-family: verdana, sans-serif;
+// let the mascot panel fill the page
+body.c-static.a-home #page {
+  display: flex;
+  flex-direction: column;
 
-  & {
-    background-color: #012e56;
-    background-attachment: fixed;
-    background-position: 50% 0%;
-    background-repeat: no-repeat;
+  #c-static, #a-home {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
   }
+}
 
-  #page {
-    background: none !important;
+#c-static #a-home {
+  #home-mascot {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1em 0.5em;
+    box-sizing: border-box;
+    border-radius: $border-radius-full;
+    background-position: 50% 0;
+    background-repeat: no-repeat;
+    text-align: center;
 
-    &, div:not(#main *), h1, h2, h3, h4, h5, h6, p, ul, li, dd, dt {
-      margin: 0;
-      padding: 0;
+    // leave room for the mascot art above the boxes, mascots can set their own offset
+    &.has-mascot {
+      justify-content: flex-start;
+      padding-top: 0;
+
+      #home-boxes {
+        margin-top: 28em;
+
+        @media only screen and (max-height: 600px) {
+          margin-top: 25vh;
+        }
+      }
     }
   }
 
-  #links > a {
-    padding: 0.25rem 0.25rem;
-  }
-  #links {
-    margin-bottom: 0.25rem;
-  }
-
-  div#a-home {
-    text-align: center;
-    position: absolute;
-    top: 28em;
-    left: 0;
-    right: 0;
-  }
-
-  .mascotbox {
-    z-index: 1;
-    overflow: hidden;
-    position: relative;
-
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    background-position: 50% 0;
-    margin: 10px auto;
-    padding: 2px 0;
+  #home-boxes {
     width: 480px;
-    max-width: 98vw;
-    border-radius: 5px;
+    max-width: 100%;
+    margin: 0.5em 0;
+    border-radius: $border-radius-full;
+    background-color: color-mix(in srgb, themed("color-section") 75%, transparent);
+    backdrop-filter: blur(8px);
     box-shadow: 0 0 5px #000;
     text-shadow: 0 0 2px black, 0 0 6px black;
   }
 
-  .mascotbox:before {
-    z-index: -1;
-    content: "";
-    position: absolute;
-    width: 200vw;
-    height: 200vh;
-    top: -100px;
-    left: -100px;
+  .home-section {
+    padding: $padding-050;
 
-    background-image: inherit;
-    background-color: inherit;
-    background-repeat: inherit;
-    background-attachment: inherit;
-    background-position: inherit;
-    filter: blur(8px);
+    & + .home-section {
+      border-top: 1px solid themed("color-section-lighten-10");
+    }
   }
 
   #searchbox {
-    padding-bottom:5px;
-  }
-
-  .news-excerpt {
-    padding: 5px 1em 0 1em;
-  }
-
-  #searchbox3, #news-excerpt-box .previous-news-link {
-    font-size: 80%;
-  }
-
-  @media only screen and (max-height: 600px) {
-    div#a-home {
-      top: 25vh;
+    h1 {
+      font-size: 4em;
+      line-height: 1.2em;
     }
+
+    input[type=text] {
+      width: 100%;
+      max-width: 22em;
+      box-sizing: border-box;
+      margin-bottom: 0.25em;
+    }
+  }
+
+  #links {
+    margin-bottom: 0.5em;
+
+    > a {
+      padding: 0.25rem;
+    }
+  }
+
+  #searchbox2 img {
+    vertical-align: bottom;
+  }
+
+  #searchbox3 {
+    font-size: 80%;
   }
 }

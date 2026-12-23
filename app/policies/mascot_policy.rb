@@ -14,7 +14,7 @@ class MascotPolicy < ApplicationPolicy
   end
 
   def permitted_attributes
-    %i[file display_name background_color artist_url artist_name available_on_string active hide_anonymous]
+    %i[file display_name background_color artist_url artist_name available_on_string active hide_anonymous search_offset]
   end
 
   def api_attributes

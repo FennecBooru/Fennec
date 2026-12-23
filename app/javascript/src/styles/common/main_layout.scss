@@ -2,7 +2,16 @@ div#search {
   margin-bottom: 1em;
 }
 
+// keep the footer at the bottom on short pages
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 div#page {
+  flex: 1 0 auto;
   overflow: visible;
   padding: $padding-050 $padding-025 themed("content-padding-bottom");
 

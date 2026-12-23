@@ -13,6 +13,7 @@ class Mascot < ApplicationRecord
   validates(:display_name, :background_color, :artist_url, :artist_name, presence: true)
   validates(:artist_url, format: { with: %r{\Ahttps?://}, message: "must start with http:// or https://" }, length: { maximum: 1_000 })
   validates(:display_name, :artist_name, length: { maximum: 100 })
+  validates(:search_offset, numericality: { only_integer: true, in: 0..5_000 }, allow_nil: true)
   validates(:file, presence: true, on: :create)
   validate(:file_is_not_duplicate, on: :update)
 
@@ -59,7 +60,7 @@ class Mascot < ApplicationRecord
     mascots = Cache.fetch("active_mascots", expires_in: 1.second) do
       query = Mascot.where(active: true).where("? = ANY(available_on)", AdminConfig.instance.app_name).with_assets
       mascots = query.map do |mascot|
-        mascot.slice(:id, :background_color, :artist_url, :artist_name, :hide_anonymous).merge(background_url: mascot.file_url(user: user))
+        mascot.slice(:id, :background_color, :artist_url, :artist_name, :hide_anonymous, :search_offset).merge(background_url: mascot.file_url(user: user))
       end
       mascots.index_by { |mascot| mascot["id"] }
     end

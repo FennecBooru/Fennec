@@ -37,7 +37,6 @@ class StaticController < ApplicationController
   end
 
   def home
-    render(layout: "blank")
   end
 
   # moved to the settings page
