@@ -212,7 +212,7 @@ module Reports
   end
 
   def get_arguments(binding)
-    method(caller_locations(2, 1)[0].label).parameters.to_h do |_, name|
+    method(caller_locations(1, 1)[0].base_label).parameters.to_h do |_, name|
       [name, binding.local_variable_get(name)]
     end
   end

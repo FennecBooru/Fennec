@@ -38,6 +38,27 @@ class ReportsTest < ActiveSupport::TestCase
       assert_not(Reports.log_api_key_usage(1, "posts", "index", "GET", "/posts.json", "127.0.0.1"))
     end
 
+    context("when the server is down") do
+      setup do
+        Reports.stubs(:request).raises(Faraday::ConnectionFailed, "down")
+      end
+
+      should("log the error and return the fallback") do
+        assert_difference("ExceptionLog.count", 1) do
+          assert_equal(0, Reports.get_post_views(1, unique: true))
+        end
+        assert_equal({ "post_id" => 1, "date" => nil, "unique" => true }, ExceptionLog.last.extra_params["args"])
+      end
+
+      should("not raise when logging api key usage") do
+        assert_not(Reports.log_api_key_usage(1, "posts", "index", "GET", "/posts.json", "127.0.0.1"))
+      end
+
+      should("return unhealthy stats") do
+        assert_not(Reports.get_stats["healthy"])
+      end
+    end
+
     should("not be enabled without a server") do
       Reports.unstub(:configured?)
 
