@@ -11957,6 +11957,9 @@ INSERT INTO "schema_migrations" (version) VALUES
 ('20220106081415');
 
 INSERT INTO "fixes" (id, "index") VALUES
+(266, NULL),
+(265, NULL),
+(264, NULL),
 (263, NULL),
 (262, NULL),
 (256, NULL),

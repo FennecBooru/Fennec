@@ -3,6 +3,9 @@
 
 require(File.expand_path(File.join(File.dirname(__FILE__), "..", "..", "config", "environment")))
 
+# the models need the newest columns
+requires_migration!("20261224120702")
+
 # for order:deleted, and the flag metatags
 return if DocumentStore.sql_search?
 

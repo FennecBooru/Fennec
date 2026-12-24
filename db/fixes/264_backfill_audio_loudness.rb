@@ -7,6 +7,9 @@
 
 require(File.expand_path(File.join(File.dirname(__FILE__), "..", "..", "config", "environment")))
 
+# the models need the newest columns
+requires_migration!("20261224120702")
+
 measured = failed = 0
 post_ids = Set.new
 [[UploadMediaAsset, :post], [AudioTrackMediaAsset, :audio_track]].each do |klass, owner|
