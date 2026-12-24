@@ -603,6 +603,20 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
         assert_response(:success)
       end
 
+      should("escape deletion reasons and keep their inputs") do
+        parent = create(:post)
+        @post.update_columns(parent_id: parent.id)
+        create(:post_deletion_reason, reason: "<b>x</b> of %PARENT_ID% & %OTHER_ID%")
+        get_auth(delete_post_path(@post), @admin)
+
+        assert_response(:success)
+        assert_select("a.delreason-button", text: %r{<b>x</b> of\s+&}) do
+          assert_select("b", count: 0)
+          assert_select("input[type=text]", count: 2)
+          assert_select("input[value='#{parent.id}']", count: 1)
+        end
+      end
+
       context("access control") do
         asserts do
           access.levels([User::Levels::JANITOR, User::Levels::ADMIN, User::Levels::OWNER]).get { delete_post_path(@post) }
