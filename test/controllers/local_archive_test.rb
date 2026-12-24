@@ -33,6 +33,7 @@ class LocalArchiveTest < ActionDispatch::IntegrationTest
     context("that's turned on") do
       setup do
         stub_env_config(:local_archive, true)
+        stub_env_config(:local_archive_hosts, %w[www.example.com])
       end
 
       should("open the good_job dashboard without confirming a password") do
@@ -95,6 +96,48 @@ class LocalArchiveTest < ActionDispatch::IntegrationTest
         assert_response(:not_found)
       end
 
+      should("sign in requests for IP addresses, localhost, the domain and the configured hosts") do
+        stub_env_config(:domain, "archive.example:4000")
+        stub_env_config(:local_archive_hosts, %w[nas.local])
+        %w[192.168.1.5 192.168.1.5:4000 [::1] [::1]:4000 localhost:4000 archive.example archive.example:4000 NAS.local:4000].each do |host|
+          [{ "Host" => host }, { "Host" => "archive.example:4000", "X-Forwarded-Host" => host }].each do |headers|
+            get(posts_path, headers: headers)
+
+            assert_select("#nav-user-info-link", { text: /#{@owner.pretty_name}/ }, headers.inspect)
+          end
+        end
+      end
+
+      should("sign in forms submitted when it's opened by its IP address") do
+        post = create(:post)
+        headers = { "Host" => "localhost:4000", "X-Forwarded-Host" => "192.168.1.5:4000", "Origin" => "http://192.168.1.5:4000" }
+        put(post_path(post), params: { post: { tag_string: "from_a_form" } }, headers: headers)
+
+        assert_equal("from_a_form", post.reload.tag_string)
+        assert_equal(@owner.id, post.versions.last.updater_id)
+      end
+
+      should("not sign in requests for other hosts") do
+        [
+          { "Host" => "rebind.example" },
+          { "Host" => "rebind.example:4000" },
+          { "Host" => "192.168.1.5.rebind.example" },
+          { "Host" => "rebind.example", "X-Forwarded-Host" => "localhost" },
+          { "Host" => "localhost", "X-Forwarded-Host" => "rebind.example" },
+          { "Host" => "localhost", "X-Forwarded-Host" => "rebind.example, localhost" },
+        ].each do |headers|
+          get(posts_path, headers: headers)
+
+          assert_select("#nav-user-info-link", { text: /Sign In/ }, headers.inspect)
+        end
+      end
+
+      should("not open the good_job dashboard for other hosts") do
+        get("/good_job/jobs", headers: { "Host" => "rebind.example" })
+
+        assert_response(:not_found)
+      end
+
       should("sign in requests from its own pages and links from other sites") do
         [
           { "Origin" => "http://www.example.com" },
@@ -126,6 +169,8 @@ class LocalArchiveTest < ActionDispatch::IntegrationTest
           Rails.cache.clear
           stub_env_config(:local_archive_access_team_domain, "team.cloudflareaccess.com")
           stub_env_config(:local_archive_access_audience, "archive-aud")
+          # the host doesn't matter with a token
+          stub_env_config(:local_archive_hosts, [])
           @key = OpenSSL::PKey::RSA.generate(2048)
           @jwk = JWT::JWK.new(@key, kid: "current")
           LocalArchive.stubs(:fetch_access_jwks).returns({ "keys" => [@jwk.export] })

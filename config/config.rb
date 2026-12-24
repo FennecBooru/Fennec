@@ -78,6 +78,9 @@ module Fennec
     # behind a reverse proxy it has to send X-Forwarded-For, or everything comes from the proxy's address
     config(:local_archive, :boolean) { false }
     config(:local_archive_networks, :array) { %w[127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7] }
+    # other names the archive is opened with, like nas.local. IP addresses, localhost and the domain always work
+    # a reverse proxy that changes Host has to send the original one as X-Forwarded-Host
+    config(:local_archive_hosts, :array) { [] }
     # also signs in requests that passed Cloudflare Access, for reaching it through a tunnel. The team domain is like
     # example.cloudflareaccess.com, and the audience is the Application Audience (AUD) tag of the Access application
     config(:local_archive_access_team_domain) { nil }

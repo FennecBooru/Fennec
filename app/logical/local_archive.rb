@@ -9,7 +9,26 @@ module LocalArchive
     return false unless Fennec.config.local_archive?
     return false if cross_site?(request)
     return access_allowed?(request.headers["Cf-Access-Jwt-Assertion"]) if request.headers["Cf-Connecting-Ip"].present?
-    local_address?(request.remote_ip)
+    local_address?(request.remote_ip) && known_host?(request)
+  end
+
+  # another site can point its domain at the archive's address (DNS rebinding), which makes its requests same-origin
+  # both headers are checked, as the page can set X-Forwarded-Host itself if no proxy replaces it
+  def self.known_host?(request)
+    hosts = [request.get_header("HTTP_HOST"), *request.get_header("HTTP_X_FORWARDED_HOST")&.split(",")]
+    hosts.compact.all? { |host| allowed_host?(host.strip) }
+  end
+
+  def self.allowed_host?(host)
+    name = strip_port(host)
+    return true if ["localhost", Fennec.config.domain, *Fennec.config.local_archive_hosts].any? { |allowed| strip_port(allowed) == name }
+    IPAddr.new(name).present?
+  rescue IPAddr::Error
+    false
+  end
+
+  def self.strip_port(host)
+    host.downcase.sub(/:\d+\z/, "")
   end
 
   # CORS allows any origin, so another site could read responses through a visitor's browser. Links from other sites are fine
