@@ -219,8 +219,10 @@ class SessionLoader
     end
     user, api_key = User.find_by_normalized_name(name)&.authenticate_api_key(key)
     raise(AuthenticationFailure, "Invalid API key") if user.blank?
-    update_api_key(api_key)
+    # rejected requests are logged too, so the owner can see them
+    Reports.log_api_key_usage(api_key.id, request.params[:controller], request.params[:action], request.request_method, request.fullpath, request.remote_ip)
     raise(User::PrivilegeError) unless api_key.has_permission?(request.remote_ip, request.params[:controller], request.params[:action])
+    api_key.record_use!(request.remote_ip)
     CurrentUser.user = user
   end
 
@@ -248,12 +250,6 @@ class SessionLoader
     return if CurrentUser.user.last_ip_addr == request.remote_ip
     return unless attributable_ip?
     CurrentUser.user.update_attribute(:last_ip_addr, request.remote_ip)
-  end
-
-  def update_api_key(api_key)
-    api_key.increment!(:uses, touch: :last_used_at)
-    api_key.update!(last_ip_address: request.remote_ip)
-    Reports.log_api_key_usage(api_key.id, request.params[:controller], request.params[:action], request.request_method, request.fullpath, request.remote_ip)
   end
 
   def set_time_zone

@@ -150,6 +150,35 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
         end
       end
 
+      context("with a restricted key") do
+        should("record the use when it's permitted") do
+          @api_key.update!(permissions: %w[private_messages:index], permitted_ip_addresses: %w[127.0.0.1])
+          get(private_messages_path(format: :json), params: { login: @user.name, api_key: @api_key.key })
+
+          assert_response(:success)
+          @api_key.reload
+
+          assert_equal(1, @api_key.uses)
+          assert_equal("127.0.0.1", @api_key.last_ip_address.to_s)
+          assert_not_nil(@api_key.last_used_at)
+        end
+
+        should("log rejected requests without counting them as a use") do
+          [{ permissions: %w[posts:index] }, { permitted_ip_addresses: %w[10.0.0.1] }].each do |restriction|
+            api_key = create(:api_key, user: @user, **restriction)
+            Reports.expects(:log_api_key_usage).with(api_key.id, "private_messages", "index", "GET", anything, "127.0.0.1").once
+            get(private_messages_path(format: :json), params: { login: @user.name, api_key: api_key.key })
+
+            assert_response(:forbidden)
+            api_key.reload
+
+            assert_equal(0, api_key.uses)
+            assert_nil(api_key.last_used_at)
+            assert_nil(api_key.last_ip_address)
+          end
+        end
+      end
+
       context("with api keys disabled") do
         setup do
           stub_admin_config(:enable_api_keys, false)

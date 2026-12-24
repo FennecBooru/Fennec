@@ -58,6 +58,10 @@ class ApiKey < ApplicationRecord
     self.permissions = permissions.compact_blank
   end
 
+  def record_use!(ip)
+    ApiKey.where(id: id).update_all(["uses = uses + 1, last_used_at = :now, updated_at = :now, last_ip_address = :ip", { now: Time.current, ip: ip }])
+  end
+
   def pretty_permissions
     permissions.map { |perm| Permissions.route(perm) }
   end
