@@ -5,7 +5,7 @@ require("test_helper")
 module Logging
   class JsonSidecarFormatterTest < ActiveSupport::TestCase
     setup do
-      @json_path = Rails.root.join("tmp/json_sidecar_formatter_test.jsonl")
+      @json_path = Rails.root.join("tmp/json_sidecar_formatter_test-p#{Process.pid}.jsonl")
       FileUtils.rm_f(@json_path)
       @formatter = JsonSidecarFormatter.new(@json_path)
     end
