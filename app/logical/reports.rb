@@ -231,6 +231,10 @@ module Reports
   end
 
   def get_views_for_posts(post_ids)
-    ClickHouse.connection.select_all("SELECT post_id, COUNT(*) as count FROM post_views WHERE post_id IN (#{post_ids.join(', ')}) GROUP BY (post_id)").to_h { |v| [v["post_id"], v["count"]] }
+    return {} if !enabled? || post_ids.empty?
+    ClickHouse.connection.select_all("SELECT post_id, COUNT(*) as count FROM post_views WHERE post_id IN (#{post_ids.map(&:to_i).join(', ')}) GROUP BY (post_id)").to_h { |v| [v["post_id"], v["count"]] }
+  rescue ClickHouse::Error, Faraday::Error => e
+    ExceptionLog.add!(e, source: "Reports#get_views_for_posts", args: { post_ids: post_ids.size })
+    {}
   end
 end

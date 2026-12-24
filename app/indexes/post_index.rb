@@ -353,6 +353,8 @@ module PostIndex
     end
 
     def import_views(options = {})
+      # without reports every post would be set to 0 views
+      return unless Reports.enabled?
       batch_size = options[:batch_size] || 10_000
 
       relation = all

@@ -56,7 +56,6 @@ class PostMetatagTest < ActiveSupport::TestCase
 
     should("be indexed the same one by one and in bulk") do
       single = Post.document_store.client.get(index: Post.document_store.index_name, id: @post1.id)["_source"]["plugin_metatags"]
-      Reports.stubs(:get_views_for_posts).returns({})
       Post.document_store.import
       bulk = Post.document_store.client.get(index: Post.document_store.index_name, id: @post1.id)["_source"]["plugin_metatags"]
 

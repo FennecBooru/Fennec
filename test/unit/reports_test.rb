@@ -59,6 +59,29 @@ class ReportsTest < ActiveSupport::TestCase
       end
     end
 
+    context("#get_views_for_posts") do
+      should("not query ClickHouse when reports are disabled") do
+        stub_admin_config(:enable_reports, false)
+        ClickHouse.expects(:connection).never
+
+        assert_equal({}, Reports.get_views_for_posts([1, 2]))
+      end
+
+      should("not query ClickHouse without posts") do
+        ClickHouse.expects(:connection).never
+
+        assert_equal({}, Reports.get_views_for_posts([]))
+      end
+
+      should("log the error and return nothing when ClickHouse is down") do
+        ClickHouse.stubs(:connection).raises(ClickHouse::NetworkException, "down")
+
+        assert_difference("ExceptionLog.count", 1) do
+          assert_equal({}, Reports.get_views_for_posts([1, 2]))
+        end
+      end
+    end
+
     should("not be enabled without a server") do
       Reports.unstub(:configured?)
 
