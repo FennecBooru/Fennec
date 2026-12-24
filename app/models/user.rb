@@ -3,6 +3,7 @@
 class User < ApplicationRecord
   class Error < StandardError; end
   class MFAError < StandardError; end
+  class PasswordResetRequiredError < StandardError; end
 
   class PrivilegeError < StandardError
     attr_accessor(:message)
@@ -338,6 +339,8 @@ class User < ApplicationRecord
   end
 
   module PasswordMethods
+    INVALIDATED_PASSWORD_PREFIX = "*AC*"
+
     def password_token
       # noinspection RubyArgCount
       Zlib.crc32(bcrypt_password_hash)
@@ -345,6 +348,21 @@ class User < ApplicationRecord
 
     def bcrypt_password
       BCrypt::Password.new(bcrypt_password_hash)
+    end
+
+    # the old hash is kept, so only someone that knows the password is told it has to be reset
+    def invalidate_password!
+      update_columns(password_hash: "", bcrypt_password_hash: "#{INVALIDATED_PASSWORD_PREFIX}#{checkable_password}")
+    end
+
+    def password_invalidated?
+      bcrypt_password_hash.to_s.start_with?(INVALIDATED_PASSWORD_PREFIX)
+    end
+
+    # the current password, or the last one if it was invalidated. nil for deleted accounts
+    def checkable_password
+      hash = bcrypt_password_hash.to_s.delete_prefix(INVALIDATED_PASSWORD_PREFIX)
+      BCrypt::Password.new(hash) if BCrypt::Password.valid_hash?(hash)
     end
 
     def encrypt_password_on_create
@@ -398,8 +416,11 @@ class User < ApplicationRecord
       def authenticate(name, pass)
         user = find_by_normalized_name(name)
         # names that don't exist take as long to check, so the timing doesn't reveal which do
-        hash = user ? user.bcrypt_password : placeholder_password
-        user if hash == pass
+        password = user&.checkable_password
+        matches = (password || placeholder_password) == pass
+        return unless password && matches
+        raise(PasswordResetRequiredError, "You must reset your password.") if user.password_invalidated?
+        user
       end
 
       def placeholder_password

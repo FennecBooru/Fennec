@@ -167,6 +167,20 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
         assert_equal("Username/Password was incorrect", flash[:notice])
         assert_predicate(@user.user_events.failed_login, :exists?)
       end
+
+      should("only say an invalidated password has to be reset when it's correct") do
+        @user = create(:user)
+        @user.invalidate_password!
+        post(session_path, params: { session: { name: @user.name, password: "wrong" } })
+
+        assert_equal("Username/Password was incorrect", flash[:notice])
+
+        post(session_path, params: { session: { name: @user.name, password: "password" } })
+
+        assert_response(:bad_request)
+        assert_match(/You must reset your password/, response.body)
+        assert_nil(session[:user_id])
+      end
     end
 
     context("a login") do

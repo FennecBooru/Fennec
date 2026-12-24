@@ -98,9 +98,7 @@ class UserDeletionTest < ActiveSupport::TestCase
     end
 
     should("reset the password") do
-      assert_raises(BCrypt::Errors::InvalidHash) do
-        User.authenticate(@user.name, "password")
-      end
+      assert_nil(User.authenticate(@user.name, "password"))
     end
 
     should("reset the level") do

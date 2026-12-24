@@ -149,7 +149,7 @@ class ApplicationController < ActionController::Base
       render_error_page(504, exception, message: "This request took too long to process and was canceled.")
     when ActionController::UnpermittedParameters, ActionController::ParameterMissing
       render_expected_error(400, exception.message)
-    when BCrypt::Errors::InvalidHash
+    when User::PasswordResetRequiredError, BCrypt::Errors::InvalidHash
       render_expected_error(400, "You must reset your password.")
     else
       render_error_page(500, exception)

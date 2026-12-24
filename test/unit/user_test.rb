@@ -130,6 +130,34 @@ class UserTest < ActiveSupport::TestCase
       assert_nil(User.authenticate("does_not_exist", "password"))
     end
 
+    context("with an invalidated password") do
+      setup do
+        @user.invalidate_password!
+      end
+
+      should("only say it has to be reset to someone that knows the old password") do
+        assert_raises(User::PasswordResetRequiredError) { User.authenticate(@user.name, "password") }
+        assert_nil(User.authenticate(@user.name, "password2"))
+      end
+
+      should("keep the old password when invalidated again") do
+        assert_no_changes(-> { @user.reload.bcrypt_password_hash }) { @user.invalidate_password! }
+      end
+
+      should("authenticate again after a reset") do
+        @user.upgrade_password("password3")
+
+        assert_equal(@user, User.authenticate(@user.name, "password3"))
+        assert_nil(User.authenticate(@user.name, "password"))
+      end
+
+      should("not say anything without an old password") do
+        @user.update_columns(bcrypt_password_hash: "*AC*")
+
+        assert_nil(User.authenticate(@user.name, "password"))
+      end
+    end
+
     should("normalize its level") do
       user = create(:user, level: User::Levels::ADMIN)
 
