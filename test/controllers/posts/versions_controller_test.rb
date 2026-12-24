@@ -51,6 +51,44 @@ module Posts
           end
         end
       end
+
+      context("undo action") do
+        setup do
+          @post = create(:post, tag_string: "aaa", uploader: @user)
+          @post.update_with(@user, tag_string: "aaa bbb")
+          @version = @post.versions.last
+        end
+
+        should("work") do
+          put_auth(undo_post_version_path(@version), @user, params: { format: :json })
+
+          assert_response(:no_content)
+          assert_equal("aaa", @post.reload.tag_string)
+        end
+
+        should("not allow undoing on posts the user can't edit") do
+          @post.update_columns(min_edit_level: User::Levels::JANITOR)
+          put_auth(undo_post_version_path(@version), @user, params: { format: :json })
+
+          assert_response(:forbidden)
+          assert_equal("aaa bbb", @post.reload.tag_string)
+        end
+
+        should("return an error when the post can't be saved") do
+          Post.any_instance.stubs(:save).returns(false)
+          put_auth(undo_post_version_path(@version), @user, params: { format: :json })
+
+          assert_response(:bad_request)
+        end
+
+        context("access control") do
+          setup { stub_env_config(:disable_age_checks, true) }
+
+          asserts do
+            access.gte(User::Levels::MEMBER).json.put { undo_post_version_path(@version) }
+          end
+        end
+      end
     end
   end
 end

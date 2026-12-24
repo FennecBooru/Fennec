@@ -30,20 +30,20 @@ module Posts
       returns([PostVersion])
     end
     def index
-      @post_versions = PostVersion.search_current(search_params)
-                                  .paginate(params[:page], limit: params[:limit], max_count: 10_000, includes: [:updater, { post: [:versions] }])
+      @post_versions = authorize(PostVersion).search_current(search_params)
+                                             .paginate(params[:page], limit: params[:limit], max_count: 10_000, includes: [:updater, { post: [:versions] }])
       respond_with(@post_versions)
     end
 
     openapi("Undo Post Version") do
       returns(204)
-      errors(403, 404, 422)
+      errors(400, 403, 404)
     end
     def undo
+      @post_version = authorize(PostVersion.find(params[:id]))
       can_edit = CurrentUser.can_post_edit_with_reason
       raise(User::PrivilegeError, "Updater #{User.throttle_reason(can_edit)}") unless can_edit == true
 
-      @post_version = PostVersion.find(params[:id])
       @post_version.undo!(CurrentUser.user)
     end
   end

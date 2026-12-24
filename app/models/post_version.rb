@@ -363,7 +363,7 @@ class PostVersion < ApplicationRecord
 
   def undo!(user)
     undo(user)
-    post.save!
+    raise(UndoError, post.errors.full_messages.join("; ")) unless post.save
   end
 
   def undoable?
