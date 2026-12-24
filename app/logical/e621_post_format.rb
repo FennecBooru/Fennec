@@ -68,7 +68,7 @@ class E621PostFormat
   end
 
   def url(variant)
-    variant.file_url(user: user) if visible?
+    post.variant_file_url(variant, user) if visible?
   end
 
   def preview

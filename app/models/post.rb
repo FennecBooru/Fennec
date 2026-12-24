@@ -220,7 +220,7 @@ class Post < ApplicationRecord
     end
 
     def file_url(user)
-      media_asset.original.file_url(user: user)
+      variant_file_url(media_asset.original, user)
     end
 
     def file(&)
@@ -316,7 +316,12 @@ class Post < ApplicationRecord
     end
 
     def variant_url(type, user, ext = nil)
-      find_variant!(type, ext).file_url(user: user)
+      variant_file_url(find_variant!(type, ext), user)
+    end
+
+    # the asset only knows its own status, which can be out of sync with the post
+    def variant_file_url(variant, user)
+      variant.file_url(user: user, protected: protect_file? || variant.is_protected?)
     end
 
     def variant_path(type, ext = nil)
@@ -2114,7 +2119,7 @@ class Post < ApplicationRecord
       generated = media_asset.variants_data.to_set { |v| [v["type"], v["ext"]] }
       media_asset.variants_images_first.without(media_asset.original).filter_map do |variant|
         next unless generated.include?([variant.type.to_s, variant.ext])
-        variant.cached_hash.merge(url: visible?(user) ? variant.file_url(user: user) : nil)
+        variant.cached_hash.merge(url: visible?(user) ? variant_file_url(variant, user) : nil)
       end
     end
 

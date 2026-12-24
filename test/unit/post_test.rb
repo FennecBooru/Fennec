@@ -224,6 +224,22 @@ class PostTest < ActiveSupport::TestCase
         assert_equal(post.preview_file_path, preview_path)
       end
 
+      should("use the protected file urls when the media asset isn't marked as deleted") do
+        mod = create(:moderator_user)
+        post = create(:post)
+
+        assert(post.delete!(mod, "test"))
+        post.media_asset.update_columns(status: "active")
+
+        [Post, Post.with_assets].each do |scope|
+          found = scope.find(post.id)
+
+          assert_includes(found.file_url(mod), "/#{Fennec.config.protected_path_prefix}")
+          assert_includes(found.file_url(mod), "?auth=")
+          assert_includes(found.preview_file_url(mod), "/#{Fennec.config.protected_path_prefix}")
+        end
+      end
+
       should("generated the expected paths") do
         post = create(:post)
         h = { prefix: Fennec.config.post_path_prefix, protected_prefix: Fennec.config.protected_path_prefix }
