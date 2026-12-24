@@ -13,7 +13,7 @@
 | Filename | line # | TODO |
 |:------|:------:|:------|
 | [app/controllers/uploads_controller.rb](app/controllers/uploads_controller.rb#L16) | 16 | this route has many performance issues and needs to be revised |
-| [app/logical/favorite_manager.rb](app/logical/favorite_manager.rb#L53) | 53 | Much better and more intelligent logic can exist for this |
+| [app/logical/favorite_manager.rb](app/logical/favorite_manager.rb#L55) | 55 | Much better and more intelligent logic can exist for this |
 | [app/models/forum_topic.rb](app/models/forum_topic.rb#L164) | 164 | revisit muting, it may need to be further optimized or removed due to performance issues |
 | [app/models/post_event.rb](app/models/post_event.rb#L103) | 103 | We need access control/blocks for associations |
 | [app/models/post_flag.rb](app/models/post_flag.rb#L52) | 52 | We need access control/blocks for associations |
@@ -21,12 +21,12 @@
 | [app/models/tag_implication.rb](app/models/tag_implication.rb#L207) | 207 | Race condition with indexing jobs here. |
 | [app/models/ticket.rb](app/models/ticket.rb#L139) | 139 | We need access control/blocks for associations |
 | [app/controllers/forums/topics_controller.rb](app/controllers/forums/topics_controller.rb#L25) | 25 | revisit muting, it may need to be further optimized or removed due to performance issues |
-| [app/logical/vote_manager/posts.rb](app/logical/vote_manager/posts.rb#L90) | 90 | this can likely be optimized to just update post ids |
+| [app/logical/vote_manager/posts.rb](app/logical/vote_manager/posts.rb#L93) | 93 | this can likely be optimized to just update post ids |
 | [app/views/posts/index.html.erb](app/views/posts/index.html.erb#L12) | 12 | Lock off these extra items? |
 | [app/views/posts/index.html.erb](app/views/posts/index.html.erb#L28) | 28 | Fix tag array with forced -status:deleted |
 | [test/test_helpers/minitest.rb](test/test_helpers/minitest.rb#L5) | 5 | look into refactoring out minitest? |
 | [test/unit/post_test.rb](test/unit/post_test.rb#L2526) | 2526 | These don't quite make sense, what should hide deleted posts and what shouldn't? |
-| [config/config.rb](config/config.rb#L205) | 205 | appealed posts should be visible, but this makes it far too easy to get the contents of deleted posts at a moments notice |
+| [config/config.rb](config/config.rb#L222) | 222 | appealed posts should be visible, but this makes it far too easy to get the contents of deleted posts at a moments notice |
 
 ### XXXs
 | Filename | line # | XXX |
