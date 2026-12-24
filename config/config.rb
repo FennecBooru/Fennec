@@ -42,6 +42,10 @@ module Fennec
     config(:source_code_url) { "https://github.com/FennecBooru/Fennec" }
     config(:local_source_code_url) { source_code_url }
     config(:custom_html_header_content) { nil }
+    # Plausible analytics, off without a script url like https://plausible.example.com/js/script.js
+    config(:plausible_script_url) { nil }
+    # the site's domain in Plausible
+    config(:plausible_domain) { domain }
     config(:user_agent) { "#{::AdminConfig.instance.safe_app_name}/#{version} (#{source_code_url})" }
     config(:log_level) { ENV.fetch("RAILS_LOG_LEVEL", "info") }
     config(:rakismet_url) { app_url }

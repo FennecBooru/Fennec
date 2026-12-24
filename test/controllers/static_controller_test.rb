@@ -61,6 +61,22 @@ class StaticControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    context("the plausible script") do
+      should("not be on the page unless it's configured") do
+        get(root_path)
+
+        assert_select("script[data-domain]", count: 0)
+      end
+
+      should("be on the page when it's configured") do
+        stub_env_config(:plausible_script_url, "https://plausible.test/js/script.js")
+        stub_env_config(:plausible_domain, "example.com")
+        get(root_path)
+
+        assert_select("script[defer][data-domain='example.com'][src='https://plausible.test/js/script.js']", count: 1)
+      end
+    end
+
     context("the discord action") do
       setup do
         @user = create(:user, created_at: 2.weeks.ago)

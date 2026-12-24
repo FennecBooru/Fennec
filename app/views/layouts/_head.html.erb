@@ -54,6 +54,10 @@
 <%= ld_json_data %>
 
 
+<% if Fennec.config.plausible_script_url.present? %>
+  <%= javascript_include_tag(Fennec.config.plausible_script_url, defer: true, nonce: true, data: { domain: Fennec.config.plausible_domain }) %>
+<% end %>
+
 <%= raw(Fennec.config.custom_html_header_content) # rubocop:disable Rails/OutputSafety
 %>
 
