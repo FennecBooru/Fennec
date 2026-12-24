@@ -16,11 +16,16 @@ module ActiveRecordExtensions
       original = get_statement_timeout
       connection.execute("SET STATEMENT_TIMEOUT = #{time}") unless Rails.env.test?
       yield
-    rescue ::ActiveRecord::StatementInvalid => e
+    rescue ::ActiveRecord::QueryCanceled => e
       Fennec::Logger.log(e, expected: true)
       default_value
     ensure
-      connection.execute("SET STATEMENT_TIMEOUT = #{original}") unless Rails.env.test?
+      # a failed transaction rejects the SET, and rolling back undoes the earlier one anyway
+      connection.execute("SET STATEMENT_TIMEOUT = #{original}") unless Rails.env.test? || transaction_failed?
+    end
+
+    def transaction_failed?
+      connection.raw_connection.transaction_status == PG::PQTRANS_INERROR
     end
 
     def get_statement_timeout
