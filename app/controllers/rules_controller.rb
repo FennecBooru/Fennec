@@ -11,7 +11,7 @@ class RulesController < ApplicationController
     returns(:object) do
       field(:rules, [Rule])
       field(:categories, [RuleCategory])
-      field(:body, Fennec::Plugin.installed?("wiki") ? WikiPage : :null)
+      field(:body, WikiPage)
     end
   end
   def index
