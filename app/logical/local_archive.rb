@@ -7,8 +7,17 @@ module LocalArchive
   # requests through Cloudflare only count if they passed Access, as the tunnel's address could be a local one
   def self.allowed?(request)
     return false unless Fennec.config.local_archive?
+    return false if cross_site?(request)
     return access_allowed?(request.headers["Cf-Access-Jwt-Assertion"]) if request.headers["Cf-Connecting-Ip"].present?
     local_address?(request.remote_ip)
+  end
+
+  # CORS allows any origin, so another site could read responses through a visitor's browser. Links from other sites are fine
+  def self.cross_site?(request)
+    # browsers don't send Sec-Fetch-* over plain http, but cross-origin fetches always have an Origin
+    return true if request.origin.present? && request.origin != request.base_url
+    return false unless request.headers["Sec-Fetch-Site"].in?(%w[cross-site same-site])
+    !(request.get? && request.headers["Sec-Fetch-Mode"] == "navigate" && request.headers["Sec-Fetch-Dest"] == "document")
   end
 
   def self.local_address?(ip_addr)

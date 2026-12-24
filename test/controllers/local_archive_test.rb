@@ -75,6 +75,39 @@ class LocalArchiveTest < ActionDispatch::IntegrationTest
         assert_select("#nav-user-info-link", text: /Sign In/)
       end
 
+      should("not sign in requests made by other sites") do
+        [
+          { "Origin" => "https://example.com" },
+          { "Origin" => "null" },
+          { "Sec-Fetch-Site" => "cross-site", "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty" },
+          { "Sec-Fetch-Site" => "same-site", "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty" },
+          { "Sec-Fetch-Site" => "cross-site", "Sec-Fetch-Mode" => "navigate", "Sec-Fetch-Dest" => "iframe" },
+        ].each do |headers|
+          get(posts_path, headers: headers)
+
+          assert_select("#nav-user-info-link", { text: /Sign In/ }, headers.inspect)
+        end
+      end
+
+      should("not open the good_job dashboard for other sites") do
+        get("/good_job/jobs", headers: { "Origin" => "https://example.com" })
+
+        assert_response(:not_found)
+      end
+
+      should("sign in requests from its own pages and links from other sites") do
+        [
+          { "Origin" => "http://www.example.com" },
+          { "Sec-Fetch-Site" => "same-origin", "Sec-Fetch-Mode" => "cors", "Sec-Fetch-Dest" => "empty" },
+          { "Sec-Fetch-Site" => "none", "Sec-Fetch-Mode" => "navigate", "Sec-Fetch-Dest" => "document" },
+          { "Sec-Fetch-Site" => "cross-site", "Sec-Fetch-Mode" => "navigate", "Sec-Fetch-Dest" => "document" },
+        ].each do |headers|
+          get(posts_path, headers: headers)
+
+          assert_select("#nav-user-info-link", { text: /#{@owner.pretty_name}/ }, headers.inspect)
+        end
+      end
+
       should("leave users that signed in as themselves") do
         user = create(:user)
         get_auth(posts_path, user)
