@@ -1,9 +1,19 @@
+# api keys can be in the query string, keep them out of the log
+map $request_uri $loggable_uri {
+  "~^(?<before>.*[?&]api_key=)[^&]*(?<after>.*)$" "${before}[FILTERED]${after}";
+  default $request_uri;
+}
+
+log_format fennec '$http_x_forwarded_for [$time_iso8601] "$request_method $loggable_uri $server_protocol" '
+                  '$status $body_bytes_sent $request_time $upstream_response_time "$http_referer" "$http_user_agent"';
+
 server {
   listen ${NGINX_PORT};
   server_name localhost;
   root /app/public;
   index index.html;
-  access_log off;
+  # off, or a path and format like "/var/log/nginx/access.log fennec"
+  access_log ${NGINX_ACCESS_LOG};
   client_max_body_size 100m;
 
   location = /stub_status {
@@ -52,12 +62,17 @@ server {
   }
 
   location /tags/autocomplete.json {
-    proxy_pass http://autocompleted:8118/;
+    proxy_pass http://autocompleted_server/;
+    proxy_redirect off;
+  }
+
+  location /tags/autocomplete/up {
+    proxy_pass http://autocompleted_server/up;
     proxy_redirect off;
   }
 
   location /reports {
-    proxy_pass http://reports:3000;
+    proxy_pass http://reports_server;
     proxy_redirect off;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -66,14 +81,15 @@ server {
     rewrite ^/reports/(.*)$ /$1 break;
   }
 
-  location /packs-development/ {
-    proxy_pass http://fennec:${EXPOSED_WEBPACKER_PORT};
-    proxy_redirect off;
-  }
+  # extra locations, from templates in /etc/nginx/templates/locations
+  include /etc/nginx/conf.d/locations/*.conf;
 
   location @app_server {
     proxy_pass http://app_server;
     proxy_redirect off;
+    # not http_503, the app sends that when it's overloaded and retrying would make it worse
+    proxy_next_upstream error timeout invalid_header http_502 http_504;
+    proxy_next_upstream_tries 2;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header Host ${NGINX_PROXY_HOST};
     # Rails uses this over Host, so it can't be passed on from the client
@@ -98,6 +114,20 @@ server {
   error_page 500 502 503 504 /500.html;
 }
 
+# without resolve, names are only looked up when nginx starts, and it gives 502s after a container's address changes
+resolver 127.0.0.11 valid=2s ipv6=off;
+
 upstream app_server {
-  server fennec:9000;
+  zone app_server 64k;
+  server ${NGINX_APP_SERVER} resolve;
+}
+
+upstream autocompleted_server {
+  zone autocompleted_server 64k;
+  server autocompleted:8118 resolve;
+}
+
+upstream reports_server {
+  zone reports_server 64k;
+  server reports:3000 resolve;
 }

@@ -1,0 +1,4 @@
+location /packs-development/ {
+  proxy_pass http://fennec:${EXPOSED_WEBPACKER_PORT};
+  proxy_redirect off;
+}
