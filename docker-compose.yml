@@ -134,12 +134,16 @@ services:
       - ./public:/app/public
       - post_data:/app/public/data
       - ./docker/default.conf.template:/etc/nginx/templates/default.conf.template
+      - ./docker/nginx_data:/etc/nginx/templates/data
       - ./docker/webpacker.conf.template:/etc/nginx/templates/locations/webpacker.conf.template
     environment:
       <<: *common-env
       NGINX_PORT: ${NGINX_EXPOSED_PORT:-4000}
       NGINX_APP_SERVER: fennec:9000
+      NGINX_AUTOCOMPLETED_SERVER: autocompleted:8118
+      NGINX_REPORTS_SERVER: reports:3000
       NGINX_ACCESS_LOG: "off"
+      NGINX_SERVE_DATA: "on"
       # port must be present here in dev, all requests that require CSRF tokens will break
       NGINX_PROXY_HOST: ${NGINX_PROXY_HOST:-${FENNEC_DOMAIN:-localhost:${EXPOSED_PROXY_PORT:-4000}}}
       NGINX_PROXY_PORT: ${NGINX_PROXY_PORT:-4000}

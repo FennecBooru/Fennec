@@ -20,46 +20,8 @@ server {
     stub_status;
   }
 
-  location /data {
-    expires max;
-    break;
-  }
-
-  location /data/posts/deleted/ {
-    add_header Cache-Control "private";
-    secure_link $arg_auth,$arg_expires;
-    secure_link_md5 "$secure_link_expires $uri $arg_uid ${FENNEC_PROTECTED_FILE_SECRET}";
-    if ($secure_link = "") {
-      return 403;
-    }
-    if ($secure_link = "0") {
-      return 403;
-    }
-  }
-
-  location /data/replacements/ {
-    add_header Cache-Control "private";
-    secure_link $arg_auth,$arg_expires;
-    secure_link_md5 "$secure_link_expires $uri $arg_uid ${FENNEC_REPLACEMENT_FILE_SECRET}";
-    if ($secure_link = "") {
-      return 403;
-    }
-    if ($secure_link = "0") {
-      return 403;
-    }
-  }
-
-  location /data/staff_files/ {
-    add_header Cache-Control "private";
-    secure_link $arg_auth,$arg_expires;
-    secure_link_md5 "$secure_link_expires $uri $arg_uid ${FENNEC_STAFF_FILE_SECRET}";
-    if ($secure_link = "") {
-      return 403;
-    }
-    if ($secure_link = "0") {
-      return 403;
-    }
-  }
+  # on or off, sites that keep their files somewhere else don't need the file secrets
+  include /etc/nginx/conf.d/data/${NGINX_SERVE_DATA}.conf;
 
   location /tags/autocomplete.json {
     proxy_pass http://autocompleted_server/;
@@ -124,10 +86,10 @@ upstream app_server {
 
 upstream autocompleted_server {
   zone autocompleted_server 64k;
-  server autocompleted:8118 resolve;
+  server ${NGINX_AUTOCOMPLETED_SERVER} resolve;
 }
 
 upstream reports_server {
   zone reports_server 64k;
-  server reports:3000 resolve;
+  server ${NGINX_REPORTS_SERVER} resolve;
 }

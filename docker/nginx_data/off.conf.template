@@ -1,0 +1,3 @@
+location /data/ {
+  return 404;
+}

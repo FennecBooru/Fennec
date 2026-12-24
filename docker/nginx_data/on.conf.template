@@ -1,0 +1,40 @@
+location /data {
+  expires max;
+  break;
+}
+
+location /data/posts/deleted/ {
+  add_header Cache-Control "private";
+  secure_link $arg_auth,$arg_expires;
+  secure_link_md5 "$secure_link_expires $uri $arg_uid ${FENNEC_PROTECTED_FILE_SECRET}";
+  if ($secure_link = "") {
+    return 403;
+  }
+  if ($secure_link = "0") {
+    return 403;
+  }
+}
+
+location /data/replacements/ {
+  add_header Cache-Control "private";
+  secure_link $arg_auth,$arg_expires;
+  secure_link_md5 "$secure_link_expires $uri $arg_uid ${FENNEC_REPLACEMENT_FILE_SECRET}";
+  if ($secure_link = "") {
+    return 403;
+  }
+  if ($secure_link = "0") {
+    return 403;
+  }
+}
+
+location /data/staff_files/ {
+  add_header Cache-Control "private";
+  secure_link $arg_auth,$arg_expires;
+  secure_link_md5 "$secure_link_expires $uri $arg_uid ${FENNEC_STAFF_FILE_SECRET}";
+  if ($secure_link = "") {
+    return 403;
+  }
+  if ($secure_link = "0") {
+    return 403;
+  }
+}
