@@ -168,6 +168,17 @@ module Downloads
           assert_equal("abc", tempfile.read)
         end
 
+        should("remove the tempfiles it doesn't return") do
+          retried = Tempfile.new
+          failed = Tempfile.new
+          Tempfile.stubs(:new).returns(retried, failed)
+          stub_request(:get, "https://example.com").to_raise(Errno::ETIMEDOUT).then.to_return(status: 404)
+
+          assert_raises(Downloads::File::Error) { Downloads::File.new("https://example.com").download! }
+          assert_nil(retried.path)
+          assert_nil(failed.path)
+        end
+
         should("raise for 404") do
           stub_request(:get, "https://example.com").to_return(status: 404)
           download = Downloads::File.new("https://example.com")
@@ -205,6 +216,17 @@ module Downloads
         assert_requested(initial_request)
         assert_requested(redirect_request)
         assert_equal("Actual content", file.read)
+      end
+
+      should("not write the body of any redirect") do
+        [303, 307, 308].each do |status|
+          stub_request(:get, "https://example.com/#{status}").to_return(body: "Redirecting", status: status, headers: { location: "https://example.com/file" })
+        end
+        stub_request(:get, "https://example.com/file").to_return(body: "Actual content")
+
+        [303, 307, 308].each do |status|
+          assert_equal("Actual content", Downloads::File.new("https://example.com/#{status}").download!.read)
+        end
       end
 
       context("url normalization") do

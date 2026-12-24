@@ -43,14 +43,17 @@ module Downloads
       file = Tempfile.new(binmode: true)
       conn = Faraday.new(Fennec.config.faraday_options) do |f|
         f.response(:follow_redirects, callback: ->(_old_env, new_env) { validate_uri_allowed!(new_env.url) })
-        f.request(:retry, max: retries, retry_block: ->(*) { file = Tempfile.new(binmode: true) })
+        f.request(:retry, max: retries, retry_block: ->(*) do
+          file.close!
+          file = Tempfile.new(binmode: true)
+        end)
         # connect to the address that was checked, so the host can't resolve somewhere else in between
         f.adapter(:net_http) { |http| http.ipaddr = self.class.public_address!(http.address) }
       end
 
       res = conn.get(uncached_url, nil, strategy.headers) do |req|
         req.options.on_data = ->(chunk, overall_recieved_bytes, env) do
-          next if [301, 302].include?(env.status)
+          next if Faraday::FollowRedirects::Middleware::REDIRECT_CODES.include?(env.status)
 
           raise(Error, "File is too large (max size: #{max_size})") if overall_recieved_bytes > max_size
           file.write(chunk)
@@ -60,6 +63,9 @@ module Downloads
 
       file.rewind
       file
+    rescue StandardError
+      file&.close!
+      raise
     end
 
     def validate_url
