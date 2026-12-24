@@ -396,10 +396,14 @@ class User < ApplicationRecord
 
     module ClassMethods
       def authenticate(name, pass)
-        user = find_by(name: name)
-        if user&.bcrypt_password == pass
-          user
-        end
+        user = find_by_normalized_name(name)
+        # names that don't exist take as long to check, so the timing doesn't reveal which do
+        hash = user ? user.bcrypt_password : placeholder_password
+        user if hash == pass
+      end
+
+      def placeholder_password
+        @placeholder_password ||= bcrypt(SecureRandom.hex)
       end
 
       def bcrypt(pass)

@@ -117,6 +117,19 @@ class UserTest < ActiveSupport::TestCase
       assert_not(User.authenticate(@user.name, "password2"), "Authentication should not have succeeded")
     end
 
+    should("authenticate with the name in another case or with spaces") do
+      user = create(:user, name: "some_user")
+
+      assert_equal(user, User.authenticate("Some User", "password"))
+    end
+
+    should("check a password for names that don't exist") do
+      User.placeholder_password
+      BCrypt::Engine.expects(:hash_secret).once.returns("")
+
+      assert_nil(User.authenticate("does_not_exist", "password"))
+    end
+
     should("normalize its level") do
       user = create(:user, level: User::Levels::ADMIN)
 
