@@ -73,6 +73,23 @@ class StaticControllerTest < ActionDispatch::IntegrationTest
         assert_select("#nav a[href='#{discord_get_path}']")
       end
 
+      should("redirect with the name escaped and a valid signature") do
+        stub_env_config(:discord_site, "https://discord.test/join")
+        stub_env_config(:discord_secret, "secret")
+        login_as(@user)
+        # older names can have characters that aren't allowed anymore
+        @user.update_column(:name, "a&time=1#é")
+        post(discord_post_path(format: :json))
+        uri = URI.parse(response.location)
+        query = Rack::Utils.parse_query(uri.query)
+
+        assert_equal("https://discord.test/join", uri.to_s.split("?").first)
+        assert_nil(uri.fragment)
+        assert_equal(%w[hash time user_id user_name], query.keys.sort)
+        assert_equal("a&time=1#é", query["user_name"])
+        assert_equal(Digest::SHA256.hexdigest("#{@user.id};a&time=1#é;#{query['time']};secret;index"), query["hash"])
+      end
+
       context("when discord is disabled") do
         setup do
           stub_admin_config(:enable_discord, false)

@@ -65,9 +65,9 @@ class StaticController < ApplicationController
       time = (Time.now + 5.minutes).to_i
       secret = Fennec.config.discord_secret
       hashed_values = Digest::SHA256.hexdigest("#{CurrentUser.user.id};#{CurrentUser.user.name};#{time};#{secret};index")
-      user_hash = "?user_id=#{CurrentUser.user.id}&user_name=#{CurrentUser.user.name}&time=#{time}&hash=#{hashed_values}"
+      query = { user_id: CurrentUser.user.id, user_name: CurrentUser.user.name, time: time, hash: hashed_values }.to_query
 
-      redirect_to(Fennec.config.discord_site + user_hash, allow_other_host: true)
+      redirect_to("#{Fennec.config.discord_site}?#{query}", allow_other_host: true)
     else
       @page = view_context.safe_wiki(AdminConfig.instance.discord_notice_wiki_page)
     end
