@@ -92,6 +92,17 @@ jobs:
         with:
           name: fennec
 
+      - name: Cache Rubocop Results
+        uses: actions/cache@v6
+        with:
+          path: tmp/rubocop_cache
+          key: rubocop-${{ hashFiles('.rubocop.yml', 'Gemfile.lock') }}-${{ github.run_id }}
+          restore-keys: rubocop-${{ hashFiles('.rubocop.yml', 'Gemfile.lock') }}-
+
+      # the container's user has a different id from the runner's
+      - name: Make Rubocop Cache Writable
+        run: mkdir -p tmp/rubocop_cache && chmod -R a+rwX tmp/rubocop_cache
+
       - name: Run Rubocop
         run: $DOCKER_RUN rubocop --format github
 
