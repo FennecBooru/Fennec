@@ -168,3 +168,9 @@ There are some scripts in `db/seeds` to generate both users and favorites.
 
 To train the model, simply run:
 `docker compose run --rm recommender python -m poetry run python train`
+
+### Usage Reports
+
+Production sites send a small anonymous report to Fennec's developers once a day: the version (or the public commit it's based on), the Rails environment, Ruby, Postgres and Elasticsearch versions, enabled features, the names and versions of plugins, and rough ranges for the number of posts, users, and the size of the files. The site's name, address and users are never included.
+
+The site's owner is shown a notice about it, and nothing is sent until about a day after that starts. What's sent can be seen on the Usage Reports page, linked from the admin dashboard, where it can also be turned off and anything already sent can be deleted. To turn it off before the site is even started, set `FENNEC_USAGE_REPORTS_ENABLED=false`. Setting it to `true` keeps it on, without the notice, the wait, or the option to turn it off on the site. Hosts with multiple sites can choose the secret each one's install ID is made from with `FENNEC_USAGE_REPORTS_SECRET`, which has to be a different `openssl rand -hex 32` for every site, and remove the options to reset the ID and delete sent reports with `FENNEC_USAGE_REPORTS_ALLOW_CONFIGURE=false`. To only leave out some plugins, list their folder names in `FENNEC_USAGE_REPORTS_HIDDEN_PLUGINS`, separated by commas.

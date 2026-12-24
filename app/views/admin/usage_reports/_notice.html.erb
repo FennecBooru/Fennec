@@ -1,0 +1,6 @@
+<div class="ui-corner-all ui-state-highlight site-notice" id="usage-report-notice">
+  <h1>This site sends anonymous usage statistics</h1>
+  <p>Once a day, Fennec sends its developers the versions in use, enabled features, installed plugins, and rough numbers of posts and users. It never includes this site's name or address, or anything about its users.</p>
+  <p><%= link_to("See what's sent, or turn it off", admin_usage_report_path) %></p>
+  <%= button_to("Close this", dismiss_admin_usage_report_path, method: :put) %>
+</div>

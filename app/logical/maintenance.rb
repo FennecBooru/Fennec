@@ -32,6 +32,7 @@ module Maintenance
     ignoring_exceptions { DiscordReport::ModeratorStats.new.run! }
     ignoring_exceptions { DiscordReport::AiburStats.new.run! }
     ignoring_exceptions { Recommender.train! }
+    ignoring_exceptions { UsageReport.enqueue! }
     run_registered(:daily)
   end
 

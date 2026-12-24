@@ -219,6 +219,15 @@ module Fennec
       @version
     end
 
+    # for plugins whose name shouldn't be sent in UsageReport
+    def hide_from_usage_reports
+      @hidden_from_usage_reports = true
+    end
+
+    def hidden_from_usage_reports?
+      @hidden_from_usage_reports || Fennec.config.usage_reports.hidden_plugins.include?(name)
+    end
+
     # every table the plugin creates, they're left out of the core schema files
     def tables(*names)
       @tables = names.map(&:to_s) if names.any?

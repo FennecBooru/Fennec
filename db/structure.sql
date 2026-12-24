@@ -318,7 +318,8 @@ CREATE TABLE public.admin_config (
     wiki_page_max_featured_posts integer DEFAULT 6 NOT NULL,
     max_staff_file_sizes jsonb DEFAULT '{"7z": 100, "csv": 100, "gif": 100, "jpg": 100, "log": 100, "mp4": 100, "png": 100, "txt": 100, "zip": 100, "json": 100, "webm": 100, "webp": 100}'::jsonb NOT NULL,
     private_message_name character varying DEFAULT 'DMail'::character varying NOT NULL,
-    private_message_plural_name character varying DEFAULT 'DMails'::character varying NOT NULL
+    private_message_plural_name character varying DEFAULT 'DMails'::character varying NOT NULL,
+    enable_usage_reports boolean DEFAULT true NOT NULL
 );
 
 
@@ -4478,6 +4479,39 @@ ALTER SEQUENCE public.uploads_id_seq OWNED BY public.uploads.id;
 
 
 --
+-- Name: usage_report_states; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.usage_report_states (
+    id bigint NOT NULL,
+    secret character varying NOT NULL,
+    notice_dismissed_at timestamp(6) without time zone,
+    last_sent_at timestamp(6) without time zone,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: usage_report_states_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.usage_report_states_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: usage_report_states_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.usage_report_states_id_seq OWNED BY public.usage_report_states.id;
+
+
+--
 -- Name: user_approvals; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5649,6 +5683,13 @@ ALTER TABLE ONLY public.uploads ALTER COLUMN id SET DEFAULT nextval('public.uplo
 
 
 --
+-- Name: usage_report_states id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_report_states ALTER COLUMN id SET DEFAULT nextval('public.usage_report_states_id_seq'::regclass);
+
+
+--
 -- Name: user_approvals id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -6621,6 +6662,14 @@ ALTER TABLE ONLY public.uploader_sections
 
 ALTER TABLE ONLY public.uploads
     ADD CONSTRAINT uploads_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: usage_report_states usage_report_states_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usage_report_states
+    ADD CONSTRAINT usage_report_states_pkey PRIMARY KEY (id);
 
 
 --
@@ -11659,6 +11708,7 @@ ALTER TABLE ONLY public.help_pages
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261224120702'),
 ('20261222005731'),
 ('20261220205959'),
 ('20261220204226'),

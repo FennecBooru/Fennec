@@ -330,6 +330,7 @@ class AdminConfig
       add_boolean_field(:flag_ai_posts, hint: "If posts detected as ai generated should be automatically flagged")
       add_boolean_field(:tag_ai_posts, hint: "If posts detected as ai generated should be automatically tagged")
       add_boolean_field(:enable_db_exports, name: "Enable DB Exports", hint: "Whether the database exports page is enabled.")
+      add_boolean_field(:enable_usage_reports, hint: "Send anonymous usage statistics to Fennec's developers once a day. What's sent is listed on the usage reports page")
     end
   end
 end

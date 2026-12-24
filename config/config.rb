@@ -151,6 +151,19 @@ module Fennec
       config(:password) { nil }
     end
 
+    # Anonymous usage statistics for Fennec's developers, see UsageReport
+    subconfig(:usage_reports) do
+      # when this isn't set they're on in production, and can be turned off in the admin config
+      config(:enabled, :boolean) { nil }
+      config(:endpoint) { "https://usage.furry.computer/v1/fennec" }
+      # used for the install id instead of a random one, for hosts with multiple sites. every site needs its own, from `openssl rand -hex 32`
+      config(:secret) { nil }
+      # if owners can reset the install id and delete the sent reports
+      config(:allow_configure, :boolean) { true }
+      # plugins to leave out, by folder name
+      config(:hidden_plugins, :array) { [] }
+    end
+
     config(:http_headers, env: false) do
       { user_agent: user_agent }
     end

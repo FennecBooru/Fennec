@@ -48,6 +48,11 @@ Rails.application.routes.draw do
     resources(:destroyed_posts, only: %i[index show update])
     resources(:audit_logs, only: %i[index])
     resources(:plugins, only: %i[index])
+    resource(:usage_report, only: %i[show destroy]) do
+      put(:dismiss)
+      put(:reset)
+      post(:send_now)
+    end
     resource(:config, only: %i[show update]) do
       put(:clear_cache, on: :collection)
     end

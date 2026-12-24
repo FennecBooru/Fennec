@@ -271,6 +271,11 @@ class GitHelper
       data[:common]
     end
 
+    # false when a isn't in the repo, or it couldn't be checked
+    def found?
+      data[:found] || false
+    end
+
     def ==(other)
       other.is_a?(RemoteComparison) && a == other.a && b == other.b
     end
@@ -306,6 +311,7 @@ class GitHelper
 
       parsed = JSON.parse(response.body)
       {
+        found:  true,
         behind: parsed["behind_by"].to_i,
         ahead:  parsed["ahead_by"].to_i,
         common: parsed.dig("merge_base_commit", "sha") || base,

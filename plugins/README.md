@@ -37,6 +37,8 @@ end
 
 `title("Star Ratings")` sets the name shown on pages like the admin config, instead of the folder's name ("Stars"). `authors("Someone", "Someone Else")` is required, and is shown on the plugins page at `/admin/plugins` with the optional `version("1.0.0")`.
 
+The names and versions of plugins are sent to Fennec's developers in the anonymous usage reports, unless the site has them turned off. Add `hide_from_usage_reports` to leave the plugin out, like if its name would give away which site it's for. Sites can also leave plugins out with `FENNEC_USAGE_REPORTS_HIDDEN_PLUGINS="stars,moons"`.
+
 Plugins that change another plugin use `depends_on("stars")`, or `load_after("stars")` if they also work without it. Check `Fennec::Plugin.installed?("stars")` before using its classes.
 
 `register` can use:

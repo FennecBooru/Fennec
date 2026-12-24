@@ -1,0 +1,38 @@
+<h1>Usage Reports</h1>
+
+<p>Fennec sends its developers a small anonymous report once a day, to know which versions and features are being used. It doesn't have this site's name, address, or anything about its users.</p>
+
+<% if !UsageReport.available? %>
+  <p><b>Reports aren't set up on this site, so nothing is sent.</b></p>
+<% elsif UsageReport.enabled? %>
+  <p><b>Reports are on.</b> <%= @state.last_sent_at ? "The last one was sent #{time_ago_in_words_tagged(@state.last_sent_at)}.".html_safe : "Nothing has been sent yet." %></p>
+<% else %>
+  <p><b>Reports are off, nothing is sent.</b></p>
+<% end %>
+
+<% if AdminConfig.usable?(CurrentUser.user, :enable_usage_reports) %>
+  <% enabled = AdminConfig.enable_usage_reports? %>
+  <%= button_to(enabled ? "Turn off" : "Turn on", admin_config_path, method: :patch, params: { config: { enable_usage_reports: !enabled } }) %>
+<% else %>
+  <p>This is set in the site's config, so it can't be changed here.</p>
+<% end %>
+
+<h2>What's sent</h2>
+<pre><%= JSON.pretty_generate(@payload) %></pre>
+<%= button_to("Send now", send_now_admin_usage_report_path) if UsageReport.sendable? %>
+
+<p>Plugins are listed by folder name. If one's name shouldn't be shared, leave it out by adding it to <code>FENNEC_USAGE_REPORTS_HIDDEN_PLUGINS</code>, or with <code>hide_from_usage_reports</code> in its <code>plugin.rb</code>.</p>
+
+<h2>Install ID</h2>
+<p>The <code>instance</code> above is only used to count this site once. Reports are signed with a secret that's never sent, so knowing the ID isn't enough to change or delete them.</p>
+<%= button_to("Reset ID", reset_admin_usage_report_path, method: :put) if UsageReport.resettable? %>
+<% if UsageReport.deletable? %>
+  <p>Deleting the sent reports doesn't stop new ones from being sent.<%= " It also resets the ID." unless UsageReport.custom_secret? %></p>
+  <%= button_to("Delete sent reports", admin_usage_report_path, method: :delete) %>
+<% end %>
+
+<%= render(partial: "moderator/dashboards/secondary_links") %>
+
+<% content_for(:page_title) do %>
+  Usage Reports
+<% end %>

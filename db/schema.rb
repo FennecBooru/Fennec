@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_005731) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120702) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -231,6 +231,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_005731) do
     t.jsonb "max_staff_file_sizes", default: {"7z" => 100, "csv" => 100, "gif" => 100, "jpg" => 100, "log" => 100, "mp4" => 100, "png" => 100, "txt" => 100, "zip" => 100, "json" => 100, "webm" => 100, "webp" => 100}, null: false
     t.string "private_message_name", default: "DMail", null: false
     t.string "private_message_plural_name", default: "DMails", null: false
+    t.boolean "enable_usage_reports", default: true, null: false
   end
 
   create_table "api_keys", force: :cascade do |t|
@@ -2171,6 +2172,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_005731) do
     t.index ["upload_media_asset_id"], name: "index_uploads_on_upload_media_asset_id"
     t.index ["uploader_id"], name: "index_uploads_on_uploader_id"
     t.index ["uploader_ip_addr"], name: "index_uploads_on_uploader_ip_addr"
+  end
+
+  create_table "usage_report_states", force: :cascade do |t|
+    t.string "secret", null: false
+    t.datetime "notice_dismissed_at"
+    t.datetime "last_sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "user_approvals", force: :cascade do |t|

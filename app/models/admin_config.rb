@@ -154,6 +154,7 @@ class AdminConfig < ApplicationRecord
 
   def self.settable_columns(_user)
     excluded = disabled_config_options + env_overridden_columns + DISABLED_OPTIONS
+    excluded += %w[enable_usage_reports] unless UsageReport.configured.nil?
     config_options.reject { |c| excluded.include?(c.name) }
   end
 
