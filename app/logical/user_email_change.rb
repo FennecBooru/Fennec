@@ -20,17 +20,9 @@ class UserEmailChange
       return
     end
 
-    password_limiter = RateLimiter.new("email:password:#{user.id}", limit: 10, period: 1.hour)
-    if password_limiter.throttled?
-      user.errors.add(:base, "Too many failed attempts. Try again later.")
-      return
-    end
-
-    if User.authenticate(user.name, password).nil?
-      password_limiter.hit!
-      user.errors.add(:base, "Password was incorrect")
+    if (error = PasswordCheck.error_for(user, password))
+      user.errors.add(:base, error)
     else
-      password_limiter.reset!
       old_email = user.email
       user.validate_email_format = true
       user.email = new_email

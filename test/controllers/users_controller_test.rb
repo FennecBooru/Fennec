@@ -432,6 +432,30 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
         assert_predicate(@user.user_events.password_change, :exists?)
       end
 
+      should("not change the password or settings without the old password") do
+        post_auth(update_users_path, @user, params: { user: { old_password: "", password: "password2", password_confirmation: "password2", favorite_tags: "xyz" } })
+
+        assert_equal("Old password can't be blank", flash[:notice])
+        assert(@user.reload.bcrypt_password.is_password?("password"))
+        assert_not_equal("xyz", @user.favorite_tags)
+      end
+
+      should("not change the password or settings with the wrong old password") do
+        post_auth(update_users_path(format: :json), @user, params: { user: { old_password: "wrong", password: "password2", password_confirmation: "password2", favorite_tags: "xyz" } })
+
+        assert_response(:unprocessable_content)
+        assert(@user.reload.bcrypt_password.is_password?("password"))
+        assert_not_equal("xyz", @user.favorite_tags)
+      end
+
+      should("not change the password after too many failed attempts") do
+        10.times { PasswordCheck.error_for(@user, "wrong") }
+        post_auth(update_users_path, @user, params: { user: { old_password: "password", password: "password2", password_confirmation: "password2" } })
+
+        assert_match(/Too many failed attempts/, flash[:notice])
+        assert(@user.reload.bcrypt_password.is_password?("password"))
+      end
+
       context("access control") do
         asserts do
           access.gte(User::Levels::REJECTED).post(update_users_path).params({ user: { favorite_tags: "xyz" } }).success(:redirect)

@@ -83,8 +83,8 @@ module Admin
     def password_reset
       @user = authorize([:admin, User.find(params[:id])])
 
-      unless User.authenticate(CurrentUser.user.name, params[:admin][:password])
-        return redirect_to(request_password_reset_admin_user_path(@user), notice: "Password wrong")
+      if (error = PasswordCheck.error_for(CurrentUser.user, params[:admin][:password]))
+        return redirect_to(request_password_reset_admin_user_path(@user), notice: error)
       end
 
       if params[:admin][:invalidate_old_password]&.truthy?

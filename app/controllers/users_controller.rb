@@ -126,7 +126,12 @@ class UsersController < ApplicationController
     @user = User.find(CurrentUser.user.id)
     @user.validate_email_format = true
     raise(User::PrivilegeError, "Must verify account email") unless @user.is_verified?
-    @user.update(permitted_attributes(@user))
+    attributes = permitted_attributes(@user)
+    if (error = password_change_error(attributes))
+      @user.errors.add(:base, error)
+    else
+      @user.update(attributes)
+    end
     if @user.errors.any?
       flash[:notice] = @user.errors.full_messages.join("; ")
     else
@@ -183,5 +188,13 @@ class UsersController < ApplicationController
     @user = authorize(User.find(params[:id]))
     @info = UserInfo.new(@user)
     respond_with(@info)
+  end
+
+  private
+
+  def password_change_error(attributes)
+    return if attributes[:password].blank?
+    return "Old password can't be blank" if attributes[:old_password].blank?
+    PasswordCheck.error_for(@user, attributes[:old_password])
   end
 end

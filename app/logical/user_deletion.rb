@@ -98,8 +98,8 @@ class UserDeletion
       raise(ValidationError, "Account must be one week old to be deleted")
     end
 
-    unless User.authenticate(user.name, password)
-      raise(ValidationError, "Password is incorrect")
+    if (error = PasswordCheck.error_for(user, password))
+      raise(ValidationError, error)
     end
 
     if user.level >= User::Levels::ADMIN

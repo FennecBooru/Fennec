@@ -31,6 +31,14 @@ module Users
           assert_predicate(@user.user_events.user_deletion, :exists?)
         end
 
+        should("not work after too many failed attempts") do
+          10.times { PasswordCheck.error_for(@user, "wrong") }
+          delete_auth(users_deletion_path, @user, params: { password: "password" })
+
+          assert_response(:bad_request)
+          assert_not(@user.user_events.user_deletion.exists?)
+        end
+
         context("access control") do
           setup { stub_env_config(:disable_age_checks, true) }
           asserts do
