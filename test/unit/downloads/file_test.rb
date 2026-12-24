@@ -98,6 +98,15 @@ module Downloads
           assert_match("Couldn't resolve", error.message)
         end
 
+        should("add an error instead of raising without exceptions") do
+          Addrinfo.stubs(:getaddrinfo).returns([Addrinfo.tcp("10.0.0.1", 0)])
+
+          download = Downloads::File.new("https://example.com/file.png", exception: false)
+
+          assert_not(download.valid?)
+          assert_match("from 10.0.0.1 are not", download.errors.full_messages.join)
+        end
+
         should("connect to the address that was checked") do
           Addrinfo.stubs(:getaddrinfo).returns([Addrinfo.tcp("93.184.216.34", 0)])
           stub_request(:get, "https://example.com/file.png").to_return(body: "abc")
@@ -114,6 +123,26 @@ module Downloads
           error = assert_raises(Downloads::File::Error) { download.download! }
           assert_match("from 127.0.0.1 are not", error.message)
           assert_not_requested(request)
+        end
+      end
+
+      context("url validation") do
+        should("reject an unparseable url") do
+          download = Downloads::File.new("http://[::1", exception: false)
+
+          assert_equal(["'http://[::1' is not a valid url"], download.errors.full_messages)
+        end
+
+        should("reject a url without a scheme") do
+          download = Downloads::File.new("example.com/file.png", exception: false)
+
+          assert_equal(["'example.com/file.png' is not a valid url. Did you mean 'http://example.com/file.png'?"], download.errors.full_messages)
+        end
+
+        should("reject a blank url") do
+          download = Downloads::File.new("", exception: false)
+
+          assert_equal(["URL must not be blank"], download.errors.full_messages)
         end
       end
 

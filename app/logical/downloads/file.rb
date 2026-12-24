@@ -21,6 +21,8 @@ module Downloads
 
     def initialize(url, exception: true, user: User.anonymous)
       @user = user
+      @exception = exception
+      @raw_url = url
       begin
         unencoded = Addressable::URI.unencode(url)
         escaped = Addressable::URI.escape(unencoded)
@@ -61,10 +63,15 @@ module Downloads
     end
 
     def validate_url
-      errors.add(:base, "URL must not be blank") if url.blank?
-      errors.add(:base, "'#{url}' is not a valid url") if url.host.blank?
-      errors.add(:base, "'#{url}' is not a valid url. Did you mean 'http://#{url}'?") unless url.scheme.in?(%w[http https])
+      return errors.add(:base, "URL must not be blank") if @raw_url.blank?
+      return errors.add(:base, "'#{@raw_url}' is not a valid url") if url.blank?
+      return errors.add(:base, "'#{url}' is not a valid url. Did you mean 'http://#{url}'?") unless url.scheme.in?(%w[http https])
+      return errors.add(:base, "'#{url}' is not a valid url") if url.host.blank?
+
       validate_uri_allowed!(url)
+    rescue Error => e
+      raise if @exception
+      errors.add(:base, e.message)
     end
 
     # Prevent Cloudflare from potentially mangling the image. See issue #3528.
