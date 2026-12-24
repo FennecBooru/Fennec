@@ -5,7 +5,7 @@
 <% if !UsageReport.available? %>
   <p><b>Reports aren't set up on this site, so nothing is sent.</b></p>
 <% elsif UsageReport.enabled? %>
-  <p><b>Reports are on.</b> <%= @state.last_sent_at ? "The last one was sent #{time_ago_in_words_tagged(@state.last_sent_at)}.".html_safe : "Nothing has been sent yet." %></p>
+  <p><b>Reports are on.</b> <%= @state.last_sent_at ? safe_join(["The last one was sent ", time_ago_in_words_tagged(@state.last_sent_at), "."]) : "Nothing has been sent yet." %></p>
 <% else %>
   <p><b>Reports are off, nothing is sent.</b></p>
 <% end %>
