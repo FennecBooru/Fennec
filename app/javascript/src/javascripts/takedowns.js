@@ -14,8 +14,9 @@ Takedown.add_posts_by_tags_preview = function (id) {
       post_tags: tags,
     },
   }).done(function (data) {
-    var count = data.matched_post_count;
-    var preview_text = "<a href='/post/index?tags=" + tags.replace(" ", "+") + "+status:any'>" + count + " " + (count == 1 ? "post" : "posts") + "</a> " + (count == 1 ? "matches" : "match") + " the search '<a href='/post/index?tags=" + tags.replace(" ", "+") + "+status:any'>" + tags + "</a>'. Click Confirm to add " + (count == 1 ? "it" : "them") + " to the takedown.";
+    const count = data.matched_post_count;
+    const url = `/posts?tags=${encodeURIComponent(`${tags} status:any`)}`;
+    const preview_text = `<a href="${url}">${count} ${count == 1 ? "post" : "posts"}</a> ${count == 1 ? "matches" : "match"} the search '<a href="${url}">${Utility.escapeHTML(tags)}</a>'. Click Confirm to add ${count == 1 ? "it" : "them"} to the takedown.`;
 
     $("#takedown-add-posts-tags-warning").html(preview_text).show();
     $("#takedown-add-posts-tags").prop("disabled", true);
@@ -38,7 +39,7 @@ Takedown.add_posts_by_tags_cancel = function () {
 Takedown.add_posts_by_tags = function (id) {
   event.preventDefault();
   const tags = $("#takedown-add-posts-tags").val();
-  Utility.notice("Adding posts with tags '" + tags + "' to takedown...");
+  Utility.notice("Adding posts with tags '" + Utility.escapeHTML(tags) + "' to takedown...");
 
   $.ajax({
     url: `/takedowns/${id}/add_by_tags.json`,
@@ -53,7 +54,7 @@ Takedown.add_posts_by_tags = function (id) {
     const added_post_ids = data.added_post_ids;
     const count = added_post_ids.length;
 
-    Utility.notice(count + " post" + (count == 1 ? "" : "s") + " with tags '" + tags + "' added to takedown");
+    Utility.notice(count + " post" + (count == 1 ? "" : "s") + " with tags '" + Utility.escapeHTML(tags) + "' added to takedown");
 
     for (var i = 0; i < count; i++) {
       var html = Takedown.post_button_html(added_post_ids[i]);
@@ -118,7 +119,7 @@ Takedown.remove_post = function (id, post_id) {
 };
 
 Takedown.post_button_html = function (post_id) {
-  return "<div id='takedown-post-" + post_id + "' data-post-id='" + post_id + "' class='takedown-post'><div class='takedown-post-label takedown-post-remove' title='Remove this post from the takedown'>X</div> <label for='takedown_posts_" + post_id + "' class='takedown-post-label takedown-post-keep'><input name='takedown_posts[" + post_id + "]' type='hidden' value='0'><input id='takedown_posts_" + post_id + "' name='takedown_posts[" + post_id + "]' type='checkbox' value='1'> <span>Keep</span></label> <a href='/post/show/" + post_id + "'>post #" + post_id + "</a></div>";
+  return "<div id='takedown-post-" + post_id + "' data-post-id='" + post_id + "' class='takedown-post'><div class='takedown-post-label takedown-post-remove' title='Remove this post from the takedown'>X</div> <label for='takedown_posts_" + post_id + "' class='takedown-post-label takedown-post-keep'><input name='takedown_posts[" + post_id + "]' type='hidden' value='0'><input id='takedown_posts_" + post_id + "' name='takedown_posts[" + post_id + "]' type='checkbox' value='1'> <span>Keep</span></label> <a href='/posts/" + post_id + "'>post #" + post_id + "</a></div>";
 };
 
 $(document).ready(function () {
