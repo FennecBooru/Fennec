@@ -33,7 +33,7 @@
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin-js": "^2.3.0",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "webpack-dev-server": "^5.2.6"
   },
   "scripts": {
