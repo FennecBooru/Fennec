@@ -277,7 +277,7 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    pg (1.7.0)
+    pg (1.7.1)
     pitchfork (0.19.0)
       logger
       rack (>= 2.0)
