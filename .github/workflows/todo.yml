@@ -22,7 +22,7 @@ jobs:
         run: yarn todo
       - name: Commit Changes
         id: commit
-        uses: stefanzweifel/git-auto-commit-action@v6
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "Update TODO [skip ci]"
           file_pattern: "TODO.md"
