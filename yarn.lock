@@ -2649,6 +2649,11 @@ dns-packet@^5.2.2:
   dependencies:
     "@leichtgewicht/ip-codec" "^2.0.1"
 
+docs@^0.3.2-canary.0:
+  version "0.3.2-canary.0"
+  resolved "https://registry.yarnpkg.com/docs/-/docs-0.3.2-canary.0.tgz#995f15543f220485c5ffed4748b1a546882a0cc9"
+  integrity sha512-jkGIXsVKFcs8SXpqJuIPZJvwAuHqNwlatDSFLhMXLQDqsvQp+IK7JAdbdJvrypJrdXUnWJTntur3s4qfh6JQCQ==
+
 dom-serializer@^2.0.0:
   version "2.0.0"
   resolved "https://registry.yarnpkg.com/dom-serializer/-/dom-serializer-2.0.0.tgz#e41b802e1eedf9f6cae183ce5e622d789d7d8e53"
@@ -5302,7 +5307,9 @@ yocto-queue@^0.1.0:
   resolved "https://registry.yarnpkg.com/yocto-queue/-/yocto-queue-0.1.0.tgz#0294eb3dee05028d31ee1a5fa2c556a6aaf10a1b"
   integrity sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==
 
-zingtouch@^1.0.6:
-  version "1.0.6"
-  resolved "https://registry.yarnpkg.com/zingtouch/-/zingtouch-1.0.6.tgz#456cf2b0a69f91a5ffbd8a83b18033c671f1096d"
-  integrity sha512-S7jcR7cSRy28VmQBO0Tq7ZJV4pzfvvrTU9FrrL0K1QPpfBal9wm0oKhoCuifc+PPCq+hQMTJr5E9XKUQDm00VA==
+zingtouch@^2.0.1:
+  version "2.0.1"
+  resolved "https://registry.yarnpkg.com/zingtouch/-/zingtouch-2.0.1.tgz#8548b03255d81d22546157e21278c31d2341a6e0"
+  integrity sha512-eMIYod1yJa1OqHEcOXuJbsgO7dU8aFKFwGDITR0ejBafkP+8lXAirWMPOR9EqsSvCNw2uhs+nQKjornK6T5J0w==
+  dependencies:
+    docs "^0.3.2-canary.0"
