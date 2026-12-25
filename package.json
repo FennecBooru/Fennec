@@ -34,7 +34,7 @@
     "@stylistic/eslint-plugin-js": "^2.3.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
-    "webpack-dev-server": "^5.2.6"
+    "webpack-dev-server": "^6.4.1"
   },
   "scripts": {
     "lint": "yarn run eslint ./app/javascript/src/**/*.js './plugins/*/app/javascript/**/*.js' --no-error-on-unmatched-pattern --no-fix --max-warnings 0",
